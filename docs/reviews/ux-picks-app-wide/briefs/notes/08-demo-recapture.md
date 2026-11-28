@@ -91,3 +91,7 @@ Changed poster and clip paths (82, all modified, none new):
 - src/images/demonstrations/catalog/uniform-convergence.webm
 - src/images/demonstrations/catalog/unit-circle.png
 - src/images/demonstrations/catalog/unit-circle.webm
+
+## h15 worker 3
+
+Recaptured bernstein and complex-multiplication (poster and clip) on 4474 with .command-logs/h15w3-demo-batch.sh; both stale listers print 0. Rows: recipes.cjs:13 bernstein now `field('Stopnja n', 3, 'number')` (the count puck's spoken name carries the symbol, plain 'Stopnja' was not found); :14 complex-multiplication now `toggle('Zmnožek'), toggle('Loki')`; curve-motion.cjs:229 bernstein checkpoints drive 'Stopnja n' 3/4/3. motion.cjs complex-multiplication check: the board caption lines ("z = ..., w = ...") no longer exist (captionPlainLines is empty), so that text assertion was dropped; the drawn z, w, zw points stay checked. Guided example bernstein.degree-comparison is `kind: 'start'` with no control label; `just unit src/learning/chapter` green, so no inventory regeneration or guided capture. node --test (121) pass; smoke-built demonstrations --grep provenance passed.

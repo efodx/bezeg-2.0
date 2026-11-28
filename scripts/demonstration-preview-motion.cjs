@@ -1097,7 +1097,7 @@ const motionSpecs = {
         crf: 14,
         encoderBudget: 'CRF 14: 287913 B with the recipe window bottom at -1.6 (297310 B at -1.1, where the product left the frame; there CRF 13 was 309149, CRF 12 324011, CRF 10 350903, all over the 307200 B ceiling); no label or amplitude change was made',
         invariants: ['z unchanged (1e-9)', 'w equals the 0.05-grid-rounded circle point at the scheduled theta (1e-9)',
-            'Product point equals z·w from the reported z and w (1e-9)', 'Caption operand and product text equal the reported values (argument line checked when shown)',
+            'Product point equals z·w from the reported z and w (1e-9)', 'Product point is drawn at z·w (the caption text is no longer on the board)',
             'Final w equals the starting i exactly (restore through the w, Re and w, Im fields)', 'Only w changes; the product follows w',
             'First and last source frames equal the recipe state'],
         check(sample, previous, first, spec) {
@@ -1121,11 +1121,7 @@ const motionSpecs = {
             for (const [name, p] of [['z', z], ['w', w], ['zw', product]])
                 assert.ok(p.x > left + margin && p.x < right - margin && p.y < top - margin && p.y > bottom + margin, `${name} ${JSON.stringify(p)} leaves the recipe window at frame ${i}`);
             if (i === peakFrame) assert.ok(Math.abs(w.x - w0.x) + Math.abs(w.y - w0.y) > 0.5, 'w did not move at the peak');
-            assert.ok(sample.observed, `No caption evidence at frame ${i}`);
-            const text = sample.observed.text;
-            for (const line of complexCaptionLines(z, w, product)) assert.ok(text.includes(line), `Caption lacks "${line}" at frame ${i}: ${JSON.stringify(text)}`);
-            // The argument line is hidden below COMPACT_BOARD_WIDTH (existing policy); when shown, its angles must match the reported values.
-            if (text.includes('arg:')) for (const angle of complexArgumentLines(z, w, product)) assert.ok(text.includes(angle), `Argument text lacks ${angle} at frame ${i}`);
+            // The board carries no caption since the graph moved to the board workspace (the values are in the readouts card); the drawn points are the evidence.
             if (i === frameCount - 1) {
                 assert.ok(w0.x === 0 && w0.y === 1, 'The starting w must be i');
                 assert.ok(w.x === w0.x && w.y === w0.y, `Final w ${JSON.stringify(w)} differs from the starting i`);

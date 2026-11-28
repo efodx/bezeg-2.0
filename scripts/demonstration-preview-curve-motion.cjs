@@ -226,7 +226,7 @@ const motionSpecs = {
     bernstein: {
         conceptStatus: 'blocked', dependency: 'Supported controls change degree but expose no shared probe/value readout for the basis functions.',
         mode: 'discrete-exact-steps', checkpoints: [
-            {value:3,actions:[]},{value:4,actions:[{kind:'button',label:'Povečaj število',count:1}]},{value:3,actions:[]},
+            {value:3,actions:[{kind:'number',label:'Stopnja n',value:3}]},{value:4,actions:[{kind:'number',label:'Stopnja n',value:4}]},{value:3,actions:[{kind:'number',label:'Stopnja n',value:3}]},
         ], holds: [32, 32, 32],
         observe: boardGeometry,
         checkStep(sample, first, spec) {
