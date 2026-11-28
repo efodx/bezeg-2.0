@@ -53,5 +53,20 @@ Observed per animation frame in the page from each slider's value and each numbe
 A control counts as "playing" when a playback is running (the Pause button `Premor` shows) and its value moved meanwhile.
 Board drags, playback toggles and lesson frames may rewrite several parameters, so they are exempt from I5.
 
+I5 recognizes three declared dependencies:
+
+- **A clamp onto a moved bound.** The sampler records each control's range as the page shows it (`min`/`max` of a slider,
+  `aria-valuemin`/`aria-valuemax` of a puck or number field). A value that moves onto a bound that moved in the same step, from
+  outside the new range, follows a declared range (`max: n` for k, the knot domain for t, the run's end for the time) and passes.
+  Declare such a dependency as the range of the dependent parameter; any other move still fails.
+- **Reshaped number fields.** Number fields are keyed by position; when a write changes how many show (a count that regenerates
+  the control points, a degree that rebuilds the knot rows), the `n<i>` keys name other fields, so they are not compared.
+  Sliders and pucks stay checked.
+- **Coupled fields** (`COUPLED_FIELDS` in `fuzz.cjs`, per route): number fields that are another view of a parameter (the
+  linear function's points, the unit circle's multiple of pi, the control points the circle from n pieces generates from n) are
+  not compared on a write; the parameter itself stays checked.
+
+I5 compares from the last frame before the step, since a click can block the page until its re-render.
+
 `--inject-stale` schedules, 150 ms after each learner slider change, a write of the slider's previous value through
 its DOM input; I1 must fail.

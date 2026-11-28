@@ -33,17 +33,18 @@ const SAMPLER = () => {
     window.__fzTok = 1; window.__fz = [];
     const vis = e => { if (e.closest('details:not([open])')) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
     const read = () => {
-        const p = {}; let ix = 0;
-        for (const f of document.querySelectorAll('form.slider-field')) { const r = f.querySelector('input[type=range]'); if (r && vis(r)) p['s' + ix] = r.value; ix++; }
+        // `b`: each control's declared range [min, max] as shown now (for I5's clamp exemption); `nn`: how many number fields show.
+        const p = {}, b = {}; let ix = 0, nn = 0;
+        for (const f of document.querySelectorAll('form.slider-field')) { const r = f.querySelector('input[type=range]'); if (r && vis(r)) { p['s' + ix] = r.value; b['s' + ix] = [r.min, r.max]; } ix++; }
         let n = 0;
-        for (const s of document.querySelectorAll('input[role=spinbutton]')) { if (s.closest('form.slider-field')) continue; if (vis(s)) p['n' + n] = s.value; n++; }
+        for (const s of document.querySelectorAll('input[role=spinbutton]')) { if (s.closest('form.slider-field')) continue; if (vis(s)) { p['n' + n] = s.value; b['n' + n] = [s.getAttribute('aria-valuemin'), s.getAttribute('aria-valuemax')]; nn++; } n++; }
         // Pucks (task 05): the live value of each puck in the board strip, by position; an open typed entry has no role and is skipped.
         let px = 0;
-        for (const h of document.querySelectorAll('.puck-strip .puck-host[data-puck-key]')) { const b = h.querySelector('[role=slider],[role=spinbutton]'); if (b && vis(b)) p['p' + px] = b.getAttribute('aria-valuenow'); px++; }
-        const pl = [...document.querySelectorAll('button')].some(b => /^Premor$/.test((b.getAttribute('aria-label') || b.textContent || '').trim()));
-        return {p, pl};
+        for (const h of document.querySelectorAll('.puck-strip .puck-host[data-puck-key]')) { const e = h.querySelector('[role=slider],[role=spinbutton]'); if (e && vis(e)) { p['p' + px] = e.getAttribute('aria-valuenow'); b['p' + px] = [e.getAttribute('aria-valuemin'), e.getAttribute('aria-valuemax')]; } px++; }
+        const pl = [...document.querySelectorAll('button')].some(q => /^Premor$/.test((q.getAttribute('aria-label') || q.textContent || '').trim()));
+        return {p, b, nn, pl};
     };
-    const tick = () => { const r = read(); window.__fz.push({t: Date.now(), p: r.p, pl: r.pl}); requestAnimationFrame(tick); };
+    const tick = () => { const r = read(); window.__fz.push({t: Date.now(), p: r.p, b: r.b, nn: r.nn, pl: r.pl}); requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
 };
 
@@ -297,13 +298,15 @@ async function exec(p, act, c) {
 
 // Series for one control over a window. `on` marks a control that moved while a playback ran (the playing one).
 function seriesOf(log, k, t0, t1) {
-    const s = log.filter(e => e.t >= t0 && e.t <= t1 && e.p[k] !== undefined).map(e => ({t: e.t, v: e.p[k], pl: e.pl}));
+    const s = log.filter(e => e.t >= t0 && e.t <= t1 && e.p[k] !== undefined).map(e => ({t: e.t, v: e.p[k], pl: e.pl, lo: e.b && e.b[k] ? e.b[k][0] : null, hi: e.b && e.b[k] ? e.b[k][1] : null}));
     // a playback's closing write may land one frame after the Pause button has appeared or gone
     const moved = s.some((q, i) => i > 0 && (q.pl || s[i - 1].pl) && q.v !== s[i - 1].v);
-    return s.map(q => ({t: q.t, v: q.v, on: moved && q.pl}));
+    return s.map(q => ({t: q.t, v: q.v, on: moved && q.pl, lo: q.lo, hi: q.hi}));
 }
-// Routes whose parameters are derived from their point fields (linear function: k and n move both points).
-const COUPLED_FIELDS = {'functions/linear': true};
+// Routes whose number fields are derived from their parameters: the linear function's k and n move both points; the unit
+// circle's "multiple of pi" field is the angle puck in another unit (the angle itself stays checked on its puck); the circle from
+// n pieces generates every control point (and weight) from n, so a piece count rewrites the point fields of the shown piece.
+const COUPLED_FIELDS = {'functions/linear': true, 'functions/unit-circle': true, 'rational/circlen': true};
 const keysOf =(log, t0, t1) => [...new Set(log.filter(e => e.t >= t0 && e.t <= t1).flatMap(e => Object.keys(e.p)))];
 
 async function runOnce(browser, route, lesson, seed, getAction, nSteps) {
@@ -335,11 +338,19 @@ async function runOnce(browser, route, lesson, seed, getAction, nSteps) {
                 if (w && !r.lesson) { const s = seriesOf(log, w.k, tE, tEnd); const x = inv.checkI1(s, tE, w.typed); if (x) f = mkFail('I1', x.why, {param: w.k, ...x, samples: s.filter((_, i) => i % 4 === 0).map(q => q.v).join(' ')}); }
                 if (!f && r.esc) for (const k of keys) { const x = inv.checkI3(seriesOf(log, k, tE, tEnd), tE); if (x) { f = mkFail('I3', x.why, {param: k, ...x}); break; } }
                 if (!f) for (const k of keys) { const x = inv.checkI2(seriesOf(log, k, r.lesson ? tE + 800 : tE, tEnd), swing[k]); if (x) { f = mkFail('I2', `${x.a} -> ${x.b} -> ${x.a} within 300 ms`, {param: k, ...x}); break; } }
+                // Number fields are keyed by position: once the step adds or removes fields (a count rebuilding the control points or the
+                // knot rows), `n<i>` names another field than before, so their values cannot be compared across the step.
+                // The frame just before the step counts too: a click can block the page until its re-render, so the first frame inside the
+                // window may already show the new fields.
+                const before = log.filter(e => e.t < tS).pop();
+                const nCounts = new Set(log.filter(e => e.t >= tS && e.t <= tEnd).concat(before ? [before] : []).map(e => e.nn));
+                const reshaped = nCounts.size > 1;
                 if (!f && !r.lesson && !r.anyWrite) for (const k of keys) {
                     if (w && w.k === k) continue;
                     // A line's slope or intercept is not independent of its points: the point fields follow it by definition.
-                    if (w && /^n\d+$/.test(k) && COUPLED_FIELDS[route]) continue;
-                    const x = inv.checkI5(seriesOf(log, k, tS, tEnd)); if (x) { f = mkFail('I5', x.why, {param: k, ...x}); break; }
+                    if (w && /^n\d+$/.test(k) && (COUPLED_FIELDS[route] || reshaped)) continue;
+                    // from the frame before the step: a range may show its new bound a frame before the clamped value
+                    const x = inv.checkI5(seriesOf(log, k, before ? before.t : tS, tEnd)); if (x) { f = mkFail('I5', x.why, {param: k, ...x, fields: [...nCounts]}); if (process.env.FUZZ_DEBUG) f.trace = log.filter((e, i) => i === 0 || JSON.stringify(e.p) !== JSON.stringify(log[i - 1].p)).map(e => ({t: e.t - tS, nn: e.nn, range: e.b && e.b[k], p: e.p})); break; }
                 }
             }
             if (f) { await ctx.close(); return {status: 'FAIL', fail: f, actions: done}; }

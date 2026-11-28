@@ -44,9 +44,21 @@ function checkI3(series, t0) {
     return null;
 }
 // I5: untouched parameters stay. A series the step never wrote and never played holds one value over the whole window.
+// Exempt: a declared clamp. When a control's range follows another parameter (k <= n, t inside the knot domain, the time inside the
+// run), the step may move that bound past the value; the value then sits on the moved bound (`lo`/`hi` as the page shows them).
+function clampedTo(first, s) {
+    const v0 = num(first.v), v = num(s.v);
+    if (v0 === null || v === null) return false;
+    // the shown value is rounded to its decimals; the bound is not
+    const dec = (String(s.v).split(/[.,]/)[1] || '').length, tol = 0.5 * Math.pow(10, -dec) + 1e-9;
+    const lo = num(s.lo), hi = num(s.hi), lo0 = num(first.lo), hi0 = num(first.hi);
+    if (hi !== null && hi !== hi0 && v0 > hi && Math.abs(v - hi) <= tol) return true;
+    if (lo !== null && lo !== lo0 && v0 < lo && Math.abs(v - lo) <= tol) return true;
+    return false;
+}
 function checkI5(series) {
     if (series.some(s => s.on)) return null;
-    for (const s of series) if (s.v !== series[0].v) return {why: `untouched value moved ${series[0].v} -> ${s.v}`, at: s.t, v: s.v};
+    for (const s of series) if (s.v !== series[0].v && !clampedTo(series[0], s)) return {why: `untouched value moved ${series[0].v} -> ${s.v}`, at: s.t, v: s.v};
     return null;
 }
 module.exports = {num, checkI1, checkI2, checkI3, checkI5};
@@ -71,6 +83,12 @@ function selftest() {
     expect('I5 untouched value moves', checkI5(mk('1 1 1 1 2 2 2', false)), true);
     expect('I5 untouched value stays', checkI5(mk('1 1 1 1 1 1', false)), false);
     expect('I5 playing parameter exempt', checkI5(mk('1 1 1 1 2 2 2', true)), false);
+    // k = 9 of n = 10; the step drags n to 1, the max of k follows it and k is clamped to 1.
+    const bounded = (vals, his) => vals.split(' ').map((v, i) => ({t: i * 30, v, on: false, lo: '0', hi: his.split(' ')[i]}));
+    expect('I5 clamp onto a moved bound exempt', checkI5(bounded('9 9 9 1 1', '10 10 1 1 1')), false);
+    expect('I5 value inside the moved bound still moves', checkI5(bounded('9 9 9 0 0', '10 10 1 1 1')), true);
+    expect('I5 value moves while the bound stays', checkI5(bounded('9 9 9 5 5', '10 10 10 10 10')), true);
+    expect('I5 rounded shown value on the bound', checkI5(bounded('1,12 1,12 1,03', '2 2 1.0312')), false);
     return results.every(Boolean);
 }
 module.exports.selftest = selftest;
