@@ -10,7 +10,6 @@ function inspector(page) {
 async function openInspectorTab(page, name) {
     await page.locator('#board-card-tools').getByRole('button', {name, exact: true}).click();
 }
-const openDisplayTab = page => openInspectorTab(page, 'Display');
 const openEditTab = page => openInspectorTab(page, 'Edit');
 
 async function openSaveTools(page) {
@@ -283,8 +282,10 @@ async function farinGeometry(page) {
 
 test('Farin sliders follow dragged control points without changing their ratios', async ({page}) => {
     await page.goto('/bezeg-2.0/rational/farin-points', {waitUntil: 'domcontentloaded'});
-    await openDisplayTab(page);
-    await inspector(page).getByRole('checkbox', {name: 'Farin points', exact: true}).check();
+    // The Farin points switch is a board puck (task 08 lane L48), not an Orodja checkbox.
+    const farinPuck = page.locator('.puck-strip [data-puck-key="farin-points"] [role="switch"]');
+    if (await farinPuck.getAttribute('aria-checked') !== 'true') await farinPuck.click();
+    await expect(farinPuck).toHaveAttribute('aria-checked', 'true');
     await openEditTab(page);
     const before = await farinGeometry(page);
     expect(before.sliders).toHaveLength(3);

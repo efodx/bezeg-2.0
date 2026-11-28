@@ -55,7 +55,6 @@ test.describe.configure({mode: 'parallel'});
 // read from DOM text, whitespace-normalised the way rendered text was, instead of innerText.
 const domText = element => element.textContent.replace(/\s+/g, ' ').trim();
 const BASE = '/bezeg-2.0';
-const rangeSlider = (page, max) => page.locator(`input[type="range"][max="${max}"]`).first();
 const near = (actual, expected, tolerance = 0.02) => Math.abs(actual - expected) <= tolerance;
 const expectPointNear = (page, [x, y], message) => expect.poll(
     async () => (await h.visiblePoints(page)).some(point => near(point[0], x) && near(point[1], y)), {message: message || `a point near (${x}, ${y})`}).toBe(true);
@@ -3198,9 +3197,12 @@ test.describe('Observation flow', () => {
         const minimum = await page.evaluate(() => (matchMedia('(pointer: coarse)').matches ? 44 : 28));
         expect(Math.min(tabBox.width, tabBox.height), `compact tab target is at least ${minimum} px`).toBeGreaterThanOrEqual(minimum);
         // The graph accepts input now: a slider change reaches the board.
-        const slider = rangeSlider(page, '1.5');
-        await slider.fill('1.4');
-        await expect.poll(async () => Number(await slider.inputValue())).toBeCloseTo(1.4, 1);
+        // The parameter t is a board puck (task 08 lane L41); the keyboard moves it.
+        const slider = page.locator('.puck-strip [data-puck-key="extrapolation-t"] [role="slider"]');
+        const startValue = Number(await slider.getAttribute('aria-valuenow'));
+        await slider.focus();
+        await slider.press('ArrowLeft');
+        await expect.poll(async () => Number(await slider.getAttribute('aria-valuenow'))).toBeLessThan(startValue);
 
         // Reopen before testing Escape: dismissal should only run while the panel is visible.
         await pressOn(page, h.reopenButton(page));
@@ -3296,6 +3298,8 @@ test.describe('Inversion extras', () => {
         // The inspector is inert while the lesson text is shown; hiding the instructions opens it for editing.
         await h.hideButton(page).click();
         await expect(lessonPanel(page)).toBeHidden();
+        // Orodja opens folded on the board workspace; unfold it to reach the point fields.
+        await h.openToolsCard(page);
         await expect(page.getByLabel('X, x', {exact: true})).toBeEnabled();
         await page.getByLabel('X, x', {exact: true}).fill('0');
         await page.getByLabel('X, y', {exact: true}).fill('0');

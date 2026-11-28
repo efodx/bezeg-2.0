@@ -41,6 +41,7 @@ const STYLESHEET_READERS = [
     'src/workspace/cards/CardShellMotion.test.tsx',
     'src/workspace/presenter/BoardCards.test.tsx',
     'src/workspace/presenter/BoardCardsStrip.test.tsx',
+    'src/workspace/presenter/LessonCardChrome.test.ts',
 ];
 
 const STYLESHEET = /\.(css|scss)$/i;
