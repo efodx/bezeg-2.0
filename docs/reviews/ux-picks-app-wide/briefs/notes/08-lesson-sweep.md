@@ -108,3 +108,18 @@ the y-axis tick labels left of the axis sit at the edge of Lekcija in step 3 at 
 runs under the puck strip (empty axis only); the data fills about 1/3 of the board width in lessons (director cap 2.2).
 Checks after the last edit: `just unit src/graphs/recursion` pass, `just unit src/learning` pass, `npx tsc --noEmit` clean, `just lint` pass,
 `just build` pass, `just smoke-lesson recursion-growth` pass; graph-check see the report.
+
+### fourier / integral fix
+
+fourier-coefficients (real): no marks beyond the sampled plot ("nice"), and the stored window x -4.4..4.4 shrinks at most 2.2 times, so the plot
+[-pi, pi] (data 0.71 of the window) was 398 px between cards of 410-420 px and sat on the Odcitki edge. Fix: `FourierCoefficientsGraph.tsx` `BOARD_VIEW`
+x -5.5..5.5 (plot = 1/1.75 of the window) and `functionPanel` declares `must` (-pi,0), (pi,0), f at both ends. Test `FourierCoefficientsGraph.declaration.test.tsx`
+"the stored window keeps the plot between the cards of a lesson" (3 cases: red before, green after). Free-mode user impact: the opening window is
+wider (x +-5.5 instead of +-4.4), the plot is smaller; decay view uses the same window. Settled (1800 ms after each Next) at 1280x720 the window
+is x -12.64..11.56 and the plot ends are clear of Lekcija and Odcitki in steps 1-3 (shots `.command-logs/sweep/fix2/after/fc{1280,1440}-f*.png`;
+before shots `before/fc1280-f1.png`: right end under Odcitki).
+definite-integral and arc-length step 5: NOT real when settled. The crawl samples mid-glide; settled at 1280x720 (probe 1800 ms after Next) b = 2 pi
+(x 803) and its label end at 825, Odcitki begins at 853 (definite-integral), B at 803, Odcitki at 939 (arc-length); both clear at 1440 as well.
+No change made; shots `before/{di,al}1280-f*.png`, `after/{di,al}1440-f*.png`. Needs room: none.
+
+Probe limitation (A, 2026-11-28): graph-check probe fails on `valueWidthDrift null` for growth and fourier-coefficients; it is the unimplemented placeholder at `scripts/probe/probe.cjs:291` ("needs pucks"), not a measured drift.

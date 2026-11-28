@@ -67,8 +67,11 @@ Rewritten by handler 3 at its soft budget (2026-11-28). Present state only.
 
 ### In progress
 - Handler 4: rational-elevation committed `e98918233` (sent to A; graph-check route `/rational/rational-elevation`).
-  Lesson sweep phase 1 (crawl extended with card coverage, `.command-logs/sweep/`) running against the production
-  preview `just preview 4486` (background); findings go to `briefs/notes/08-lesson-sweep.md`.
+  Lesson sweep: tooling `e2d22914d` (A: `890832ee1`), growth fix `9c4431415` (A: `729efd2d0`). Worker on
+  fourier-coefficients, then definite-integral / arc-length step 5 (1280). Then linear-program labels, logistic-map
+  steps 4-5; then send A the needs-room list for the owner (growth: data ~1/3 board width, y range wastes room).
+  Stay off `src/workspace` (A's worker fixes the reduction Odčitki/Orodja clip). Add to sweep notes: probe
+  `valueWidthDrift null` (probe.cjs:291) is a probe limitation. Production preview `just preview 4486` (background).
 - complex-multiplication is committed as `50909308b` (sent to A; pucks Modul/Argument with morph off, Zmnožek/Loki;  graph-check needs `--route /complex-multiplication`, the full registration path doubles the prefix). Stale row for A:  `demonstration-preview-recipes.cjs:14`.
 ### Next
 

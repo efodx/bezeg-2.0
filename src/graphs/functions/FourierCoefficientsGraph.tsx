@@ -28,7 +28,11 @@ import {bindMovablePointCursor} from "../base/bindMovablePointCursor";
 /** The most handle values of any layout (the free layout), and the most linear pieces of f. */
 const MAX_SLOTS = 5;
 const MAX_PIECES = 4;
-const BOARD_VIEW: BoundingBox = [-4.4, 6.4, 4.4, -4.6];
+/**
+ * The plot spans [-pi, pi]. The view director fits this window and shrinks it at most 2.2 times, so the plot is 1/1.75 of its width:
+ * that lands it between the lesson card and the readout card of a lesson at 1280 px (the old ±4.4 left the right half under the readouts).
+ */
+const BOARD_VIEW: BoundingBox = [-5.5, 6.4, 5.5, -4.6];
 const HARMONIC_DASH = 1;
 const SUM_DASH = 3;
 const FOURIER_COLORS = {
@@ -568,6 +572,11 @@ export class FourierCoefficientsGraph extends BaseFunctionGraph<FourierCoefficie
                 {id: "seam", name: message("fourier_coef_readout_seam"), value: messageNumber(view.seamMidpoint, 5)},
             ],
             notes: [{id: "about", text: message("fourier_coef_note")}],
+            // The ends of the plotted period, on f and on the axis: the director keeps the whole of [-pi, pi] clear of the cards.
+            must: [
+                {x: -Math.PI, y: 0}, {x: Math.PI, y: 0},
+                {x: shape.breakpoints[0], y: shape.right[0]}, {x: shape.breakpoints[shape.breakpoints.length - 1], y: shape.left[shape.left.length - 1]},
+            ],
             // f as drawn: linear between the right limit at one breakpoint and the left limit at the next.
             plotted: (x: number) => {
                 for (let i = 0; i + 1 < shape.breakpoints.length; i++) {

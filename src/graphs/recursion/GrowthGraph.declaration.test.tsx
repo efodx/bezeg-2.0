@@ -91,7 +91,9 @@ describe('Growth declaration', () => {
                 expect(checkDeclaration(current)).toEqual([]);
                 const follow = current.followView!;
                 const {must} = marksToPoints(current.marks!);
-                const fitted = fitIntent({intent: follow as unknown as FitBox, canvas, free, equalAxisUnits: false}).box;
+                const [left, top, right, bottom] = follow;
+                const box: FitBox = [left, top, right, bottom];
+                const fitted = fitIntent({intent: box, canvas, free, equalAxisUnits: false}).box;
                 expect(coveredMarks(fitted, must, canvas, obstacles)).toEqual([]);
                 // the data is at most 1/1.5 of the window's width, and the window keeps the panel's vertical range
                 const xs = must.map(point => point[0]);

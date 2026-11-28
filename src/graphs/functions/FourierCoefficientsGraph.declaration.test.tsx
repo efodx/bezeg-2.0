@@ -9,6 +9,9 @@ import type {LessonAction} from '../../learning/model';
 import type {FourierCoefficientsModel} from '../../analysis/fourierCoefficientsModel';
 import {fourierProjection} from '../../analysis/fourierCoefficientsModel';
 import {fourierSupError} from '../../analysis/fourierDecay';
+import {coveredMarks, fitIntent} from '../../workspace/view/fitIntent';
+import type {FitBox} from '../base/fitBoundingBox';
+import {marksToPoints} from '../../workspace/view/viewMarks';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -17,6 +20,8 @@ beforeEach(() => setLanguage('sl'));
 /** The lesson runtime's entry point is protected; the test drives it as the runtime does. */
 class DrivenFourierGraph extends FourierCoefficientsGraph {
     override applyLessonAction(action: LessonAction) { return super.applyLessonAction(action); }
+    /** The window the graph stores as its intent (the director's base). */
+    storedView() { return this.defaultBoundingBox(); }
 }
 
 const choice = (name: 'fourier-view' | 'fourier-layout' | 'fourier-term' | 'fourier-selection-1' | 'fourier-selection-2' | 'fourier-scale', value: string): LessonAction => ({kind: 'function-choice', name, value});
@@ -108,5 +113,38 @@ describe('Fourier coefficients declares its panel, pucks and legend', () => {
         expect(graph.parameters!.read('fourier-harmonic')).toBe(3);
         act(() => { graph.applyLessonAction(choice('fourier-view', 'decay')); graph.parameters!.write('fourier-n', 7, 'learner'); });
         expect(model().n).toBe(7);
+    });
+
+    // The lesson workspace at 1280x720: the lesson card on the left (to x = 402), the readout card on the right (from x = 830), 420 px of free width between them.
+    // The director fits the stored window and shrinks it at most 2.2 times, so the plotted [-pi, pi] must be at most 1/1.5 of its width.
+    describe('the stored window keeps the plot between the cards of a lesson', () => {
+        const canvas = {width: 1230, height: 440};
+        const free = {x: 410, y: 0, width: 420, height: 320};
+        const obstacles = [{x: 0, y: 0, width: 402, height: 320}, {x: 830, y: 0, width: 400, height: 320}];
+        const cases: {name: string; actions: LessonAction[]}[] = [
+            {name: 'default', actions: []},
+            {name: 'sine coefficient k 3, K 6', actions: [choice('fourier-term', 'b'), parameter('fourier-order', 6), parameter('fourier-harmonic', 3)]},
+            {name: 'jump layout', actions: [choice('fourier-layout', 'jump'), parameter('fourier-harmonic', 2)]},
+        ];
+        for (const {name, actions} of cases) {
+            test(name, () => {
+                const graph = new DrivenFourierGraph();
+                const {view} = mountGraph(graph);
+                act(() => { for (const action of actions) graph.applyLessonAction(action); });
+                const declaration = graph.getDeclaration() as GraphDeclaration;
+                const {must} = marksToPoints(declaration.marks!);
+                expect(must.length).toBeGreaterThan(1);
+                const intent = graph.storedView();
+                const [left, top, right, bottom] = intent;
+                const box: FitBox = [left, top, right, bottom];
+                const fitted = fitIntent({intent: box, canvas, free, equalAxisUnits: false}).box;
+                expect(coveredMarks(fitted, must, canvas, obstacles)).toEqual([]);
+                const xs = must.map(point => point[0]);
+                expect(Math.min(...xs)).toBeCloseTo(-Math.PI, 9);
+                expect(Math.max(...xs)).toBeCloseTo(Math.PI, 9);
+                expect((Math.max(...xs) - Math.min(...xs)) / (intent[2] - intent[0])).toBeLessThanOrEqual(1 / 1.5 + 1e-9);
+                view.unmount();
+            });
+        }
     });
 });
