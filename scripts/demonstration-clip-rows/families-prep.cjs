@@ -5,6 +5,7 @@ module.exports = [
         id: 'unit-circle',
         motion: 'parameter-sweep',
         control: {kind: 'slider', label: 'Kot θ', step: 0.5},
+        lightSettle: true,
         // The poster scene is the angle 0 of the radian lesson. The angle goes round to 270 degrees (three quadrants) and back.
         path: [0, 135, 270, 135, 0],
         lessonQuote: 'Nastavi kot z drsnikom ali ga povleci po krožnici',
@@ -50,7 +51,8 @@ module.exports = [
     {
         id: 'waves',
         motion: 'parameter-sweep',
-        control: {kind: 'slider', label: 'Faza vala 2', step: 5},
+        // The waves graph keeps its inspector Slider (its board conversion was dropped), so the row drives the Orodja field by its label.
+        control: {kind: 'slider', label: 'Faza 2. vala v stopinjah', step: 5},
         // The poster scene has two equal waves of amplitude 1 at 3 Hz, the second with the phase 120. The phase goes to 0 (in phase) and to 180 (opposite phase), the lesson's range, and back.
         path: [120, 0, 120, 180, 120],
         lessonQuote: 'Nastavi dva vala z enakima amplitudama in frekvencama ter spreminjaj fazo drugega vala',
@@ -188,5 +190,7 @@ module.exports = [
         path: [30, 360, 30],
         lessonQuote: 'Spreminjaj kot \\(\\theta\\) in kotno hitrost \\(\\omega\\)',
         discreteReason: null,
+        // A MathJax typeset after each frame crashes the page at about frame 33 ("Target crashed" in the preflight), as for the other lightSettle rows.
+        lightSettle: true,
     },
 ];

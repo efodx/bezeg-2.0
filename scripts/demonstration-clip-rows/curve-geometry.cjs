@@ -17,6 +17,8 @@ module.exports = [
         path: [1, 0.35, 1.1, 1],
         lessonQuote: 'S krmilnikom Polmer kroga nastavi polmer na \\(2\\) in preveri, kako se spremenita dolžina in ploščina.',
         discreteReason: null,
+        // A MathJax typeset after each frame crashes the page at about frame 33 ("Target crashed" in the preflight), as for the other lightSettle rows.
+        lightSettle: true,
     },
     {
         id: 'curve-curvature',
@@ -26,6 +28,8 @@ module.exports = [
         path: [0.5, 0.65, 0.5],
         lessonQuote: 'S krmilnikom Parameter nastavi \\(t=1\\) in primerjaj odčitke v kartici Odčitki z vrednostmi v besedilu.',
         discreteReason: null,
+        // A MathJax typeset after each frame crashes the page at about frame 33 ("Target crashed" in the preflight), as for the other lightSettle rows.
+        lightSettle: true,
     },
     {
         id: 'curve-comb',
@@ -44,6 +48,8 @@ module.exports = [
         path: [0.8, 0.2, 0.8],
         lessonQuote: 'S krmilnikom Parameter premakni \\(t\\) od \\(0\\) do \\(1\\) in sledi točki \\(E\\), ki jo kaže tudi kartica Odčitki.',
         discreteReason: null,
+        // A MathJax typeset after each frame crashes the page at about frame 33 ("Target crashed" in the preflight), as for the other lightSettle rows.
+        lightSettle: true,
     },
     {
         id: 'curve-envelope',
@@ -53,5 +59,7 @@ module.exports = [
         path: [0.5, 0.9, 0.5],
         lessonQuote: 'S krmilnikom Parameter premikaj \\(t\\) od \\(0\\) do \\(1\\) in spremljaj dotikališče.',
         discreteReason: null,
+        // A MathJax typeset after each frame crashes the page at about frame 33 ("Target crashed" in the preflight), as for the other lightSettle rows.
+        lightSettle: true,
     },
 ];

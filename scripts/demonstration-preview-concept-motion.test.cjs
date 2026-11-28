@@ -23,7 +23,7 @@ test('concept motion factory overrides only accumulation with exact 96-frame seq
         assert.equal(typeof spec.checkStep, 'function');
         assert.ok(spec.invariants.length >= 3);
     }
-    assert.deepEqual(specs.accumulation.checkpoints[1].actions, [{kind: 'number', label: 'Točka x', value: Math.PI, displayDecimals: 4}]);
+    assert.deepEqual(specs.accumulation.checkpoints[1].actions, [{kind: 'number', label: 'Točka x', value: Math.PI, displayDecimals: 2}]);
     assert.equal(specs.convexity, undefined, 'convexity is a lesson-guided row, not a held-state spec');
 });
 
@@ -32,7 +32,7 @@ function accumulationSample(x, phase) {
     const above = x > Math.PI ? 2 : area, below = x > Math.PI ? area - 2 : 0;
     const tangent = u => area + slope * (u - x);
     return {checkpoint: x, phase, observed: {
-        inputValues: [{label: 'Spodnja meja a', value: '0'}, {label: 'Točka x', value: String(x)}],
+        inputValues: [{label: 'Spodnja meja a', value: '0'}, {label: 'Točka x, vrednost', value: String(x)}],
         curves: [Math.sin, u => 1 - Math.cos(u), tangent].map(fn => ({samples: grid(-0.5, 6.5, fn)})),
         points: [{name: '$$x$$', x, y:0}, {name: '$$A(x)$$', x, y: area}, {name: '$$f(x)$$', x, y: slope}],
         readouts: {'signed-integral': String(area), slope: String(slope), 'below-axis': String(below), 'above-axis': String(above)},

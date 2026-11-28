@@ -4,6 +4,7 @@ module.exports = [
         id: 'prob-density',
         motion: 'parameter-sweep',
         control: {kind: 'slider', label: 'Povprečje μ', step: 0.1},
+        lightSettle: true,
         // The poster is N(0; 1) with a = -1 and b = 1 (DEFAULT_DENSITY_AREA_MODEL). Dragging the bounds snaps to 0.01 and cannot follow a schedule, so the mean slider moves the bell to mu = -2.5 and back (the quote names mu = -1); sigma and the bounds stay put and the bell stays inside the recipe camera.
         path: [0, -2.5, 0],
         lessonQuote: 'S krmilnikoma Povprečje in Odklon spremeni \\(\\mu\\) in \\(\\sigma\\), na primer \\(\\mu=-1\\), \\(\\sigma=0{,}85\\) z mejama \\(-1{,}85\\) in \\(-0{,}15\\): krivulja je ožja in višja, delež je spet \\(68{,}27\\ \\%\\).',
@@ -13,6 +14,7 @@ module.exports = [
         id: 'prob-binomial-normal',
         motion: 'parameter-sweep',
         control: {kind: 'slider', label: 'Verjetnost p', step: 0.01},
+        lightSettle: true,
         // The poster is B(20; 1/2) with k = 8 (DEFAULT_BINOMIAL_NORMAL_MODEL). The k point moves in whole steps and cannot be dragged smoothly, so p goes up to 0.72, down to 0.28 and back to 0.5; the pmf peak stays below the recipe camera's 0.2.
         path: [0.5, 0.72, 0.28, 0.5],
         lessonQuote: 'Poskusi \\(p=0{,}9\\): stolpci so zrcalna slika primera s \\(p=0{,}1\\).',

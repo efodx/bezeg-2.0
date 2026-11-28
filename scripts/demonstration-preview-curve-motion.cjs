@@ -236,7 +236,7 @@ const motionSpecs = {
     },
     extrapolation: {
         mode: 'parameter-sweep', controlCount: 4, control: {label: 'Ekstrapolacija t', kind: 'range'},
-        sweep: {waypoints: [1.3, 1, 1.3], step: 0.005, start: 1.3,
+        sweep: {waypoints: [1.3, 1, 1.3], step: 0.01, start: 1.3,
             readout: {read: ({range}) => range.getAttribute('aria-valuetext'), matches: (s, v) => Math.abs(Number(String(s).replace(',', '.')) - v) < 0.011},
             observe: boardGeometry,
             check(sample, previous, first, spec) {
@@ -311,7 +311,7 @@ const motionSpecs = {
     },
     'rational-extrapolation': {
         mode:'parameter-sweep',controlCount:4,control:{label:'Ekstrapolacija t',kind:'range'},
-        sweep:{waypoints:[1,1.2,1],step:0.005,start:1,
+        sweep:{waypoints:[1,1.2,1],step:0.01,start:1,
             readout:{read:({range})=>range.getAttribute('aria-valuetext'),matches:(s,v)=>Math.abs(Number(String(s).replace(',','.'))-v)<0.011},
             observe:boardGeometry,
             check(sample,previous,first,spec){
@@ -341,7 +341,7 @@ const motionSpecs = {
     },
     circle: {
         mode:'discrete-exact-steps',checkpoints:[
-            {value:3,actions:[]},{value:4,actions:[{kind:'button',label:'Povečaj število',count:1},
+            {value:3,actions:[]},{value:4,actions:[{kind:'number',label:'Število lokov n',value:4},
                 ...Array.from({length:4},(_,index)=>({kind:'toggle',label:'Kontrolni poligon',value:true,index}))]},{value:3,actions:[]},
         ],holds:[24,60,12],observe:boardGeometry,
         checkStep(sample,first,spec){

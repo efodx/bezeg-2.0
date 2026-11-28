@@ -743,7 +743,7 @@ const motionSpecs = {
                 await applyAction(page,{kind:'number',label:'Vrednost uteži',value:value+4});
                 await applyAction(page,{kind:'number',label:'Vrednost uteži',value});
             };
-            await applyAction(page,{kind:'toggle',label:'Farinove Točke',value:false});
+            await applyAction(page,{kind:'toggle',label:'Farinove točke',value:false});
             await applyAction(page,{kind:'button',label:'Krivulja1'});
             await setWeight(2);
             await applyAction(page,{kind:'button',label:'Naslednja utež'});
@@ -753,7 +753,7 @@ const motionSpecs = {
             await applyAction(page,{kind:'button',label:'Prejšnja utež'});
             await applyAction(page,{kind:'button',label:'Prejšnja utež'});
             await applyAction(page,{kind:'button',label:'Prekliči izbiro'});
-            await applyAction(page,{kind:'toggle',label:'Farinove Točke',value:true});
+            await applyAction(page,{kind:'toggle',label:'Farinove točke',value:true});
         },
         check(sample, previous, first, spec) {
             const i = sample.index, edge = spec.glider.edge, {tolerance} = spec.glider;

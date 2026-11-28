@@ -25,6 +25,8 @@ const baseUrl = process.env.PREVIEW_BASE_URL || 'http://127.0.0.1:3012/bezeg-2.0
 const viewport = {width: 1440, height: 850};
 const frame = {width: 360, height: 220};
 const deviceScaleFactor = 2;
+/** Recaptures allowed per id after a TimeoutError or a clip whose first or last frame differs from its poster. */
+const extraAttempts = 2;
 const locale = 'sl-SI';
 const colorScheme = 'light';
 const paddingFraction = 0.14;
@@ -680,7 +682,11 @@ async function main() {
     const browser = await chromium.launch(launchOptions);
     const browserVersion = browser.version();
     try {
-        for (const demonstration of demonstrations.filter(d => recipes[d.id]).filter(d => recaptureIds ? recaptureIds.includes(d.id) : !process.env.PREVIEW_IDS || process.env.PREVIEW_IDS.split(',').includes(d.id))) {
+        // A selective recapture captures in the order its ids are given (the catalogue order otherwise), so an id whose poster depends on the browser's earlier pages can go first.
+        const captureOrder = demonstrations.filter(d => recipes[d.id]).filter(d => recaptureIds ? recaptureIds.includes(d.id) : !process.env.PREVIEW_IDS || process.env.PREVIEW_IDS.split(',').includes(d.id));
+        if (recaptureIds) captureOrder.sort((a, b) => recaptureIds.indexOf(a.id) - recaptureIds.indexOf(b.id));
+        // One id's poster from a fresh browser context; a retry calls it again (the checks stay exact).
+        const capturePoster = async demonstration => {
             const context = await browser.newContext({
                 viewport,
                 deviceScaleFactor,
@@ -714,9 +720,8 @@ async function main() {
                     assert.deepEqual(pageErrors, [], demonstration.id + ' raised a browser error');
                     if (!expectedDimensions) expectedDimensions = capture.image;
                     assert.deepEqual(capture.image, expectedDimensions, demonstration.id + ' differs from the common capture dimensions');
-                    captures.push(capture);
                     console.log('Captured ' + demonstration.id + ': ' + capture.image.width + '×' + capture.image.height + ', surface view, ' + capture.board.controlPointCount + ' control points framed');
-                    continue;
+                    return capture;
                 }
                 const boardLocator = page.locator('#jgbox');
                 await boardLocator.waitFor({state: 'visible'});
@@ -776,7 +781,7 @@ async function main() {
                 if (!expectedDimensions) expectedDimensions = dimensions;
                 assert.deepEqual(dimensions, expectedDimensions,
                     `${demonstration.id} differs from the common capture dimensions ${JSON.stringify(expectedDimensions)}`);
-                captures.push({
+                const capture = {
                     id: demonstration.id,
                     path: demonstration.path,
                     file: fileName,
@@ -809,34 +814,67 @@ async function main() {
                         renderedLabelCount: scene.renderedLabelCount,
                         mathJaxLabelCount: scene.mathJaxLabelCount,
                     },
-                });
+                };
                 console.log('Captured ' + demonstration.id + ': ' + dimensions.width + '×' + dimensions.height +
                     ', axes/grid ' + scene.axesAndGrid + ', ' + scene.framedElementCount + ' framed objects');
+                return capture;
             } finally {
                 await context.close();
             }
-        }
+        };
+        // A Playwright TimeoutError (a control that did not show in time) is retried for that id only, up to twice; any other failure stops the run.
+        const retryTimeouts = async (id, what, attempt) => {
+            for (let retry = 0; ; retry++) {
+                try { return await attempt(); } catch (error) {
+                    if (error?.name !== 'TimeoutError' || retry >= extraAttempts) throw error;
+                    console.log(`Retry ${retry + 1}/${extraAttempts} of ${id} ${what} after TimeoutError: ${String(error.message).split('\n')[0]}`);
+                }
+            }
+        };
+        const motionFor = id => retryTimeouts(id, 'clip', () => generateMotions(browser, demonstrations, output, baseUrl, presentBoard, [id]));
+        for (const demonstration of captureOrder) captures.push(await retryTimeouts(demonstration.id, 'poster', () => capturePoster(demonstration)));
         // Motion diagnostics run only beside a non-publishing PREVIEW_IDS poster diagnostic.
         if (process.env.PREVIEW_MOTION_IDS) {
             assert.ok(process.env.PREVIEW_IDS && !recaptureIds, 'Motion diagnostics require PREVIEW_IDS and cannot publish');
-            diagnosticMotions = await generateMotions(browser, demonstrations, output, baseUrl, presentBoard, process.env.PREVIEW_MOTION_IDS.split(','));
+            diagnosticMotions = [];
+            for (const id of process.env.PREVIEW_MOTION_IDS.split(',')) diagnosticMotions.push(...await motionFor(id));
         } else if (recaptureIds) {
             const motionRecaptureIds=recaptureIds.filter(id=>previewCapture.motionIds.includes(id));
             if(motionRecaptureIds.length) {
-                const replacements=await generateMotions(browser,demonstrations,output,baseUrl,presentBoard,motionRecaptureIds);
+                const replacements=[];
+                for (const id of motionRecaptureIds) replacements.push(...await motionFor(id));
                 motions=mergeRecapturedMotions(motions,replacements,motionRecaptureIds);
             }
         } else if (!process.env.PREVIEW_IDS) motions = await generateMotions(browser, demonstrations, output, baseUrl, presentBoard);
+
+        // A recipe-aligned clip opens and closes on its poster exactly. An intermittent anti-aliasing difference (extrema's parabola)
+        // recaptures that id's poster and clip in fresh contexts, up to twice; the equality itself is never loosened.
+        const activeMotions = () => diagnosticMotions || motions;
+        for (const id of activeMotions().map(motion => motion.id)) {
+            if (!previewCapture.isRecipeAligned(id)) continue;
+            for (let retry = 0; ; retry++) {
+                const motion = activeMotions().find(m => m.id === id);
+                const poster = captures.find(capture => capture.id === id);
+                assert.ok(poster, `Missing recipe poster for ${id}`);
+                const first = motion.samples[0].capture.sha256 === poster.sha256;
+                const last = motion.samples.at(-1).capture.sha256 === poster.sha256;
+                // Only a clip recaptured in this run can be retried; a retained clip is compared as stored.
+                const recapturable = !recaptureIds || recaptureIds.includes(id);
+                if ((first && last) || retry >= extraAttempts || !recapturable) {
+                    assert.equal(motion.samples[0].capture.sha256, poster.sha256, `${id}: first frame differs from recipe poster`);
+                    assert.equal(motion.samples.at(-1).capture.sha256, poster.sha256, `${id}: last frame differs from recipe poster`);
+                    break;
+                }
+                console.log(`Retry ${retry + 1}/${extraAttempts} of ${id} poster and clip: ${first ? 'last' : 'first'} frame differs from recipe poster`);
+                const demonstration = demonstrations.find(d => d.id === id);
+                captures[captures.indexOf(poster)] = await retryTimeouts(id, 'poster', () => capturePoster(demonstration));
+                const [replacement] = await motionFor(id);
+                const list = activeMotions();
+                list[list.findIndex(m => m.id === id)] = replacement;
+            }
+        }
     } finally {
         await browser.close();
-    }
-
-    for (const motion of diagnosticMotions || motions) {
-        if (!previewCapture.isRecipeAligned(motion.id)) continue;
-        const poster = captures.find(capture => capture.id === motion.id);
-        assert.ok(poster, `Missing recipe poster for ${motion.id}`);
-        assert.equal(motion.samples[0].capture.sha256, poster.sha256, `${motion.id}: first frame differs from recipe poster`);
-        assert.equal(motion.samples.at(-1).capture.sha256, poster.sha256, `${motion.id}: last frame differs from recipe poster`);
     }
 
     alignMotionCameras(captures, diagnosticMotions || motions);

@@ -49,7 +49,7 @@ const targets = {
     'curve-kinematics': ['Default cycloid with the moving point, the path, the thick travelled part and both arrows, framed by the board for the motion', []],
     // The sum view of the graph's own frame (the phasor panel at the left, the 1 s plot and the caption room above): x from -0.66 to 1.06, y from -1.375 to 2.53 for amplitudes up to 1. The three lesson cards
     // take their own windows in the capture script (the caption rows cover the top of a card). A window keeps the unequal x and y scales of the board.
-    'waves': ['Sum of two equal 3 Hz waves (amplitude 1 each) with a phase difference of 120 degrees, the three waves, the time cursor and the phasor picture', [field('Amplituda vala 2', 1)], [-0.66, 2.53, 1.06, -1.375]],
+    'waves': ['Sum of two equal 3 Hz waves (amplitude 1 each) with a phase difference of 120 degrees, the three waves, the time cursor and the phasor picture', [field('Amplituda 2. vala', 1)], [-0.66, 2.53, 1.06, -1.375]],
     // The default race spans x 0 to 3.25 and y 0 to -2.3 (the arc's lowest point, its caption under it). The readout column fills the left 35% and top half of the poster, so the window (padded by a sixth on each side) puts the tracks right of and below it, about 82 px per unit with A at about (285, 182).
     'mechanics-descent': ['Default race of three beads at A on a line, a circular arc and a cycloid to the end B, shifted right and down of the readout column', [], [-2.38, 1.6, 4.2, -2.43]],
     // The simulation graph frames its own scene (the frame of the mode, the caption rows above the plot); the recipe sets no window. The lesson cards open on the Galton board with one ball and the coin frequency with ten tosses.
@@ -428,16 +428,23 @@ async function applyAction(page, action) {
     if (!control.isPuck && !await control.isVisible()) {
         if (!await revealInTools(page, control)) for (const tab of ['Prikaz', 'Uredi']) {
             await page.getByRole('button', {name: tab, exact: true}).click();
-            if (await control.isVisible()) break;
+            // A tab shows its fields a moment after the press; wait before trying the next tab.
+            if (await control.waitFor({state: 'visible', timeout: 1500}).then(() => true, () => false)) break;
         }
     }
     // Some slider captions include their current value; retain the input's DOM identity.
     if (action.kind !== 'button' && !control.isPuck) {
         const inputId = await control.getAttribute('id');
         if (inputId) control = page.locator(`[id=${JSON.stringify(inputId)}]`);
+        // The Orodja card can fold again after it was opened (an earlier action remounts the card set; prob-clt, complex-reciprocal intermittently).
+        if (!await control.isVisible()) await revealInTools(page, control);
     }
     if (action.kind === 'button') {
+        // A converted graph folds Orodja by default; a button there is unfolded before it is pressed.
+        if (!await control.isVisible()) await revealInTools(page, control);
         for (let i = 0; i < (action.count || 1); i++) {
+            // A press can remount the card set and fold Orodja again (sequence, intermittently), so each press first unfolds it if needed.
+            if (!await control.isVisible()) await revealInTools(page, control);
             assert.ok(await control.isEnabled(), `${action.label} unavailable at action ${i + 1}`);
             assert.notEqual(await control.getAttribute('aria-disabled'), 'true', `${action.label} unavailable`);
             await control.click();

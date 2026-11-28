@@ -56,5 +56,7 @@ module.exports = [
         path: [0.5, -0.8, 0.5],
         lessonQuote: 'Količnik in odstopanje spreminjaš s krmilnikoma Količnik in Odstopanje na grafu, \\(a\\) in \\(n\\) pa s poljema Prvi člen a in Prikazani členi n; stolpcev je največ \\(50\\).',
         discreteReason: null,
+        // A MathJax typeset after each frame crashes the page at about frame 33 ("Target crashed" in the preflight), as for the other lightSettle rows.
+        lightSettle: true,
     },
 ];

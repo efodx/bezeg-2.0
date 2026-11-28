@@ -60,10 +60,16 @@ function observeBoard(page, xValues) {
             .map(e => [e.dataset.readout, e.querySelector('dd')?.textContent?.trim() ?? '']));
         const reveals = Object.fromEntries([...document.querySelectorAll('[data-revealed]')]
             .map(e => [e.dataset.action, e.getAttribute('data-revealed')]));
+        // A toggle puck reveals as its old data-action toggle did: key show-x reads as toggle-x.
+        for (const sw of document.querySelectorAll('.puck-strip [data-puck-key] [role="switch"]')) reveals['toggle-' + sw.closest('[data-puck-key]').dataset.puckKey.replace(/^show-/, '')] = sw.getAttribute('aria-checked');
         const inputValues = [...document.querySelectorAll('input[role="spinbutton"], input[type="range"], input[type="checkbox"], select')].map(e => ({
             label: [...(e.labels || [])].map(l => l.textContent.trim()).join(' ').trim() || e.getAttribute('aria-label') || '',
             value: e.type === 'checkbox' ? String(e.checked) : e.value,
         }));
+        // A converted graph keeps its range and count controls as board pucks: the label is the puck's name, the value its aria-valuenow.
+        for (const puck of document.querySelectorAll('.puck-strip [role="slider"], .puck-strip [role="spinbutton"]')) {
+            inputValues.push({label: puck.getAttribute('aria-label') || '', value: puck.getAttribute('aria-valuenow') ?? ''});
+        }
         const statusKinds = Object.fromEntries(['sequence', 'uniform', 'mean-value', 'extrema', 'fixed-point']
             .map(prefix => [prefix, [...document.querySelectorAll(`[data-${prefix}-status]`)].map(e => e.getAttribute(`data-${prefix}-status`))]));
         return {curves, points, lines, readouts, reveals, inputValues, statusKinds};
@@ -114,6 +120,8 @@ function createAnalysisMotionSpecs(helpers = {}) {
         const {fixed = {}, origin = 0, checkControls, afterChange, derivedInputLabels = [], kind = 'number', backgroundSample = {x: 40, y: 40}} = options;
         return {
         mode: 'parameter-sweep', controlCount, backgroundSample,
+        // Repeated MathJax typesetting of a board with pucks crashes the renderer in these two sweeps ("Target crashed"), so their per-frame wait skips it.
+        ...(['Druga meja b', 'Levo krajišče a'].includes(label) ? {settle: page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))} : {}),
         control: {label, kind},
         sweep: {start, waypoints, step, origin, fixed, derivedInputLabels, readout: valueReadout, observe, ...(afterChange ? {afterChange} : {}),
             check(sample, previous, first, spec) {

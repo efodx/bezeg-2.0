@@ -8,6 +8,8 @@ module.exports = [
         path: [4.2, 1, 4.2, 5.8, 4.2],
         lessonQuote: 'Premakni \\(P\\) na stožnico in znotraj nje ter opazuj, kaj se zgodi s polaro.',
         discreteReason: null,
+        // A MathJax typeset after each frame crashes the page at about frame 33 ("Target crashed" in the preflight), as for the other lightSettle rows.
+        lightSettle: true,
     },
     {
         id: 'projective-five-point',

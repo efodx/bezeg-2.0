@@ -87,7 +87,14 @@ async function puckControl(page, kind, label) {
 async function revealInTools(page, locator) {
     if (await locator.isVisible()) return true;
     const fold = page.locator('[data-card-id="tools"] .board-card-fold[aria-expanded="false"]');
-    if (await fold.count() === 1) await fold.click();
+    // The card may still be mounting right after a route load: give its fold a moment before concluding there is none.
+    await fold.waitFor({state: 'attached', timeout: 4000}).catch(() => {});
+    // A click while the card is still settling can be undone (the card folds again), so the fold is pressed again while it reads folded.
+    const deadline = Date.now() + 12000;
+    do {
+        if (await fold.count() === 1) await fold.click().catch(() => {});
+        if (await locator.waitFor({state: 'visible', timeout: 2000}).then(() => true, () => false)) return true;
+    } while (await fold.count() === 1 && Date.now() < deadline);
     return locator.isVisible();
 }
 
