@@ -631,8 +631,8 @@ describe('the view of a new board', () => {
         const graph = new FirstViewGraph();
         render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
         const [left, , right] = graph.firstView;
-        // The default state draws 10 bars: x from -0.1 * 11 to 11.2, whatever the aspect of the canvas.
-        expect([left, right]).toEqual([-1.1, 11.2]);
+        // The default state draws 10 bars: x from -0.27 * 10 to 10 + 0.23 * 10 (the bars with room around them for the cards), whatever the aspect of the canvas.
+        expect([left, right]).toEqual([-2.7, 12.3]);
         // ... and it already has the band under the axis that the framed scene has.
         expect(graph.firstView).toEqual(graph.liveBoard().getBoundingBox().map(v => Number(v.toFixed(3))));
     });

@@ -6,6 +6,9 @@ import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDecl
 import {runAs} from '../base/writes/writeSource';
 import {renderMessage, setLanguage} from '../../localization';
 import {DEFAULT_GROWTH_STATE} from '../../recursion/recursionModel';
+import {coveredMarks, fitIntent} from '../../workspace/view/fitIntent';
+import type {FitBox} from '../base/fitBoundingBox';
+import {marksToPoints} from '../../workspace/view/viewMarks';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -69,6 +72,34 @@ describe('Growth declaration', () => {
             view.unmount();
         });
     }
+
+    // The lesson workspace at 1280x720: the lesson card on the left (to x = 402), the readout card on the right (from x = 830), 420 px of free width between them.
+    // The director shrinks the base window at most 2.2 times, so the data must be at most 1/1.5 of the followed window's width for it to land between the cards.
+    describe('the followed window keeps the data between the cards of a lesson', () => {
+        const canvas = {width: 1230, height: 440};
+        const free = {x: 410, y: 0, width: 420, height: 320};
+        const obstacles = [{x: 0, y: 0, width: 402, height: 320}, {x: 830, y: 0, width: 400, height: 320}];
+        const cases: {name: string; state: Record<string, unknown>}[] = [
+            {name: 'sequence, geometric q = 0.6 (sequences lesson, step 6)', state: {kind: 'geometric', a1: 3, q: 6, n: 10}},
+            {name: 'interest, 10 years (compound interest lesson, steps 2 and 3)', state: {panel: 'interest', years: 10}},
+            {name: 'log, exponential (log-scale lesson, steps 3 and 4)', state: {panel: 'log'}},
+        ];
+        for (const {name, state} of cases) {
+            test(name, () => {
+                const {declaration, view} = setup(state);
+                const current = declaration();
+                expect(checkDeclaration(current)).toEqual([]);
+                const follow = current.followView!;
+                const {must} = marksToPoints(current.marks!);
+                const fitted = fitIntent({intent: follow as unknown as FitBox, canvas, free, equalAxisUnits: false}).box;
+                expect(coveredMarks(fitted, must, canvas, obstacles)).toEqual([]);
+                // the data is at most 1/1.5 of the window's width, and the window keeps the panel's vertical range
+                const xs = must.map(point => point[0]);
+                expect((Math.max(...xs) - Math.min(...xs)) / (follow[2] - follow[0])).toBeLessThanOrEqual(1 / 1.5 + 1e-9);
+                view.unmount();
+            });
+        }
+    });
 
     test('the bindings write, read back and refuse a value outside the range or an unknown option', () => {
         const {graph, view} = setup({});

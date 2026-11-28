@@ -80,7 +80,31 @@ Real findings
 Not real after screenshot: least-squares step 2 ("curve 100 %" is an off-screen residual curve; data points clear),
 complex-reciprocal/complex-roots "Re" axis caption, contour-map "Začetek (2, 1)" text (not viewed; text only, step 1).
 
+Phase 1b (visual triage of the remaining flagged families, `.command-logs/sweep/phase1b-verdicts.md`): 14 steps, 0 real.
+reduction 1-7 (Odčitki text rows only; step 3: expanded Odčitki clipped by Orodja below "Največja napaka" — card
+layout, for A), bspline-deboor 1-6 (undrawn text), contour-map descent step 1 at 1440 (start point touches Odčitki edge,
+visible).
+
 DONE: crawl change, both viewports for all 57 lessons, 16 screenshots. UNVERIFIED: the steps of each family were judged from
 one representative frame (the same step repeats the same layout across its parts); remaining flagged steps are in
 `.command-logs/sweep/flags-*.txt` and were not individually opened; contour-map, euler, circle and complex families flagged
 nothing beyond axis captions. NEXT: fix the framing items (a) in separate commits per family, ask the owner about (b).
+
+### growth fix
+
+Cause (not the must polyline): the director fits the graph's stored intent when the graph wrote it in the same state (`intentWonAt`), so a
+declared `followView` alone changes nothing; the intent of `GrowthGraph` was the panel box with x = -0.1(N+1) .. N+1.2, and the director shrinks
+a box at most 2.2 times, so 0..N could not land in the 420 px between Lekcija and Odcitki at 1280 (data 478 px). Fix: `boxOf` (the panel window,
+used for the intent, the opening window and `followView`) now takes x from `followWindow(box, from, to)` (`growthScene.ts`: data with 0.27 / 0.23 of
+its width of room left / right, so data = 1/1.5 of the window); y unchanged. `GrowthGraph.tsx` declares `followView: this.followBox()` (= the panel box).
+Test: `GrowthGraph.declaration.test.tsx` "the followed window keeps the data between the cards of a lesson" (3 cases, red with pads 0.05, green with
+0.27/0.23); the opening-window test in `GrowthGraph.test.tsx` now expects x -2.7 .. 12.3.
+The crawl counts are not a fair measure here: `settle` does not wait for the view glide, so its growth frames are mid-glide (counts 1280:
+card-covers 45 -> 44, points-offscreen 5 -> 7; 1440: 40 -> 36, 5 -> 6). Settled views (probe, 1500 ms after each Next, script
+`.command-logs/sweep/growth-fix/probe.cjs`, shots `.command-logs/sweep/growth-fix/{before,after}/`): compound steps 2-3 the straight line and the
+compound curve are wholly between the cards and "vrednost" is clear at 1280 and 1440; log-scale step 3-4 dots at y about 7 are clear of strip and
+card at 1280 (y window -11 .. 14, not 8-28, which was the glide); sequences step 6 first bars and a_k caption clear. Left as "needs room":
+the y-axis tick labels left of the axis sit at the edge of Lekcija in step 3 at 1280 (a few px); the negative half of the y axis (-1000, -4)
+runs under the puck strip (empty axis only); the data fills about 1/3 of the board width in lessons (director cap 2.2).
+Checks after the last edit: `just unit src/graphs/recursion` pass, `just unit src/learning` pass, `npx tsc --noEmit` clean, `just lint` pass,
+`just build` pass, `just smoke-lesson recursion-growth` pass; graph-check see the report.

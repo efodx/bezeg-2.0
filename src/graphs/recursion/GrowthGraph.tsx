@@ -7,6 +7,7 @@ import {PuckOwned} from "../base/controls/PuckOwnership";
 import {DomainError} from "../functions/BaseFunctionGraph";
 import type {FormattedValue, GraphDeclaration, LegendEntry, ParameterDeclaration, ReadoutGroup, ReadoutRow, ViewMarks} from "../base/declare/graphDeclaration";
 import {formatNumber, formatScientific} from "../../analysis/format";
+import type {ViewBox} from "../base/writes/viewAdapter";
 import {ChoiceSelect} from "../../inputs/ChoiceSelect";
 import {NumberInput} from "../../inputs/NumberInput";
 import Slider from "../../inputs/Slider";
@@ -23,7 +24,7 @@ import {
     parseGrowthState, serializeGrowthState, TERMS_RANGE, typedInteger, Y0_RANGE, YEARS_RANGE,
 } from "../../recursion/recursionModel";
 import {subscript, Polyline} from "./cobwebScene";
-import {at, Box, barsPath, chord, interestBox, logBox, sameBox, sampleCurve, sequenceBox} from "./growthScene";
+import {at, Box, barsPath, chord, followWindow, interestBox, logBox, sameBox, sampleCurve, sequenceBox} from "./growthScene";
 import {SceneObjects} from "./SceneObjects";
 import type {LessonAction} from "../../learning/model";
 import type {LessonActionRegistry} from "../base/lesson/LessonActionRegistry";
@@ -123,13 +124,17 @@ function withBand(box: Box, height: number): Box {
     return [left, top, right, -BAND_PX * top / (height - BAND_PX)];
 }
 
+/**
+ * The window of a panel: its own vertical range with the room of the captions, and a horizontal range with room around the data (the bars, the years, the steps),
+ * so that the view director, which shrinks a window at most 2.2 times, can set the data between the lesson card and the readout card.
+ */
 function boxOf(state: GrowthState, derived: GrowthDerived): Box {
-    if (state.panel === "sequence") return sequenceBox(derived.sequence.terms.map(Number), derived.sequence.limit);
+    if (state.panel === "sequence") return followWindow(sequenceBox(derived.sequence.terms.map(Number), derived.sequence.limit), 0, derived.sequence.terms.length);
     if (state.panel === "interest") {
         const {simple, compound, relative, continuous} = derived.interest;
-        return interestBox([simple, compound, relative, continuous], state.years);
+        return followWindow(interestBox([simple, compound, relative, continuous], state.years), 0, state.years);
     }
-    return logBox(derived.log.ns, derived.log.lnY);
+    return followWindow(logBox(derived.log.ns, derived.log.lnY), derived.log.ns[0], derived.log.ns[derived.log.ns.length - 1]);
 }
 
 /**
@@ -648,6 +653,12 @@ export class GrowthGraph extends BaseGraph<GrowthGraphState, GrowthState> {
         return {must: [{kind: "polyline", points: finite(d.log.ns.map((n, index): [number, number] => [n, d.log.lnY[index]]))}]};
     }
 
+    /** The window the view director frames: the panel's own window. */
+    private followBox(): ViewBox {
+        const [left, top, right, bottom] = this.current().box;
+        return [left, top, right, bottom];
+    }
+
     protected override parameterBindings(): Readonly<Record<string, ParameterBinding>> {
         const refused = (name: string, range: IntegerRange, scale: number): DomainError =>
             new DomainError(message("recursion_graph_growth_rejected", {value0: name, value1: dec(range.min / scale), value2: dec(range.max / scale), value3: dec(1 / scale)}));
@@ -720,7 +731,7 @@ export class GrowthGraph extends BaseGraph<GrowthGraphState, GrowthState> {
             parameters, readouts: groups,
             notes: [{id: "status", text: this.statusMessage()}, {id: "help", text: message(this.noteKey())}],
             legend: this.legendEntries(),
-            marks: this.viewMarks(),
+            marks: this.viewMarks(), followView: this.followBox(),
         };
     }
 

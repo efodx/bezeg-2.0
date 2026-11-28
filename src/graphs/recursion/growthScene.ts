@@ -74,4 +74,19 @@ export function chord(ns: readonly number[], lnY: readonly number[]): Polyline {
     return {x: [ns[0], ns[last]], y: [lnY[0], lnY[last]]};
 }
 
+/** Room, in widths of the data, left and right of the data in the followed window (the data is 1/1.5 of it). */
+export const FOLLOW_PAD_LEFT = 0.27;
+export const FOLLOW_PAD_RIGHT = 0.23;
+
+/**
+ * The window the view director frames in a workspace with cards: the panel's own window (its vertical range with the room of the captions)
+ * and a horizontal range that is the data with room around it. The director shrinks a window by at most 2.2, so a window that is only the
+ * data plus a little would still leave the data wider than the free area between the lesson card and the readout card.
+ */
+export function followWindow(box: Box, from: number, to: number): Box {
+    const width = to - from;
+    if (!Number.isFinite(width) || !(width > 0)) return box;
+    return [from - FOLLOW_PAD_LEFT * width, box[1], to + FOLLOW_PAD_RIGHT * width, box[3]];
+}
+
 export const sameBox = (a: Box | undefined, b: Box): boolean => a !== undefined && a.every((value, index) => value === b[index]);
