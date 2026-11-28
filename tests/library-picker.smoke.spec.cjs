@@ -217,7 +217,8 @@ test('opening the picker pauses running De Casteljau playback at its current par
     const animation = page.locator('.decasteljau-animation-panel');
     const parameter = animation.locator('.decasteljau-animation-heading output');
     const initial = await parameter.innerText();
-    await animation.getByRole('button', {name: 'Play', exact: true}).click();
+    // Play is on the board puck strip (task 08 lane L48); the heading readout stays in Orodja.
+    await page.locator('.puck-strip').getByRole('button', {name: 'Play', exact: true}).click();
     await expect.poll(() => parameter.innerText()).not.toBe(initial);
     const movingValue = await parameter.innerText();
     const beforePicker = await boardState(page);

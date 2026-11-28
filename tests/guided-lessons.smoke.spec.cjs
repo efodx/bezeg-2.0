@@ -364,7 +364,8 @@ const alternativeDeCasteljau = {
         return {points: (await boardStats(page)).points};
     },
     stepProbe: async (page, ctx, step, label) => {
-        await expectRange(page, 0, [0.5, 0.25, 0.5, 0.5, 0.25, 0.75, 0.5][step - 1], `t slider at ${label}`, 2);
+        // t is a board puck (task 08 lane L48).
+        await expect.poll(async () => Number(await page.locator('.puck-strip [data-puck-key="decasteljau-t"] [role="slider"]').getAttribute('aria-valuenow')), {message: `t puck at ${label}`}).toBeCloseTo([0.5, 0.25, 0.5, 0.5, 0.25, 0.75, 0.5][step - 1], 2);
         const stats = await boardStats(page);
         expect(stats.curves, `curve + two helper curves at ${label}`).toBe(3);
         // The point count is stable per degree, and the quartic has exactly one control point more than the cubic.

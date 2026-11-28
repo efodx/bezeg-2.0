@@ -8,6 +8,8 @@ import type {
 } from './guidedLessons';
 import type {FormulaBlock, WorkedExample} from './guidedLessons';
 import type {LessonAction, LessonCurveFixture, LessonViewBox} from '../model';
+import {frameDeclarer} from '../../graphs/base/declare/graphDeclaration';
+import type {DecasteljauAlternativeIds} from '../../graphs/curves/bezier/DecasteljauGraph2';
 
 /**
  * Cohort E lessons for `decasteljau-alternative`, `farin` and `circle`.
@@ -52,13 +54,18 @@ type StepSpec = Readonly<{
     observationPrompt: LocalizedText;
     expectedObservations: readonly LocalizedText[];
     scene: LessonScene;
+    /** Controls the observation asks the learner to set (the t puck); typed by the declared alternative graph's ids. */
+    uses?: readonly 'decasteljau-t'[];
 }>;
 
+/** Typed by the declared alternative recursion graph's ids: an unknown control fails the type check. */
+const alternativeFrame = frameDeclarer<DecasteljauAlternativeIds>();
+
 /** Builds the linear Explanation -> (Calculation) -> Observation frame rhythm of a step. */
-const step = (spec: StepSpec): GuidedLessonStep => {
+const step = ({uses, ...spec}: StepSpec): GuidedLessonStep => {
     const frames: GuidedLessonFrame[] = [{id: `${spec.id}-explanation`, kind: 'explanation'}];
     if (spec.workedExampleId) frames.push({id: `${spec.id}-calculation`, kind: 'calculation'});
-    frames.push({id: `${spec.id}-observation`, kind: 'observation'});
+    frames.push({id: `${spec.id}-observation`, kind: 'observation', ...(uses ? {declare: alternativeFrame({uses: [...uses]})} : {})});
     return {...spec, frames};
 };
 
@@ -215,7 +222,8 @@ const decasteljauAlternative: GuidedLesson = {
             ),
             formulaIds: ['da-cubic'],
             workedExampleId: 'da-cubic-quarter',
-            observationPrompt: text('Premakni drsnik \\(t\\) in spremljaj, kako glavna točka drsi po daljici od \\(Q_1\\) proti \\(Q_2\\).', 'Move the \\(t\\) slider and watch the main point slide along the segment from \\(Q_1\\) toward \\(Q_2\\).'),
+            uses: ['decasteljau-t'],
+            observationPrompt: text('S krmilnikom Parameter t premikaj glavno točko in spremljaj, kako drsi po daljici od \\(Q_1\\) proti \\(Q_2\\).', 'With the Parameter t control move the main point and watch it slide along the segment from \\(Q_1\\) toward \\(Q_2\\).'),
             expectedObservations: [text('Pri \\(t=\\tfrac14\\) je glavna točka \\(\\bigl(-\\tfrac{35}{16},\\tfrac{35}{32}\\bigr)\\) bliže točki \\(Q_1\\) kot \\(Q_2\\).', 'At \\(t=\\tfrac14\\) the main point \\(\\bigl(-\\tfrac{35}{16},\\tfrac{35}{32}\\bigr)\\) is nearer to \\(Q_1\\) than to \\(Q_2\\).')],
             scene: fixtureScene('da-cubic-quarter', [decasteljauT(0.25)], 'Ista kubična krivulja pri \\(t=\\tfrac14\\).', 'The same cubic curve at \\(t=\\tfrac14\\).'),
         }),
@@ -256,7 +264,8 @@ const decasteljauAlternative: GuidedLesson = {
             ),
             formulaIds: ['da-quartic'],
             workedExampleId: 'da-quarter',
-            observationPrompt: text('Premakni drsnik \\(t\\) in spremljaj, kako glavna točka drsi po daljici od \\(C_1\\) proti \\(C_2\\).', 'Move the \\(t\\) slider and watch the main point slide along the segment from \\(C_1\\) toward \\(C_2\\).'),
+            uses: ['decasteljau-t'],
+            observationPrompt: text('S krmilnikom Parameter t premikaj glavno točko in spremljaj, kako drsi po daljici od \\(C_1\\) proti \\(C_2\\).', 'With the Parameter t control move the main point and watch it slide along the segment from \\(C_1\\) toward \\(C_2\\).'),
             expectedObservations: [text('Pri \\(t=\\tfrac14\\) je glavna točka na četrtini daljice, od prve pomožne točke gledano.', 'At \\(t=\\tfrac14\\) the main point is a quarter of the way along the segment, seen from the first helper point.')],
             scene: scene('da-quarter', [decasteljauT(0.25)], 'Parameter je \\(t=\\tfrac14\\).', 'The parameter is \\(t=\\tfrac14\\).'),
         }),

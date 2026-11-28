@@ -238,6 +238,12 @@ const SAMPLES: readonly Sample[] = [
         state('t 0,8', {'decasteljau-t': 0.8}),
         state('t 1', {'decasteljau-t': 1}),
     ]},
+    {file: 'curves/bezier/__parity__/decasteljau-alternative.json', demonstration: 'decasteljau-alternative', states: [
+        state('default', {}),
+        state('t 0', {'decasteljau-t': 0}),
+        state('t 0,25', {'decasteljau-t': 0.25}),
+        state('t 1', {'decasteljau-t': 1}),
+    ]},
     {file: 'compgeo/__parity__/triangle-centres.json', demonstration: 'triangle-centres', states: [
         state('default', {}),
         {name: 'obtuse example', apply: graph => { runAs('learner', () => (graph as unknown as {loadExample(id: string): void}).loadExample('obtuse')); }},

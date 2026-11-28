@@ -1,7 +1,12 @@
 import React from 'react';
 
 
-import {BaseGraphStates} from "../../base/BaseCurveGraph";
+import {message} from "../../../localization";
+import {BaseGraphStates, type BaseCurveIds} from "../../base/BaseCurveGraph";
+import type {GraphDeclaration, LegendEntry} from "../../base/declare/graphDeclaration";
+import type {ParameterBinding} from "../../base/writes/parameterArbiter";
+import {runAs} from "../../base/writes/writeSource";
+import {watchedBox} from "./watchedBox";
 import {TransientState} from "../../base/BaseGraph";
 import {BaseBezierCurveGraph} from "../../base/BaseBezierCurveGraph";
 import {Attributes} from "../../attributes/Attributes";
@@ -21,7 +26,18 @@ interface DecasteljauGraphStates extends BaseGraphStates {
     animationStatus: DecasteljauAnimationStatus
 }
 
+/** The ids of the alternative recursion's declaration: the common curve ids plus t (as De Casteljau's), Play and Reset, and the helper objects. */
+export type DecasteljauAlternativeIds = Omit<BaseCurveIds, "param" | "action" | "legend"> & {
+    param: "decasteljau-t";
+    action: BaseCurveIds["action"] | "play" | "reset";
+    legend: BaseCurveIds["legend"] | "helper-first" | "helper-second" | "helper-segment" | "helper-point";
+};
+
 class DecasteljauGraph extends BaseBezierCurveGraph<DecasteljauGraphStates> {
+    /** Task 08 (lane L48): the board workspace (legend, view marks, the t puck with Play and Reset, the common display pucks). */
+    protected override declaresCurveWorkspace(): boolean { return true; }
+    /** The t puck follows the playing parameter (PuckLiveValues). */
+    puckLiveValue(key: string): LiveParameter | undefined { return key === "decasteljau-t" ? this.liveParameter : undefined; }
     /** Typed coordinates for the draggable control points (shared edit-only list). */
     protected override workspaceTypedPoints() { return true; }
     /** Play and the parameter lead Edit and stay while a curve is selected (graph-control first use). */
@@ -47,6 +63,13 @@ class DecasteljauGraph extends BaseBezierCurveGraph<DecasteljauGraphStates> {
             this.lastPublishTime = time;
             this.liveParameter.report(next);
         }
+    }).useLease({
+        // Frames write `decasteljau-t` under a lease, as De Casteljau's; when a higher write takes it, the control shows the run paused.
+        arbiter: () => this.parameters,
+        keys: ["decasteljau-t"],
+        onInterrupted: () => {
+            if (this.state.animationStatus === "playing") this.setParameter(this.parameter, "paused");
+        },
     });
 
     override getInitialState(): DecasteljauGraphStates {
@@ -142,6 +165,53 @@ class DecasteljauGraph extends BaseBezierCurveGraph<DecasteljauGraphStates> {
 
     /** Auxiliary board objects (helper points, segment, interpolating curves, main point) owned by this graph. */
     private helperObjects: any[] = [];
+    /** The helper objects a legend entry names, as the board holds them now. */
+    private helperRoles: Partial<Record<"helper-first" | "helper-second" | "helper-segment" | "helper-point", JXG.GeometryElement>> = {};
+
+    // ---- Declaration (task 08, lane L48) ------------------------------------------------------------------------------
+
+    /** Parameter writes: key `decasteljau-t`, as De Casteljau's. A learner seek pauses a running playback. */
+    protected override parameterBindings(): Readonly<Record<string, ParameterBinding>> {
+        // While playing, the drawn parameter runs ahead of the store; otherwise the store's `t` is the value.
+        const read = () => this.animation.isRunning() ? this.parameter : this.state.t;
+        return {"decasteljau-t": {read, apply: (value: number) => this.changeParameter(value)}};
+    }
+
+    protected override declaration(): GraphDeclaration<DecasteljauAlternativeIds> | undefined {
+        if (!this.declaresCurveWorkspace()) return undefined;
+        const common = this.commonCurveDeclaration();
+        const {t: value, animationStatus} = this.state;
+        const playing = animationStatus === "playing";
+        const atStart = animationStatus === "ready" && value === 0;
+        const helpers = this.helperRoles;
+        const legend: LegendEntry<DecasteljauAlternativeIds>[] = [...(common.legend ?? []),
+            ...(helpers["helper-first"] ? [{id: "helper-first" as const, label: message("decasteljau_alt_legend_first"), kind: "line" as const, object: "helper-first"}] : []),
+            ...(helpers["helper-second"] ? [{id: "helper-second" as const, label: message("decasteljau_alt_legend_second"), kind: "line" as const, object: "helper-second"}] : []),
+            ...(helpers["helper-segment"] ? [{id: "helper-segment" as const, label: message("decasteljau_alt_legend_segment"), kind: "line" as const, object: "helper-segment"}] : []),
+            ...(helpers["helper-point"] ? [{id: "helper-point" as const, label: message("decasteljau_alt_legend_point"), kind: "point" as const, object: "helper-point"}] : [])];
+        return {...common, legend, followView: watchedBox(common.marks),
+            parameters: [{key: "decasteljau-t", kind: "range", label: message("animation_parameter"), symbol: "t", placement: "board", min: 0, max: 1, step: 0.01, maxDecimals: 2}],
+            actions: [...(common.actions ?? []),
+                {id: "play", label: message("play"), placement: "board", enabled: true, pressed: playing},
+                {id: "reset", label: message("reset"), placement: "board", enabled: !atStart || playing}]};
+    }
+
+    override drawnObject(id: string): {color: string; visible: boolean} | undefined {
+        if (id !== "helper-first" && id !== "helper-second" && id !== "helper-segment" && id !== "helper-point") return super.drawnObject(id);
+        const element = this.helperRoles[id];
+        if (!element) return undefined;
+        // JSXGraph 1.14 has `evalVisProp` (it resolves function-valued attributes) but its typings do not declare it.
+        const drawn = element as JXG.GeometryElement & {evalVisProp(name: string): unknown};
+        return {color: String(drawn.evalVisProp(id === "helper-point" ? "fillcolor" : "strokecolor")), visible: Boolean(drawn.evalVisProp("visible"))};
+    }
+
+    override performAction(id: string): void {
+        if (id !== "play" && id !== "reset") { super.performAction(id); return; }
+        runAs("learner", () => {
+            if (id === "reset") this.stopAnimation();
+            else if (this.state.animationStatus === "playing") this.pauseAnimation(); else this.playAnimation();
+        });
+    }
 
     protected override disposeFigureSceneResources(): void {
         super.disposeFigureSceneResources();
@@ -151,6 +221,7 @@ class DecasteljauGraph extends BaseBezierCurveGraph<DecasteljauGraphStates> {
     private removeHelperObjects() {
         const objects = this.helperObjects;
         this.helperObjects = [];
+        this.helperRoles = {};
         if (this.graphJXGPoints) this.graphJXGPoints = this.graphJXGPoints.filter(point => !objects.includes(point));
         const board = this.board;
         if (!board) return;
@@ -253,17 +324,17 @@ class DecasteljauGraph extends BaseBezierCurveGraph<DecasteljauGraphStates> {
         const p1 = own(this.createJSXGraphPoint(() => first().eval(this.parameter).X(), () => first().eval(this.parameter).Y(), this.styles.point.fixed).point);
         const p2 = own(this.createJSXGraphPoint(() => second().eval(this.parameter).X(), () => second().eval(this.parameter).Y(), this.styles.point.fixed).point);
 
-        own(this.board.create('segment', [p1, p2], this.styles.segment.default));
+        this.helperRoles["helper-segment"] = own(this.board.create('segment', [p1, p2], this.styles.segment.default));
 
-        own(this.sampleOnlyWhenChanged(this.board.create('curve',
+        this.helperRoles["helper-first"] = own(this.sampleOnlyWhenChanged(this.board.create('curve',
             [(t: number) => first().eval(t).X(), (t: number) => first().eval(t).Y(), 0, () => 1],
             {...this.styles.curve.comparison(0), layer: 2}
         ) as JXG.Curve, first));
-        own(this.sampleOnlyWhenChanged(this.board.create('curve',
+        this.helperRoles["helper-second"] = own(this.sampleOnlyWhenChanged(this.board.create('curve',
             [(t: number) => second().eval(t).X(), (t: number) => second().eval(t).Y(), 0, () => 1],
             {...this.styles.curve.comparison(1), layer: 2}
         ) as JXG.Curve, second));
-        own(this.board.create('point', [() => jxgCurve.getCurve().eval(this.parameter).X(), () => jxgCurve.getCurve().eval(this.parameter).Y()], {
+        this.helperRoles["helper-point"] = own(this.board.create('point', [() => jxgCurve.getCurve().eval(this.parameter).X(), () => jxgCurve.getCurve().eval(this.parameter).Y()], {
             ...this.styles.point.result(0),
             name: () => ""
         }));

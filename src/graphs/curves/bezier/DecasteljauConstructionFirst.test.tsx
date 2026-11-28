@@ -49,8 +49,8 @@ async function mountRun(key: 'decasteljau' | 'decasteljau-alternative' | 'bezier
     };
     /** The running driver is `lessonAnimation` on decasteljau and `animation` on the alternative. */
     const running = () => (graph.lessonAnimation ?? graph.animation)!.isRunning();
-    // De Casteljau's t, Play and Reset are a puck on the board (task 05); the strip appears once the board has laid out.
-    if (key === 'decasteljau') await waitUntil(() => document.querySelector('.puck-strip [data-puck-key="decasteljau-t"]') !== null && screen.queryByRole('button', {name: t('play')}) !== null);
+    // t, Play and Reset are a puck on the board of both graphs (task 05; the alternative in task 08 lane L48); the strip appears once the board has laid out.
+    if (key === 'decasteljau' || key === 'decasteljau-alternative') await waitUntil(() => document.querySelector('.puck-strip [data-puck-key="decasteljau-t"]') !== null && screen.queryByRole('button', {name: t('play')}) !== null);
     return {graph, frames, running};
 }
 
@@ -63,26 +63,19 @@ const constructionTitle = () => screen.getAllByText(t('construction')).find(elem
 const constructionCard = () => constructionTitle().closest('.tools') as HTMLElement;
 
 describe.each(['decasteljau', 'decasteljau-alternative'] as const)('%s construction first', key => {
-    test('the construction group is first; Play and the parameter are on the board (a puck) for De Casteljau and first in the group for the alternative', async () => {
+    test('the construction group is first; Play and the parameter are on the board (a puck), not in Orodja', async () => {
         await mountRun(key);
         const card = constructionCard();
         expect(card).toBeTruthy();
-        // De Casteljau carries Play, Reset and t on the board as a puck, once and not in Orodja; the alternative keeps them in the group.
-        const owned = key === 'decasteljau';
-        expect(card.contains(play())).toBe(!owned);
-        expect(card.contains(parameterSlider())).toBe(!owned);
-        expect(document.querySelector('.puck-strip')?.contains(parameterSlider()) ?? false).toBe(owned);
-        expect(document.querySelector('.puck-strip')?.contains(play()) ?? false).toBe(owned);
+        // Both carry Play, Reset and t on the board as a puck, once and not in Orodja.
+        expect(card.contains(play())).toBe(false);
+        expect(card.contains(parameterSlider())).toBe(false);
+        expect(document.querySelector('.puck-strip')?.contains(parameterSlider()) ?? false).toBe(true);
+        expect(document.querySelector('.puck-strip')?.contains(play()) ?? false).toBe(true);
         // The alternative's only curve is not selectable (DecasteljauGraph2 bindSceneToFirstCurve), so it lists no curve selection.
         const selection = screen.queryByText(t('curve_selection'));
         expect(selection !== null, key).toBe(key === 'decasteljau');
-        if (selection) {
-            before(constructionTitle(), selection);
-            if (!owned) {
-                before(play(), selection);
-                before(parameterSlider(), selection);
-            }
-        }
+        if (selection) before(constructionTitle(), selection);
         const edit = card.parentElement!;
         expect(edit.querySelector('.tools')).toBe(card);
         for (const typed of screen.queryAllByRole('spinbutton')) {
@@ -105,13 +98,11 @@ describe.each(['decasteljau', 'decasteljau-alternative'] as const)('%s construct
         act(() => { fireEvent.click(play()); });
         frames(2);
         expect(running()).toBe(true);
-        if (key === 'decasteljau') {
-            // The t puck: typed entry (double-click), the same write a learner makes.
-            act(() => { fireEvent.doubleClick(parameterSlider()); });
-            const entry = document.querySelector<HTMLInputElement>('.puck-strip input')!;
-            act(() => { fireEvent.change(entry, {target: {value: '0.4'}}); });
-            act(() => { fireEvent.keyDown(entry, {key: 'Enter'}); });
-        } else act(() => { fireEvent.change(parameterSlider(), {target: {value: '0.4'}}); });
+        // The t puck: typed entry (double-click), the same write a learner makes.
+        act(() => { fireEvent.doubleClick(parameterSlider()); });
+        const entry = document.querySelector<HTMLInputElement>('.puck-strip input')!;
+        act(() => { fireEvent.change(entry, {target: {value: '0.4'}}); });
+        act(() => { fireEvent.keyDown(entry, {key: 'Enter'}); });
         expect(graph.parameter).toBeCloseTo(0.4, 6);
         expect(running()).toBe(false);
     });

@@ -39,14 +39,14 @@ async function mountRun(key: 'decasteljau' | 'decasteljau-alternative') {
             act(() => due.forEach(callback => callback(time)));
         }
     };
-    // De Casteljau's t is a puck on the board (a slider role with aria-valuenow); the alternative keeps its slider in Orodja.
-    if (key === 'decasteljau') await waitForPucks('decasteljau-t');
+    // Both graphs carry t as a puck on the board (a slider role with aria-valuenow); task 08 lane L48 moved the alternative's too.
+    await waitForPucks('decasteljau-t');
     return {graph, frames, hostRenders};
 }
 
 const play = () => screen.getByRole('button', {name: t('play')});
 const slider = () => screen.getByRole('slider', {name: t('animation_parameter')});
-/** The shown parameter: the puck's aria-valuenow, or the alternative's slider value. */
+/** The shown parameter: the puck's aria-valuenow. */
 const sliderValue = () => (slider().getAttribute('aria-valuenow') ?? (slider() as HTMLInputElement).value);
 const readoutText = () => document.querySelector('.decasteljau-animation-heading output')!.textContent;
 
