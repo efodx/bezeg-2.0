@@ -8,7 +8,8 @@ import ElevationGraph from '../../curves/bezier/ElevationGraph';
 import ExtrapolationGraph from '../../curves/bezier/ExtrapolationGraph';
 import SubdivisionGraph, {MAX_SUBDIVISION_STEPS} from '../../curves/bezier/SubdivisionGraph';
 import SubdivisionGraph1 from '../../curves/bezier/SubdivisionGraph1';
-import RationalElevationGraph from '../../curves/rational/RationalElevationGraph';
+// Undeclared stand-in for task 08 lane L57 (the real rational-elevation graph gets a declaration there).
+import {UndeclaredRationalElevationGraph} from '../../undeclaredStandIns.testutil';
 
 /** Task 08 lane L41 declared the subdivision graph, so its t slider is a board puck; this stands in for the undeclared graph whose operation tool owns the slider. rational-subdivision is declared as well (lane L41), so this stays the undeclared case. */
 /** Task 08 lane L41 also declared the extrapolation graph, so its t slider is a board puck; the same stand-in for the undeclared case (no declaration, no puck). */
@@ -156,7 +157,7 @@ describe('the selected-curve operations keep their mathematical results', () => 
 
 describe('the operation graphs use the shared operation tool', () => {
     test('the Elevation graph elevates through an UnavailableButton-style Apply', () => {
-        for (const graph of [new ElevationGraph(), new RationalElevationGraph()]) {
+        for (const graph of [new ElevationGraph(), new UndeclaredRationalElevationGraph()]) {
             const view = mount(graph);
             const before = points(graph).length;
             const button = view.getByRole('button', {name: t('elevate_degree')});

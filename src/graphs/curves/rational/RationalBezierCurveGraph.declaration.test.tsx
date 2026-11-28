@@ -1,7 +1,7 @@
 import {act} from '@testing-library/react';
 import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest';
 import RationalBezierCurveGraph from './RationalBezierCurveGraph';
-import RationalElevationGraph from './RationalElevationGraph';
+import {UndeclaredRationalElevationGraph} from '../../undeclaredStandIns.testutil';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../../base/declare/graphDeclaration';
 import {runAs} from '../../base/writes/writeSource';
@@ -69,7 +69,7 @@ describe('rational Bezier curve declares through BaseRationalCurveGraph', () => 
     });
 
     test('a rational subclass that has not opted in stays undeclared', () => {
-        const graph = new RationalElevationGraph();
+        const graph = new UndeclaredRationalElevationGraph(); // undeclared stand-in for task 08 lane L57
         mountGraph(graph);
         expect(graph.getDeclaration()).toBeUndefined();
     });
