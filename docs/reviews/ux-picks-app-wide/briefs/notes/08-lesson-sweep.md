@@ -123,3 +123,15 @@ definite-integral and arc-length step 5: NOT real when settled. The crawl sample
 No change made; shots `before/{di,al}1280-f*.png`, `after/{di,al}1440-f*.png`. Needs room: none.
 
 Probe limitation (A, 2026-11-28): graph-check probe fails on `valueWidthDrift null` for growth and fourier-coefficients; it is the unimplemented placeholder at `scripts/probe/probe.cjs:291` ("needs pucks"), not a measured drift.
+
+### logistic / linear-program fix
+
+Both findings confirmed on settled frames (probe at 1280x720, 1800 ms after Next; shots `.command-logs/sweep/fix3/before*`, after `fix3/after`).
+- logistic-map and bifurcation, steps 4-5 (route `analysis/logistic-map`): the director fits the stored window x -0.1..2.9 shrunk 2.2 times (to 559 of 1230 px), so the
+  diagram (x 1.3..2.8) from r about 3.3 on stood under Odcitki. No lesson action sets the view, so the fix is room in the opening window: `VIEW_BOX` is now
+  -0.6..3.4 (content 0.7 of the width, centred), `LogisticMapGraph.tsx:63`. Settled after: both panels and r = 2,5 / 3 / 4 between the cards at 1280 and 1440, window -3..5.8. Free mode: the opening window is wider, the plot 25 % smaller.
+  Test `LogisticMapGraph.declaration.test.tsx` "keeps both panels between the cards" (real fitIntent and coveredMarks, two viewports), observed red with the old window.
+- linear-program, constraint names (all steps): the placer knew nothing of the cards, so "Pogoj 1" ended under Odcitki/Orodja. The names are now placed in a second pass
+  after the vertex texts, with the outer thirds of the board (`LESSON_BAND` 0.34..0.67) and the placed texts as blocks, and with anchors in the middle third first
+  (`LinearProgramGraph.tsx:414-418`). Free mode: names cluster in the middle third of the board when the line crosses it. Test `LinearProgramLabels.test.tsx` "keeps to the middle
+  of the board" (red with a band of 0..1). Step 6 and step 1 settled shots at 1280 and 1440 show every name between the cards, on or beside its line.

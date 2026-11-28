@@ -60,7 +60,11 @@ export const DIAGRAM_BINS = 200;
 /** Where the diagram sits on the board: x in [0, 1] is the cobweb panel, r in [2,5; 4] maps to [DIAGRAM_LEFT, DIAGRAM_LEFT + DIAGRAM_WIDTH]. */
 export const DIAGRAM_LEFT = 1.3;
 export const DIAGRAM_WIDTH = 1.5;
-export const VIEW_BOX: readonly [number, number, number, number] = [-0.1, 1.2, 2.9, -0.55];
+/**
+ * The window is 4 wide around the content (x 0 to 2.8, centred on 1.4). The view director fits it and shrinks it at most 2.2 times, so in a lesson the content is
+ * 0.7 of the window width: that lands both panels, to r = 4, between the lesson card and the readout card at 1280 px (a window of 3 left the diagram's right half under the readouts).
+ */
+export const VIEW_BOX: readonly [number, number, number, number] = [-0.6, 1.2, 3.4, -0.55];
 /** The onset of chaos near 3,56995, cited (not computed here): from this r on the period row makes no claim. */
 export const CHAOS_ONSET = 3.56995;
 export const SECOND_SPLIT = 1 + Math.sqrt(6);

@@ -5,12 +5,16 @@ import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/re
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
 import {runAs} from '../base/writes/writeSource';
 import {renderMessage, setLanguage} from '../../localization';
+import {coveredMarks, fitIntent} from '../../workspace/view/fitIntent';
+import type {FitBox} from '../base/fitBoundingBox';
+import {marksToPoints} from '../../workspace/view/viewMarks';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
 beforeEach(() => setLanguage('sl'));
 
 class ObservedGraph extends LogisticMapGraph {
+    liveBoard() { return this.board; }
     rows() { return this.readoutRows(); }
     boardTexts() { return (this.board.objectsList as unknown as {elType: string; plaintext?: string; evalVisProp(name: string): unknown}[]).filter(o => o.elType === 'text' && o.evalVisProp('visible')).map(o => o.plaintext ?? ''); }
     statusLine() { return document.querySelector('[data-logistic-status]')?.textContent ?? ''; }
@@ -115,5 +119,28 @@ describe('Logistic map declaration', () => {
         expect(graph.isPlaying()).toBe(false);
         expect(() => graph.performAction('nothing')).toThrow();
         view.unmount();
+    });
+
+    // The lesson workspace: the lesson card on the left, the readout card on the right, 420 px of free width between them (1280 px) or more (1440 px).
+    // The director fits the opening window and shrinks it at most 2.2 times, so the cobweb panel and the whole diagram (r up to 4) must be at most 0.72 of its width.
+    describe('the opening window keeps both panels between the cards of a lesson', () => {
+        const cases = [
+            {name: '1280x720', canvas: {width: 1230, height: 440}, free: {x: 410, y: 0, width: 420, height: 320}, obstacles: [{x: 0, y: 0, width: 402, height: 320}, {x: 830, y: 0, width: 400, height: 320}]},
+            {name: '1440x900', canvas: {width: 1390, height: 620}, free: {x: 430, y: 0, width: 520, height: 420}, obstacles: [{x: 0, y: 0, width: 422, height: 420}, {x: 950, y: 0, width: 440, height: 420}]},
+        ];
+        for (const {name, canvas, free, obstacles} of cases) {
+            test(name, () => {
+                const graph = new ObservedGraph();
+                const {view} = mountGraph(graph);
+                const declaration = graph.getDeclaration() as GraphDeclaration<LogisticMapIds>;
+                const {must} = marksToPoints(declaration.marks!);
+                expect(must.length).toBeGreaterThan(1);
+                const [left, top, right, bottom] = graph.liveBoard().getBoundingBox();
+                const box: FitBox = [left, top, right, bottom];
+                const fitted = fitIntent({intent: box, canvas, free, equalAxisUnits: false}).box;
+                expect(coveredMarks(fitted, must, canvas, obstacles)).toEqual([]);
+                view.unmount();
+            });
+        }
     });
 });
