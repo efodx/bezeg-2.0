@@ -199,15 +199,27 @@ export class BSplineBasisGraph extends BaseGraph<BSplineBasisGraphState, BSpline
     setDegree(degree: number) {
         if (!Number.isInteger(degree) || degree < BASIS_MIN_DEGREE || degree > BASIS_MAX_DEGREE || degree === this.state.degree) return;
         const {knots, degree: before} = this.state;
-        this.setState({degree, knots: rebuiltKnots(degree, lastIndexOf(knots, before), isClamped(knots, before))});
+        const rebuilt = rebuiltKnots(degree, lastIndexOf(knots, before), isClamped(knots, before));
+        this.setState({degree, knots: rebuilt, t: this.heldT(rebuilt, degree)});
         this.fit();
     }
 
     /** Replaces the vector by the clamped uniform (true) or uniform (false) one for the current degree and function count. */
     setClamped(clamped: boolean) {
         const {knots, degree} = this.state;
-        this.setState({knots: rebuiltKnots(degree, lastIndexOf(knots, degree), clamped)});
+        const rebuilt = rebuiltKnots(degree, lastIndexOf(knots, degree), clamped);
+        this.setState({knots: rebuilt, t: this.heldT(rebuilt, degree)});
         this.fit();
+    }
+
+    /**
+     * The t to keep for a rebuilt vector: the value shown now (the stored t held in the current domain), held in the new domain. Storing
+     * it means a domain that widens again does not bring back a t the learner no longer sees (fuzz I5).
+     */
+    private heldT(knots: readonly number[], degree: number): number {
+        const {knots: current, degree: before, t} = this.state;
+        const shown = knotProblem(current, before) ? t : clampToDomain(current, before, t);
+        return knotProblem(knots, degree) ? shown : clampToDomain(knots, degree, shown);
     }
 
     setNormalized(normalized: boolean) {

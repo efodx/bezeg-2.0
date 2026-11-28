@@ -174,6 +174,25 @@ describe('degree, clamped toggle and the display toggle', () => {
         view.unmount();
     });
 
+    test('a narrower domain holds t at its edge, and widening it again does not bring back the earlier t (fuzz I5, bspline/basis seed 3)', () => {
+        const {graph, view} = mount();
+        act(() => runAs('learner', () => graph.setClamped(false)));
+        // uniform quadratic, n + 1 = 4: domain [2, 4]; the learner sets t = 2
+        act(() => runAs('learner', () => graph.setDisplayedT(2)));
+        // cubic: domain [3, 4], so t is held at 3 and shown as 3
+        act(() => runAs('learner', () => graph.setDegree(3)));
+        expect(graph.state.t).toBe(3);
+        // back to quadratic: the domain widens to [2, 4] and t stays the 3 the learner last saw
+        act(() => runAs('learner', () => graph.setDegree(2)));
+        expect(graph.state.t).toBe(3);
+        // the clamped toggle narrows and widens the same way
+        act(() => runAs('learner', () => graph.setDegree(3)));
+        act(() => runAs('learner', () => graph.setDisplayedT(3)));
+        act(() => runAs('learner', () => graph.setClamped(true)));
+        expect(graph.state.t).toBe(1);
+        view.unmount();
+    });
+
     test('the display toggle rescales the domain to [0, 1] and leaves the values and stored knots raw', () => {
         const {graph, view} = mount();
         act(() => runAs('learner', () => graph.setNormalized(true)));
