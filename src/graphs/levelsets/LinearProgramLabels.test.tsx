@@ -107,4 +107,29 @@ describe('LinearProgramGraph board text placement', () => {
             expect(box.y1).toBeLessThanOrEqual(board.canvasHeight);
         }
     });
+
+    // In a lesson the lesson card covers the left third of the board and the readout card the right third: the names go to the middle where their lines cross it.
+    it('a constraint name keeps to the middle of the board, clear of the lesson and the readout card', () => {
+        const states = {
+            'the default two rows': DEFAULT_LP_STATE,
+            'the degenerate vertex': {constraints: [{a: 1, b: 1, c: 4}, {a: 1, b: 3, c: 6}, {a: 1, b: 0, c: 3}], objective: {p: 3, q: 2}, sweep: 11},
+        };
+        for (const [name, state] of Object.entries(states)) {
+            const graph = mountProbe();
+            act(() => runAs('learner', () => { graph.importPresetData([['LinearProgram', state]]); }));
+            // The window of a lesson at 1280 px, framed as the director frames it (2.2 times wider than the data needs); the canvas keeps the harness size.
+            act(() => runAs('learner', () => {
+                graph.liveBoard().setBoundingBox([-15.5, 7.5, 17.4, -3.5], false);
+                graph.liveBoard().fullUpdate();
+            }));
+            const boxes = graph.labelBoxes();
+            const width = graph.liveBoard().canvasWidth;
+            const placed = state.constraints.map((_, i) => boxes[`row${i}`]).filter(box => box !== undefined);
+            expect(placed.length, `${name}: names placed`).toBe(state.constraints.length);
+            for (const box of placed) {
+                expect(box.x0, name).toBeGreaterThanOrEqual(width * 0.34 - 1);
+                expect(box.x1, name).toBeLessThanOrEqual(width * 0.67 + 1);
+            }
+        }
+    });
 });

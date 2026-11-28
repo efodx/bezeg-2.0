@@ -87,6 +87,8 @@ const boardBox = (box: Box): [number, number, number, number] => {
 
 /** The estimate of a label width and height. */
 const LABEL_CHAR_PX = 6.6;
+/** The part of the board's width (from, to) between the lesson card and the readout card at 1280 px and wider: the names of the constraints keep to it. */
+const LESSON_BAND = [0.34, 0.67] as const;
 const LABEL_HEIGHT_PX = 18;
 
 /** One row of the legend: what an element of the board is, with its drawing style said in words. */
@@ -393,18 +395,25 @@ export class LinearProgramGraph extends BaseGraph<LinearProgramGraphState, LpPre
             items.push({id: `v${i}`, ax, ay, ...sized(this.pointText(v))});
         });
         const floor = 14;
+        const rowItems: LabelItem[] = [];
         constraints.forEach((k, i) => {
             const row = geometry.rows[i];
             if (!row) return;
             const size = sized(this.rowLabel(i, k));
             const visible = sampleLine(row.x, row.y, toPx, width, height, 4, 400)
                 .filter(([x, y]) => x >= 10 && x <= width - size.w - 20 && y >= floor && y <= height - 40);
-            const anchors = visible.filter((_, index) => index % 8 === 0).reverse().slice(0, 14);
+            // The anchors in the middle of the board come first (see `LESSON_BAND`); any visible part of the line otherwise.
+            const middle = visible.filter(([x]) => x >= width * LESSON_BAND[0] && x + size.w <= width * LESSON_BAND[1]);
+            const anchors = (middle.length > 0 ? middle : visible).filter((_, index) => index % 8 === 0).reverse().slice(0, 14);
             const [anchor, ...alts] = anchors.length > 0 ? anchors : visible.slice(-1);
-            if (anchor) items.push({id: `row${i}`, ax: anchor[0], ay: anchor[1], alts, ...size});
+            if (anchor) rowItems.push({id: `row${i}`, ax: anchor[0], ay: anchor[1], alts, ...size});
         });
         const strips: PxBox[] = [{x0: 0, y0: axisY, x1: width, y1: axisY + 22}, {x0: axisX - 40, y0: 0, x1: axisX, y1: height}];
-        const boxes = placeLpLabels(items, {width, height, markers, samples, strips, blocks: [], axisX, axisY});
+        const context = {width, height, markers, samples, strips, blocks: [], axisX, axisY};
+        const placed = placeLpLabels(items, context);
+        // The names go last, as before, but off the outer thirds where the lesson and readout cards stand (a name there would be hidden), and off the texts placed so far.
+        const outer: PxBox[] = [{x0: 0, y0: 0, x1: width * LESSON_BAND[0], y1: height}, {x0: width * LESSON_BAND[1], y0: 0, x1: width, y1: height}];
+        const boxes = {...placed, ...placeLpLabels(rowItems, {...context, blocks: [...outer, ...Object.values(placed)]})};
         const anchors: Record<string, number> = {};
         for (const item of items) if (!item.alts) anchors[item.id] = item.ax;
         this.layoutCache = {key, boxes, anchors};
