@@ -430,10 +430,6 @@ function complexCaptionLines(z, w, product) {
     return [`z = ${complexText(z)}, w = ${complexText(w)}`, `zw = ${complexText(product)}`];
 }
 /** The 3-decimal arguments of the nonzero values, checked only when the caption's argument line is shown (the narrow-board policy hides it). */
-function complexArgumentLines(z, w, product) {
-    return [z, w, product].filter(c => c.x !== 0 || c.y !== 0).map(c => complexNumber(Math.atan2(c.y, c.x), 3));
-}
-
 // accumulation: A(x) = integral from a to x of f(t) dt for the catalog 'sin' (f = sin, F = -cos, src/analysis/functions.ts).
 // The drag handler rounds x to the 0.01 grid and clamps it to [-7, 7], then cleanNumber (src/graphs/functions/BaseFunctionGraph.tsx,
 // slidingPoint and cleanNumber). The reference integral below uses composite Simpson's rule on sin, not F, so it is independent of the route.
