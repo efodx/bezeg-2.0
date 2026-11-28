@@ -316,6 +316,10 @@ export class MeanValueGraph extends BaseFunctionGraph<MeanValueModel> {
         </>;
     }
 
+    protected override revealPucks(): readonly string[] {
+        return ["show-matches"];
+    }
+
     protected override renderReveals(): React.ReactNode {
         const {revealed} = this.model;
         return <PuckOwnedGroup params={["show-matches"]}>

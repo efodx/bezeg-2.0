@@ -364,6 +364,10 @@ export class FixedPointGraph extends IterativeFunctionGraph<FixedPointModel> {
         </>;
     }
 
+    protected override revealPucks(): readonly string[] {
+        return ["show-error-bound"];
+    }
+
     protected override renderReveals(): React.ReactNode {
         const state = this.model;
         return <PuckOwnedGroup params={["show-error-bound"]}>

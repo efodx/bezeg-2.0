@@ -389,6 +389,10 @@ export class ConvexityGraph extends BaseFunctionGraph<ConvexityModel> {
         </>;
     }
 
+    protected override revealPucks(): readonly string[] {
+        return ["show-second-derivative"];
+    }
+
     protected override renderReveals(): React.ReactNode {
         const state = this.model;
         return <PuckOwnedGroup params={["show-second-derivative"]}>

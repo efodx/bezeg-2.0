@@ -49,7 +49,7 @@ Rewritten by handler 3 at its soft budget (2026-11-28). Present state only.
   changes, one copy of duplicates; `lane-b.md` keeps ours; `fragments/index.ts` keeps exactly one import per fragment
   (no `waves`: L39 is reverted). After resolving, `git diff board-workspace-2 HEAD -- <conflicted files>` and check that
   every line missing on our side is one our own commit replaced. A Sonnet worker can resolve; tsc + affected units.
-- Stream A = **"Board workspace handler 15"**: send every accepted commit id there; it cherry-picks and publishes.
+- Stream A = **"Board workspace handler 16"** (15 handed off 2026-11-28): send every accepted commit id there; it cherry-picks and publishes.
 - Lane-b Vite dev server on 4484 (`npx vite --port 4484 --strictPort --host 127.0.0.1`, background; check the port's
   owner before restarting): `http://127.0.0.1:4484/bezeg-2.0/`. Lesson smoke port 4395. graph-check needs
   `MSYS_NO_PATHCONV=1` for `--route` and `--base http://127.0.0.1:4484/bezeg-2.0` for its browser line.
@@ -77,7 +77,13 @@ Rewritten by handler 3 at its soft budget (2026-11-28). Present state only.
   every demonstration (static/unit first, browser where needed), write the kept-by-decision Orodja controls into the
   inventory, fix or report each violation, one commit per family. Avoid waves and A's fuzz-triage files: circle
   (`RationalBezierCurveCircleGraphN`), bspline deboor/basis, curve-geometry descent, unit-circle, binomial-normal,
-  counting tree.
+  counting tree (exclusion lifted 2026-11-28; A took spline-parameterization pucks).
+- (1) done `147ff530d`. (2) audit tool `58c64181d`, verified triage `ee6d6d006` (45 violations, fix units U1-U10 in
+  `briefs/notes/08-control-audit.md`). A's decisions 2026-11-28: U9 tables/lists stay in Orodja, reason "no table
+  readout kind in the contract (frozen in task 08)"; U10 contour-map surface preview stays an Orodja inset (auxiliary
+  view, never fitted, declares nothing): reclass both to keep in the JSON. A takes waves, spline-/uniform-
+  parameterization. U8 needs no decision (`choice` puck kind exists). Weak asks (U7) become pucks only with a quoted
+  asking sentence. Order: U1+U2 (worker running), U3+U4, U5, U6, U7, U8, then U9/U10 reclass.
   Stay off `src/workspace` (A's worker). Production preview `just preview 4486` (background).
 - complex-multiplication is committed as `50909308b` (sent to A; pucks Modul/Argument with morph off, Zmnožek/Loki;  graph-check needs `--route /complex-multiplication`, the full registration path doubles the prefix). Stale row for A:  `demonstration-preview-recipes.cjs:14`.
 ### Next

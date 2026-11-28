@@ -3,7 +3,7 @@ import {getLessonForDemonstration} from '../../learning/runtime/lessonCatalog';
 import {LessonAction, UnsupportedLessonActionError} from '../../learning/model';
 import {AnimationScheduler} from '../../learning/runtime/animation';
 import {BISECTION_MAX_STEPS, bisectionHistory} from '../../analysis/bisection';
-import {onLanguageChange, setLanguage, messageNumber} from '../../localization';
+import {onLanguageChange, setLanguage, messageNumber, renderMessage} from '../../localization';
 import {refusalTexts} from './refusalTexts.testutil';
 import {GraphPalette} from '../styles/GraphPalette';
 import {DomainError} from './BaseFunctionGraph';
@@ -665,10 +665,11 @@ test('the step and width readouts follow the language and a language change noti
 
 test('the legend names the curve, the retained interval and the discarded part in words', () => {
     const graph = makeGraph();
-    expect(graph.renderLegend().props.items.map((item: any) => [item.id, item.label])).toEqual([
-        ['function', 'Graf funkcije f'], ['retained', 'Zadržani interval (v njem je ničla)'], ['discarded', 'Zavrženi del intervala'],
-    ]);
-});
+    expect(graph.renderLegend()).toBeNull(); // the declared legend replaces the graph's own panel
+    const legend = graph.getDeclaration()!.legend!;
+    expect(legend.map((entry: any) => [entry.id, entry.kind, renderMessage(entry.label)])).toEqual([
+        ['function', 'line', 'Graf funkcije f'], ['retained', 'line', 'Zadržani interval (v njem je ničla)'], ['discarded', 'line', 'Zavrženi del intervala'],
+    ]);});
 
 test('the retained interval and the discarded half follow the last step', () => {
     const graph = makeGraph();

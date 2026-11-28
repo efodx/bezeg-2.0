@@ -1,7 +1,7 @@
 import React from "react";
 import {DomainError, FunctionLessonActions} from "./BaseFunctionGraph";
 import IterativeFunctionGraph from "./IterativeFunctionGraph";
-import {FunctionLegend, FunctionReadout} from "./FunctionReadout";
+import {FunctionReadout} from "./FunctionReadout";
 import {FunctionStatus} from "./FunctionStatus";
 import Slider from "../../inputs/Slider";
 import {ChoiceSelect} from "../../inputs/ChoiceSelect";
@@ -34,10 +34,10 @@ const PRETTY_FORMULA: Readonly<Record<Exclude<BisectionExampleId, "sign-step">, 
     "cubic": "x³ − x",
 };
 
-/** The ids of Bisection's declaration (`DeclarationIds`): its parameters by arbiter key; the readout, legend and status stay in Orodja. */
+/** The ids of Bisection's declaration (`DeclarationIds`): its parameters by arbiter key and its legend entries; the readout and status stay in Orodja. */
 export type BisectionIds = {
     param: "bisect-a" | "bisect-b" | "bisection-example";
-    row: "step" | "a" | "b" | "f-a" | "f-b" | "mid" | "f-mid" | "retained" | "interval" | "width"; note: never; legend: never; section: never; action: never;
+    row: "step" | "a" | "b" | "f-a" | "f-b" | "mid" | "f-mid" | "retained" | "interval" | "width"; note: never; legend: "function" | "retained" | "discarded"; section: never; action: never;
 };
 
 /** The catalog message of each example's formula option (the sign step's text already existed). */
@@ -76,6 +76,8 @@ type StatusKind = "ready" | "bracket" | "invalid-bracket" | "endpoint-root" | "e
  * or unmounts the graph.
  */
 export class BisectionGraph extends IterativeFunctionGraph<BisectionModel> {
+    /** The elements the legend names, by the `object` id of their legend entry (`drawnObject`). */
+    private readonly drawn = new Map<string, JXG.GeometryElement>();
     /** A derived value keyed by the identity of the model it was computed from; it can never be stale. */
     private readonly historyOf = this.modelCache((model: BisectionModel) => bisectionHistory(model.example, model.a, model.b, model.step));
 
@@ -169,7 +171,7 @@ export class BisectionGraph extends IterativeFunctionGraph<BisectionModel> {
 
     /**
      * Pure data from the model: the two endpoints as pucks and the example choice, the marks that stay clear of the cards (the bracket's
-     * ends and the midpoint) and the view that follows the current bracket. The readout, legend and status stay in Orodja.
+     * ends and the midpoint) and the view that follows the current bracket. The readout and status stay in Orodja.
      */
     protected override declaration(): GraphDeclaration<BisectionIds> {
         const {follow, marks} = this.followOf(this.model);
@@ -187,6 +189,11 @@ export class BisectionGraph extends IterativeFunctionGraph<BisectionModel> {
             ],
             readouts: [{id: "values", title: message("function_readouts"), rows: this.declaredRows(this.model)}],
             readoutHelp: message("bisection_note"),
+            legend: [
+                {id: "function", label: message("bisection_legend_function"), kind: "line", object: "function"},
+                {id: "retained", label: message("bisection_legend_retained"), kind: "line", object: "retained"},
+                {id: "discarded", label: message("bisection_legend_discarded"), kind: "line", object: "discarded"},
+            ],
             marks,
             followView: follow,
         };
@@ -271,9 +278,9 @@ export class BisectionGraph extends IterativeFunctionGraph<BisectionModel> {
         const pieceStyle = {strokeColor: GraphPalette.primaryCurve, highlight: false, fixed: true, strokeWidth};
 
         // The function: one curve for the continuous examples, two separate pieces for the jump (never a vertical segment).
-        this.own(board.create("functiongraph", [(x: number) => example().value(x)], {
+        this.drawn.set("function", this.own(board.create("functiongraph", [(x: number) => example().value(x)], {
             ...pieceStyle, visible: () => example().continuous,
-        }));
+        })));
         this.pieceCurve((left, right) => sampleJumpPieces(example(), left, right).left, {...pieceStyle, visible: () => !example().continuous});
         this.pieceCurve((left, right) => sampleJumpPieces(example(), left, right).right, {...pieceStyle, visible: () => !example().continuous});
 
@@ -290,13 +297,13 @@ export class BisectionGraph extends IterativeFunctionGraph<BisectionModel> {
         }));
 
         // Intervals on the x-axis: the discarded half of the last step (grey) under the retained interval (the bracket that still holds the root).
-        this.own(board.create("segment", [[() => view().last?.retained === "left" ? view().last!.mid : view().a, 0], [() => view().last?.retained === "right" ? view().last!.mid : view().b, 0]], {
+        this.drawn.set("discarded", this.own(board.create("segment", [[() => view().last?.retained === "left" ? view().last!.mid : view().a, 0], [() => view().last?.retained === "right" ? view().last!.mid : view().b, 0]], {
             strokeColor: GraphPalette.referenceCurve, strokeWidth: thick, highlight: false, fixed: true, withLabel: false,
             visible: () => view().last !== undefined && view().last!.retained !== "none",
-        }));
-        this.own(board.create("segment", [[() => view().history.currentA, 0], [() => view().history.currentB, 0]], {
+        })));
+        this.drawn.set("retained", this.own(board.create("segment", [[() => view().history.currentA, 0], [() => view().history.currentB, 0]], {
             strokeColor: GraphPalette.constructionAccent, strokeWidth: thick, highlight: false, fixed: true, withLabel: false, visible: valid,
-        }));
+        })));
 
         // Drop lines from the axis to the function values at the endpoints and the midpoint.
         const dropLine = (x: () => number, y: () => number, visible: () => boolean) => this.own(board.create("segment", [[x, 0], [x, y]], {
@@ -355,12 +362,17 @@ export class BisectionGraph extends IterativeFunctionGraph<BisectionModel> {
         </>;
     }
 
+    /** A declared legend replaces the graph's own legend panel. */
     protected override renderLegend(): React.ReactNode {
-        return <FunctionLegend items={[
-            {id: "function", color: GraphPalette.primaryCurve, label: t("bisection_legend_function"), kind: "line"},
-            {id: "retained", color: GraphPalette.constructionAccent, label: t("bisection_legend_retained"), kind: "line"},
-            {id: "discarded", color: GraphPalette.referenceCurve, label: t("bisection_legend_discarded"), kind: "line"},
-        ]}/>;
+        return null;
+    }
+
+    override drawnObject(id: string): {color: string; visible: boolean} | undefined {
+        const drawn = this.drawn.get(id);
+        if (!drawn) return undefined;
+        // JSXGraph 1.14 has `evalVisProp` (it resolves function-valued attributes) but its typings do not declare it.
+        const element = drawn as JXG.GeometryElement & {evalVisProp(name: string): unknown};
+        return {color: String(element.evalVisProp("strokecolor")), visible: Boolean(element.evalVisProp("visible"))};
     }
 
     /** The statuses to state in words, most important first; each has a stable id for tests and for assistive technology. */

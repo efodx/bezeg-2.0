@@ -623,8 +623,17 @@ test('Edit order: the reveal area (lower and upper sums) sits between the contro
     const children = (graph.workspaceEdit() as any).props.children;
     expect(children).toHaveLength(5);
     expect(children[0].props?.className).toBeUndefined(); // controls
+    // the pucks own the two switches while they are on the board: the whole area, heading included, then leaves Orodja
+    expect(children[1].type.name).toBe('PuckOwnedGroup');
     expect(children[1].props.className).toBe('inspector-reveals');
-const [heading, reveals] = React.Children.toArray(children[1].props.children) as any[];    expect(heading.type.name).toBe('ReadoutHeading');    expect(reveals.type.name).toBe('PuckOwnedGroup'); // the pucks own the two switches while they are on the board    expect(reveals.props.params).toEqual(['show-lower-sum', 'show-upper-sum']);    expect(children[2].props.className).toBeUndefined(); // readout    expect(children[3].type.name).toBe('RefusalNotice');    expect(children[4]).toBeNull(); // the legend is declared, so Orodja draws none
+    expect(children[1].props.params).toEqual(['show-lower-sum', 'show-upper-sum']);
+    const [heading, reveals] = React.Children.toArray(children[1].props.children.props.children) as any[];
+    expect(heading.type.name).toBe('ReadoutHeading');
+    expect(reveals.type.name).toBe('PuckOwnedGroup');
+    expect(reveals.props.params).toEqual(['show-lower-sum', 'show-upper-sum']);
+    expect(children[2].props.className).toBeUndefined(); // readout
+    expect(children[3].type.name).toBe('RefusalNotice');
+    expect(children[4]).toBeNull(); // the legend is declared, so Orodja draws none
 });
 
 test('a refused edit throws a DomainError whose text is localized and whose reason is a structured model issue', () => {

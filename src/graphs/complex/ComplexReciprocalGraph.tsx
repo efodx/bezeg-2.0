@@ -440,6 +440,10 @@ export class ComplexReciprocalGraph extends BaseFunctionGraph<ComplexReciprocalM
         </>;
     }
 
+    protected override revealPucks(): readonly string[] {
+        return ["reciprocal", "quotient", "circle"];
+    }
+
     protected override renderReveals(): React.ReactNode {
         const state = this.model;
         const toggle = (action: string, param: string, shown: boolean, show: string, hide: string, set: (visible: boolean) => void) => (

@@ -102,3 +102,32 @@ HANDOFF
 - UNVERIFIED: asks the text match missed (a prompt that operates a control without naming it); Voronoi "Gradnja celice" lesson ask;
   per-mode controls; the 389 no-ask keeps were not re-read, only the 104 flagged ones.
 - NEXT: handler decides (a)-(d); fix U1-U7 one commit each, delete the fixed entries from the JSON, rerun the generator.
+
+### U1 / U2
+
+**U1 (Razkritja heading).** `BaseFunctionGraph.workspaceEdit` now takes the reveal area (heading + reveals) through
+`PuckOwnedGroup` when the graph names its reveal pucks with the new `revealPucks()` hook (default `[]` = always shown). Twelve
+graphs override it with the params of their `renderReveals` (complex-multiplication, complex-reciprocal, complex-roots,
+accumulation, convexity, darboux, extrema, fixed-point, mean-value, sequence, taylor, uniform-convergence). fourier-series keeps
+the heading: its reveal is the plain "Zoom to peak" button, not a puck, so its inventory entry stays (its note says "every
+reveal is a puck", which is wrong for it; the entry is a real keep-or-fix question, not an orphan). Files: `BaseFunctionGraph.tsx`,
+the 12 graphs, `BaseFunctionGraph.reveals.test.tsx` (new), `DarbouxGraph.test.ts` (pinned the old DOM shape). Red: with
+accumulation's `revealPucks` returning `[]` the "left out while puck-owned" test failed; green with the real list.
+
+**U2 (bisection legend).** `BisectionGraph` declares `legend` (function, retained, discarded; kind `line`, colours from the drawn
+`functiongraph` and the two segments via `drawnObject`), `renderLegend()` returns null. It had no board captions left. Files:
+`BisectionGraph.tsx`, `BisectionGraph.test.ts` (legend test now reads the declaration; red against HEAD's source),
+`BisectionGraph.declaration.test.tsx` (legend entries and colours), `BisectionGraph.host.test.tsx` (in jsdom the extra Legenda card
+folds Orodja, so the test opens it first).
+
+Both: entries removed from `08-orodja-controls.json`/`.md` by regenerating (one regeneration covers both units, so the
+inventory files are shared; commit them with whichever lands second or split by hand: 12 `Razkritja` entries vs the bisection
+legend entries).
+
+Seen, pre-existing: at 1440x900 bisection's Orodja starts folded (also before U2), so Next step/Play stay hidden until it is
+unfolded; the playback pucks live in Orodja's body.
+
+HANDOFF
+- DONE: U1, U2, tests, inventory, tsc, lint, build, smoke-lesson bisection, graph-check bisection (parity/contract/declaration/fuzz pass; probe fails only on the known `valueWidthDrift null`).
+- UNVERIFIED: graph-check accumulation result if not stated in the report; shot of Orodja's Legenda crop (selector never matched; full-page shot viewed instead).
+- NEXT: handler commits U1 and U2 separately.

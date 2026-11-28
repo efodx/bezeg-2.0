@@ -317,6 +317,10 @@ export class AccumulationGraph extends BaseFunctionGraph<AccumulationModel> {
         </>;
     }
 
+    protected override revealPucks(): readonly string[] {
+        return ["show-accumulation"];
+    }
+
     protected override renderReveals(): React.ReactNode {
         const {accumulationVisible} = this.model;
         return <PuckOwnedGroup params={["show-accumulation"]}>

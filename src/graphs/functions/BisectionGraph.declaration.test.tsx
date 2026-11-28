@@ -6,6 +6,7 @@ import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDecl
 import {BISECTION_EXAMPLE_IDS, bisectionHistory, type BisectionExampleId} from '../../analysis/bisection';
 import {FOLLOW_MIN_WIDTH, bisectionFollowView, bisectionViewMarks} from './bisectionView';
 import {setLanguage} from '../../localization';
+import {GraphPalette} from '../styles/GraphPalette';
 import {LessonAction} from '../../learning/model';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
@@ -37,6 +38,14 @@ describe('Bisection declaration', () => {
         expect(graph.parameters!.keys()).toContain('view');
         const choice = current.parameters!.find(parameter => parameter.key === 'bisection-example');
         expect(choice?.kind === 'choice' && choice.options.map(option => option.value)).toEqual([...BISECTION_EXAMPLE_IDS]);
+    });
+
+    test('declares the three legend entries, each naming a drawn object in the colour the board uses', () => {
+        const {graph, declaration} = setup();
+        const legend = declaration().legend!;
+        expect(legend.map(entry => entry.id)).toEqual(['function', 'retained', 'discarded']);
+        expect(legend.map(entry => graph.drawnObject(entry.object)?.color)).toEqual([GraphPalette.primaryCurve, GraphPalette.constructionAccent, GraphPalette.referenceCurve]);
+        expect(graph.drawnObject('function')?.visible).toBe(true);
     });
 
     test('parameter writes through the arbiter change the model as the lesson names do', () => {

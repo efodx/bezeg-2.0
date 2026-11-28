@@ -355,6 +355,10 @@ export class SequenceGraph extends IterativeFunctionGraph<SequenceModel> {
         </>;
     }
 
+    protected override revealPucks(): readonly string[] {
+        return ["show-certificate"];
+    }
+
     protected override renderReveals(): React.ReactNode {
         const state = this.model;
         return <PuckOwnedGroup params={["show-certificate"]}>

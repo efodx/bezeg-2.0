@@ -491,6 +491,10 @@ export class TaylorGraph extends BaseFunctionGraph<TaylorModel> {
         </>;
     }
 
+    protected override revealPucks(): readonly string[] {
+        return ["show-error"];
+    }
+
     protected override renderReveals(): React.ReactNode {
         const state = this.model;
         return <PuckOwned param="show-error">

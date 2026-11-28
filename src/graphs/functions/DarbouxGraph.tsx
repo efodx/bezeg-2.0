@@ -303,6 +303,10 @@ export class DarbouxGraph extends BaseFunctionGraph<DarbouxModel> {
         </>;
     }
 
+    protected override revealPucks(): readonly string[] {
+        return ["show-lower-sum", "show-upper-sum"];
+    }
+
     protected override renderReveals(): React.ReactNode {
         const {lowerVisible, upperVisible} = this.model;
         return <PuckOwnedGroup params={["show-lower-sum", "show-upper-sum"]}>

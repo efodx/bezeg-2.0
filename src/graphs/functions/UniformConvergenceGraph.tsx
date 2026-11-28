@@ -376,6 +376,10 @@ export class UniformConvergenceGraph extends BaseFunctionGraph<UniformConvergenc
         </>;
     }
 
+    protected override revealPucks(): readonly string[] {
+        return ["show-supremum"];
+    }
+
     protected override renderReveals(): React.ReactNode {
         const state = this.model;
         return <PuckOwnedGroup params={["show-supremum"]}>

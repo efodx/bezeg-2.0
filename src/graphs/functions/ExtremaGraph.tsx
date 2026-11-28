@@ -404,6 +404,10 @@ export class ExtremaGraph extends BaseFunctionGraph<ExtremaModel> {
         </>;
     }
 
+    protected override revealPucks(): readonly string[] {
+        return ["show-classification"];
+    }
+
     protected override renderReveals(): React.ReactNode {
         const {revealed} = this.model;
         return <PuckOwnedGroup params={["show-classification"]}>

@@ -4,14 +4,13 @@
  "totals": {
   "demonstrations": 138,
   "undeclared": 1,
-  "controls": 633,
+  "controls": 620,
   "byClass": {
-   "keep: setup chooser": 54,
-   "violation: own readout": 21,
    "keep: data editor": 147,
    "keep: no lesson step or chapter prompt asks the learner to set it": 390,
-   "violation: own legend": 1,
-   "violation: lesson asks for it (should be a puck)": 20
+   "keep: setup chooser": 54,
+   "violation: lesson asks for it (should be a puck)": 20,
+   "violation: own readout": 9
   },
   "reportOnly": 45
  },
@@ -40,20 +39,6 @@
    "labelKey": "accumulation_function_label",
    "source": "src/graphs/functions/AccumulationGraph.tsx:307",
    "cls": "keep: setup chooser"
-  },
-  {
-   "id": "accumulation",
-   "key": "accumulation|edit|readout|Razkritja",
-   "family": "analysis",
-   "panel": "edit",
-   "kind": "readout",
-   "label": "Razkritja",
-   "marker": "ReadoutHeading",
-   "labelKey": "inspector_reveals",
-   "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout",
-   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
-   "decided": true
   },
   {
    "id": "affine",
@@ -354,20 +339,6 @@
    "labelKey": "bisection_example_label",
    "source": "src/graphs/functions/BisectionGraph.tsx:367",
    "cls": "keep: setup chooser"
-  },
-  {
-   "id": "bisection",
-   "key": "bisection|edit|legend|Legenda",
-   "family": "analysis",
-   "panel": "edit",
-   "kind": "legend",
-   "label": "Legenda",
-   "marker": "FunctionLegend",
-   "labelKey": "function_legend",
-   "source": "src/graphs/functions/FunctionReadout.tsx:56",
-   "cls": "violation: own legend",
-   "note": "FunctionLegend without declaredPanel (BisectionGraph.tsx:358); declaration has legend: never",
-   "decided": true
   },
   {
    "id": "bspline-basis",
@@ -1231,20 +1202,6 @@
    "cls": "keep: setup chooser"
   },
   {
-   "id": "complex-multiplication",
-   "key": "complex-multiplication|edit|readout|Razkritja",
-   "family": "basics",
-   "panel": "edit",
-   "kind": "readout",
-   "label": "Razkritja",
-   "marker": "ReadoutHeading",
-   "labelKey": "inspector_reveals",
-   "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout",
-   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
-   "decided": true
-  },
-  {
    "id": "complex-power",
    "key": "complex-power|edit|data-editor|Število z",
    "family": "complex/batchD",
@@ -1309,20 +1266,6 @@
    "cls": "keep: setup chooser"
   },
   {
-   "id": "complex-reciprocal",
-   "key": "complex-reciprocal|edit|readout|Razkritja",
-   "family": "maps",
-   "panel": "edit",
-   "kind": "readout",
-   "label": "Razkritja",
-   "marker": "ReadoutHeading",
-   "labelKey": "inspector_reveals",
-   "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout",
-   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
-   "decided": true
-  },
-  {
    "id": "complex-roots",
    "key": "complex-roots|edit|data-editor|Število w",
    "family": "maps",
@@ -1357,20 +1300,6 @@
    "labelKey": "complex_roots_example_label",
    "source": "src/graphs/complex/ComplexRootsGraph.tsx:340",
    "cls": "keep: setup chooser"
-  },
-  {
-   "id": "complex-roots",
-   "key": "complex-roots|edit|readout|Razkritja",
-   "family": "maps",
-   "panel": "edit",
-   "kind": "readout",
-   "label": "Razkritja",
-   "marker": "ReadoutHeading",
-   "labelKey": "inspector_reveals",
-   "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout",
-   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
-   "decided": true
   },
   {
    "id": "conic-focal",
@@ -1533,20 +1462,6 @@
    "labelKey": "convexity_example_label",
    "source": "src/graphs/functions/ConvexityGraph.tsx:365",
    "cls": "keep: setup chooser"
-  },
-  {
-   "id": "convexity",
-   "key": "convexity|edit|readout|Razkritja",
-   "family": "analysis",
-   "panel": "edit",
-   "kind": "readout",
-   "label": "Razkritja",
-   "marker": "ReadoutHeading",
-   "labelKey": "inspector_reveals",
-   "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout",
-   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
-   "decided": true
   },
   {
    "id": "counting-tree",
@@ -1798,20 +1713,6 @@
    "labelKey": "darboux_example_label",
    "source": "src/graphs/functions/DarbouxGraph.tsx:289",
    "cls": "keep: setup chooser"
-  },
-  {
-   "id": "darboux",
-   "key": "darboux|edit|readout|Razkritja",
-   "family": "analysis",
-   "panel": "edit",
-   "kind": "readout",
-   "label": "Razkritja",
-   "marker": "ReadoutHeading",
-   "labelKey": "inspector_reveals",
-   "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout",
-   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
-   "decided": true
   },
   {
    "id": "decasteljau",
@@ -2455,20 +2356,6 @@
    "cls": "keep: setup chooser"
   },
   {
-   "id": "extrema",
-   "key": "extrema|edit|readout|Razkritja",
-   "family": "analysis",
-   "panel": "edit",
-   "kind": "readout",
-   "label": "Razkritja",
-   "marker": "ReadoutHeading",
-   "labelKey": "inspector_reveals",
-   "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout",
-   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
-   "decided": true
-  },
-  {
    "id": "farin",
    "key": "farin|edit|toggle|Standardna oblika",
    "family": "curves/rational",
@@ -2533,20 +2420,6 @@
    "labelKey": "fixed_point_example_label",
    "source": "src/graphs/functions/FixedPointGraph.tsx:368",
    "cls": "keep: setup chooser"
-  },
-  {
-   "id": "fixed-point",
-   "key": "fixed-point|edit|readout|Razkritja",
-   "family": "analysis",
-   "panel": "edit",
-   "kind": "readout",
-   "label": "Razkritja",
-   "marker": "ReadoutHeading",
-   "labelKey": "inspector_reveals",
-   "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout",
-   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
-   "decided": true
   },
   {
    "id": "fortune",
@@ -2722,7 +2595,7 @@
    "label": "Razkritja",
    "marker": "ReadoutHeading",
    "labelKey": "inspector_reveals",
-   "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
+   "source": "src/graphs/functions/BaseFunctionGraph.tsx:587",
    "cls": "violation: own readout",
    "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
    "decided": true
@@ -3763,20 +3636,6 @@
    "labelKey": "mean_value_example_label",
    "source": "src/graphs/functions/MeanValueGraph.tsx:306",
    "cls": "keep: setup chooser"
-  },
-  {
-   "id": "mean-value",
-   "key": "mean-value|edit|readout|Razkritja",
-   "family": "analysis",
-   "panel": "edit",
-   "kind": "readout",
-   "label": "Razkritja",
-   "marker": "ReadoutHeading",
-   "labelKey": "inspector_reveals",
-   "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout",
-   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
-   "decided": true
   },
   {
    "id": "mechanics-descent",
@@ -6793,20 +6652,6 @@
    "cls": "keep: setup chooser"
   },
   {
-   "id": "sequence",
-   "key": "sequence|edit|readout|Razkritja",
-   "family": "analysis",
-   "panel": "edit",
-   "kind": "readout",
-   "label": "Razkritja",
-   "marker": "ReadoutHeading",
-   "labelKey": "inspector_reveals",
-   "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout",
-   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
-   "decided": true
-  },
-  {
    "id": "simson-line",
    "key": "simson-line|edit|toggle|Mreža",
    "family": "compgeo/planeGeometry",
@@ -7347,20 +7192,6 @@
    "cls": "keep: setup chooser"
   },
   {
-   "id": "taylor",
-   "key": "taylor|edit|readout|Razkritja",
-   "family": "analysis",
-   "panel": "edit",
-   "kind": "readout",
-   "label": "Razkritja",
-   "marker": "ReadoutHeading",
-   "labelKey": "inspector_reveals",
-   "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout",
-   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
-   "decided": true
-  },
-  {
    "id": "triangle-centres",
    "key": "triangle-centres|edit|toggle|Mreža",
    "family": "compgeo/planeGeometry",
@@ -7485,20 +7316,6 @@
    "param": "uniform-epsilon",
    "source": "src/graphs/functions/UniformConvergenceGraph.tsx:354",
    "cls": "keep: setup chooser"
-  },
-  {
-   "id": "uniform-convergence",
-   "key": "uniform-convergence|edit|readout|Razkritja",
-   "family": "analysis",
-   "panel": "edit",
-   "kind": "readout",
-   "label": "Razkritja",
-   "marker": "ReadoutHeading",
-   "labelKey": "inspector_reveals",
-   "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout",
-   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
-   "decided": true
   },
   {
    "id": "uniform-parameterization",

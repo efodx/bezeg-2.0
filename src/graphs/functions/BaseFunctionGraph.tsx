@@ -15,6 +15,7 @@ import {GraphPalette} from "../styles/GraphPalette";
 import {bindMovablePointCursor} from "../base/bindMovablePointCursor";
 import {RefusalChannel, RefusalNotice} from "../../inputs/RefusalChannel";
 import {ReadoutHeading} from "../base/controls/ReadoutParts";
+import {PuckOwnedGroup} from "../base/controls/PuckOwnership";
 import {BOARD_TEXT_STYLE} from "../styles/BoardText";
 
 /**
@@ -264,6 +265,14 @@ export default abstract class BaseFunctionGraph<M extends object> extends BaseGr
     /** Results the reader asks to reveal (hidden until their reveal button is pressed). Shown before the readout; null by default. */
     protected renderReveals(): React.ReactNode {
         return null;
+    }
+
+    /**
+     * The puck parameters whose reveal buttons `renderReveals` shows; while the board owns all of them, the whole reveal area
+     * (heading included) is left out. Empty (default): some reveal is not a puck, so the area always shows.
+     */
+    protected revealPucks(): readonly string[] {
+        return [];
     }
 
     protected abstract renderReadout(): React.ReactNode;
@@ -573,12 +582,16 @@ export default abstract class BaseFunctionGraph<M extends object> extends BaseGr
      */
     protected override workspaceEdit(): React.ReactNode {
         const reveals = this.renderReveals();
+        const pucks = this.revealPucks();
+        const revealArea = reveals && <>
+            <ReadoutHeading>{t("inspector_reveals")}</ReadoutHeading>
+            {reveals}
+        </>;
         return <div className="function-inspector">
             {this.renderControls()}
-            {reveals && <div className="inspector-reveals">
-                <ReadoutHeading>{t("inspector_reveals")}</ReadoutHeading>
-                {reveals}
-            </div>}
+            {revealArea && (pucks.length > 0
+                ? <PuckOwnedGroup className="inspector-reveals" params={pucks}>{revealArea}</PuckOwnedGroup>
+                : <div className="inspector-reveals">{revealArea}</div>)}
             {this.renderReadout()}
             <RefusalNotice channel={this.refusals}/>
             {this.renderLegend()}

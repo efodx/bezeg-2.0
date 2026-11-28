@@ -57,6 +57,10 @@ test('a real board shows the iteration: Next step, Play and Pause, Reset and the
     const frames = manualScheduler();
     const graph = new ObservedBisectionGraph(frames.scheduler);
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
+    await waitForPucks('bisect-a');
+    // With the declared Legenda card next to Odčitki the three cards no longer fit the test's desktop size, so Orodja starts folded: open it.
+    act(() => { fireEvent.click(screen.getByRole('button', {name: 'Orodja', expanded: false})); });
+    await screen.findByRole('button', {name: 'Naslednji korak'});
     expect(graph.state.initialized).toBe(true);
     expect(readout('step')).toBe('0');
     expect(readout('mid')).toBe('—');

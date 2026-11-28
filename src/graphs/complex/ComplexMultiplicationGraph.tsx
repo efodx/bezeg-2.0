@@ -418,6 +418,10 @@ export class ComplexMultiplicationGraph extends BaseFunctionGraph<ComplexModel> 
     }
 
     /** The product and the arguments are switch pucks on the board; their Orodja buttons render nothing while the pucks exist. */
+    protected override revealPucks(): readonly string[] {
+        return ["product", "arcs"];
+    }
+
     protected override renderReveals(): React.ReactNode {
         const state = this.model;
         return <PuckOwnedGroup params={["product", "arcs"]}>

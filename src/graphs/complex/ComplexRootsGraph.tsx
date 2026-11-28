@@ -355,6 +355,10 @@ export class ComplexRootsGraph extends BaseFunctionGraph<ComplexRootsModel> {
         </>;
     }
 
+    protected override revealPucks(): readonly string[] {
+        return ["roots", "polygon", "test"];
+    }
+
     protected override renderReveals(): React.ReactNode {
         const state = this.model;
         const toggle = (action: string, param: string, shown: boolean, show: string, hide: string, set: (visible: boolean) => void) => (
