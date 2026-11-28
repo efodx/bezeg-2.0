@@ -1,4 +1,8 @@
-import {t} from "../../../localization";
+import {message, t} from "../../../localization";
+import type {GraphDeclaration, ParameterDeclaration} from "../../base/declare/graphDeclaration";
+import type {ParameterBinding} from "../../base/writes/parameterArbiter";
+import {PuckOwned, PuckOwnedGroup} from "../../base/controls/PuckOwnership";
+import {DomainError} from "../../functions/BaseFunctionGraph";
 import {BaseSplineCurveGraph} from "../spline/BaseSplineCurveGraph";
 import {GraphPalette} from "../../styles/GraphPalette";
 import {BaseGraphStates} from "../../base/BaseCurveGraph";
@@ -105,11 +109,50 @@ class Graph extends BaseSplineCurveGraph<SplineAlphaParamGraphStates> {
 
     protected override declaresSplineWorkspace(): boolean { return true; }
 
-    /** Construction first: α leads, the sample count follows (graph-control first use, param plan). */
-    protected override workspaceConstructionFirst() { return true; }
+    /**
+     * Construction first: α and the sample count are board pucks (the step "Z drsnikom α preleti vrednosti" sweeps α; the chapter prompt
+     * names "Parameter α" and "Število točk"). "Skrij fiksne točke" stays in Orodja: no step of this lesson asks to flip it.
+     */
+    protected override workspaceEdit(): React.ReactNode {
+        return <>{this.state.initialized && <PuckOwnedGroup params={['param-alpha', 'param-count']} className="inspector-group"><h3>{t("construction")}</h3>
+            <PuckOwned param="param-alpha">{this.alphaParamSlider()}</PuckOwned>
+            <PuckOwned param="param-count">{this.numberOfPointsSlider()}</PuckOwned></PuckOwnedGroup>}
+            {super.workspaceEdit()}</>;
+    }
 
-    override getGraphCommands(): JSX.Element[] {
-        return this.state.initialized ? [this.alphaParamSlider(), this.numberOfPointsSlider()].concat(super.getGraphCommands()) : [];
+    protected override parameterBindings(): Readonly<Record<string, ParameterBinding>> {
+        return {
+            ...super.parameterBindings(),
+            'param-alpha': {
+                read: () => this.state.alpha,
+                apply: (value: unknown) => {
+                    if (typeof value !== 'number' || !Number.isFinite(value) || value < PARAMETERIZATION_ALPHA_MIN || value > PARAMETERIZATION_ALPHA_MAX) {
+                        throw new DomainError(message('param_alpha_refused', {value0: String(PARAMETERIZATION_ALPHA_MIN), value1: String(PARAMETERIZATION_ALPHA_MAX)}));
+                    }
+                    this.setAlpha(value);
+                },
+            },
+            'param-count': {
+                read: () => this.state.numberOfPoints,
+                apply: (value: unknown) => {
+                    if (typeof value !== 'number' || !Number.isInteger(value) || value < SPLINE_ALPHA_MIN_SAMPLES || value > SPLINE_ALPHA_MAX_SAMPLES) {
+                        throw new DomainError(message('param_samples_refused', {value0: String(SPLINE_ALPHA_MIN_SAMPLES), value1: String(SPLINE_ALPHA_MAX_SAMPLES)}));
+                    }
+                    this.setNumberOfPoints(value);
+                },
+            },
+        };
+    }
+
+    /** The spline declaration plus the weight α and the sample count as board pucks. */
+    protected override declaration(): GraphDeclaration | undefined {
+        const base = super.declaration();
+        if (!base) return undefined;
+        const mine: ParameterDeclaration[] = [
+            {key: 'param-alpha', kind: 'range', label: message('param_alpha_name'), symbol: '\\alpha', placement: 'board', min: PARAMETERIZATION_ALPHA_MIN, max: PARAMETERIZATION_ALPHA_MAX, step: 0.01, maxDecimals: 2},
+            {key: 'param-count', kind: 'count', label: message('number_of_points'), symbol: 'N', placement: 'board', min: SPLINE_ALPHA_MIN_SAMPLES, max: SPLINE_ALPHA_MAX_SAMPLES},
+        ];
+        return {...base, parameters: [...(base.parameters ?? []), ...mine]};
     }
 
     setAlpha(alpha: number) {

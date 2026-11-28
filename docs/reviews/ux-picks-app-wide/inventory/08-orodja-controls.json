@@ -4,14 +4,14 @@
  "totals": {
   "demonstrations": 138,
   "undeclared": 1,
-  "controls": 635,
+  "controls": 633,
   "byClass": {
    "keep: setup chooser": 54,
    "violation: own readout": 21,
    "keep: data editor": 147,
-   "keep: no lesson step or chapter prompt asks the learner to set it": 389,
+   "keep: no lesson step or chapter prompt asks the learner to set it": 390,
    "violation: own legend": 1,
-   "violation: lesson asks for it (should be a puck)": 23
+   "violation: lesson asks for it (should be a puck)": 20
   },
   "reportOnly": 45
  },
@@ -7272,36 +7272,6 @@
   },
   {
    "id": "spline-parameterization",
-   "key": "spline-parameterization|edit|slider|Parameter α",
-   "family": "curves/parametrisations",
-   "panel": "edit",
-   "kind": "slider",
-   "label": "Parameter α",
-   "marker": "Slider",
-   "labelKey": "parameter_alpha",
-   "source": "src/graphs/curves/parametrisations/SplineAlphaParametrizationGraph.tsx:134",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/splineGuidedLessons.ts:7",
-   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
-   "decided": true
-  },
-  {
-   "id": "spline-parameterization",
-   "key": "spline-parameterization|edit|count|Število točk",
-   "family": "curves/parametrisations",
-   "panel": "edit",
-   "kind": "count",
-   "label": "Število točk",
-   "marker": "CountSetter",
-   "labelKey": "number_of_points",
-   "source": "src/graphs/curves/parametrisations/SplineAlphaParametrizationGraph.tsx:139",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/splineGuidedLessons.ts:1017",
-   "note": "spline-parameterization|edit|count|Število točk",
-   "decided": true
-  },
-  {
-   "id": "spline-parameterization",
    "key": "spline-parameterization|edit|data-editor|Koordinate točk",
    "family": "curves/parametrisations",
    "panel": "edit",
@@ -7334,9 +7304,9 @@
    "marker": "BooleanField",
    "labelKey": "hide_fixed_points",
    "source": "src/graphs/curves/spline/BaseSplineCurveGraph.tsx:67",
-   "cls": "violation: lesson asks for it (should be a puck)",
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
    "evidence": "src/learning/content/splineGuidedLessons.ts:113",
-   "note": "same shared toggle as the other spline demonstrations (splineGuidedLessons.ts:113); parametrisations/** is A's",
+   "note": "decided: the asks at splineGuidedLessons.ts:113 and :492 belong to other spline demonstrations; no step of the spline-parameterization lesson (splineGuidedLessons.ts:985-1135) or its chapter prompts names it, and the default preset already hides the derived points",
    "decided": true
   },
   {
@@ -7540,9 +7510,9 @@
    "marker": "Slider",
    "labelKey": "parameter_alpha",
    "source": "src/graphs/curves/parametrisations/UniformParamBezierCurveGraph.tsx:161",
-   "cls": "violation: lesson asks for it (should be a puck)",
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
    "review": "one-word label also found in lesson text at src/learning/content/parameterizationGuidedLessons.ts:12",
-   "note": "uniform-parameterization|edit|slider|Parameter α",
+   "note": "decided: the asking sentence \"Premikaj krmilnik α\" (parameterizationGuidedLessons.ts:173) is a step of the weighted-parameterization lesson, whose graph already has the α puck; the uniform lesson's steps (up-*) only set α by scene action and ask to switch the method and change Število točk (both pucks); the chapter prompt (familyChapters.ts:87) only says weighted mode also offers α; setup stays in Orodja",
    "decided": true
   },
   {

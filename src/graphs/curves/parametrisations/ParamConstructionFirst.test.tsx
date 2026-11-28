@@ -2,7 +2,7 @@
  * Construction first on the parametrization routes (graph-control first use, wave 3): each route's first task leads the
  * Edit panel and stays there while the curve is selected; the plan's Acceptance line is checked on the real graph.
  */
-import {act, fireEvent, screen, waitFor, within} from '@testing-library/react';
+import {act, fireEvent, screen, waitFor} from '@testing-library/react';
 import {allGraphFactories as graphFactories} from '../../allGraphFactories';
 import BaseGraph, {BaseGraphState} from '../../base/BaseGraph';
 import {appStorage} from '../../../storage/appStorage';
@@ -25,23 +25,18 @@ type Key = 'spline-parameterization' | 'weighted-parameterization' | 'uniform-pa
 
 const mount = (key: Key) => mountGraph(graphFactories[key]()).graph as Run;
 const inEdit = (text: string) => screen.queryAllByText(text).filter(element => element.closest('#inspector-edit'));
-const firstCard = () => (screen.getAllByText(t('construction')).find(element => element.closest('.tools')))!.closest('.tools') as HTMLElement;
 const select = (graph: Run) => act(() => graph.editing.select(graph.jxgCurves[0]));
 const slider = (name: string) => screen.getByRole('slider', {name});
 const setSlider = (name: string, value: string) => act(() => { fireEvent.change(slider(name), {target: {value}}); });
 const markers = (graph: Run) => (graph.sampleMarkers ?? graph.sampleJxgPoints ?? []).map(p => [p.X(), p.Y()]);
 const gaps = (points: number[][]) => points.slice(1).map((p, i) => Math.hypot(p[0] - points[i][0], p[1] - points[i][1]));
 
-/** The weighted and uniform routes declare the workspace (task 08 lane L21): their first task is board pucks, not an Edit group. */
-const pucked: Record<'weighted-parameterization' | 'uniform-parameterization', string[]> = {
+/** The spline, weighted and uniform routes declare the workspace (task 08 lane L21): their first task is board pucks, not an Edit group. */
+const pucked: Record<Key, string[]> = {
+    'spline-parameterization': ['param-alpha', 'param-count'],
     'weighted-parameterization': ['param-alpha', 'param-count'],
     'uniform-parameterization': ['param-mode', 'param-count'],
 };
-const firstTask: Record<'spline-parameterization', (root: HTMLElement) => HTMLElement[]> = {
-    'spline-parameterization': r => [within(r).getByRole('slider', {name: t('parameter_alpha')}), within(r).getByRole('spinbutton', {name: t('number_of_points')})],
-};
-const later = [t('curve_selection'), t('hodograph'), t('curve_offsets')];
-
 describe.each(Object.keys(pucked) as (keyof typeof pucked)[])('%s first task as pucks', key => {
     test('the first task is on the puck strip and absent from Edit, with and without a selected curve', async () => {
         const graph = mount(key);
@@ -59,36 +54,11 @@ describe.each(Object.keys(pucked) as (keyof typeof pucked)[])('%s first task as 
     });
 });
 
-describe.each(Object.keys(firstTask) as 'spline-parameterization'[])('%s construction first', key => {
-    test('the first task is the first Edit group, before the later controls, and stays while the curve is selected', () => {
-        const graph = mount(key);
-        const follows = (card: HTMLElement, element: Element) =>
-            expect(card.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-        const check = () => {
-            const card = firstCard();
-            expect(card.parentElement!.querySelector('.tools')).toBe(card);
-            const [lead, count] = firstTask[key](card);
-            expect(card.contains(lead)).toBe(true);
-            expect(card.contains(count)).toBe(true);
-            // The leading control comes before the sample count.
-            expect(lead.compareDocumentPosition(count) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-            for (const text of later) for (const heading of inEdit(text)) if (!card.contains(heading)) follows(card, heading);
-            for (const typed of screen.queryAllByRole('spinbutton')) if (!card.contains(typed)) follows(card, typed);
-            expect(inEdit(t('graph_commands'))).toEqual([]);
-        };
-        check();
-        select(graph);
-        check();
-    });
-});
-
 describe('route acceptance', () => {
     test.each(['spline-parameterization', 'weighted-parameterization'] as const)('%s: two alpha values change the marker spacing, not the marker count', key => {
         const graph = mount(key);
-        // The weighted route owns α as a board puck (arbiter key `param-alpha`); the spline route keeps its slider.
-        const setAlpha = (value: number) => key === 'weighted-parameterization'
-            ? act(() => { graph.parameters!.write('param-alpha', value, 'learner'); })
-            : setSlider(t('parameter_alpha'), String(value));
+        // The weighted route owns α as a board puck (arbiter key `param-alpha`); the spline route does the same.
+        const setAlpha = (value: number) => act(() => { graph.parameters!.write('param-alpha', value, 'learner'); });
         setAlpha(0.3);
         const low = markers(graph);
         setAlpha(0.7);

@@ -123,12 +123,39 @@ describe('spline-parameterization declares through BaseSplineCurveGraph', () => 
         view.unmount();
     });
 
-    test('the alpha slider and the sample count stay in the Construction card, not among the pucks', async () => {
-        const {view} = setup();
-        await waitUntil(() => document.querySelector('.puck-strip [data-puck-key="control-polygon-0"]') !== null);
-        expect(document.querySelectorAll('.puck-strip [data-puck-key]').length).toBe(2);
-        expect(screen.getByRole('slider', {name: t('parameter_alpha')})).toBeDefined();
-        expect(document.querySelectorAll('.puck-strip [role="slider"]').length).toBe(0);
+    test('α and the sample count are board pucks next to the polygon and hull pucks; "Skrij fiksne točke" stays in Orodja', async () => {
+        const {graph, declaration, view} = setup();
+        await waitUntil(() => document.querySelector('.puck-strip [data-puck-key="param-alpha"]') !== null);
+        expect(declaration().parameters?.map(parameter => [parameter.key, parameter.placement])).toEqual([['param-alpha', 'board'], ['param-count', 'board']]);
+        const strip = document.querySelector('.puck-strip') as HTMLElement;
+        for (const key of ['param-alpha', 'param-count', 'control-polygon-0', 'convex-hull-0']) expect(strip.querySelector(`[data-puck-key="${key}"]`), key).not.toBeNull();
+        expect(strip.querySelectorAll('[data-puck-key]').length).toBe(4);
+        await openTools();
+        const root = document.querySelector('#board-card-tools') as HTMLElement;
+        expect(within(root).queryAllByRole('slider', {name: t('parameter_alpha')})).toEqual([]);
+        expect(within(root).queryAllByRole('spinbutton', {name: t('number_of_points')})).toEqual([]);
+        expect(screen.queryAllByText(t('construction')).filter(heading => root.contains(heading))).toEqual([]);
+        expect(within(root).getAllByLabelText(new RegExp(`^${t('hide_fixed_points')}`)).length).toBeGreaterThan(0);
+        expect(graph.parameters!.read('param-alpha')).toBe(0.5);
+        view.unmount();
+    });
+
+    test('α and the count write through the arbiter, the markers follow, bad values are refused with a catalog message', () => {
+        const {graph, view} = setup();
+        const params = graph.parameters!;
+        const markers = () => (graph as unknown as {sampleMarkers: {X(): number; Y(): number}[]}).sampleMarkers;
+        const even = markers().map(p => [p.X(), p.Y()]);
+        expect(markers().length).toBe(25);
+        act(() => { params.write('param-alpha', 0.25, 'learner'); });
+        expect(graph.state.alpha).toBe(0.25);
+        expect(graph.getFirstCurve().getAlpha()).toBe(0.25);
+        expect(markers().map(p => [p.X(), p.Y()])).not.toEqual(even);
+        act(() => { params.write('param-count', 3, 'learner'); });
+        expect(markers().length).toBe(3);
+        const bad = params.write('param-alpha', 1.5, 'learner');
+        expect(bad.status).toBe('refused-domain');
+        expect(bad.status === 'refused-domain' ? bad.error.message : '').toBe('Parameter α mora biti število od 0 do 1.');
+        for (const count of [2.5, -1, 51]) expect(params.write('param-count', count, 'learner').status, String(count)).toBe('refused-domain');
         view.unmount();
     });
 });
