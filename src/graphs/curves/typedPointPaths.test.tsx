@@ -7,7 +7,10 @@ import type {DemonstrationId} from '../../demonstrations';
 import {enterNumber} from '../../inputs/testEntry';
 import {curveAccess} from '../base/curveGraphTestAccess';
 import BaseCurveGraph from '../base/BaseCurveGraph';
+import type BaseGraph from '../base/BaseGraph';
+import type {BaseGraphState} from '../base/BaseGraph';
 import {curvePointName} from '../base/CurvePointControls';
+import {UndeclaredRationalElevationGraph} from '../undeclaredStandIns.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -85,9 +88,17 @@ test('rational: a typed point keeps every weight', async () => {
 });
 
 describe('a typed point refits the view only when it lies outside it (decision 6)', () => {
-    // rational-elevation is the undeclared case: it is in task 08 lane L57 (round 22), so when that lane declares it, move it into the declared set.
-    test.each(['decasteljau', 'spline-c1', 'rational-elevation'] as DemonstrationId[])('%s', async id => {
-        const graph = await mountReady(id);
+    // rational-elevation (task 08 lane L57) now declares; its undeclared stand-in keeps the rational undeclared case covered.
+    test.each<[string, () => BaseGraph<BaseGraphState>]>([
+        ['decasteljau', () => createGraph('decasteljau')],
+        ['spline-c1', () => createGraph('spline-c1')],
+        ['rational-elevation', () => createGraph('rational-elevation')],
+        ['rational-elevation (undeclared stand-in)', () => new UndeclaredRationalElevationGraph()],
+    ])('%s', async (_name, make) => {
+        const graph = make();
+        mountGraph(graph);
+        await waitUntil(() => graph.state.initialized === true);
+        await waitUntil(() => screen.queryByRole('spinbutton', {name: 'p₀, x'}) !== null);
         const board = curveAccess(graph).board();
         const view = () => board.getBoundingBox().join(',');
         const field = screen.getByRole('spinbutton', {name: 'p₀, y'}) as HTMLInputElement;
