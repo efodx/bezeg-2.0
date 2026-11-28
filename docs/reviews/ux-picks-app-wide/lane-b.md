@@ -67,11 +67,18 @@ Rewritten by handler 3 at its soft budget (2026-11-28). Present state only.
 
 ### In progress
 - Handler 4: rational-elevation committed `e98918233` (sent to A; graph-check route `/rational/rational-elevation`).
-  Lesson sweep: tooling `e2d22914d` (A: `890832ee1`), growth fix `9c4431415` (A: `729efd2d0`). Worker on
-  fourier-coefficients, then definite-integral / arc-length step 5 (1280). Then linear-program labels, logistic-map
-  steps 4-5; then send A the needs-room list for the owner (growth: data ~1/3 board width, y range wastes room).
-  Stay off `src/workspace` (A's worker fixes the reduction Odčitki/Orodja clip). Add to sweep notes: probe
-  `valueWidthDrift null` (probe.cjs:291) is a probe limitation. Production preview `just preview 4486` (background).
+  Lesson sweep DONE: tooling `e2d22914d` (A: `890832ee1`), growth `9c4431415` (A: `729efd2d0`), fourier
+  `662f066e1`, logistic `05ae53889`, linear-program labels `dac7c040f` (all sent to A with the needs-room list for the
+  owner: growth cramped; the 2.2 cap forces per-graph window widening). A picked all (logistic `e84e6aac3`, LP
+  `8ad173d4f`).
+- A's next assignment (2026-11-28): (1) `crawl.cjs` settle waits for the view glide to end; (2) task 08 acceptance
+  line "No demonstration renders its own readout, legend, or range, count, choice or toggle control; controls left in
+  Orodja by decision are listed by the inventory" (`docs/tasks/ux-picks-app-wide/08-convert-all-graphs.md:65`): audit
+  every demonstration (static/unit first, browser where needed), write the kept-by-decision Orodja controls into the
+  inventory, fix or report each violation, one commit per family. Avoid waves and A's fuzz-triage files: circle
+  (`RationalBezierCurveCircleGraphN`), bspline deboor/basis, curve-geometry descent, unit-circle, binomial-normal,
+  counting tree.
+  Stay off `src/workspace` (A's worker). Production preview `just preview 4486` (background).
 - complex-multiplication is committed as `50909308b` (sent to A; pucks Modul/Argument with morph off, Zmnožek/Loki;  graph-check needs `--route /complex-multiplication`, the full registration path doubles the prefix). Stale row for A:  `demonstration-preview-recipes.cjs:14`.
 ### Next
 

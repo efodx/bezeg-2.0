@@ -42,6 +42,22 @@ async function settle(page) {
         return true;
     } catch { return false; }
 }
+// Waits until the main board's bounding box (the view director's glide after a lesson step) has been unchanged for 250 ms; false on 3 s timeout.
+const NO_GLIDE_WAIT = (i => i >= 0 && Boolean(args.splice(i, 1)))(args.indexOf('--no-glide-wait'));
+async function glideWait(page) {
+    if (NO_GLIDE_WAIT) return true;
+    try {
+        await page.waitForFunction(() => {
+            const board = Object.values(window.JXG?.boards || {}).find(b => b.container === 'jgbox'); if (!board) return true;
+            const key = board.getBoundingBox().map(v => v.toFixed(5)).join(',');
+            const w = window.__glideWatch || (window.__glideWatch = {key, since: performance.now()});
+            if (w.key !== key) { w.key = key; w.since = performance.now(); return false; }
+            if (performance.now() - w.since >= 250) { window.__glideWatch = null; return true; }
+            return false;
+        }, undefined, {polling: 'raf', timeout: 3000});
+        return true;
+    } catch { await page.evaluate(() => { window.__glideWatch = null; }).catch(() => {}); return false; }
+}
 async function reveal(page) {
     await settle(page);
     const next = page.locator('section.guided-lesson .guided-lesson-nav-next');
@@ -326,6 +342,7 @@ async function crawlExample(browser, chapter, href, ctx) {
             const finishing = /Končaj in raziskuj graf|Finish example/.test((await next.getAttribute('aria-label')) || '');
             try { await next.click({timeout: 4000}); } catch (e) { await flag('next-blocked', 'high', `real click on Next failed: ${e.message.split('\n')[0].slice(0, 120)}`); break; }
             await settle(page);
+            if (!finishing && !(await glideWait(page))) add('glide-timeout', 'low', frameLabel, 'board view still changing after 3 s; next frame counts may be mid-glide');
             if (finishing) break;
         }
         frameLabel = 'after-finish';
