@@ -39,78 +39,85 @@ publishes. **Stream B (you)** runs the long-pole lanes, in this order: **L54, L5
 
 ## Status
 
-Rewritten by handler 3 (2026-11-28) after L47. Present state only.
+Rewritten by handler 3 at its soft budget (2026-11-28). Present state only.
 
 ### Where
 
 - Worktree `C:/Users/1337Hacker/Desktop/bezeg-2.0/.claude/worktrees/lane-b`, branch `lane-b` (`node_modules` junction;
-  unlink with PowerShell before ever removing). Last merge of `board-workspace-2`: `f9204e8c6`. Merge again before each
-  lane; conflicts are list unions (`fragments/index.ts`, `parity.test.tsx`, `*FirstTask.test.tsx`, lesson files, lane
-  notes): keep both sides (a Sonnet worker resolves them; Grep `^(<<<<<<<|>>>>>>>)` before committing the merge).
+  unlink with PowerShell before ever removing). Last merge of `board-workspace-2`: `4f0183575`. Merge before each lane
+  and when A asks; conflicts are mostly A's cherry-picked copies of our commits plus list unions: keep both sides' real
+  changes, one copy of duplicates; `lane-b.md` keeps ours; `fragments/index.ts` keeps exactly one import per fragment
+  (no `waves`: L39 is reverted). After resolving, `git diff board-workspace-2 HEAD -- <conflicted files>` and check that
+  every line missing on our side is one our own commit replaced. A Sonnet worker can resolve; tsc + affected units.
 - Stream A = **"Board workspace handler 15"**: send every accepted commit id there; it cherry-picks and publishes.
 - Lane-b Vite dev server on 4484 (`npx vite --port 4484 --strictPort --host 127.0.0.1`, background; check the port's
   owner before restarting): `http://127.0.0.1:4484/bezeg-2.0/`. Lesson smoke port 4395. graph-check needs
-  `MSYS_NO_PATHCONV=1` for `--route` in git-bash and `--base http://127.0.0.1:4484/bezeg-2.0` for its browser line.
+  `MSYS_NO_PATHCONV=1` for `--route` and `--base http://127.0.0.1:4484/bezeg-2.0` for its browser line.
+- Brief for L41/L48/L57: `briefs/08-lane-L41.md` (workers are told the lane differences in the prompt). Notes:
+  `briefs/notes/08-lane-L41.md`, `-L48.md`, `-L57.md`.
 
-### Done (all sent to A; picked unless noted)
+### Done (sent to A)
 
-- **L54** (15 compgeo), **L50** (8 analysis), **L49** (6 curve-geometry): see `git log lane-b`.
-- **L44** (6 splines): spline-c1 `5935789bb` (hook `BaseSplineCurveGraph.declaresSplineWorkspace()`), c2 `af5c5c982`,
-  cn `766eb9d20`, g1 `c694370af`, g1-symmetric `962cb4ef5`, parameterization `1032bb8fa`.
-- **L47** (5 probability; brief `451b53c0d`): prob-density `573f10f56` + tsc fix `699b21b38`; prob-binomial-normal
-  `84c0f92e7` + view fix `aabed49b9`; prob-clt `717a7430f`; prob-summary `553efeb38` + comment `e5e931268`;
-  prob-correlation `130b5048c` (sent; pick not yet confirmed).
+- L54, L50, L49, L44, L47: see `git log lane-b`.
+- **L41**: subdivision `deed38e5f`, repeated-subdivision `bbb3c4d37`, extrapolation `8e9e504c6`, rational-extrapolation
+  `c08534d60`, rational-subdivision `18bd8ee2d`.
+- **L48**: farin `ca4e1e2fb`, circle `34872393a`, decasteljau-alternative `a7636b109` (A picks after its CI fix).
+- **L57**: fixture move `3c2c10054` (stand-ins in `src/graphs/undeclaredStandIns.testutil.ts`), bernstein `23b505e9b`
+  (A picks after its poster recapture, then recaptures the degree-comparison preview).
+
+### In progress
+- Handler 4: rational-elevation committed `e98918233` (sent to A; graph-check route `/rational/rational-elevation`).
+  Lesson sweep phase 1 (crawl extended with card coverage, `.command-logs/sweep/`) running against the production
+  preview `just preview 4486` (background); findings go to `briefs/notes/08-lesson-sweep.md`.
+- complex-multiplication is committed as `50909308b` (sent to A; pucks Modul/Argument with morph off, Zmnožek/Loki;  graph-check needs `--route /complex-multiplication`, the full registration path doubles the prefix). Stale row for A:  `demonstration-preview-recipes.cjs:14`.
+### Next
+
+1. (done) complex-multiplication `50909308b`.
+2. **rational-elevation** (last of L57; `RationalElevationGraph.tsx`, class `Graph` extends `BaseRationalCurveGraph`):
+   opt in through `declaresRationalWorkspace()` from the subclass only (as farin `ca4e1e2fb`); keep
+   `UndeclaredRationalElevationGraph` compiling and undeclared; `RationalOperationsConstructionFirst.test.tsx:49,115`
+   and `PresetCatalog.test.tsx:101` mount the real graph and may need updating; `typedPointPaths.test.tsx:88` uses it
+   as the undeclared case (comment names L57): move that case to a graph outside the done lanes or a stand-in.
+3. After L57 (A, 2026-11-28: every task 08 lane has then landed): **browser sweep of the guided lessons of rounds
+   1-10** at 1440x900 and 1280x720 on a production preview of lane-b (not port 4474, A's): for every lesson step, is the
+   content the step is about under a card (Lekcija, Odčitki, Orodja, Legenda) or the strip? bezeg-visual/bezeg-smoke
+   workers; fix framing per lane rules (must marks on key points, tight followView/watchedBox), one commit per family;
+   list what only more lesson-mode room would fix (owner question; never change the 2.2 zoom cap or card layout).
+   Include "growth at 1280 under the lesson card". Do not touch `scripts/demonstration-*`,
+   `capture-demonstration-previews.cjs`, `puck-control.cjs` (A's poster recapture worker owns them).
+4. Open for the owner from stream B: none (A carries the 22 px puck target to task 09 and the 2.2 zoom-out cap).
 
 ### Known, owned elsewhere
 
-- The view director's zoom-out cap (`DEFAULT_MAX_OUT` 2.2, `src/workspace/view/fitIntent.ts`) is the owner's open
-  lesson-mode question; prob-summary's `followBox()` works around it and names it for removal.
-- Long lesson prompts / Orodja content clipped behind "Več vsebine" on short boards (prob-clt step 5 at 1280): owner.
-- Stale clip/preview script rows: forwarded to A per demo; A repoints them in one slice.
-- prob-binomial-normal: near-zero far-right bars (k≥12) tuck slightly under Odčitki in steps 2 and last (A: acceptable).
+- View director zoom-out cap 2.2 (`fitIntent.ts`): owner question; prob-summary `followBox()` names it.
+- Long prompts / Orodja content behind "Več vsebine" on short boards: owner.
+- Stale clip/preview script rows: forwarded per demo; A repoints them.
+- A is fixing CI smokes (curve-ownership, preview mapping, guided-lessons Observation flow/Inversion, curve-offset clip):
+  do not touch those specs until A says so.
 
 ### How a demonstration goes
 
-1. One Sonnet `bezeg-worker`: "read `briefs/08-lane-<L>.md` whole; finished examples <ids>; settled rules; order (a)
-   fixture grep + parity, (b) conversion, (c) tests red first, (d) checks, (e) captures, view every image; ≤300 words;
-   notes section <id>; never read stdin, scripts under `.command-logs/`". It usually hands off partway at 175k.
-2. A finish worker from its notes section: remaining tests, checks, captures.
-3. Accept: read the reworded Slovenian yourself (imperatives; "s krmilnikom X"; "v kartici Orodja …"; "v kartici
-   Odčitki"; pronoun gender); open one 1280x720 capture; watched content under a card needs `must` marks plus a
-   `followView` with a red-first test. Re-record the golden when only captions/rows moved
-   (`BEZEG_PARITY_GOLDEN_RECORD=1 BEZEG_PARITY_GOLDEN_ID=<id> just unit src/graphs/base/declare/parityGolden.test.tsx`),
-   commit with explicit paths (skip `*.report.txt`), send the id to A.
+1. One Sonnet `bezeg-worker` with a short prompt (brief path, finished examples, settled rules, order (a) fixture grep +
+   parity, (b) conversion, (c) tests red first, (d) all checks after the last edit, (e) captures; ≤300 words; notes
+   section; never read stdin, no heredocs). It usually hands off at 175k; then a finish worker from its notes.
+2. Accept: read the reworded Slovenian yourself (imperatives; "s krmilnikom X" / "vklopi krmilnik X"; "v kartici Orodja
+   …"; "v kartici Odčitki"; pronoun gender, no pronoun before its noun, no repeated noun); confirm the checks ran after
+   the last edit; re-record the golden when only captions/rows moved, then the duplicate-golden check; commit with
+   explicit paths (skip `*.report.txt`); send the id to A.
 
 ### Rules learned (copy into any new lane brief)
 
-- Grep shared tests for a graph as an "undeclared graph" fixture before declaring; move it, or let the fixture override
-  `declaration()` to undefined with a comment naming the lane (`BaseFunctionGraph.authority.test.tsx`, accepted by A).
-- `parity.test.tsx` counts declared notes and rows; a caption moved into a row or note gets an `<id>Accepted` entry.
-- FirstTask "pucks" tests query `#board-card-tools` after `openTools()`, shown red.
-- Playback writing a puck's parameter uses an animation lease (`useLease`, ADR 0064).
-- Owner, 2026-11-27: remove board captions and labels that repeat a legend entry or readout row.
-- After a golden re-record, run `git ls-files "src/graphs/*golden.json" | sed 's#.*/##' | sort | uniq -d`: the check
-  reads the first `<id>.golden.json` anywhere, so delete a stale shadowed copy of our id (A, 2026-11-28).
-  L45 landed on `board-workspace-2`: `BaseRationalCurveGraph.declaresRationalWorkspace()` opt-in (only `rational` opts in); merge before rational-extrapolation and opt in from its subclass.
-- Merging `board-workspace-2`: in `fragments/index.ts` keep exactly one import line per fragment (A has `subdivision`
-  further down; drop lane-b's top-of-file copy), then tsc.
-- A renamed control named by a guided-example recipe (`src/learning/chapter/guidedExampleHighlights.ts` set-control
-  labels): update it there and in `guidedExampleHighlightExpectations.test.ts`, run
-  `node scripts/generate-guided-example-inventory.cjs`, tell A (it recaptures).
-- L39 waves is reverted on `board-workspace-2` (`dcc29de52`) pending the owner's lesson-mode decision: never touch waves.
-- Narrow view marks on `kind`, never cast (strict readonly `ViewMark` on board-workspace-2).
-- Puck rule (A, 2026-11-28): a range/choice/switch becomes a puck only if a lesson step asks the learner to set it;
-  multi-value data editors and setup choosers stay in Orodja.
-
-### Next
-
-1. Stream A (handler 14, 2026-11-28) assigned more lanes, in order, after a merge of `board-workspace-2`:
-   (a) **L41** extrapolation, rational-extrapolation, rational-subdivision, repeated-subdivision, subdivision
-   (`constructionGuidedLessons`); (b) **L48** circle, decasteljau-alternative, farin (`rationalConstructionGuidedLessons`):
-   first check whether it uses `BaseRationalCurveGraph`; A's L45 owns that base first, so if L48 needs it and L45 is not on
-   `board-workspace-2`, tell A and wait for sequencing; (c) **L57** bernstein, complex-multiplication, rational-elevation
-   (`foundationGuidedLessons`) last: ComplexMultiplicationGraph and rational-elevation are undeclared-graph fixtures in
-   `src/workspace` and `src/graphs/base` tests (and `typedPointPaths.test.tsx:88`), so L57 first moves them to a test-only
-   undeclared graph (values unchanged). Avoid (A owns): `src/graphs/curves/ph/**`, `src/graphs/curves/parametrisations/**`,
-   `src/graphs/patches/**`, `BaseRationalCurveGraph` until L45 lands. Same rules; ids per demonstration.
-2. Open for the owner from stream B: none.
+- Grep shared tests for a graph used as an undeclared fixture before declaring; use a stand-in (override
+  `declaration()` to undefined, comment naming the lane), values unchanged.
+- Opt-in hooks on shared bases (`declaresSplineWorkspace`, `declaresSubdivisionWorkspace`,
+  `declaresRationalWorkspace`); never edit A's areas (`ph/**`, `parametrisations/**`, `patches/**`, rational base).
+- Puck only if a lesson step or chapter prompt asks the learner to set or show it; data editors and setup choosers
+  stay in Orodja. Remove board captions/labels that repeat a legend entry or readout row (owner, 2026-11-27).
+- Must marks plus `followView`; widen when captures show content under a card. Narrow marks on `kind`, never cast;
+  declaration return type `... | undefined`.
+- Prompt text changes guided-example fingerprints: run `node scripts/generate-guided-example-inventory.cjs` and the
+  manifest recompute (`.command-logs/l57-bern-manifest.cjs`), never hand-edit; tell A to recapture. Renamed control in
+  `guidedExampleHighlights.ts`: update it and its expectations test.
+- After a golden re-record: `git ls-files "src/graphs/*golden.json" | sed 's#.*/##' | sort | uniq -d`.
+- Playback writing a puck's parameter uses an animation lease (ADR 0064).
+- L39 waves is reverted on `board-workspace-2`: never touch waves.

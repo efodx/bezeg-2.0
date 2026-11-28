@@ -18,6 +18,10 @@ const [VIEW_W, VIEW_H] = (opt('--viewport') || '1440x900').split('x').map(Number
 const SWEEP_LIMIT = Number(opt('--sweep-limit') || 60);
 // --frames-only walks the lesson frames and the phone check, without the inspector sweep (about 5 s per example).
 const FRAMES_ONLY = (i => i >= 0 && Boolean(args.splice(i, 1)))(args.indexOf('--frames-only'));
+// --cards adds a per-frame check of board cards and the puck strip against points, labels and curve samples (kind card-covers-content).
+const CARDS = (i => i >= 0 && Boolean(args.splice(i, 1)))(args.indexOf('--cards'));
+// --routes a,b keeps only examples whose graph route (last path segment) is listed, so chapter ids need not be known per graph.
+const ROUTES = (v => v ? new Set(v.split(',')) : null)(opt('--routes'));
 const chapters = args;
 if (!chapters.length) { console.error('usage: crawl.cjs --base URL --out DIR <chapterId>...'); process.exit(2); }
 
@@ -248,6 +252,57 @@ async function crawlExample(browser, chapter, href, ctx) {
                 return names.filter(Boolean);
             }).catch(() => []);
             if (covered.length) add('panel-covers-graph', 'medium', frameLabel, `lesson panel covers ${covered.length} visible point(s)/label(s): ${covered.slice(0, 6).join(', ')}`);
+            // --cards: visible points, labels and curve/polygon samples under any board card or the puck strip.
+            if (CARDS) {
+                const hits = await page.evaluate(() => {
+                    const board = Object.values(window.JXG?.boards || {}).find(b => b.container === 'jgbox'); if (!board) return [];
+                    const host = board.containerObj.getBoundingClientRect();
+                    const rects = [...document.querySelectorAll('[data-card-id], [data-puck-strip]')].map(e => ({name: e.getAttribute('data-card-id') || 'strip', r: e.getBoundingClientRect()}))
+                        .filter(c => c.r.width > 20 && c.r.height > 20);
+                    if (!rects.length) return [];
+                    const inRect = (c, x, y) => x >= c.r.left && x <= c.r.right && y >= c.r.top && y <= c.r.bottom;
+                    const onBoard = (x, y) => x >= host.left && x <= host.right && y >= host.top && y <= host.bottom;
+                    const out = [];
+                    const test = (o, kind, pts) => {
+                        const vis = pts.filter(p => p && isFinite(p[0]) && isFinite(p[1]) && onBoard(host.left + p[0], host.top + p[1]));
+                        if (!vis.length) return;
+                        for (const c of rects) {
+                            const n = vis.filter(p => inRect(c, host.left + p[0], host.top + p[1])).length;
+                            if (!n) continue;
+                            if (kind === 'curve' && n / vis.length < 0.2) continue;
+                            out.push(`${c.name}|${kind}|${String(o.name || o.id).slice(0, 30)}|${kind === 'curve' ? Math.round(100 * n / vis.length) + '%' : ''}`);
+                        }
+                    };
+                    const sample = (arr, k) => { const s = []; const step = Math.max(1, Math.floor(arr.length / k)); for (let i = 0; i < arr.length; i += step) s.push(arr[i]); return s; };
+                    for (const o of Object.values(board.objects)) {
+                        try {
+                            if (!o.visPropCalc?.visible || !o.rendNode?.isConnected) continue;
+                            if (o.elType === 'point' && o.coords) test(o, 'point', [[o.coords.scrCoords[1], o.coords.scrCoords[2]]]);
+                            else if (o.elType === 'text' && o.rendNode.getBoundingClientRect) {
+                                const r = o.rendNode.getBoundingClientRect();
+                                const content = String(o.plaintext || o.rendNode.textContent || '').trim().replace(/\s+/g, ' ');
+                                if (r.width && content && !/^[-−\d.,\s]+$/.test(content)) test({name: content}, 'text', [[r.left + r.width / 2 - host.left, r.top + r.height / 2 - host.top]]);
+                            } else if ((o.elType === 'curve' || o.elType === 'functiongraph') && Array.isArray(o.points) && o.points.length) {
+                                test(o, 'curve', sample(o.points.filter(p => p && p.scrCoords), 60).map(p => [p.scrCoords[1], p.scrCoords[2]]));
+                            } else if (o.elType === 'polygon' && o.vertices) {
+                                const vs = o.vertices.map(v => [v.coords.scrCoords[1], v.coords.scrCoords[2]]); const pts = [];
+                                for (let i = 0; i < vs.length - 1; i++) for (let t = 0; t < 8; t++) pts.push([vs[i][0] + (vs[i + 1][0] - vs[i][0]) * t / 8, vs[i][1] + (vs[i + 1][1] - vs[i][1]) * t / 8]);
+                                test(o, 'curve', pts);
+                            } else if (o.elType === 'segment' && o.point1 && o.point2) {
+                                const a = o.point1.coords.scrCoords, b = o.point2.coords.scrCoords; const pts = [];
+                                for (let t = 0; t <= 8; t++) pts.push([a[1] + (b[1] - a[1]) * t / 8, a[2] + (b[2] - a[2]) * t / 8]);
+                                test(o, 'curve', pts);
+                            }
+                        } catch { /* skip odd objects */ }
+                    }
+                    return out;
+                }).catch(() => []);
+                if (hits.length) {
+                    const byCard = {};
+                    hits.forEach(h => { const [c, k, n, pct] = h.split('|'); (byCard[c] = byCard[c] || []).push(`${k} ${n}${pct ? ' ' + pct : ''}`); });
+                    add('card-covers-content', 'medium', frameLabel, Object.entries(byCard).map(([c, l]) => `${c}: ${l.length} [${l.slice(0, 8).join('; ')}]`).join(' || '), await shot(`f${guard + 1}-cards`));
+                }
+            }
             // Card text that does not fit the card: a row cut at its right edge, or a formula row set smaller to fit.
             const cardText = await page.evaluate(() => {
                 const panel = document.querySelector('section.guided-lesson'); if (!panel) return {cut: [], shrunk: []};
@@ -350,7 +405,7 @@ async function crawlExample(browser, chapter, href, ctx) {
         const page = await browser.newPage();
         await page.addInitScript(() => localStorage.setItem('bezeg-2.0:bezeg-language', 'sl'));
         await page.goto(`${BASE}/bezeg-2.0/learn/${chapter}`, {waitUntil: 'networkidle'});
-        const hrefs = [...new Set(await page.$$eval('a[href*="example="]', as => as.map(a => a.getAttribute('href'))))].filter(h => !ONLY || h.includes(ONLY));
+        const hrefs = [...new Set(await page.$$eval('a[href*="example="]', as => as.map(a => a.getAttribute('href'))))].filter(h => !ONLY || h.includes(ONLY)).filter(h => !ROUTES || ROUTES.has(new URL(h, BASE).pathname.replace(/\/$/, '').split('/').pop()));
         await page.close();
         const ctx = {dir, shots, routesSeen: new Set(), inspectorShots: [], midShots: {}};
         const results = [];

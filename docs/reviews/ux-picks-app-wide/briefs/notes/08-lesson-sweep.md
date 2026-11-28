@@ -1,0 +1,86 @@
+# Lesson sweep, rounds 1-10 (stream B)
+
+Scope (A, 2026-11-28): for every guided lesson step of the rounds 1-10 demonstrations, at 1440x900 and 1280x720 on a
+production preview of lane-b, is the content the step is about under a card (Lekcija, Odčitki, Orodja, Legenda) or the
+strip? Fix framing per lane rules (must marks, tight followView/watchedBox), one commit per family. List what only more
+lesson-mode room would fix (owner question; never change the 2.2 zoom cap or the card layout).
+
+Rounds: `docs/tasks/ux-picks-app-wide/08-convert-all-graphs.md:73-104`. Tooling: `scripts/lesson-crawl/crawl.cjs`
+(`--base <url> --out <dir> <chapterId>... [--viewport 1280x720]`, chapter ids, not demonstration ids;
+`scripts/lesson-crawl/REVIEWER-BRIEF.md`), `scripts/capture-guided-example-previews.cjs` (steps with Next/Back).
+Do not touch `scripts/demonstration-*`, `capture-demonstration-previews.cjs`, `puck-control.cjs` (A owns them).
+
+Growth at 1280: `briefs/notes/08-h13-board-legends.md:9,17,27` (analysis/growth y-axis title and leftmost bars under the
+lesson card at 1280, step 2).
+
+## Demonstrations and lesson files (src/learning/content)
+
+- R1: bspline-blossom (bsplineBlossomGuidedLessons.ts:34), elevation (additionalGuidedLessons.ts:238), function-inverse (schoolFunctionGraphsGuidedLessons.ts:257)
+- R2: root-finding (numericalMethodsGuidedLessons.ts:112), bezier-clipping (bezierClippingGuidedLessons.ts:70); functionGuidedLessons.ts: linear-function :30, trigonometric-functions :535, continuity :853, derivative :1108, definite-integral :1351, area-between-curves :1593, arc-length :1836
+- R3: bspline-extraction (bsplineExtractionGuidedLessons.ts:32), interp-least-squares (interpolationLeastSquaresLesson.ts:42), reduction (degreeReductionGuidedLessons.ts:43)
+- R4: bspline-insertion (bsplineInsertionGuidedLessons.ts:32), circle-construction (circleGeometryGuidedLessons.ts:420, 445, 652, 843), euler-method (numericalEulerGuidedLesson.ts:86)
+- R5: bspline-nurbs (bsplineNurbsGuidedLessons.ts:38), fourier-coefficients (fourierCoefficientsGuidedLessons.ts:112), fourier-series (fourierSeriesGuidedLessons.ts:73)
+- R6: isometries (isometriesFriezeGuidedLessons.ts:254; isometriesGuidedLessons.ts:511, 536, 561; isometriesRosetteGuidedLessons.ts:204), line-geometry (analyticLinesGuidedLessons.ts:643, 668, 699, 731; analyticLinesIntersectGuidedLessons.ts:297), linear-program (levelSetsGuidedLessons.ts:278)
+- R7: projective-five-point (projectiveFivePointGuidedLesson.ts:65), quadrature (numericalQuadratureGuidedLesson.ts:84), recursion-growth (recursionGuidedLessons.ts:497, 522; recursionLogScaleGuidedLessons.ts:253)
+- R8: projective-three-views (projectiveThreeViewsGuidedLesson.ts:58), triangle-solver (trigSolveGuidedLessons.ts:233; trigTriangleGuidedLessons.ts:415, 443), arc-length-param (arcLengthGuidedLessons.ts:47)
+- R9: unit-circle (trigUnitCircleGuidedLessons.ts:385, 410), bspline-deboor (bsplineDeBoorGuidedLessons.ts:35), logistic-map (phasePortraitsGuidedLessons.ts:1101, 1121)
+- R10: complex-euler (complexEulerGuidedLessons.ts:270), complex-reciprocal (complexMapsChapterLessons.ts:36), complex-roots (complexMapsChapterLessons.ts:90), contour-map (levelSetsContourGuidedLessons.ts:442, 466; levelSetsOptimizationGuidedLessons.ts:481, 509)
+
+38 demonstrations, 57 guided lessons.
+
+## Findings
+
+### Phase 1 (measure and triage; no product fixes)
+
+Tool: `node scripts/lesson-crawl/crawl.cjs --frames-only --cards --routes <route slugs> --viewport WxH ...` (new `--cards`
+tests every visible point, non-numeric text and sampled curve/polygon/segment points against `[data-card-id]` rects and
+`[data-puck-strip]`; `--routes` filters examples by graph route). Run script `.command-logs/sweep/run.sh`; raw output
+`.command-logs/sweep/{1440x900,1280x720}/<chapter>/`; summary `node scripts/lesson-crawl/sweep-summary.cjs <dir> [minCurvePct=70]`,
+output in `.command-logs/sweep/flags-<viewport>.txt`. Declared `must` marks are not readable from the DOM; the cross-check
+with the graph declarations below is manual.
+
+Counts (57 lessons, 818 frames each): 1440x900 flagged 265 frames / 129 steps, 66 steps after dropping curves under 70 %
+covered; 1280x720 flagged 272 frames / 129 steps, 79 after the filter. Most are incidental: axis captions ("Re", "t (leta)"),
+board texts that are not drawn (arc-length-param "t = ..., s(t) = ...", bspline-deboor "vozelni razpon", reduction error
+texts: checked by screenshot, nothing visible under the card), long curves that cross a card (fourier-series, trig).
+Real (checked by screenshot, 16 images): below.
+
+Real findings
+
+- recursion-growth, compound-interest lesson (route `analysis/growth`), steps 2-3 (more at 1280): the premica/krivulja
+  (straight line vs compound curve) lies almost entirely under Lekcija and Odcitki at 1440 and at 1280; only a sliver between
+  the cards is visible; the y-axis title "vrednost" and the leftmost axis sit under the lesson card (1440 and 1280).
+  Fix class: (b) needs more lesson-mode room, plus (a) check: `GrowthGraph.tsx:646` must polyline already spans the data, so the
+  director cannot place it clear of two wide cards. Entry `src/graphs/recursion/GrowthGraph.tsx:646`.
+- recursion-growth, log-scale lesson, step 4 at 1280 (strip hit): the dots and line of ln y (the step's subject) sit on the bottom
+  edge under the puck strip and the lesson card; the y range reads 8-28 while the data is near 7.4. Step 3 dots under the lesson
+  card at both viewports. Fix class: (a) framing, tighter y window on the ln y data; `GrowthGraph.tsx:648` (must polyline of
+  ns, lnY) is not honoured by the view, so look at the view fit for the log panel first.
+- recursion-growth, sequences lesson, step 6 (geometric, q = 0.6), both viewports: the first bars (largest terms) are under the
+  lesson card and cut by the strip, and the axis captions "a_k"/"k" are under Lekcija/Legenda. Fix class: (a) framing,
+  `GrowthGraph.tsx:642` must polyline; (b) if the polyline fits already.
+- logistic-map and bifurcation lessons (route `phase-portrait` logistic), step 4 and step 5 at 1440 and 1280: the period-4 and
+  chaos part of the bifurcation diagram (r above 3.4, the step's subject) is under Odcitki; "r = 4" caption under the card.
+  Fix class: (a) must box is the whole diagram `LogisticMapGraph.tsx:837` (box 0..diagramX(max)), so it is already declared; the
+  cards win => (b) needs more lesson-mode room, or a narrower lesson `followView` that keeps the r range 3-3.6 clear.
+- definite-integral lesson, step 5 at 1280: the right end `b = 2*pi` (the point and its label) is under Odcitki; the step is
+  about the full [0, 2pi]. Fix class: (a) `DefiniteIntegralGraph.tsx:295` already marks a and b as must; with cards both sides
+  the window is too narrow => (b) at 1280 (OK at 1440).
+- arc-length (functions-and-calculus) step 5 at 1280: point B under Odcitki. Same class as definite-integral, (b) at 1280.
+- fourier-coefficients lesson, steps 1-7 at 1280 (point P57/P64/P66 and the right half of the plot under Odcitki, the
+  b_1 bars on x above 2): no must marks declared in `FourierCoefficientsGraph.tsx`; fix class (a): add a must box over
+  the plotted [-pi, pi] so the director fits it (check the fit leaves the right half visible; may need (b)).
+- linear-program lesson, step 6 (both viewports; the constraint labels "Pogoj 1" under the lesson card, "Pogoj 2" under
+  Odcitki, step 1-5 "Pogoj 1: x + 2y <= 8" under Odcitki): labels only; the feasible polygon and the vertices are clear.
+  Fix class: (a) minor, label offsets; low severity.
+- arc-length-param lesson, step 2: nothing covered but the curve is about 80 px across (the y range is -7..12 for a curve
+  height 3); framing (a) `ArcLengthParametrizationGraph.tsx:506`: too generous window, not a card problem. Out of this
+  sweep's scope; recorded only.
+
+Not real after screenshot: least-squares step 2 ("curve 100 %" is an off-screen residual curve; data points clear),
+complex-reciprocal/complex-roots "Re" axis caption, contour-map "Začetek (2, 1)" text (not viewed; text only, step 1).
+
+DONE: crawl change, both viewports for all 57 lessons, 16 screenshots. UNVERIFIED: the steps of each family were judged from
+one representative frame (the same step repeats the same layout across its parts); remaining flagged steps are in
+`.command-logs/sweep/flags-*.txt` and were not individually opened; contour-map, euler, circle and complex families flagged
+nothing beyond axis captions. NEXT: fix the framing items (a) in separate commits per family, ask the owner about (b).
