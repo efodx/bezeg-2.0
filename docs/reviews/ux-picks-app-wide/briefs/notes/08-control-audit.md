@@ -57,3 +57,48 @@ UNVERIFIED / blind spots
 
 NEXT: handler reviews classes (especially `review` entries and `keep: no lesson step...`), fixes one family per commit and
 deletes the fixed entries from the JSON (rerun the generator after the audit test).
+
+### Phase 2: verified triage (worker, 2026-11-28)
+
+Method: for each `violation:*` entry the asking sentence was read at its file:line and grepped in the demonstration's lesson
+files; a violation stands only if a step or chapter prompt tells the learner to operate the control (imperative or "show/toggle
+it"). A label that only appears in a title, definition or prose, or whose state a scene action sets, was reclassed to keep. All
+verified entries carry `"decided": true` and a `note` (asking sentence or reason) in `08-orodja-controls.json`.
+
+Counts (before -> after): lesson asks 58 -> 23, own readout 26 -> 21, own legend 1 -> 1 (violations 85 -> 45); keep: setup
+chooser 47 -> 54, data editor 117 -> 147, no-lesson-ask 386 -> 389. All 104 `review` entries stayed keep except `waves|Kazalci`
+("vklopi in izklopi kazalce", wavesGuidedLessons.ts:209) and `uniform-parameterization|Parameter α` ("Premikaj krmilnik α",
+parameterizationGuidedLessons.ts:173); 28 knot-vector `Vozel u*` entries were reclassed to data editor.
+Readout/legend checks: `Razkritja` (13 graphs) is an orphan heading: `BaseFunctionGraph.tsx:579` prints it while every reveal
+button under it is a puck (`PuckOwned`, e.g. TaylorGraph.tsx:494). The 3 `(unlabelled)` readouts are `ReadoutScrollTable`
+(visible tables, real); `LiveReadout` is visually hidden and not listed. Seznam daljic/intervalov are data editors; Voronoi
+headings sit over choosers/steppers (keep). Bisection's `FunctionLegend` (FunctionReadout.tsx:56) lacks `declaredPanel`.
+
+| Unit | Demonstrations | Kind | Size | Owner |
+|---|---|---|---|---|
+| U1 Razkritja heading | accumulation, complex-multiplication, complex-reciprocal, complex-roots, convexity, darboux, extrema, fixed-point, fourier-series, mean-value, sequence, taylor, uniform-convergence (13) | other: drop orphan heading in `BaseFunctionGraph.workspaceEdit` (one change) | S | stream B |
+| U2 Bisection legend | bisection | own legend -> declared legend (BisectionGraph.tsx:358, ids `legend: never`) | S | stream B |
+| U3 Spline hide-fixed | spline-c1, c2, cn, g1, g1-symmetric | new puck: `Skrij fiksne točke`, shared `BaseSplineCurveGraph.tsx:67` | S | stream B |
+| U4 Spline G1 b params | spline-g1 (b1), spline-g1-symmetric (b1,b2,b3) | new pucks (sliders; familyChapters.ts:80-81) | S | stream B |
+| U5 Curve geometry | curve-envelope (Premica pri t), curve-evolute (Normala, Sled), curve-offset (Število vzorcev, Graf faktorja) | new pucks: 2 toggles+1 choice+1 slider+1 toggle | M | stream B |
+| U6 Geometric series | geometric-series (a slider, n count) | new pucks | S | stream B |
+| U7 Triangulation toggle | point-set-triangulation | new puck (weak ask: "Preden prikažeš triangulacijo", compgeoGuidedLessons.ts:966); delaunay keeps it | S | stream B |
+| U8 Linear map mode | linear-map (`Način prikaza`, lessons say "izberi način prikaza »Lastne smeri«") | new choice puck | S-M | stream B, decision |
+| U9 Own tables/lists | root-finding (Približki), bezier-clipping, epicycles (tables), lattice-paths (route list + strings table) | own readout -> declared rows; declaration has no table/list kind | M-L | stream B, contract decision |
+| U10 Contour surface | contour-map (`Ploskev z = f(x, y)` 3D preview in Orodja) | other: second view in Orodja | M | stream B, owner decision |
+
+Report-only (A's areas, not fixed): waves (Faza 2. vala puck, Kazalci puck, 2 own readouts "Valovanje v času t"; undeclared),
+spline-parameterization (`Skrij fiksne točke` shared with U3, `Število točk` weak ask), uniform-parameterization (`Parameter α`);
+the last two are `parametrisations/**` though the generator does not flag them. circle, bspline-basis/deboor, curve-curvature,
+mechanics-descent, unit-circle, prob-binomial-normal, counting-tree: no violations after verification (circle's two
+`Kontrolne točke` entries were prose matches).
+
+Decisions needed: (a) U9 declared table/list readout kind, or keep such tables as an accepted Orodja readout; (b) U8 whether
+a mode picker the lessons ask for becomes a choice puck; (c) U10 keep the surface preview as an Orodja inset or move it onto
+the board; (d) weak asks (U7, spline-parameterization Število točk) accepted as puck work or reverted to keep.
+
+HANDOFF
+- DONE: classes verified and written; `.md` regenerated; `just unit src/graphs/orodjaAudit.graphs.test.tsx` passes (41 s).
+- UNVERIFIED: asks the text match missed (a prompt that operates a control without naming it); Voronoi "Gradnja celice" lesson ask;
+  per-mode controls; the 389 no-ask keeps were not re-read, only the 104 flagged ones.
+- NEXT: handler decides (a)-(d); fix U1-U7 one commit each, delete the fixed entries from the JSON, rerun the generator.

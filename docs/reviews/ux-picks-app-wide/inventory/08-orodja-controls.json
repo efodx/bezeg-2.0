@@ -6,12 +6,12 @@
   "undeclared": 1,
   "controls": 635,
   "byClass": {
-   "keep: setup chooser": 47,
-   "violation: own readout": 26,
-   "keep: data editor": 117,
-   "keep: no lesson step or chapter prompt asks the learner to set it": 386,
-   "violation: lesson asks for it (should be a puck)": 58,
-   "violation: own legend": 1
+   "keep: setup chooser": 54,
+   "violation: own readout": 21,
+   "keep: data editor": 147,
+   "keep: no lesson step or chapter prompt asks the learner to set it": 389,
+   "violation: own legend": 1,
+   "violation: lesson asks for it (should be a puck)": 23
   },
   "reportOnly": 45
  },
@@ -51,7 +51,9 @@
    "marker": "ReadoutHeading",
    "labelKey": "inspector_reveals",
    "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout"
+   "cls": "violation: own readout",
+   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
+   "decided": true
   },
   {
    "id": "affine",
@@ -124,7 +126,9 @@
    "labelKey": "parametric_curve_label",
    "source": "src/graphs/curves/arclength/ArcLengthParametrizationGraph.tsx:397",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/arcLengthGuidedLessons.ts:50"
+   "review": "one-word label also found in lesson text at src/learning/content/arcLengthGuidedLessons.ts:50",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "arc-length-param",
@@ -136,8 +140,10 @@
    "marker": "BooleanField",
    "labelKey": "control_polygon",
    "source": "src/graphs/base/BaseCurveGraph.tsx:106",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/arcLengthGuidedLessons.ts:142"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/arcLengthGuidedLessons.ts:142",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "arc-length-param",
@@ -161,8 +167,10 @@
    "marker": "BooleanField",
    "labelKey": "stacked_area_chart",
    "source": "src/graphs/bernstein/BernsteinGraph.tsx:224",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/foundationGuidedLessons.ts:42"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/foundationGuidedLessons.ts:42",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "bezier",
@@ -265,7 +273,9 @@
    "labelKey": "bezierclipping_tolerance_label",
    "source": "src/graphs/compgeo/BezierClippingControls.tsx:98",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/bezierClippingGuidedLessons.ts:73"
+   "review": "one-word label also found in lesson text at src/learning/content/bezierClippingGuidedLessons.ts:73",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "bezier-clipping",
@@ -275,7 +285,9 @@
    "kind": "readout",
    "label": "(unlabelled)",
    "marker": "ReadoutScrollTable",
-   "cls": "violation: own readout"
+   "cls": "violation: own readout",
+   "note": "ReadoutScrollTable outside the declared panel; declaration has no table",
+   "decided": true
   },
   {
    "id": "bezier-hulls",
@@ -288,7 +300,9 @@
    "labelKey": "pointset_overlay_grid",
    "source": "src/graphs/compgeo/PointSetGraph.tsx:454",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "bezier-hulls",
@@ -312,8 +326,10 @@
    "marker": "BooleanField",
    "labelKey": "convex_hull",
    "source": "src/graphs/compgeo/BezierHullsGraph.tsx:127",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/compgeoGuidedLessons.ts:434"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/compgeoGuidedLessons.ts:434",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "bezier-hulls",
@@ -349,7 +365,9 @@
    "marker": "FunctionLegend",
    "labelKey": "function_legend",
    "source": "src/graphs/functions/FunctionReadout.tsx:56",
-   "cls": "violation: own legend"
+   "cls": "violation: own legend",
+   "note": "FunctionLegend without declaredPanel (BisectionGraph.tsx:358); declaration has legend: never",
+   "decided": true
   },
   {
    "id": "bspline-basis",
@@ -372,9 +390,11 @@
    "kind": "number",
    "label": "Vozel u0",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "cls": "keep: data editor",
    "review": "one-word label also found in lesson text at src/learning/content/bsplineBasisGuidedLessons.ts:46",
-   "reportOnly": "bspline basis (A)"
+   "reportOnly": "bspline basis (A)",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-basis",
@@ -384,9 +404,11 @@
    "kind": "number",
    "label": "Vozel u1",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "cls": "keep: data editor",
    "review": "one-word label also found in lesson text at src/learning/content/bsplineBasisGuidedLessons.ts:46",
-   "reportOnly": "bspline basis (A)"
+   "reportOnly": "bspline basis (A)",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-basis",
@@ -396,9 +418,11 @@
    "kind": "number",
    "label": "Vozel u2",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "cls": "keep: data editor",
    "review": "one-word label also found in lesson text at src/learning/content/bsplineBasisGuidedLessons.ts:46",
-   "reportOnly": "bspline basis (A)"
+   "reportOnly": "bspline basis (A)",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-basis",
@@ -408,9 +432,11 @@
    "kind": "number",
    "label": "Vozel u3",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "cls": "keep: data editor",
    "review": "one-word label also found in lesson text at src/learning/content/bsplineBasisGuidedLessons.ts:46",
-   "reportOnly": "bspline basis (A)"
+   "reportOnly": "bspline basis (A)",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-basis",
@@ -420,9 +446,11 @@
    "kind": "number",
    "label": "Vozel u4",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "cls": "keep: data editor",
    "review": "one-word label also found in lesson text at src/learning/content/bsplineBasisGuidedLessons.ts:46",
-   "reportOnly": "bspline basis (A)"
+   "reportOnly": "bspline basis (A)",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-basis",
@@ -432,9 +460,11 @@
    "kind": "number",
    "label": "Vozel u5",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "cls": "keep: data editor",
    "review": "one-word label also found in lesson text at src/learning/content/bsplineBasisGuidedLessons.ts:46",
-   "reportOnly": "bspline basis (A)"
+   "reportOnly": "bspline basis (A)",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-basis",
@@ -444,9 +474,11 @@
    "kind": "number",
    "label": "Vozel u6",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "cls": "keep: data editor",
    "review": "one-word label also found in lesson text at src/learning/content/bsplineBasisGuidedLessons.ts:46",
-   "reportOnly": "bspline basis (A)"
+   "reportOnly": "bspline basis (A)",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-blossom",
@@ -519,9 +551,11 @@
    "kind": "number",
    "label": "Vozel u0",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "cls": "keep: data editor",
    "review": "one-word label also found in lesson text at src/learning/content/bsplineDeBoorGuidedLessons.ts:45",
-   "reportOnly": "bspline deboor (A)"
+   "reportOnly": "bspline deboor (A)",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-deboor",
@@ -531,9 +565,11 @@
    "kind": "number",
    "label": "Vozel u1",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "cls": "keep: data editor",
    "review": "one-word label also found in lesson text at src/learning/content/bsplineDeBoorGuidedLessons.ts:45",
-   "reportOnly": "bspline deboor (A)"
+   "reportOnly": "bspline deboor (A)",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-deboor",
@@ -543,9 +579,11 @@
    "kind": "number",
    "label": "Vozel u2",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "cls": "keep: data editor",
    "review": "one-word label also found in lesson text at src/learning/content/bsplineDeBoorGuidedLessons.ts:45",
-   "reportOnly": "bspline deboor (A)"
+   "reportOnly": "bspline deboor (A)",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-deboor",
@@ -555,9 +593,11 @@
    "kind": "number",
    "label": "Vozel u3",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "cls": "keep: data editor",
    "review": "one-word label also found in lesson text at src/learning/content/bsplineDeBoorGuidedLessons.ts:45",
-   "reportOnly": "bspline deboor (A)"
+   "reportOnly": "bspline deboor (A)",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-deboor",
@@ -567,9 +607,11 @@
    "kind": "number",
    "label": "Vozel u4",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "cls": "keep: data editor",
    "review": "one-word label also found in lesson text at src/learning/content/bsplineDeBoorGuidedLessons.ts:45",
-   "reportOnly": "bspline deboor (A)"
+   "reportOnly": "bspline deboor (A)",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-deboor",
@@ -579,9 +621,11 @@
    "kind": "number",
    "label": "Vozel u5",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "cls": "keep: data editor",
    "review": "one-word label also found in lesson text at src/learning/content/bsplineDeBoorGuidedLessons.ts:45",
-   "reportOnly": "bspline deboor (A)"
+   "reportOnly": "bspline deboor (A)",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-deboor",
@@ -591,9 +635,11 @@
    "kind": "number",
    "label": "Vozel u6",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "cls": "keep: data editor",
    "review": "one-word label also found in lesson text at src/learning/content/bsplineDeBoorGuidedLessons.ts:45",
-   "reportOnly": "bspline deboor (A)"
+   "reportOnly": "bspline deboor (A)",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-extraction",
@@ -627,8 +673,10 @@
    "kind": "number",
    "label": "Vozel u0",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42"
+   "cls": "keep: data editor",
+   "review": "one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-extraction",
@@ -638,8 +686,10 @@
    "kind": "number",
    "label": "Vozel u1",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42"
+   "cls": "keep: data editor",
+   "review": "one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-extraction",
@@ -649,8 +699,10 @@
    "kind": "number",
    "label": "Vozel u2",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42"
+   "cls": "keep: data editor",
+   "review": "one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-extraction",
@@ -660,8 +712,10 @@
    "kind": "number",
    "label": "Vozel u3",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42"
+   "cls": "keep: data editor",
+   "review": "one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-extraction",
@@ -671,8 +725,10 @@
    "kind": "number",
    "label": "Vozel u4",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42"
+   "cls": "keep: data editor",
+   "review": "one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-extraction",
@@ -682,8 +738,10 @@
    "kind": "number",
    "label": "Vozel u5",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42"
+   "cls": "keep: data editor",
+   "review": "one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-extraction",
@@ -693,8 +751,10 @@
    "kind": "number",
    "label": "Vozel u6",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42"
+   "cls": "keep: data editor",
+   "review": "one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-insertion",
@@ -740,8 +800,10 @@
    "kind": "number",
    "label": "Vozel u0",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35"
+   "cls": "keep: data editor",
+   "review": "one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-insertion",
@@ -751,8 +813,10 @@
    "kind": "number",
    "label": "Vozel u1",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35"
+   "cls": "keep: data editor",
+   "review": "one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-insertion",
@@ -762,8 +826,10 @@
    "kind": "number",
    "label": "Vozel u2",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35"
+   "cls": "keep: data editor",
+   "review": "one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-insertion",
@@ -773,8 +839,10 @@
    "kind": "number",
    "label": "Vozel u3",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35"
+   "cls": "keep: data editor",
+   "review": "one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-insertion",
@@ -784,8 +852,10 @@
    "kind": "number",
    "label": "Vozel u4",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35"
+   "cls": "keep: data editor",
+   "review": "one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-insertion",
@@ -795,8 +865,10 @@
    "kind": "number",
    "label": "Vozel u5",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35"
+   "cls": "keep: data editor",
+   "review": "one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-insertion",
@@ -806,8 +878,10 @@
    "kind": "number",
    "label": "Vozel u6",
    "marker": "NumberInput",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35"
+   "cls": "keep: data editor",
+   "review": "one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35",
+   "note": "typed knot vector value; one-word match is prose only",
+   "decided": true
   },
   {
    "id": "bspline-nurbs",
@@ -972,7 +1046,9 @@
    "source": "src/graphs/base/BaseCurveGraph.tsx:105",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
    "review": "one-word label also found in lesson text at src/learning/content/rationalConstructionGuidedLessons.ts:206",
-   "reportOnly": "RationalBezierCurveCircleGraphN (A)"
+   "reportOnly": "RationalBezierCurveCircleGraphN (A)",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "circle",
@@ -1010,9 +1086,11 @@
    "marker": "BooleanField",
    "labelKey": "playground_overlay_points",
    "source": "src/graphs/curves/rational/RationalBezierCurveCircleGraphN.tsx:70",
-   "cls": "violation: lesson asks for it (should be a puck)",
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
    "evidence": "src/learning/content/rationalConstructionGuidedLessons.ts:104",
-   "reportOnly": "RationalBezierCurveCircleGraphN (A)"
+   "reportOnly": "RationalBezierCurveCircleGraphN (A)",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "circle",
@@ -1026,7 +1104,9 @@
    "source": "src/graphs/base/BaseCurveGraph.tsx:105",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
    "review": "one-word label also found in lesson text at src/learning/content/rationalConstructionGuidedLessons.ts:206",
-   "reportOnly": "RationalBezierCurveCircleGraphN (A)"
+   "reportOnly": "RationalBezierCurveCircleGraphN (A)",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "circle",
@@ -1064,9 +1144,11 @@
    "marker": "BooleanField",
    "labelKey": "playground_overlay_points",
    "source": "src/graphs/curves/rational/RationalBezierCurveCircleGraphN.tsx:70",
-   "cls": "violation: lesson asks for it (should be a puck)",
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
    "evidence": "src/learning/content/rationalConstructionGuidedLessons.ts:104",
-   "reportOnly": "RationalBezierCurveCircleGraphN (A)"
+   "reportOnly": "RationalBezierCurveCircleGraphN (A)",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "circle",
@@ -1080,7 +1162,9 @@
    "source": "src/graphs/base/BaseCurveGraph.tsx:105",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
    "review": "one-word label also found in lesson text at src/learning/content/rationalConstructionGuidedLessons.ts:206",
-   "reportOnly": "RationalBezierCurveCircleGraphN (A)"
+   "reportOnly": "RationalBezierCurveCircleGraphN (A)",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "circle-construction",
@@ -1117,7 +1201,9 @@
    "labelKey": "circle_construction_mode_label",
    "source": "src/graphs/compgeo/CircleConstructionGraph.tsx:1012",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/circleGeometryGuidedLessons.ts:755"
+   "review": "one-word label also found in lesson text at src/learning/content/circleGeometryGuidedLessons.ts:755",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "complex-multiplication",
@@ -1154,7 +1240,9 @@
    "marker": "ReadoutHeading",
    "labelKey": "inspector_reveals",
    "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout"
+   "cls": "violation: own readout",
+   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
+   "decided": true
   },
   {
    "id": "complex-power",
@@ -1179,7 +1267,9 @@
    "labelKey": "complex_recip_radius_label",
    "source": "src/graphs/complex/ComplexReciprocalGraph.tsx:446",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/complexMapsChapterLessons.ts:75"
+   "review": "one-word label also found in lesson text at src/learning/content/complexMapsChapterLessons.ts:75",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "complex-reciprocal",
@@ -1228,7 +1318,9 @@
    "marker": "ReadoutHeading",
    "labelKey": "inspector_reveals",
    "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout"
+   "cls": "violation: own readout",
+   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
+   "decided": true
   },
   {
    "id": "complex-roots",
@@ -1276,7 +1368,9 @@
    "marker": "ReadoutHeading",
    "labelKey": "inspector_reveals",
    "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout"
+   "cls": "violation: own readout",
+   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
+   "decided": true
   },
   {
    "id": "conic-focal",
@@ -1314,8 +1408,10 @@
    "labelKey": "conic_weight_label",
    "param": "conic-weight",
    "source": "src/graphs/functions/ConicFocalGraph.tsx:271",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/schoolFunctionGraphsBatchCGuidedLessons.ts:290"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/schoolFunctionGraphsBatchCGuidedLessons.ts:290",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "conic-focal",
@@ -1375,7 +1471,9 @@
    "marker": "ReadoutHeading",
    "labelKey": "levelsets_graph_surface_title",
    "source": "src/graphs/levelsets/ContourPanels.tsx:118",
-   "cls": "violation: own readout"
+   "cls": "violation: own readout",
+   "note": "second view (3D surface preview) rendered in Orodja; needs a contract decision, not a declared row",
+   "decided": true
   },
   {
    "id": "convex-hull",
@@ -1388,7 +1486,9 @@
    "labelKey": "pointset_overlay_grid",
    "source": "src/graphs/compgeo/PointSetGraph.tsx:454",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "convex-hull",
@@ -1444,7 +1544,9 @@
    "marker": "ReadoutHeading",
    "labelKey": "inspector_reveals",
    "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout"
+   "cls": "violation: own readout",
+   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
+   "decided": true
   },
   {
    "id": "counting-tree",
@@ -1495,7 +1597,9 @@
    "labelKey": "parametric_curve_label",
    "source": "src/graphs/curves/comb/CurveCombGraph.tsx:283",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/curveGeometryGuidedLessons.ts:52"
+   "review": "one-word label also found in lesson text at src/learning/content/curveGeometryGuidedLessons.ts:52",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "curve-envelope",
@@ -1508,7 +1612,9 @@
    "labelKey": "envelope_lines_shown",
    "source": "src/graphs/curves/envelope/CurveEnvelopeGraph.tsx:242",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/curveGeometryGuidedLessons.ts:313"
+   "review": "one-word label also found in lesson text at src/learning/content/curveGeometryGuidedLessons.ts:313",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "curve-envelope",
@@ -1521,7 +1627,9 @@
    "labelKey": "envelope_touch_shown",
    "source": "src/graphs/curves/envelope/CurveEnvelopeGraph.tsx:245",
    "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/curveGeometryGuidedLessons.ts:1242"
+   "evidence": "src/learning/content/curveGeometryGuidedLessons.ts:1242",
+   "note": "curve-envelope|edit|toggle|Premica pri t",
+   "decided": true
   },
   {
    "id": "curve-evolute",
@@ -1534,7 +1642,9 @@
    "labelKey": "evolute_normal_label",
    "source": "src/graphs/curves/bezier/CurveEvoluteGraph.tsx:113",
    "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/curveGeometryGuidedLessons.ts:703"
+   "evidence": "src/learning/content/curveGeometryGuidedLessons.ts:703",
+   "note": "curve-evolute|edit|toggle|Normala",
+   "decided": true
   },
   {
    "id": "curve-evolute",
@@ -1547,7 +1657,9 @@
    "labelKey": "evolute_trace_label",
    "source": "src/graphs/curves/bezier/CurveEvoluteGraph.tsx:110",
    "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/curveGeometryGuidedLessons.ts:759"
+   "evidence": "src/learning/content/curveGeometryGuidedLessons.ts:759",
+   "note": "curve-evolute|edit|choice|Sled",
+   "decided": true
   },
   {
    "id": "curve-kinematics",
@@ -1596,7 +1708,9 @@
    "labelKey": "kinematics_graph_motion_label",
    "source": "src/graphs/curves/kinematics/KinematicsGraph.tsx:975",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/kinematicsDecompositionGuidedLessons.ts:211"
+   "review": "one-word label also found in lesson text at src/learning/content/kinematicsDecompositionGuidedLessons.ts:211",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "curve-offset",
@@ -1609,7 +1723,9 @@
    "labelKey": "offset_samples",
    "source": "src/graphs/curves/offset/CurveOffsetGraph.tsx:329",
    "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/curveGeometryGuidedLessons.ts:1028"
+   "evidence": "src/learning/content/curveGeometryGuidedLessons.ts:1028",
+   "note": "curve-offset|edit|slider|Število vzorcev",
+   "decided": true
   },
   {
    "id": "curve-offset",
@@ -1621,8 +1737,10 @@
    "marker": "BooleanField",
    "labelKey": "offset_cusps_shown",
    "source": "src/graphs/curves/offset/CurveOffsetGraph.tsx:328",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/curveGeometryGuidedLessons.ts:900"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/curveGeometryGuidedLessons.ts:900",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "curve-offset",
@@ -1635,7 +1753,9 @@
    "labelKey": "offset_speed_plot_shown",
    "source": "src/graphs/curves/offset/CurveOffsetGraph.tsx:331",
    "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/curveGeometryGuidedLessons.ts:1016"
+   "evidence": "src/learning/content/curveGeometryGuidedLessons.ts:1016",
+   "note": "curve-offset|edit|toggle|Graf faktorja",
+   "decided": true
   },
   {
    "id": "curve-offset",
@@ -1648,7 +1768,9 @@
    "labelKey": "parametric_curve_label",
    "source": "src/graphs/curves/offset/CurveOffsetGraph.tsx:321",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/curveGeometryGuidedLessons.ts:52"
+   "review": "one-word label also found in lesson text at src/learning/content/curveGeometryGuidedLessons.ts:52",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "curve-parametric",
@@ -1661,7 +1783,9 @@
    "labelKey": "parametric_curve_label",
    "source": "src/graphs/curves/parametric/ParametricCurveGraph.tsx:295",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/curveGeometryGuidedLessons.ts:52"
+   "review": "one-word label also found in lesson text at src/learning/content/curveGeometryGuidedLessons.ts:52",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "darboux",
@@ -1685,7 +1809,9 @@
    "marker": "ReadoutHeading",
    "labelKey": "inspector_reveals",
    "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout"
+   "cls": "violation: own readout",
+   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
+   "decided": true
   },
   {
    "id": "decasteljau",
@@ -1721,8 +1847,10 @@
    "marker": "BooleanField",
    "labelKey": "control_polygon",
    "source": "src/graphs/base/BaseCurveGraph.tsx:106",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/guidedLessons.ts:367"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/guidedLessons.ts:367",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "decasteljau",
@@ -1734,8 +1862,10 @@
    "marker": "BooleanField",
    "labelKey": "convex_hull",
    "source": "src/graphs/base/BaseCurveGraph.tsx:106",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/guidedLessons.ts:222"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/guidedLessons.ts:222",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "decasteljau-alternative",
@@ -1784,7 +1914,9 @@
    "labelKey": "pointset_overlay_grid",
    "source": "src/graphs/compgeo/PointSetGraph.tsx:454",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "delaunay",
@@ -1796,8 +1928,10 @@
    "marker": "BooleanField",
    "labelKey": "tri_overlay_triangulation",
    "source": "src/graphs/compgeo/TriangulationGraph.tsx:390",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/compgeoGuidedLessons.ts:894"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/compgeoGuidedLessons.ts:894",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "delaunay",
@@ -1834,7 +1968,9 @@
    "labelKey": "pointinpolygon_examples",
    "source": "src/graphs/compgeo/DelaunayControls.tsx:179",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:1201"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:1201",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "delaunay",
@@ -1891,7 +2027,9 @@
    "labelKey": "pointset_overlay_grid",
    "source": "src/graphs/compgeo/PointSetGraph.tsx:454",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "ear-clipping",
@@ -1976,7 +2114,9 @@
    "labelKey": "monotonepartition_example_group",
    "source": "src/graphs/compgeo/EarClippingControls.tsx:117",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:2731"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:2731",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "ear-clipping",
@@ -2020,8 +2160,10 @@
    "marker": "BooleanField",
    "labelKey": "control_polygon",
    "source": "src/graphs/base/BaseCurveGraph.tsx:106",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/additionalGuidedLessons.ts:191"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/additionalGuidedLessons.ts:191",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "elevation",
@@ -2092,7 +2234,9 @@
    "kind": "readout",
    "label": "(unlabelled)",
    "marker": "ReadoutScrollTable",
-   "cls": "violation: own readout"
+   "cls": "violation: own readout",
+   "note": "ReadoutScrollTable outside the declared panel; declaration has no table",
+   "decided": true
   },
   {
    "id": "euler-line",
@@ -2117,7 +2261,9 @@
    "labelKey": "triangle_solver_readout_title",
    "source": "src/graphs/compgeo/EulerLineGraph.tsx:189",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/triangleGeometryChapterLessons.ts:68"
+   "review": "one-word label also found in lesson text at src/learning/content/triangleGeometryChapterLessons.ts:68",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "euler-line",
@@ -2141,8 +2287,10 @@
    "marker": "BooleanField",
    "labelKey": "euler_overlay_line",
    "source": "src/graphs/compgeo/EulerLineGraph.tsx:191",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/triangleGeometryChapterLessons.ts:193"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/triangleGeometryChapterLessons.ts:193",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "euler-line",
@@ -2178,8 +2326,10 @@
    "marker": "BooleanField",
    "labelKey": "euler_overlay_circumcircle",
    "source": "src/graphs/compgeo/EulerLineGraph.tsx:194",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/triangleGeometryChapterLessons.ts:237"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/triangleGeometryChapterLessons.ts:237",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "euler-line",
@@ -2235,8 +2385,10 @@
    "marker": "BooleanField",
    "labelKey": "euler_ode_exact_label",
    "source": "src/graphs/functions/EulerGraph.tsx:315",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/numericalEulerGuidedLesson.ts:118"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/numericalEulerGuidedLesson.ts:118",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "euler-method",
@@ -2261,7 +2413,9 @@
    "labelKey": "euler_ode_example_label",
    "source": "src/graphs/functions/EulerGraph.tsx:293",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/numericalEulerGuidedLesson.ts:89"
+   "review": "one-word label also found in lesson text at src/learning/content/numericalEulerGuidedLesson.ts:89",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "exponential-function",
@@ -2310,7 +2464,9 @@
    "marker": "ReadoutHeading",
    "labelKey": "inspector_reveals",
    "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout"
+   "cls": "violation: own readout",
+   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
+   "decided": true
   },
   {
    "id": "farin",
@@ -2322,8 +2478,10 @@
    "marker": "BooleanField",
    "labelKey": "standard_form",
    "source": "src/graphs/curves/rational/FarinPointsCurveGraph.tsx:68",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/rationalConstructionGuidedLessons.ts:354"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/rationalConstructionGuidedLessons.ts:354",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "farin",
@@ -2348,7 +2506,9 @@
    "labelKey": "bsn_weights_title",
    "source": "src/graphs/curves/rational/FarinPointsCurveGraph.tsx:115",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/rationalConstructionGuidedLessons.ts:206"
+   "review": "one-word label also found in lesson text at src/learning/content/rationalConstructionGuidedLessons.ts:206",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "fixed-point",
@@ -2384,7 +2544,9 @@
    "marker": "ReadoutHeading",
    "labelKey": "inspector_reveals",
    "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout"
+   "cls": "violation: own readout",
+   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
+   "decided": true
   },
   {
    "id": "fortune",
@@ -2397,7 +2559,9 @@
    "labelKey": "pointset_overlay_grid",
    "source": "src/graphs/compgeo/PointSetGraph.tsx:454",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "fortune",
@@ -2421,8 +2585,10 @@
    "marker": "select",
    "labelKey": "fortune_examples_group",
    "source": "src/graphs/compgeo/FortuneControls.tsx:166",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/compgeoGuidedLessons.ts:2731"
+   "cls": "keep: setup chooser",
+   "evidence": "src/learning/content/compgeoGuidedLessons.ts:2731",
+   "note": "example or function chooser; lesson text only names it or sets it by scene action",
+   "decided": true
   },
   {
    "id": "fortune",
@@ -2487,7 +2653,9 @@
    "labelKey": "fourier_coef_view_label",
    "source": "src/graphs/functions/FourierCoefficientsGraph.tsx:396",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/fourierCoefficientsGuidedLessons.ts:313"
+   "review": "one-word label also found in lesson text at src/learning/content/fourierCoefficientsGuidedLessons.ts:313",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "fourier-coefficients",
@@ -2513,7 +2681,9 @@
    "param": "fourier-n",
    "source": "src/graphs/functions/FourierSeriesGraph.tsx:336",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/fourierSeriesGuidedLessons.ts:201"
+   "review": "one-word label also found in lesson text at src/learning/content/fourierSeriesGuidedLessons.ts:201",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "fourier-series",
@@ -2527,7 +2697,9 @@
    "param": "fourier-n",
    "source": "src/graphs/functions/FourierSeriesGraph.tsx:339",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/fourierSeriesGuidedLessons.ts:365"
+   "review": "one-word label also found in lesson text at src/learning/content/fourierSeriesGuidedLessons.ts:365",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "fourier-series",
@@ -2551,7 +2723,9 @@
    "marker": "ReadoutHeading",
    "labelKey": "inspector_reveals",
    "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout"
+   "cls": "violation: own readout",
+   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
+   "decided": true
   },
   {
    "id": "function-inverse",
@@ -2575,8 +2749,10 @@
    "marker": "select",
    "labelKey": "function_transformation_base_label",
    "source": "src/graphs/functions/FunctionTransformationGraph.tsx:354",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/schoolFunctionGraphsGuidedLessons.ts:65"
+   "cls": "keep: setup chooser",
+   "evidence": "src/learning/content/schoolFunctionGraphsGuidedLessons.ts:65",
+   "note": "example or function chooser; lesson text only names it or sets it by scene action",
+   "decided": true
   },
   {
    "id": "geometric-series",
@@ -2589,7 +2765,9 @@
    "labelKey": "series_a_label",
    "source": "src/graphs/functions/GeometricSeriesGraph.tsx:278",
    "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/schoolFunctionGraphsBatchCGuidedLessons.ts:79"
+   "evidence": "src/learning/content/schoolFunctionGraphsBatchCGuidedLessons.ts:79",
+   "note": "geometric-series|edit|slider|Prvi člen",
+   "decided": true
   },
   {
    "id": "geometric-series",
@@ -2602,7 +2780,9 @@
    "labelKey": "series_terms_label",
    "source": "src/graphs/functions/GeometricSeriesGraph.tsx:264",
    "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/schoolFunctionGraphsBatchCGuidedLessons.ts:241"
+   "evidence": "src/learning/content/schoolFunctionGraphsBatchCGuidedLessons.ts:241",
+   "note": "geometric-series|edit|count|Prikazani",
+   "decided": true
   },
   {
    "id": "geometric-series",
@@ -2628,7 +2808,9 @@
    "labelKey": "pointset_overlay_grid",
    "source": "src/graphs/compgeo/PointSetGraph.tsx:454",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "hull-robustness",
@@ -2653,7 +2835,9 @@
    "labelKey": "hullrobust_mode_label",
    "source": "src/graphs/compgeo/HullRobustnessControls.tsx:33",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:157"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:157",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "hull-robustness",
@@ -2970,7 +3154,9 @@
    "labelKey": "pointset_overlay_grid",
    "source": "src/graphs/compgeo/PointSetGraph.tsx:454",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "interval-sweep",
@@ -2982,8 +3168,10 @@
    "marker": "BooleanField",
    "labelKey": "intervalsweep_overlay_sweep",
    "source": "src/graphs/compgeo/IntervalSweepGraph.tsx:246",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/compgeoGuidedLessons.ts:1698"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/compgeoGuidedLessons.ts:1698",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "interval-sweep",
@@ -3095,7 +3283,9 @@
    "marker": "ReadoutHeading",
    "labelKey": "pointset_interval_list",
    "source": "src/graphs/compgeo/PointSetControls.tsx:143",
-   "cls": "violation: own readout"
+   "cls": "keep: data editor",
+   "note": "segment/interval list is the data editor; ReadoutHeading is only its title",
+   "decided": true
   },
   {
    "id": "inversion",
@@ -3119,8 +3309,10 @@
    "marker": "BooleanField",
    "labelKey": "inversion_overlay_circle",
    "source": "src/graphs/compgeo/InversionGraph.tsx:663",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/triangleGeometryChapterLessons.ts:362"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/triangleGeometryChapterLessons.ts:362",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "inversion",
@@ -3156,8 +3348,10 @@
    "marker": "BooleanField",
    "labelKey": "inversion_overlay_secant",
    "source": "src/graphs/compgeo/InversionGraph.tsx:666",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/triangleGeometryChapterLessons.ts:350"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/triangleGeometryChapterLessons.ts:350",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "inversion",
@@ -3230,7 +3424,9 @@
    "labelKey": "inversion_focus_label",
    "source": "src/graphs/compgeo/InversionPanel.tsx:98",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/triangleGeometryChapterLessons.ts:88"
+   "review": "one-word label also found in lesson text at src/learning/content/triangleGeometryChapterLessons.ts:88",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "inversion",
@@ -3332,7 +3528,9 @@
    "kind": "readout",
    "label": "(unlabelled)",
    "marker": "ReadoutList",
-   "cls": "violation: own readout"
+   "cls": "violation: own readout",
+   "note": "route list and strings table rendered outside the declared panel; declaration has no list/table",
+   "decided": true
   },
   {
    "id": "lattice-paths",
@@ -3342,7 +3540,9 @@
    "kind": "readout",
    "label": "Poti na strani 1 od 6",
    "marker": "ReadoutHeading",
-   "cls": "violation: own readout"
+   "cls": "violation: own readout",
+   "note": "route list and strings table rendered outside the declared panel; declaration has no list/table",
+   "decided": true
   },
   {
    "id": "line-geometry",
@@ -3367,7 +3567,9 @@
    "labelKey": "line_geometry_mode_label",
    "source": "src/graphs/lines/LineGeometryGraph.tsx:873",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/analyticLinesGuidedLessons.ts:725"
+   "review": "one-word label also found in lesson text at src/learning/content/analyticLinesGuidedLessons.ts:725",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "linear-function",
@@ -3391,8 +3593,10 @@
    "marker": "BooleanField",
    "labelKey": "linear_map_toggle_square",
    "source": "src/graphs/linear/LinearMapGraph.tsx:1040",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/linearMapsChapterLessons.ts:62"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/linearMapsChapterLessons.ts:62",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "linear-map",
@@ -3405,7 +3609,9 @@
    "labelKey": "linear_map_toggle_probe",
    "source": "src/graphs/linear/LinearMapGraph.tsx:1041",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/linearMapsChapterLessons.ts:49"
+   "review": "one-word label also found in lesson text at src/learning/content/linearMapsChapterLessons.ts:49",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "linear-map",
@@ -3417,8 +3623,10 @@
    "marker": "BooleanField",
    "labelKey": "bezier_curve",
    "source": "src/graphs/linear/LinearMapGraph.tsx:1042",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/linearMapsChapterLessons.ts:67"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/linearMapsChapterLessons.ts:67",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "linear-map",
@@ -3443,7 +3651,9 @@
    "labelKey": "linear_map_mode_label",
    "source": "src/graphs/linear/LinearMapGraph.tsx:1070",
    "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/linearMapsChapterLessons.ts:197"
+   "evidence": "src/learning/content/linearMapsChapterLessons.ts:197",
+   "note": "linear-map|edit|choice|Način prikaza",
+   "decided": true
   },
   {
    "id": "linear-program",
@@ -3564,7 +3774,9 @@
    "marker": "ReadoutHeading",
    "labelKey": "inspector_reveals",
    "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout"
+   "cls": "violation: own readout",
+   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
+   "decided": true
   },
   {
    "id": "mechanics-descent",
@@ -3578,7 +3790,9 @@
    "source": "src/graphs/mechanics/DescentGraph.tsx:1096",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
    "review": "one-word label also found in lesson text at src/learning/content/mechanicalCurvesGuidedLessons.ts:165",
-   "reportOnly": "descent (A)"
+   "reportOnly": "descent (A)",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "monotone-partition",
@@ -3591,7 +3805,9 @@
    "labelKey": "pointset_overlay_grid",
    "source": "src/graphs/compgeo/PointSetGraph.tsx:454",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "monotone-partition",
@@ -3628,7 +3844,9 @@
    "labelKey": "monotonepartition_example_group",
    "source": "src/graphs/compgeo/MonotonePartitionControls.tsx:99",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:2731"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:2731",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "monotone-partition",
@@ -3661,7 +3879,9 @@
    "labelKey": "pointset_overlay_grid",
    "source": "src/graphs/compgeo/PointSetGraph.tsx:454",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "monotone-triangulation",
@@ -3698,7 +3918,9 @@
    "labelKey": "monotonepartition_example_group",
    "source": "src/graphs/compgeo/MonotonePartitionControls.tsx:99",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:2731"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:2731",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "monotone-triangulation",
@@ -3731,7 +3953,9 @@
    "labelKey": "pointset_overlay_grid",
    "source": "src/graphs/compgeo/PointSetGraph.tsx:454",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "orientation",
@@ -3743,8 +3967,10 @@
    "marker": "BooleanField",
    "labelKey": "pointset_overlay_values",
    "source": "src/graphs/compgeo/OrientationGraph.tsx:100",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/compgeoGuidedLessons.ts:149"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/compgeoGuidedLessons.ts:149",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "orientation",
@@ -3769,7 +3995,9 @@
    "labelKey": "pointset_mode_label",
    "source": "src/graphs/compgeo/PointSetControls.tsx:207",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:157"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:157",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "orientation",
@@ -3813,8 +4041,10 @@
    "marker": "select",
    "labelKey": "patch_control_point_heading",
    "source": "src/graphs/patches/CoonsPatchPanels.tsx:67",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/coonsGuidedLessons.ts:65"
+   "cls": "keep: setup chooser",
+   "evidence": "src/learning/content/coonsGuidedLessons.ts:65",
+   "note": "example or function chooser; lesson text only names it or sets it by scene action",
+   "decided": true
   },
   {
    "id": "patch-coons",
@@ -3826,8 +4056,10 @@
    "marker": "BooleanField",
    "labelKey": "patch_show_control_net",
    "source": "src/graphs/patches/CoonsPatchPanels.tsx:131",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/coonsGuidedLessons.ts:41"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/coonsGuidedLessons.ts:41",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "patch-coons",
@@ -4139,8 +4371,10 @@
    "marker": "BooleanField",
    "labelKey": "patch_show_tangent_plane",
    "source": "src/graphs/patches/TensorDerivativesPanels.tsx:79",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/patchGuidedExamplesEvaluation.ts:93"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/patchGuidedExamplesEvaluation.ts:93",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "patch-derivatives",
@@ -4153,7 +4387,9 @@
    "labelKey": "patch_show_normal",
    "source": "src/graphs/patches/TensorDerivativesPanels.tsx:80",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/patchGuidedExamplesEvaluation.ts:93"
+   "review": "one-word label also found in lesson text at src/learning/content/patchGuidedExamplesEvaluation.ts:93",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "patch-derivatives",
@@ -4214,7 +4450,9 @@
    "labelKey": "patch_join_alpha",
    "source": "src/graphs/patches/TensorJoinPanels.tsx:70",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/patchGuidedExamplesAdvanced.ts:95"
+   "review": "one-word label also found in lesson text at src/learning/content/patchGuidedExamplesAdvanced.ts:95",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "patch-joins",
@@ -4239,7 +4477,9 @@
    "labelKey": "patch_parameter_u",
    "source": "src/graphs/patches/TensorPatchPanels.tsx:121",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/patchGuidedExamplesAdvanced.ts:54"
+   "review": "one-word label also found in lesson text at src/learning/content/patchGuidedExamplesAdvanced.ts:54",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "patch-joins",
@@ -4252,7 +4492,9 @@
    "labelKey": "patch_parameter_v",
    "source": "src/graphs/patches/TensorPatchPanels.tsx:123",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/patchGuidedExamplesAdvanced.ts:54"
+   "review": "one-word label also found in lesson text at src/learning/content/patchGuidedExamplesAdvanced.ts:54",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "patch-joins",
@@ -4408,8 +4650,10 @@
    "marker": "BooleanField",
    "labelKey": "patch_show_boundary_curves",
    "source": "src/graphs/patches/TensorPatchPanels.tsx:171",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/patchGuidedExamplesAdvanced.ts:122"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/patchGuidedExamplesAdvanced.ts:122",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "patch-joins",
@@ -4565,8 +4809,10 @@
    "marker": "BooleanField",
    "labelKey": "patch_show_boundary_curves",
    "source": "src/graphs/patches/TensorPatchPanels.tsx:171",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/patchGuidedExamplesAdvanced.ts:122"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/patchGuidedExamplesAdvanced.ts:122",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "patch-subdivision",
@@ -4710,8 +4956,10 @@
    "marker": "BooleanField",
    "labelKey": "patch_show_iso_curves",
    "source": "src/graphs/patches/TensorPatchPanels.tsx:169",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/patchGuidedExamplesBasics.ts:84"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/patchGuidedExamplesBasics.ts:84",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "patch-tensor",
@@ -4855,8 +5103,10 @@
    "marker": "BooleanField",
    "labelKey": "patch_show_boundary_curves",
    "source": "src/graphs/patches/TensorPatchPanels.tsx:171",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/patchGuidedExamplesAdvanced.ts:122"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/patchGuidedExamplesAdvanced.ts:122",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "patch-triangular",
@@ -4940,8 +5190,10 @@
    "marker": "BooleanField",
    "labelKey": "curve_offsets",
    "source": "src/graphs/curves/ph/BasePhBezierCurveGraph.tsx:69",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/guidedLessons.ts:624"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/guidedLessons.ts:624",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "ph-cubic",
@@ -5038,7 +5290,9 @@
    "labelKey": "pointset_overlay_grid",
    "source": "src/graphs/compgeo/PointSetGraph.tsx:454",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "point-in-polygon",
@@ -5087,7 +5341,9 @@
    "labelKey": "pointinpolygon_examples",
    "source": "src/graphs/compgeo/PointInPolygonGraph.tsx:145",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:1201"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:1201",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "point-in-polygon",
@@ -5100,7 +5356,9 @@
    "labelKey": "pointset_mode_label",
    "source": "src/graphs/compgeo/PointSetControls.tsx:207",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:157"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:157",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "point-in-polygon",
@@ -5133,7 +5391,9 @@
    "labelKey": "pointset_overlay_grid",
    "source": "src/graphs/compgeo/PointSetGraph.tsx:454",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "point-set-triangulation",
@@ -5146,7 +5406,9 @@
    "labelKey": "tri_overlay_triangulation",
    "source": "src/graphs/compgeo/TriangulationGraph.tsx:390",
    "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/compgeoGuidedLessons.ts:894"
+   "evidence": "src/learning/content/compgeoGuidedLessons.ts:894",
+   "note": "point-set-triangulation|edit|toggle|Triangulacija",
+   "decided": true
   },
   {
    "id": "point-set-triangulation",
@@ -5227,7 +5489,9 @@
    "labelKey": "pointset_overlay_grid",
    "source": "src/graphs/compgeo/PointSetGraph.tsx:454",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "polygon-area",
@@ -5239,8 +5503,10 @@
    "marker": "BooleanField",
    "labelKey": "pointset_overlay_values",
    "source": "src/graphs/compgeo/PolygonAreaGraph.tsx:140",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/compgeoGuidedLessons.ts:149"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/compgeoGuidedLessons.ts:149",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "polygon-area",
@@ -5265,7 +5531,9 @@
    "labelKey": "pointset_mode_label",
    "source": "src/graphs/compgeo/PointSetControls.tsx:207",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:157"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:157",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "polygon-area",
@@ -5298,7 +5566,9 @@
    "labelKey": "polynomial_zeros_k_label",
    "source": "src/graphs/functions/PolynomialZerosGraph.tsx:299",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/schoolFunctionGraphsBatchBGuidedLessons.ts:85"
+   "review": "one-word label also found in lesson text at src/learning/content/schoolFunctionGraphsBatchBGuidedLessons.ts:85",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "polynomial-zeros",
@@ -5511,7 +5781,9 @@
    "labelKey": "random_graph_mode_label",
    "source": "src/graphs/random/SimulationGraph.tsx:1005",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/randomnessAreaGuidedLessons.ts:170"
+   "review": "one-word label also found in lesson text at src/learning/content/randomnessAreaGuidedLessons.ts:170",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "prob-summary",
@@ -5712,7 +5984,9 @@
    "label": "Točka A",
    "marker": "Slider",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/projectiveConicsGuidedLessons.ts:75"
+   "review": "one-word label also found in lesson text at src/learning/content/projectiveConicsGuidedLessons.ts:75",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "projective-pascal",
@@ -5723,7 +5997,9 @@
    "label": "Točka B",
    "marker": "Slider",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/projectiveConicsGuidedLessons.ts:75"
+   "review": "one-word label also found in lesson text at src/learning/content/projectiveConicsGuidedLessons.ts:75",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "projective-pascal",
@@ -5734,7 +6010,9 @@
    "label": "Točka C",
    "marker": "Slider",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/projectiveConicsGuidedLessons.ts:75"
+   "review": "one-word label also found in lesson text at src/learning/content/projectiveConicsGuidedLessons.ts:75",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "projective-pascal",
@@ -5745,7 +6023,9 @@
    "label": "Točka D",
    "marker": "Slider",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/projectiveConicsGuidedLessons.ts:75"
+   "review": "one-word label also found in lesson text at src/learning/content/projectiveConicsGuidedLessons.ts:75",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "projective-pascal",
@@ -5756,7 +6036,9 @@
    "label": "Točka E",
    "marker": "Slider",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/projectiveConicsGuidedLessons.ts:75"
+   "review": "one-word label also found in lesson text at src/learning/content/projectiveConicsGuidedLessons.ts:75",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "projective-pascal",
@@ -5767,7 +6049,9 @@
    "label": "Točka F",
    "marker": "Slider",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/projectiveConicsGuidedLessons.ts:75"
+   "review": "one-word label also found in lesson text at src/learning/content/projectiveConicsGuidedLessons.ts:75",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "projective-pascal",
@@ -5828,7 +6112,9 @@
    "labelKey": "projective_k3_conic_label",
    "source": "src/graphs/projective/PolePolarControls.tsx:91",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/projectiveConicsGuidedLessons.ts:431"
+   "review": "one-word label also found in lesson text at src/learning/content/projectiveConicsGuidedLessons.ts:431",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "projective-three-views",
@@ -5926,7 +6212,9 @@
    "labelKey": "bsn_weights_title",
    "source": "src/graphs/curves/rational/RationalBezierCurveGraph.tsx:35",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/expansionGuidedLessons.ts:33"
+   "review": "one-word label also found in lesson text at src/learning/content/expansionGuidedLessons.ts:33",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "rational-decasteljau",
@@ -5962,8 +6250,10 @@
    "marker": "BooleanField",
    "labelKey": "control_polygon",
    "source": "src/graphs/base/BaseCurveGraph.tsx:106",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/additionalGuidedLessons.ts:191"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/additionalGuidedLessons.ts:191",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "rational-decasteljau",
@@ -5988,7 +6278,9 @@
    "labelKey": "bsn_weights_title",
    "source": "src/graphs/curves/rational/RationalDecasteljauGraph.tsx:9",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/additionalGuidedLessons.ts:32"
+   "review": "one-word label also found in lesson text at src/learning/content/additionalGuidedLessons.ts:32",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "rational-elevation",
@@ -6013,7 +6305,9 @@
    "labelKey": "bsn_weights_title",
    "source": "src/graphs/curves/rational/RationalElevationGraph.tsx:53",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/foundationGuidedLessons.ts:77"
+   "review": "one-word label also found in lesson text at src/learning/content/foundationGuidedLessons.ts:77",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "rational-extrapolation",
@@ -6038,7 +6332,9 @@
    "labelKey": "bsn_weights_title",
    "source": "src/graphs/curves/rational/RationalExtrapolationGraph.tsx:145",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/constructionGuidedLessons.ts:394"
+   "review": "one-word label also found in lesson text at src/learning/content/constructionGuidedLessons.ts:394",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "rational-function",
@@ -6051,7 +6347,9 @@
    "labelKey": "rational_function_k_label",
    "source": "src/graphs/functions/RationalFunctionGraph.tsx:489",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/schoolFunctionGraphsBatchBGuidedLessons.ts:85"
+   "review": "one-word label also found in lesson text at src/learning/content/schoolFunctionGraphsBatchBGuidedLessons.ts:85",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "rational-function",
@@ -6148,7 +6446,9 @@
    "labelKey": "bsn_weights_title",
    "source": "src/graphs/curves/rational/RationalSubdivisionGraph2.tsx:9",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/constructionGuidedLessons.ts:394"
+   "review": "one-word label also found in lesson text at src/learning/content/constructionGuidedLessons.ts:394",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "rational-subdivision",
@@ -6184,8 +6484,10 @@
    "marker": "Slider",
    "labelKey": "recursion_graph_growth_a1_label",
    "source": "src/graphs/recursion/GrowthGraph.tsx:642",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/recursionGuidedLessons.ts:101"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/recursionGuidedLessons.ts:101",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "recursion-growth",
@@ -6270,7 +6572,9 @@
    "marker": "FunctionReadout",
    "labelKey": "root_finding_table_title",
    "source": "src/graphs/functions/RootFindingGraph.tsx:405",
-   "cls": "violation: own readout"
+   "cls": "violation: own readout",
+   "note": "iterate table (RootFindingGraph.tsx:405); declaration has no table",
+   "decided": true
   },
   {
    "id": "segment-intersections",
@@ -6283,7 +6587,9 @@
    "labelKey": "pointset_overlay_grid",
    "source": "src/graphs/compgeo/PointSetGraph.tsx:454",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "segment-intersections",
@@ -6295,8 +6601,10 @@
    "marker": "BooleanField",
    "labelKey": "intervalsweep_overlay_sweep",
    "source": "src/graphs/compgeo/BentleyOttmannGraph.tsx:327",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/compgeoGuidedLessons.ts:1698"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/compgeoGuidedLessons.ts:1698",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "segment-intersections",
@@ -6468,7 +6776,9 @@
    "marker": "ReadoutHeading",
    "labelKey": "pointset_segment_list",
    "source": "src/graphs/compgeo/PointSetControls.tsx:110",
-   "cls": "violation: own readout"
+   "cls": "keep: data editor",
+   "note": "segment/interval list is the data editor; ReadoutHeading is only its title",
+   "decided": true
   },
   {
    "id": "sequence",
@@ -6492,7 +6802,9 @@
    "marker": "ReadoutHeading",
    "labelKey": "inspector_reveals",
    "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout"
+   "cls": "violation: own readout",
+   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
+   "decided": true
   },
   {
    "id": "simson-line",
@@ -6517,7 +6829,9 @@
    "labelKey": "triangle_solver_readout_title",
    "source": "src/graphs/compgeo/SimsonLineGraph.tsx:447",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/triangleGeometryChapterLessons.ts:68"
+   "review": "one-word label also found in lesson text at src/learning/content/triangleGeometryChapterLessons.ts:68",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "simson-line",
@@ -6529,8 +6843,10 @@
    "marker": "BooleanField",
    "labelKey": "simson_overlay_sidelines",
    "source": "src/graphs/compgeo/SimsonLineGraph.tsx:448",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/triangleGeometryChapterLessons.ts:270"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/triangleGeometryChapterLessons.ts:270",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "simson-line",
@@ -6566,8 +6882,10 @@
    "marker": "BooleanField",
    "labelKey": "simson_line_title",
    "source": "src/graphs/compgeo/SimsonLineGraph.tsx:451",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/triangleGeometryChapterLessons.ts:268"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/triangleGeometryChapterLessons.ts:268",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "simson-line",
@@ -6579,8 +6897,10 @@
    "marker": "BooleanField",
    "labelKey": "simson_overlay_pedal",
    "source": "src/graphs/compgeo/SimsonLineGraph.tsx:452",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/triangleGeometryChapterLessons.ts:270"
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "evidence": "src/learning/content/triangleGeometryChapterLessons.ts:270",
+   "note": "text match only (title, definition or prose); the step sets the state by scene action or does not ask the learner to operate it",
+   "decided": true
   },
   {
    "id": "simson-line",
@@ -6617,7 +6937,9 @@
    "labelKey": "simson_mode_label",
    "source": "src/graphs/compgeo/SimsonLinePanel.tsx:108",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/triangleGeometryChapterLessons.ts:306"
+   "review": "one-word label also found in lesson text at src/learning/content/triangleGeometryChapterLessons.ts:306",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "simson-line",
@@ -6650,7 +6972,9 @@
    "labelKey": "solids_graph_mode",
    "source": "src/graphs/solids/SolidsPanels.tsx:47",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/solidsRevolutionGuidedLessons.ts:133"
+   "review": "one-word label also found in lesson text at src/learning/content/solidsRevolutionGuidedLessons.ts:133",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "solids",
@@ -6663,7 +6987,9 @@
    "labelKey": "solids_graph_solid",
    "source": "src/graphs/solids/SolidsPanels.tsx:49",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/solidsGuidedLessons.ts:389"
+   "review": "one-word label also found in lesson text at src/learning/content/solidsGuidedLessons.ts:389",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "spline-c1",
@@ -6700,7 +7026,9 @@
    "labelKey": "hide_fixed_points",
    "source": "src/graphs/curves/spline/BaseSplineCurveGraph.tsx:67",
    "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/splineGuidedLessons.ts:113"
+   "evidence": "src/learning/content/splineGuidedLessons.ts:113",
+   "note": "splineGuidedLessons.ts:113 \"v kartici Orodja vklopi in izklopi Skrij fiksne točke\"; one shared toggle in BaseSplineCurveGraph.tsx:67",
+   "decided": true
   },
   {
    "id": "spline-c2",
@@ -6737,7 +7065,9 @@
    "labelKey": "hide_fixed_points",
    "source": "src/graphs/curves/spline/BaseSplineCurveGraph.tsx:67",
    "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/splineGuidedLessons.ts:113"
+   "evidence": "src/learning/content/splineGuidedLessons.ts:113",
+   "note": "splineGuidedLessons.ts:113 \"v kartici Orodja vklopi in izklopi Skrij fiksne točke\"; one shared toggle in BaseSplineCurveGraph.tsx:67",
+   "decided": true
   },
   {
    "id": "spline-cn",
@@ -6798,7 +7128,9 @@
    "labelKey": "hide_fixed_points",
    "source": "src/graphs/curves/spline/BaseSplineCurveGraph.tsx:67",
    "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/splineGuidedLessons.ts:113"
+   "evidence": "src/learning/content/splineGuidedLessons.ts:113",
+   "note": "splineGuidedLessons.ts:113 \"v kartici Orodja vklopi in izklopi Skrij fiksne točke\"; one shared toggle in BaseSplineCurveGraph.tsx:67",
+   "decided": true
   },
   {
    "id": "spline-g1",
@@ -6809,7 +7141,9 @@
    "label": "Parameter b 1",
    "marker": "Slider",
    "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/familyChapters.ts:80"
+   "evidence": "src/learning/content/familyChapters.ts:80",
+   "note": "spline-g1|edit|slider|Parameter b 1",
+   "decided": true
   },
   {
    "id": "spline-g1",
@@ -6856,7 +7190,9 @@
    "labelKey": "hide_fixed_points",
    "source": "src/graphs/curves/spline/BaseSplineCurveGraph.tsx:67",
    "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/splineGuidedLessons.ts:113"
+   "evidence": "src/learning/content/splineGuidedLessons.ts:113",
+   "note": "splineGuidedLessons.ts:113 \"v kartici Orodja vklopi in izklopi Skrij fiksne točke\"; one shared toggle in BaseSplineCurveGraph.tsx:67",
+   "decided": true
   },
   {
    "id": "spline-g1-symmetric",
@@ -6867,7 +7203,9 @@
    "label": "Parameter b 1",
    "marker": "Slider",
    "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/familyChapters.ts:81"
+   "evidence": "src/learning/content/familyChapters.ts:81",
+   "note": "spline-g1-symmetric|edit|slider|Parameter b",
+   "decided": true
   },
   {
    "id": "spline-g1-symmetric",
@@ -6877,7 +7215,9 @@
    "kind": "slider",
    "label": "Parameter b 2",
    "marker": "Slider",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it"
+   "cls": "violation: lesson asks for it (should be a puck)",
+   "note": "spline-g1-symmetric|edit|slider|Parameter b",
+   "decided": true
   },
   {
    "id": "spline-g1-symmetric",
@@ -6887,7 +7227,9 @@
    "kind": "slider",
    "label": "Parameter b 3",
    "marker": "Slider",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it"
+   "cls": "violation: lesson asks for it (should be a puck)",
+   "note": "spline-g1-symmetric|edit|slider|Parameter b",
+   "decided": true
   },
   {
    "id": "spline-g1-symmetric",
@@ -6924,7 +7266,9 @@
    "labelKey": "hide_fixed_points",
    "source": "src/graphs/curves/spline/BaseSplineCurveGraph.tsx:67",
    "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/splineGuidedLessons.ts:113"
+   "evidence": "src/learning/content/splineGuidedLessons.ts:113",
+   "note": "splineGuidedLessons.ts:113 \"v kartici Orodja vklopi in izklopi Skrij fiksne točke\"; one shared toggle in BaseSplineCurveGraph.tsx:67",
+   "decided": true
   },
   {
    "id": "spline-parameterization",
@@ -6937,7 +7281,9 @@
    "labelKey": "parameter_alpha",
    "source": "src/graphs/curves/parametrisations/SplineAlphaParametrizationGraph.tsx:134",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/splineGuidedLessons.ts:7"
+   "review": "one-word label also found in lesson text at src/learning/content/splineGuidedLessons.ts:7",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "spline-parameterization",
@@ -6950,7 +7296,9 @@
    "labelKey": "number_of_points",
    "source": "src/graphs/curves/parametrisations/SplineAlphaParametrizationGraph.tsx:139",
    "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/splineGuidedLessons.ts:1017"
+   "evidence": "src/learning/content/splineGuidedLessons.ts:1017",
+   "note": "spline-parameterization|edit|count|Število točk",
+   "decided": true
   },
   {
    "id": "spline-parameterization",
@@ -6987,7 +7335,9 @@
    "labelKey": "hide_fixed_points",
    "source": "src/graphs/curves/spline/BaseSplineCurveGraph.tsx:67",
    "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/splineGuidedLessons.ts:113"
+   "evidence": "src/learning/content/splineGuidedLessons.ts:113",
+   "note": "same shared toggle as the other spline demonstrations (splineGuidedLessons.ts:113); parametrisations/** is A's",
+   "decided": true
   },
   {
    "id": "subdivision",
@@ -7036,7 +7386,9 @@
    "marker": "ReadoutHeading",
    "labelKey": "inspector_reveals",
    "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout"
+   "cls": "violation: own readout",
+   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
+   "decided": true
   },
   {
    "id": "triangle-centres",
@@ -7061,7 +7413,9 @@
    "labelKey": "triangle_solver_readout_title",
    "source": "src/graphs/compgeo/NotablePointsGraph.tsx:88",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/triangleGeometryChapterLessons.ts:68"
+   "review": "one-word label also found in lesson text at src/learning/content/triangleGeometryChapterLessons.ts:68",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "triangle-centres",
@@ -7129,8 +7483,10 @@
    "marker": "select",
    "labelKey": "trig_function_label",
    "source": "src/graphs/functions/TrigonometricFunctionsGraph.tsx:161",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/functionGuidedLessons.ts:538"
+   "cls": "keep: setup chooser",
+   "evidence": "src/learning/content/functionGuidedLessons.ts:538",
+   "note": "example or function chooser; lesson text only names it or sets it by scene action",
+   "decided": true
   },
   {
    "id": "uniform-convergence",
@@ -7143,7 +7499,9 @@
    "labelKey": "uniform_n_label",
    "source": "src/graphs/functions/UniformConvergenceGraph.tsx:367",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/analysisGuidedLessons.ts:2354"
+   "review": "one-word label also found in lesson text at src/learning/content/analysisGuidedLessons.ts:2354",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "uniform-convergence",
@@ -7168,7 +7526,9 @@
    "marker": "ReadoutHeading",
    "labelKey": "inspector_reveals",
    "source": "src/graphs/functions/BaseFunctionGraph.tsx:579",
-   "cls": "violation: own readout"
+   "cls": "violation: own readout",
+   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
+   "decided": true
   },
   {
    "id": "uniform-parameterization",
@@ -7180,8 +7540,10 @@
    "marker": "Slider",
    "labelKey": "parameter_alpha",
    "source": "src/graphs/curves/parametrisations/UniformParamBezierCurveGraph.tsx:161",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/parameterizationGuidedLessons.ts:12"
+   "cls": "violation: lesson asks for it (should be a puck)",
+   "review": "one-word label also found in lesson text at src/learning/content/parameterizationGuidedLessons.ts:12",
+   "note": "uniform-parameterization|edit|slider|Parameter α",
+   "decided": true
   },
   {
    "id": "uniform-parameterization",
@@ -7243,7 +7605,9 @@
    "labelKey": "pointset_overlay_grid",
    "source": "src/graphs/compgeo/PointSetGraph.tsx:454",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "voronoi",
@@ -7299,7 +7663,9 @@
    "marker": "ReadoutHeading",
    "labelKey": "vor_construct_group",
    "source": "src/graphs/compgeo/VoronoiControls.tsx:179",
-   "cls": "violation: own readout"
+   "cls": "keep: setup chooser",
+   "note": "heading over the site picker and construction stepper, a control group not a readout (lesson ask unchecked)",
+   "decided": true
   },
   {
    "id": "voronoi-degenerate",
@@ -7312,7 +7678,9 @@
    "labelKey": "pointset_overlay_grid",
    "source": "src/graphs/compgeo/PointSetGraph.tsx:454",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "voronoi-degenerate",
@@ -7349,7 +7717,9 @@
    "labelKey": "pointinpolygon_examples",
    "source": "src/graphs/compgeo/VoronoiControls.tsx:99",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:1201"
+   "review": "one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:1201",
+   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
+   "decided": true
   },
   {
    "id": "voronoi-degenerate",
@@ -7393,7 +7763,9 @@
    "marker": "ReadoutHeading",
    "labelKey": "deg_title",
    "source": "src/graphs/compgeo/VoronoiControls.tsx:98",
-   "cls": "violation: own readout"
+   "cls": "keep: setup chooser",
+   "note": "heading over the example and mode choosers",
+   "decided": true
   },
   {
    "id": "voronoi-degenerate",
@@ -7405,7 +7777,9 @@
    "marker": "ReadoutHeading",
    "labelKey": "vor_construct_group",
    "source": "src/graphs/compgeo/VoronoiControls.tsx:179",
-   "cls": "violation: own readout"
+   "cls": "keep: setup chooser",
+   "note": "heading over the site picker and construction stepper, a control group not a readout (lesson ask unchecked)",
+   "decided": true
   },
   {
    "id": "waves",
@@ -7471,7 +7845,9 @@
    "source": "src/graphs/functions/WavesGraph.tsx:1079",
    "cls": "violation: lesson asks for it (should be a puck)",
    "evidence": "src/learning/content/wavesGuidedLessons.ts:124",
-   "reportOnly": "waves (not stream B)"
+   "reportOnly": "waves (not stream B)",
+   "note": "waves|edit|slider|Faza 2.",
+   "decided": true
   },
   {
    "id": "waves",
@@ -7496,9 +7872,11 @@
    "marker": "BooleanField",
    "labelKey": "waves_graph_show_phasors",
    "source": "src/graphs/functions/WavesGraph.tsx:1059",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
+   "cls": "violation: lesson asks for it (should be a puck)",
    "review": "one-word label also found in lesson text at src/learning/content/wavesGuidedLessons.ts:182",
-   "reportOnly": "waves (not stream B)"
+   "reportOnly": "waves (not stream B)",
+   "note": "waves|edit|toggle|Kazalci",
+   "decided": true
   },
   {
    "id": "waves",
@@ -7524,7 +7902,9 @@
    "labelKey": "waves_graph_readout_title",
    "source": "src/graphs/functions/WavesGraph.tsx:1157",
    "cls": "violation: own readout",
-   "reportOnly": "waves (not stream B)"
+   "reportOnly": "waves (not stream B)",
+   "note": "waves is undeclared; its readout is its own",
+   "decided": true
   },
   {
    "id": "waves",
@@ -7535,7 +7915,9 @@
    "label": "Valovanje v času t #2",
    "marker": "ReadoutHeading",
    "cls": "violation: own readout",
-   "reportOnly": "waves (not stream B)"
+   "reportOnly": "waves (not stream B)",
+   "note": "waves is undeclared; its readout is its own",
+   "decided": true
   },
   {
    "id": "weighted-parameterization",

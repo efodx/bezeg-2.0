@@ -6,12 +6,12 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 
 | Class | Entries |
 | --- | ---: |
-| keep: data editor | 117 |
-| keep: no lesson step or chapter prompt asks the learner to set it | 386 |
-| keep: setup chooser | 47 |
-| violation: lesson asks for it (should be a puck) | 58 |
+| keep: data editor | 147 |
+| keep: no lesson step or chapter prompt asks the learner to set it | 389 |
+| keep: setup chooser | 54 |
+| violation: lesson asks for it (should be a puck) | 23 |
 | violation: own legend | 1 |
-| violation: own readout | 26 |
+| violation: own readout | 21 |
 
 
 ## analysis
@@ -31,7 +31,7 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | epicycles | edit | data-editor | Kontrolne točke |  | src/graphs/functions/EpicycleGraph.tsx:532 | keep: data editor |
 | epicycles | edit | choice | Primer |  | src/graphs/functions/EpicycleGraph.tsx:488 | keep: setup chooser |
 | epicycles | edit | readout | (unlabelled) |  |  | violation: own readout |
-| euler-method | edit | toggle | Natančna rešitev (črtkano) |  | src/graphs/functions/EulerGraph.tsx:315 | violation: lesson asks for it (should be a puck) (src/learning/content/numericalEulerGuidedLesson.ts:118) |
+| euler-method | edit | toggle | Natančna rešitev (črtkano) |  | src/graphs/functions/EulerGraph.tsx:315 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/numericalEulerGuidedLesson.ts:118) |
 | euler-method | edit | data-editor | Začetna točka |  | src/graphs/functions/EulerGraph.tsx:298 | keep: data editor |
 | euler-method | edit | choice | Enačba |  | src/graphs/functions/EulerGraph.tsx:293 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/numericalEulerGuidedLesson.ts:89] |
 | extrema | edit | choice | Primer funkcije |  | src/graphs/functions/ExtremaGraph.tsx:366 | keep: setup chooser |
@@ -67,7 +67,7 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 
 | Demonstration | Panel | Kind | Label | Param | Source | Class |
 | --- | --- | --- | --- | --- | --- | --- |
-| bernstein | display | toggle | Naloženi ploščinski grafikon |  | src/graphs/bernstein/BernsteinGraph.tsx:224 | violation: lesson asks for it (should be a puck) (src/learning/content/foundationGuidedLessons.ts:42) |
+| bernstein | display | toggle | Naloženi ploščinski grafikon |  | src/graphs/bernstein/BernsteinGraph.tsx:224 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/foundationGuidedLessons.ts:42) |
 | complex-multiplication | edit | data-editor | Števili z in w | complex-w-modulus | src/graphs/complex/ComplexMultiplicationGraph.tsx:400 | keep: data editor |
 | complex-multiplication | edit | choice | Primer množenja |  | src/graphs/complex/ComplexMultiplicationGraph.tsx:420 | keep: setup chooser |
 | complex-multiplication | edit | readout | Razkritja |  | src/graphs/functions/BaseFunctionGraph.tsx:579 | violation: own readout |
@@ -99,14 +99,14 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | --- | --- | --- | --- | --- | --- | --- |
 | bezier-hulls | edit | toggle | Mreža |  | src/graphs/compgeo/PointSetGraph.tsx:454 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205] |
 | bezier-hulls | edit | toggle | Kontrolni poligoni |  | src/graphs/compgeo/BezierHullsGraph.tsx:126 | keep: no lesson step or chapter prompt asks the learner to set it |
-| bezier-hulls | edit | toggle | Konveksna ovojnica |  | src/graphs/compgeo/BezierHullsGraph.tsx:127 | violation: lesson asks for it (should be a puck) (src/learning/content/compgeoGuidedLessons.ts:434) |
+| bezier-hulls | edit | toggle | Konveksna ovojnica |  | src/graphs/compgeo/BezierHullsGraph.tsx:127 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/compgeoGuidedLessons.ts:434) |
 | bezier-hulls | edit | data-editor | Točke |  | src/graphs/compgeo/PointSetControls.tsx:247 | keep: data editor |
 | convex-hull | edit | toggle | Mreža |  | src/graphs/compgeo/PointSetGraph.tsx:454 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205] |
 | convex-hull | edit | data-editor | Točke |  | src/graphs/compgeo/PointSetControls.tsx:247 | keep: data editor |
 | convex-hull | edit | number | Nova točka, x |  |  | keep: data editor |
 | convex-hull | edit | number | Nova točka, y |  |  | keep: data editor |
 | delaunay | edit | toggle | Mreža |  | src/graphs/compgeo/PointSetGraph.tsx:454 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205] |
-| delaunay | edit | toggle | Triangulacija množice točk |  | src/graphs/compgeo/TriangulationGraph.tsx:390 | violation: lesson asks for it (should be a puck) (src/learning/content/compgeoGuidedLessons.ts:894) |
+| delaunay | edit | toggle | Triangulacija množice točk |  | src/graphs/compgeo/TriangulationGraph.tsx:390 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/compgeoGuidedLessons.ts:894) |
 | delaunay | edit | toggle | Številke robov |  | src/graphs/compgeo/TriangulationGraph.tsx:391 | keep: no lesson step or chapter prompt asks the learner to set it |
 | delaunay | edit | data-editor | Točke |  | src/graphs/compgeo/PointSetControls.tsx:247 | keep: data editor |
 | delaunay | edit | choice | Primeri |  | src/graphs/compgeo/DelaunayControls.tsx:179 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:1201] |
@@ -125,7 +125,7 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | ear-clipping | edit | number | Nova točka, y |  |  | keep: data editor |
 | fortune | edit | toggle | Mreža |  | src/graphs/compgeo/PointSetGraph.tsx:454 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205] |
 | fortune | edit | data-editor | Točke |  | src/graphs/compgeo/PointSetControls.tsx:247 | keep: data editor |
-| fortune | edit | choice | Primeri mest |  | src/graphs/compgeo/FortuneControls.tsx:166 | violation: lesson asks for it (should be a puck) (src/learning/content/compgeoGuidedLessons.ts:2731) |
+| fortune | edit | choice | Primeri mest |  | src/graphs/compgeo/FortuneControls.tsx:166 | keep: setup chooser (src/learning/content/compgeoGuidedLessons.ts:2731) |
 | fortune | edit | number | Nova točka, x |  |  | keep: data editor |
 | fortune | edit | number | Nova točka, y |  |  | keep: data editor |
 | hull-robustness | edit | toggle | Mreža |  | src/graphs/compgeo/PointSetGraph.tsx:454 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205] |
@@ -134,7 +134,7 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | hull-robustness | edit | number | Nova točka, x |  |  | keep: data editor |
 | hull-robustness | edit | number | Nova točka, y |  |  | keep: data editor |
 | interval-sweep | edit | toggle | Mreža |  | src/graphs/compgeo/PointSetGraph.tsx:454 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205] |
-| interval-sweep | edit | toggle | Pometalna premica |  | src/graphs/compgeo/IntervalSweepGraph.tsx:246 | violation: lesson asks for it (should be a puck) (src/learning/content/compgeoGuidedLessons.ts:1698) |
+| interval-sweep | edit | toggle | Pometalna premica |  | src/graphs/compgeo/IntervalSweepGraph.tsx:246 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/compgeoGuidedLessons.ts:1698) |
 | interval-sweep | edit | number | Interval a: levo krajišče |  |  | keep: no lesson step or chapter prompt asks the learner to set it |
 | interval-sweep | edit | number | Interval a: desno krajišče |  |  | keep: no lesson step or chapter prompt asks the learner to set it |
 | interval-sweep | edit | number | Interval b: levo krajišče |  |  | keep: no lesson step or chapter prompt asks the learner to set it |
@@ -145,7 +145,7 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | interval-sweep | edit | number | Interval d: desno krajišče |  |  | keep: no lesson step or chapter prompt asks the learner to set it |
 | interval-sweep | edit | number | Interval e: levo krajišče |  |  | keep: no lesson step or chapter prompt asks the learner to set it |
 | interval-sweep | edit | number | Interval e: desno krajišče |  |  | keep: no lesson step or chapter prompt asks the learner to set it |
-| interval-sweep | edit | readout | Seznam intervalov |  | src/graphs/compgeo/PointSetControls.tsx:143 | violation: own readout |
+| interval-sweep | edit | readout | Seznam intervalov |  | src/graphs/compgeo/PointSetControls.tsx:143 | keep: data editor |
 | monotone-partition | edit | toggle | Mreža |  | src/graphs/compgeo/PointSetGraph.tsx:454 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205] |
 | monotone-partition | edit | toggle | Pometalna premica in vrste oglišč |  | src/graphs/compgeo/MonotonePartitionGraph.tsx:271 | keep: no lesson step or chapter prompt asks the learner to set it |
 | monotone-partition | edit | data-editor | Točke |  | src/graphs/compgeo/PointSetControls.tsx:247 | keep: data editor |
@@ -159,7 +159,7 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | monotone-triangulation | edit | number | Nova točka, x |  |  | keep: data editor |
 | monotone-triangulation | edit | number | Nova točka, y |  |  | keep: data editor |
 | orientation | edit | toggle | Mreža |  | src/graphs/compgeo/PointSetGraph.tsx:454 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205] |
-| orientation | edit | toggle | Številske vrednosti |  | src/graphs/compgeo/OrientationGraph.tsx:100 | violation: lesson asks for it (should be a puck) (src/learning/content/compgeoGuidedLessons.ts:149) |
+| orientation | edit | toggle | Številske vrednosti |  | src/graphs/compgeo/OrientationGraph.tsx:100 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/compgeoGuidedLessons.ts:149) |
 | orientation | edit | data-editor | Točke |  | src/graphs/compgeo/PointSetControls.tsx:247 | keep: data editor |
 | orientation | edit | choice | Prikaz |  | src/graphs/compgeo/PointSetControls.tsx:207 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:157] |
 | orientation | edit | number | Nova točka, x |  |  | keep: data editor |
@@ -182,13 +182,13 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | point-set-triangulation | edit | number | Nova točka, y |  |  | keep: data editor |
 | polygon-area | edit | toggle | Sklenjen večkotnik |  | src/graphs/compgeo/PointSetControls.tsx:209 | keep: no lesson step or chapter prompt asks the learner to set it |
 | polygon-area | edit | toggle | Mreža |  | src/graphs/compgeo/PointSetGraph.tsx:454 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205] |
-| polygon-area | edit | toggle | Številske vrednosti |  | src/graphs/compgeo/PolygonAreaGraph.tsx:140 | violation: lesson asks for it (should be a puck) (src/learning/content/compgeoGuidedLessons.ts:149) |
+| polygon-area | edit | toggle | Številske vrednosti |  | src/graphs/compgeo/PolygonAreaGraph.tsx:140 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/compgeoGuidedLessons.ts:149) |
 | polygon-area | edit | data-editor | Točke |  | src/graphs/compgeo/PointSetControls.tsx:247 | keep: data editor |
 | polygon-area | edit | choice | Prikaz |  | src/graphs/compgeo/PointSetControls.tsx:207 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:157] |
 | polygon-area | edit | number | Nova točka, x |  |  | keep: data editor |
 | polygon-area | edit | number | Nova točka, y |  |  | keep: data editor |
 | segment-intersections | edit | toggle | Mreža |  | src/graphs/compgeo/PointSetGraph.tsx:454 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205] |
-| segment-intersections | edit | toggle | Pometalna premica |  | src/graphs/compgeo/BentleyOttmannGraph.tsx:327 | violation: lesson asks for it (should be a puck) (src/learning/content/compgeoGuidedLessons.ts:1698) |
+| segment-intersections | edit | toggle | Pometalna premica |  | src/graphs/compgeo/BentleyOttmannGraph.tsx:327 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/compgeoGuidedLessons.ts:1698) |
 | segment-intersections | edit | number | Daljica s1, krajišče 1: x |  |  | keep: no lesson step or chapter prompt asks the learner to set it |
 | segment-intersections | edit | number | Daljica s1, krajišče 1: y |  |  | keep: no lesson step or chapter prompt asks the learner to set it |
 | segment-intersections | edit | number | Daljica s1, krajišče 2: x |  |  | keep: no lesson step or chapter prompt asks the learner to set it |
@@ -205,13 +205,13 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | segment-intersections | edit | number | Daljica s4, krajišče 1: y |  |  | keep: no lesson step or chapter prompt asks the learner to set it |
 | segment-intersections | edit | number | Daljica s4, krajišče 2: x |  |  | keep: no lesson step or chapter prompt asks the learner to set it |
 | segment-intersections | edit | number | Daljica s4, krajišče 2: y |  |  | keep: no lesson step or chapter prompt asks the learner to set it |
-| segment-intersections | edit | readout | Seznam daljic |  | src/graphs/compgeo/PointSetControls.tsx:110 | violation: own readout |
+| segment-intersections | edit | readout | Seznam daljic |  | src/graphs/compgeo/PointSetControls.tsx:110 | keep: data editor |
 | voronoi | edit | toggle | Mreža |  | src/graphs/compgeo/PointSetGraph.tsx:454 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205] |
 | voronoi | edit | data-editor | Točka poizvedbe |  | src/graphs/compgeo/VoronoiControls.tsx:238 | keep: data editor |
 | voronoi | edit | data-editor | Točke |  | src/graphs/compgeo/PointSetControls.tsx:247 | keep: data editor |
 | voronoi | edit | number | Nova točka, x |  |  | keep: data editor |
 | voronoi | edit | number | Nova točka, y |  |  | keep: data editor |
-| voronoi | edit | readout | Gradnja celice s simetralami |  | src/graphs/compgeo/VoronoiControls.tsx:179 | violation: own readout |
+| voronoi | edit | readout | Gradnja celice s simetralami |  | src/graphs/compgeo/VoronoiControls.tsx:179 | keep: setup chooser |
 | voronoi-degenerate | edit | toggle | Mreža |  | src/graphs/compgeo/PointSetGraph.tsx:454 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/compgeoGuidedLessons.ts:205] |
 | voronoi-degenerate | edit | data-editor | Točka poizvedbe |  | src/graphs/compgeo/VoronoiControls.tsx:238 | keep: data editor |
 | voronoi-degenerate | edit | data-editor | Točke |  | src/graphs/compgeo/PointSetControls.tsx:247 | keep: data editor |
@@ -219,8 +219,8 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | voronoi-degenerate | edit | choice | Način prikaza |  | src/graphs/compgeo/VoronoiControls.tsx:127 | keep: no lesson step or chapter prompt asks the learner to set it |
 | voronoi-degenerate | edit | number | Nova točka, x |  |  | keep: data editor |
 | voronoi-degenerate | edit | number | Nova točka, y |  |  | keep: data editor |
-| voronoi-degenerate | edit | readout | Izrojena mesta |  | src/graphs/compgeo/VoronoiControls.tsx:98 | violation: own readout |
-| voronoi-degenerate | edit | readout | Gradnja celice s simetralami |  | src/graphs/compgeo/VoronoiControls.tsx:179 | violation: own readout |
+| voronoi-degenerate | edit | readout | Izrojena mesta |  | src/graphs/compgeo/VoronoiControls.tsx:98 | keep: setup chooser |
+| voronoi-degenerate | edit | readout | Gradnja celice s simetralami |  | src/graphs/compgeo/VoronoiControls.tsx:179 | keep: setup chooser |
 
 ## compgeo/planeGeometry
 
@@ -229,10 +229,10 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | euler-line | edit | toggle | Mreža |  | src/graphs/compgeo/PointSetGraph.tsx:454 | keep: no lesson step or chapter prompt asks the learner to set it |
 | euler-line | edit | toggle | Trikotnik |  | src/graphs/compgeo/EulerLineGraph.tsx:189 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/triangleGeometryChapterLessons.ts:68] |
 | euler-line | edit | toggle | Točke O, G in H |  | src/graphs/compgeo/EulerLineGraph.tsx:190 | keep: no lesson step or chapter prompt asks the learner to set it |
-| euler-line | edit | toggle | Eulerjeva premica |  | src/graphs/compgeo/EulerLineGraph.tsx:191 | violation: lesson asks for it (should be a puck) (src/learning/content/triangleGeometryChapterLessons.ts:193) |
+| euler-line | edit | toggle | Eulerjeva premica |  | src/graphs/compgeo/EulerLineGraph.tsx:191 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/triangleGeometryChapterLessons.ts:193) |
 | euler-line | edit | toggle | Krožnica devetih točk (središče N) |  | src/graphs/compgeo/EulerLineGraph.tsx:192 | keep: no lesson step or chapter prompt asks the learner to set it |
 | euler-line | edit | toggle | Devet točk (krogci: razpolovišča stranic, kvadratki: vznožja višin, rombi: razpolovišča daljic AH, BH, CH) |  | src/graphs/compgeo/EulerLineGraph.tsx:193 | keep: no lesson step or chapter prompt asks the learner to set it |
-| euler-line | edit | toggle | Očrtana krožnica |  | src/graphs/compgeo/EulerLineGraph.tsx:194 | violation: lesson asks for it (should be a puck) (src/learning/content/triangleGeometryChapterLessons.ts:237) |
+| euler-line | edit | toggle | Očrtana krožnica |  | src/graphs/compgeo/EulerLineGraph.tsx:194 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/triangleGeometryChapterLessons.ts:237) |
 | euler-line | edit | data-editor | Točke |  | src/graphs/compgeo/PointSetControls.tsx:247 | keep: data editor |
 | euler-line | edit | choice | Primer trikotnika |  | src/graphs/compgeo/EulerLinePanel.tsx:75 | keep: setup chooser |
 | euler-line | edit | number | Nova točka, x |  |  | keep: data editor |
@@ -245,10 +245,10 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | inscribed-angle | edit | number | Nova točka, x |  |  | keep: data editor |
 | inscribed-angle | edit | number | Nova točka, y |  |  | keep: data editor |
 | inversion | edit | toggle | Mreža |  | src/graphs/compgeo/PointSetGraph.tsx:454 | keep: no lesson step or chapter prompt asks the learner to set it |
-| inversion | edit | toggle | Krožnica inverzije |  | src/graphs/compgeo/InversionGraph.tsx:663 | violation: lesson asks for it (should be a puck) (src/learning/content/triangleGeometryChapterLessons.ts:362) |
+| inversion | edit | toggle | Krožnica inverzije |  | src/graphs/compgeo/InversionGraph.tsx:663 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/triangleGeometryChapterLessons.ts:362) |
 | inversion | edit | toggle | Poltraki iz središča C |  | src/graphs/compgeo/InversionGraph.tsx:664 | keep: no lesson step or chapter prompt asks the learner to set it |
 | inversion | edit | toggle | Slika (točka, krožnica ali premica) |  | src/graphs/compgeo/InversionGraph.tsx:665 | keep: no lesson step or chapter prompt asks the learner to set it |
-| inversion | edit | toggle | Sekanta skozi P |  | src/graphs/compgeo/InversionGraph.tsx:666 | violation: lesson asks for it (should be a puck) (src/learning/content/triangleGeometryChapterLessons.ts:350) |
+| inversion | edit | toggle | Sekanta skozi P |  | src/graphs/compgeo/InversionGraph.tsx:666 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/triangleGeometryChapterLessons.ts:350) |
 | inversion | edit | toggle | Tangenti iz P |  | src/graphs/compgeo/InversionGraph.tsx:667 | keep: no lesson step or chapter prompt asks the learner to set it |
 | inversion | edit | toggle | Tangente v presečišču Q in v njegovi sliki Q′ |  | src/graphs/compgeo/InversionGraph.tsx:668 | keep: no lesson step or chapter prompt asks the learner to set it |
 | inversion | edit | data-editor | Točka |  | src/graphs/compgeo/InversionPanel.tsx:134 | keep: data editor |
@@ -259,11 +259,11 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | inversion | edit | number | Nova točka, y |  |  | keep: data editor |
 | simson-line | edit | toggle | Mreža |  | src/graphs/compgeo/PointSetGraph.tsx:454 | keep: no lesson step or chapter prompt asks the learner to set it |
 | simson-line | edit | toggle | Trikotnik |  | src/graphs/compgeo/SimsonLineGraph.tsx:447 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/triangleGeometryChapterLessons.ts:68] |
-| simson-line | edit | toggle | Nosilke stranic |  | src/graphs/compgeo/SimsonLineGraph.tsx:448 | violation: lesson asks for it (should be a puck) (src/learning/content/triangleGeometryChapterLessons.ts:270) |
+| simson-line | edit | toggle | Nosilke stranic |  | src/graphs/compgeo/SimsonLineGraph.tsx:448 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/triangleGeometryChapterLessons.ts:270) |
 | simson-line | edit | toggle | Očrtana krožnica (središče O) |  | src/graphs/compgeo/SimsonLineGraph.tsx:449 | keep: no lesson step or chapter prompt asks the learner to set it |
 | simson-line | edit | toggle | Pravokotnice iz točke na nosilke stranic |  | src/graphs/compgeo/SimsonLineGraph.tsx:450 | keep: no lesson step or chapter prompt asks the learner to set it |
-| simson-line | edit | toggle | Simsonova premica |  | src/graphs/compgeo/SimsonLineGraph.tsx:451 | violation: lesson asks for it (should be a puck) (src/learning/content/triangleGeometryChapterLessons.ts:268) |
-| simson-line | edit | toggle | Nožiščni trikotnik |  | src/graphs/compgeo/SimsonLineGraph.tsx:452 | violation: lesson asks for it (should be a puck) (src/learning/content/triangleGeometryChapterLessons.ts:270) |
+| simson-line | edit | toggle | Simsonova premica |  | src/graphs/compgeo/SimsonLineGraph.tsx:451 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/triangleGeometryChapterLessons.ts:268) |
+| simson-line | edit | toggle | Nožiščni trikotnik |  | src/graphs/compgeo/SimsonLineGraph.tsx:452 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/triangleGeometryChapterLessons.ts:270) |
 | simson-line | edit | data-editor | Točke |  | src/graphs/compgeo/PointSetControls.tsx:247 | keep: data editor |
 | simson-line | edit | choice | Primer |  | src/graphs/compgeo/SimsonLinePanel.tsx:99 | keep: setup chooser |
 | simson-line | edit | choice | Način |  | src/graphs/compgeo/SimsonLinePanel.tsx:108 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/triangleGeometryChapterLessons.ts:306] |
@@ -292,7 +292,7 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | arc-length-param | edit | toggle | Graf hitrosti \|B′(t)\| |  | src/graphs/curves/arclength/ArcLengthParametrizationGraph.tsx:411 | keep: no lesson step or chapter prompt asks the learner to set it |
 | arc-length-param | edit | data-editor | Koordinate točk |  | src/graphs/base/CurvePointControls.tsx:70 | keep: data editor |
 | arc-length-param | edit | choice | Krivulja |  | src/graphs/curves/arclength/ArcLengthParametrizationGraph.tsx:397 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/arcLengthGuidedLessons.ts:50] |
-| arc-length-param | display | toggle | Kontrolni poligon |  | src/graphs/base/BaseCurveGraph.tsx:106 | violation: lesson asks for it (should be a puck) (src/learning/content/arcLengthGuidedLessons.ts:142) |
+| arc-length-param | display | toggle | Kontrolni poligon |  | src/graphs/base/BaseCurveGraph.tsx:106 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/arcLengthGuidedLessons.ts:142) |
 | arc-length-param | display | toggle | Konveksna ovojnica |  | src/graphs/base/BaseCurveGraph.tsx:106 | keep: no lesson step or chapter prompt asks the learner to set it |
 | bezier | edit | count | (unlabelled) |  |  | keep: no lesson step or chapter prompt asks the learner to set it |
 | bezier | edit | data-editor | Koordinate točk |  | src/graphs/base/CurvePointControls.tsx:70 | keep: data editor |
@@ -306,12 +306,12 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | bezier-clipping | edit | readout | (unlabelled) |  |  | violation: own readout |
 | decasteljau | edit | slider | Hitrost animacije |  | src/graphs/curves/bezier/DecasteljauAnimationControls.tsx:66 | keep: no lesson step or chapter prompt asks the learner to set it |
 | decasteljau | edit | data-editor | Koordinate točk |  | src/graphs/base/CurvePointControls.tsx:70 | keep: data editor |
-| decasteljau | display | toggle | Kontrolni poligon |  | src/graphs/base/BaseCurveGraph.tsx:106 | violation: lesson asks for it (should be a puck) (src/learning/content/guidedLessons.ts:367) |
-| decasteljau | display | toggle | Konveksna ovojnica |  | src/graphs/base/BaseCurveGraph.tsx:106 | violation: lesson asks for it (should be a puck) (src/learning/content/guidedLessons.ts:222) |
+| decasteljau | display | toggle | Kontrolni poligon |  | src/graphs/base/BaseCurveGraph.tsx:106 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/guidedLessons.ts:367) |
+| decasteljau | display | toggle | Konveksna ovojnica |  | src/graphs/base/BaseCurveGraph.tsx:106 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/guidedLessons.ts:222) |
 | decasteljau-alternative | edit | slider | Hitrost animacije |  | src/graphs/curves/bezier/DecasteljauAnimationControls.tsx:66 | keep: no lesson step or chapter prompt asks the learner to set it |
 | decasteljau-alternative | edit | data-editor | Koordinate točk |  | src/graphs/base/CurvePointControls.tsx:70 | keep: data editor |
 | elevation | edit | data-editor | Koordinate točk |  | src/graphs/base/CurvePointControls.tsx:70 | keep: data editor |
-| elevation | display | toggle | Kontrolni poligon |  | src/graphs/base/BaseCurveGraph.tsx:106 | violation: lesson asks for it (should be a puck) (src/learning/content/additionalGuidedLessons.ts:191) |
+| elevation | display | toggle | Kontrolni poligon |  | src/graphs/base/BaseCurveGraph.tsx:106 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/additionalGuidedLessons.ts:191) |
 | elevation | display | toggle | Pokaži nove točke na kontrolnem poligonu |  | src/graphs/curves/bezier/ElevationGraph.tsx:47 | keep: no lesson step or chapter prompt asks the learner to set it |
 | extrapolation | edit | data-editor | Koordinate točk |  | src/graphs/base/CurvePointControls.tsx:70 | keep: data editor |
 | reduction | edit | data-editor | Koordinate točk |  | src/graphs/base/CurvePointControls.tsx:70 | keep: data editor |
@@ -326,44 +326,44 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | Demonstration | Panel | Kind | Label | Param | Source | Class |
 | --- | --- | --- | --- | --- | --- | --- |
 | bspline-basis (report-only) | edit | toggle | Prikaži območje na [0, 1] |  | src/graphs/curves/bspline/BSplineBasisGraph.tsx:271 | keep: no lesson step or chapter prompt asks the learner to set it |
-| bspline-basis (report-only) | edit | number | Vozel u0 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineBasisGuidedLessons.ts:46] |
-| bspline-basis (report-only) | edit | number | Vozel u1 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineBasisGuidedLessons.ts:46] |
-| bspline-basis (report-only) | edit | number | Vozel u2 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineBasisGuidedLessons.ts:46] |
-| bspline-basis (report-only) | edit | number | Vozel u3 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineBasisGuidedLessons.ts:46] |
-| bspline-basis (report-only) | edit | number | Vozel u4 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineBasisGuidedLessons.ts:46] |
-| bspline-basis (report-only) | edit | number | Vozel u5 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineBasisGuidedLessons.ts:46] |
-| bspline-basis (report-only) | edit | number | Vozel u6 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineBasisGuidedLessons.ts:46] |
+| bspline-basis (report-only) | edit | number | Vozel u0 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineBasisGuidedLessons.ts:46] |
+| bspline-basis (report-only) | edit | number | Vozel u1 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineBasisGuidedLessons.ts:46] |
+| bspline-basis (report-only) | edit | number | Vozel u2 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineBasisGuidedLessons.ts:46] |
+| bspline-basis (report-only) | edit | number | Vozel u3 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineBasisGuidedLessons.ts:46] |
+| bspline-basis (report-only) | edit | number | Vozel u4 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineBasisGuidedLessons.ts:46] |
+| bspline-basis (report-only) | edit | number | Vozel u5 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineBasisGuidedLessons.ts:46] |
+| bspline-basis (report-only) | edit | number | Vozel u6 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineBasisGuidedLessons.ts:46] |
 | bspline-blossom | edit | count | Stopnja B-zlepka k |  | src/graphs/curves/bspline/BSplineBlossomGraph.tsx:305 | keep: no lesson step or chapter prompt asks the learner to set it |
 | bspline-blossom | edit | data-editor | Koordinate točk |  | src/graphs/curves/bspline/BSplinePointList.tsx:12 | keep: data editor |
 | bspline-deboor (report-only) | edit | count | Stopnja B-zlepka k |  | src/graphs/curves/bspline/DeBoorGraph.tsx:330 | keep: no lesson step or chapter prompt asks the learner to set it |
 | bspline-deboor (report-only) | edit | count | Število kontrolnih točk |  | src/graphs/curves/bspline/DeBoorGraph.tsx:334 | keep: no lesson step or chapter prompt asks the learner to set it |
 | bspline-deboor (report-only) | edit | data-editor | Koordinate točk |  | src/graphs/curves/bspline/BSplinePointList.tsx:12 | keep: data editor |
-| bspline-deboor (report-only) | edit | number | Vozel u0 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineDeBoorGuidedLessons.ts:45] |
-| bspline-deboor (report-only) | edit | number | Vozel u1 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineDeBoorGuidedLessons.ts:45] |
-| bspline-deboor (report-only) | edit | number | Vozel u2 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineDeBoorGuidedLessons.ts:45] |
-| bspline-deboor (report-only) | edit | number | Vozel u3 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineDeBoorGuidedLessons.ts:45] |
-| bspline-deboor (report-only) | edit | number | Vozel u4 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineDeBoorGuidedLessons.ts:45] |
-| bspline-deboor (report-only) | edit | number | Vozel u5 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineDeBoorGuidedLessons.ts:45] |
-| bspline-deboor (report-only) | edit | number | Vozel u6 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineDeBoorGuidedLessons.ts:45] |
+| bspline-deboor (report-only) | edit | number | Vozel u0 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineDeBoorGuidedLessons.ts:45] |
+| bspline-deboor (report-only) | edit | number | Vozel u1 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineDeBoorGuidedLessons.ts:45] |
+| bspline-deboor (report-only) | edit | number | Vozel u2 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineDeBoorGuidedLessons.ts:45] |
+| bspline-deboor (report-only) | edit | number | Vozel u3 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineDeBoorGuidedLessons.ts:45] |
+| bspline-deboor (report-only) | edit | number | Vozel u4 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineDeBoorGuidedLessons.ts:45] |
+| bspline-deboor (report-only) | edit | number | Vozel u5 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineDeBoorGuidedLessons.ts:45] |
+| bspline-deboor (report-only) | edit | number | Vozel u6 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineDeBoorGuidedLessons.ts:45] |
 | bspline-extraction | edit | data-editor | Koordinate točk |  | src/graphs/curves/bspline/BSplinePointList.tsx:12 | keep: data editor |
 | bspline-extraction | edit | choice | Primer |  | src/graphs/curves/bspline/BSplineExtractionGraph.tsx:282 | keep: setup chooser |
-| bspline-extraction | edit | number | Vozel u0 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42] |
-| bspline-extraction | edit | number | Vozel u1 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42] |
-| bspline-extraction | edit | number | Vozel u2 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42] |
-| bspline-extraction | edit | number | Vozel u3 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42] |
-| bspline-extraction | edit | number | Vozel u4 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42] |
-| bspline-extraction | edit | number | Vozel u5 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42] |
-| bspline-extraction | edit | number | Vozel u6 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42] |
+| bspline-extraction | edit | number | Vozel u0 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42] |
+| bspline-extraction | edit | number | Vozel u1 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42] |
+| bspline-extraction | edit | number | Vozel u2 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42] |
+| bspline-extraction | edit | number | Vozel u3 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42] |
+| bspline-extraction | edit | number | Vozel u4 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42] |
+| bspline-extraction | edit | number | Vozel u5 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42] |
+| bspline-extraction | edit | number | Vozel u6 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineExtractionGuidedLessons.ts:42] |
 | bspline-insertion | edit | data-editor | Koordinate točk |  | src/graphs/curves/bspline/BSplinePointList.tsx:12 | keep: data editor |
 | bspline-insertion | edit | choice | Primer |  | src/graphs/curves/bspline/BSplineInsertionGraph.tsx:293 | keep: setup chooser |
 | bspline-insertion | edit | number | Vozel za vstavitev |  | src/graphs/curves/bspline/BSplineInsertionGraph.tsx:284 | keep: no lesson step or chapter prompt asks the learner to set it |
-| bspline-insertion | edit | number | Vozel u0 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35] |
-| bspline-insertion | edit | number | Vozel u1 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35] |
-| bspline-insertion | edit | number | Vozel u2 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35] |
-| bspline-insertion | edit | number | Vozel u3 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35] |
-| bspline-insertion | edit | number | Vozel u4 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35] |
-| bspline-insertion | edit | number | Vozel u5 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35] |
-| bspline-insertion | edit | number | Vozel u6 |  |  | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35] |
+| bspline-insertion | edit | number | Vozel u0 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35] |
+| bspline-insertion | edit | number | Vozel u1 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35] |
+| bspline-insertion | edit | number | Vozel u2 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35] |
+| bspline-insertion | edit | number | Vozel u3 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35] |
+| bspline-insertion | edit | number | Vozel u4 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35] |
+| bspline-insertion | edit | number | Vozel u5 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35] |
+| bspline-insertion | edit | number | Vozel u6 |  |  | keep: data editor [review: one-word label also found in lesson text at src/learning/content/bsplineInsertionGuidedLessons.ts:35] |
 | bspline-nurbs | edit | data-editor | Koordinate točk |  | src/graphs/curves/bspline/BSplinePointList.tsx:12 | keep: data editor |
 | bspline-nurbs | edit | choice | Primer |  | src/graphs/curves/bspline/BSplineNurbsGraph.tsx:297 | keep: setup chooser |
 | bspline-nurbs | edit | number | Utež 1 |  |  | keep: no lesson step or chapter prompt asks the learner to set it |
@@ -387,7 +387,7 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | curve-evolute | edit | toggle | Normala v točki |  | src/graphs/curves/bezier/CurveEvoluteGraph.tsx:113 | violation: lesson asks for it (should be a puck) (src/learning/content/curveGeometryGuidedLessons.ts:703) |
 | curve-evolute | edit | choice | Sled evolute |  | src/graphs/curves/bezier/CurveEvoluteGraph.tsx:110 | violation: lesson asks for it (should be a puck) (src/learning/content/curveGeometryGuidedLessons.ts:759) |
 | curve-offset | edit | slider | Število vzorcev vzporednice |  | src/graphs/curves/offset/CurveOffsetGraph.tsx:329 | violation: lesson asks for it (should be a puck) (src/learning/content/curveGeometryGuidedLessons.ts:1028) |
-| curve-offset | edit | toggle | Osti vzporednice |  | src/graphs/curves/offset/CurveOffsetGraph.tsx:328 | violation: lesson asks for it (should be a puck) (src/learning/content/curveGeometryGuidedLessons.ts:900) |
+| curve-offset | edit | toggle | Osti vzporednice |  | src/graphs/curves/offset/CurveOffsetGraph.tsx:328 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/curveGeometryGuidedLessons.ts:900) |
 | curve-offset | edit | toggle | Graf faktorja hitrosti |  | src/graphs/curves/offset/CurveOffsetGraph.tsx:331 | violation: lesson asks for it (should be a puck) (src/learning/content/curveGeometryGuidedLessons.ts:1016) |
 | curve-offset | edit | choice | Krivulja |  | src/graphs/curves/offset/CurveOffsetGraph.tsx:321 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/curveGeometryGuidedLessons.ts:52] |
 | curve-parametric | edit | choice | Krivulja |  | src/graphs/curves/parametric/ParametricCurveGraph.tsx:295 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/curveGeometryGuidedLessons.ts:52] |
@@ -432,7 +432,7 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | spline-parameterization | edit | data-editor | Koordinate točk |  | src/graphs/base/CurvePointControls.tsx:70 | keep: data editor |
 | spline-parameterization | display | toggle | Označi vse točke |  | src/graphs/curves/spline/BaseSplineCurveGraph.tsx:64 | keep: no lesson step or chapter prompt asks the learner to set it |
 | spline-parameterization | display | toggle | Skrij fiksne točke |  | src/graphs/curves/spline/BaseSplineCurveGraph.tsx:67 | violation: lesson asks for it (should be a puck) (src/learning/content/splineGuidedLessons.ts:113) |
-| uniform-parameterization | edit | slider | Parameter α |  | src/graphs/curves/parametrisations/UniformParamBezierCurveGraph.tsx:161 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/parameterizationGuidedLessons.ts:12] |
+| uniform-parameterization | edit | slider | Parameter α |  | src/graphs/curves/parametrisations/UniformParamBezierCurveGraph.tsx:161 | violation: lesson asks for it (should be a puck) [review: one-word label also found in lesson text at src/learning/content/parameterizationGuidedLessons.ts:12] |
 | uniform-parameterization | display | toggle | Kontrolni poligon |  | src/graphs/base/BaseCurveGraph.tsx:106 | keep: no lesson step or chapter prompt asks the learner to set it |
 | uniform-parameterization | display | toggle | Odmiki krivulje |  | src/graphs/curves/ph/BasePhBezierCurveGraph.tsx:69 | keep: no lesson step or chapter prompt asks the learner to set it |
 | uniform-parameterization | display | toggle | Prikaži dolžino loka |  | src/graphs/curves/ph/BasePhBezierCurveGraph.tsx:63 | keep: no lesson step or chapter prompt asks the learner to set it |
@@ -444,7 +444,7 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 
 | Demonstration | Panel | Kind | Label | Param | Source | Class |
 | --- | --- | --- | --- | --- | --- | --- |
-| ph-cubic | display | toggle | Odmiki krivulje |  | src/graphs/curves/ph/BasePhBezierCurveGraph.tsx:69 | violation: lesson asks for it (should be a puck) (src/learning/content/guidedLessons.ts:624) |
+| ph-cubic | display | toggle | Odmiki krivulje |  | src/graphs/curves/ph/BasePhBezierCurveGraph.tsx:69 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/guidedLessons.ts:624) |
 | ph-cubic | display | toggle | Prikaži dolžino loka |  | src/graphs/curves/ph/BasePhBezierCurveGraph.tsx:63 | keep: no lesson step or chapter prompt asks the learner to set it |
 | ph-cubic | display | toggle | Geometrija kontrolnega poligona |  | src/graphs/curves/ph/CubicPhBezierCurveGraph.tsx:19 | keep: no lesson step or chapter prompt asks the learner to set it |
 | ph-quintic | display | toggle | Odmiki krivulje |  | src/graphs/curves/ph/BasePhBezierCurveGraph.tsx:69 | keep: no lesson step or chapter prompt asks the learner to set it |
@@ -460,20 +460,20 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | circle (report-only) | display | toggle | Uteži |  | src/graphs/base/BaseCurveGraph.tsx:105 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/rationalConstructionGuidedLessons.ts:206] |
 | circle (report-only) | display | toggle | Kontrolni poligon #2 |  | src/graphs/base/BaseCurveGraph.tsx:106 | keep: no lesson step or chapter prompt asks the learner to set it |
 | circle (report-only) | display | toggle | Konveksna ovojnica #2 |  | src/graphs/base/BaseCurveGraph.tsx:106 | keep: no lesson step or chapter prompt asks the learner to set it |
-| circle (report-only) | display | toggle | Kontrolne točke #2 |  | src/graphs/curves/rational/RationalBezierCurveCircleGraphN.tsx:70 | violation: lesson asks for it (should be a puck) (src/learning/content/rationalConstructionGuidedLessons.ts:104) |
+| circle (report-only) | display | toggle | Kontrolne točke #2 |  | src/graphs/curves/rational/RationalBezierCurveCircleGraphN.tsx:70 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/rationalConstructionGuidedLessons.ts:104) |
 | circle (report-only) | display | toggle | Uteži #2 |  | src/graphs/base/BaseCurveGraph.tsx:105 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/rationalConstructionGuidedLessons.ts:206] |
 | circle (report-only) | display | toggle | Kontrolni poligon #3 |  | src/graphs/base/BaseCurveGraph.tsx:106 | keep: no lesson step or chapter prompt asks the learner to set it |
 | circle (report-only) | display | toggle | Konveksna ovojnica #3 |  | src/graphs/base/BaseCurveGraph.tsx:106 | keep: no lesson step or chapter prompt asks the learner to set it |
-| circle (report-only) | display | toggle | Kontrolne točke #3 |  | src/graphs/curves/rational/RationalBezierCurveCircleGraphN.tsx:70 | violation: lesson asks for it (should be a puck) (src/learning/content/rationalConstructionGuidedLessons.ts:104) |
+| circle (report-only) | display | toggle | Kontrolne točke #3 |  | src/graphs/curves/rational/RationalBezierCurveCircleGraphN.tsx:70 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/rationalConstructionGuidedLessons.ts:104) |
 | circle (report-only) | display | toggle | Uteži #3 |  | src/graphs/base/BaseCurveGraph.tsx:105 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/rationalConstructionGuidedLessons.ts:206] |
-| farin | edit | toggle | Standardna oblika |  | src/graphs/curves/rational/FarinPointsCurveGraph.tsx:68 | violation: lesson asks for it (should be a puck) (src/learning/content/rationalConstructionGuidedLessons.ts:354) |
+| farin | edit | toggle | Standardna oblika |  | src/graphs/curves/rational/FarinPointsCurveGraph.tsx:68 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/rationalConstructionGuidedLessons.ts:354) |
 | farin | edit | data-editor | Koordinate točk |  | src/graphs/base/CurvePointControls.tsx:70 | keep: data editor |
 | farin | display | toggle | Uteži |  | src/graphs/curves/rational/FarinPointsCurveGraph.tsx:115 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/rationalConstructionGuidedLessons.ts:206] |
 | rational | edit | data-editor | Koordinate točk |  | src/graphs/base/CurvePointControls.tsx:70 | keep: data editor |
 | rational | display | toggle | Uteži |  | src/graphs/curves/rational/RationalBezierCurveGraph.tsx:35 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/expansionGuidedLessons.ts:33] |
 | rational-decasteljau | edit | slider | Hitrost animacije |  | src/graphs/curves/bezier/DecasteljauAnimationControls.tsx:66 | keep: no lesson step or chapter prompt asks the learner to set it |
 | rational-decasteljau | edit | data-editor | Koordinate točk |  | src/graphs/base/CurvePointControls.tsx:70 | keep: data editor |
-| rational-decasteljau | display | toggle | Kontrolni poligon |  | src/graphs/base/BaseCurveGraph.tsx:106 | violation: lesson asks for it (should be a puck) (src/learning/content/additionalGuidedLessons.ts:191) |
+| rational-decasteljau | display | toggle | Kontrolni poligon |  | src/graphs/base/BaseCurveGraph.tsx:106 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/additionalGuidedLessons.ts:191) |
 | rational-decasteljau | display | toggle | Konveksna ovojnica |  | src/graphs/base/BaseCurveGraph.tsx:106 | keep: no lesson step or chapter prompt asks the learner to set it |
 | rational-decasteljau | display | toggle | Uteži |  | src/graphs/curves/rational/RationalDecasteljauGraph.tsx:9 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/additionalGuidedLessons.ts:32] |
 | rational-elevation | edit | data-editor | Koordinate točk |  | src/graphs/base/CurvePointControls.tsx:70 | keep: data editor |
@@ -505,8 +505,8 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | spline-g1 | display | toggle | Označi vse točke |  | src/graphs/curves/spline/BaseSplineCurveGraph.tsx:64 | keep: no lesson step or chapter prompt asks the learner to set it |
 | spline-g1 | display | toggle | Skrij fiksne točke |  | src/graphs/curves/spline/BaseSplineCurveGraph.tsx:67 | violation: lesson asks for it (should be a puck) (src/learning/content/splineGuidedLessons.ts:113) |
 | spline-g1-symmetric | edit | slider | Parameter b 1 |  |  | violation: lesson asks for it (should be a puck) (src/learning/content/familyChapters.ts:81) |
-| spline-g1-symmetric | edit | slider | Parameter b 2 |  |  | keep: no lesson step or chapter prompt asks the learner to set it |
-| spline-g1-symmetric | edit | slider | Parameter b 3 |  |  | keep: no lesson step or chapter prompt asks the learner to set it |
+| spline-g1-symmetric | edit | slider | Parameter b 2 |  |  | violation: lesson asks for it (should be a puck) |
+| spline-g1-symmetric | edit | slider | Parameter b 3 |  |  | violation: lesson asks for it (should be a puck) |
 | spline-g1-symmetric | edit | data-editor | Koordinate točk |  | src/graphs/base/CurvePointControls.tsx:70 | keep: data editor |
 | spline-g1-symmetric | display | toggle | Označi vse točke |  | src/graphs/curves/spline/BaseSplineCurveGraph.tsx:64 | keep: no lesson step or chapter prompt asks the learner to set it |
 | spline-g1-symmetric | display | toggle | Skrij fiksne točke |  | src/graphs/curves/spline/BaseSplineCurveGraph.tsx:67 | violation: lesson asks for it (should be a puck) (src/learning/content/splineGuidedLessons.ts:113) |
@@ -528,7 +528,7 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | waves (report-only) | edit | slider | Amplituda 2. vala |  | src/graphs/functions/WavesGraph.tsx:1077 | keep: no lesson step or chapter prompt asks the learner to set it |
 | waves (report-only) | edit | slider | Faza 2. vala v stopinjah |  | src/graphs/functions/WavesGraph.tsx:1079 | violation: lesson asks for it (should be a puck) (src/learning/content/wavesGuidedLessons.ts:124) |
 | waves (report-only) | edit | slider | Frekvenca obeh valov v Hz |  | src/graphs/functions/WavesGraph.tsx:1081 | keep: no lesson step or chapter prompt asks the learner to set it |
-| waves (report-only) | edit | toggle | Kazalci |  | src/graphs/functions/WavesGraph.tsx:1059 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/wavesGuidedLessons.ts:182] |
+| waves (report-only) | edit | toggle | Kazalci |  | src/graphs/functions/WavesGraph.tsx:1059 | violation: lesson asks for it (should be a puck) [review: one-word label also found in lesson text at src/learning/content/wavesGuidedLessons.ts:182] |
 | waves (report-only) | edit | choice | Vrsta valovanja |  | src/graphs/functions/WavesGraph.tsx:1068 | keep: setup chooser |
 | waves (report-only) | edit | readout | Valovanje v času t |  | src/graphs/functions/WavesGraph.tsx:1157 | violation: own readout |
 | waves (report-only) | edit | readout | Valovanje v času t #2 |  |  | violation: own readout |
@@ -539,14 +539,14 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | --- | --- | --- | --- | --- | --- | --- |
 | conic-focal | edit | slider | Kot točke P okoli gorišča φ (rad) |  | src/graphs/functions/ConicFocalGraph.tsx:257 | keep: no lesson step or chapter prompt asks the learner to set it |
 | conic-focal | edit | slider | Polparameter ℓ | conic-epsilon | src/graphs/functions/ConicFocalGraph.tsx:263 | keep: no lesson step or chapter prompt asks the learner to set it |
-| conic-focal | edit | slider | Srednja utež w₁ | conic-weight | src/graphs/functions/ConicFocalGraph.tsx:271 | violation: lesson asks for it (should be a puck) (src/learning/content/schoolFunctionGraphsBatchCGuidedLessons.ts:290) |
+| conic-focal | edit | slider | Srednja utež w₁ | conic-weight | src/graphs/functions/ConicFocalGraph.tsx:271 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/schoolFunctionGraphsBatchCGuidedLessons.ts:290) |
 | conic-focal | edit | toggle | Pokaži Bézierjev lok |  | src/graphs/functions/ConicFocalGraph.tsx:269 | keep: no lesson step or chapter prompt asks the learner to set it |
 | conic-focal | edit | choice | Primer stožnice |  | src/graphs/functions/ConicFocalGraph.tsx:282 | keep: setup chooser |
 | definite-integral | edit | choice | Funkcija |  | src/graphs/functions/DefiniteIntegralGraph.tsx:203 | keep: setup chooser |
 | derivative | edit | choice | Funkcija |  | src/graphs/functions/DerivativeGraph.tsx:150 | keep: setup chooser |
 | exponential-function | display | toggle | Prikaži zrcalni graf (1/a)^x | a | src/graphs/functions/ExponentialFunctionGraph.tsx:104 | keep: no lesson step or chapter prompt asks the learner to set it |
 | function-inverse | edit | choice | Zožitev z inverzno funkcijo |  | src/graphs/functions/FunctionInverseGraph.tsx:279 | keep: no lesson step or chapter prompt asks the learner to set it |
-| function-transformation | edit | choice | Osnovna funkcija f |  | src/graphs/functions/FunctionTransformationGraph.tsx:354 | violation: lesson asks for it (should be a puck) (src/learning/content/schoolFunctionGraphsGuidedLessons.ts:65) |
+| function-transformation | edit | choice | Osnovna funkcija f |  | src/graphs/functions/FunctionTransformationGraph.tsx:354 | keep: setup chooser (src/learning/content/schoolFunctionGraphsGuidedLessons.ts:65) |
 | geometric-series | edit | slider | Prvi člen a |  | src/graphs/functions/GeometricSeriesGraph.tsx:278 | violation: lesson asks for it (should be a puck) (src/learning/content/schoolFunctionGraphsBatchCGuidedLessons.ts:79) |
 | geometric-series | edit | count | Prikazani členi n |  | src/graphs/functions/GeometricSeriesGraph.tsx:264 | violation: lesson asks for it (should be a puck) (src/learning/content/schoolFunctionGraphsBatchCGuidedLessons.ts:241) |
 | geometric-series | edit | choice | Primer vrste | series-q | src/graphs/functions/GeometricSeriesGraph.tsx:289 | keep: setup chooser |
@@ -565,7 +565,7 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | rational-function | edit | number | Števec: Ničla 1: položaj x |  |  | keep: no lesson step or chapter prompt asks the learner to set it |
 | rational-function | edit | number | Števec: Ničla 2: položaj x |  |  | keep: no lesson step or chapter prompt asks the learner to set it |
 | rational-function | edit | number | Imenovalec: Ničla 1: položaj x |  |  | keep: no lesson step or chapter prompt asks the learner to set it |
-| trigonometric-functions | edit | choice | Osnovna funkcija g |  | src/graphs/functions/TrigonometricFunctionsGraph.tsx:161 | violation: lesson asks for it (should be a puck) (src/learning/content/functionGuidedLessons.ts:538) |
+| trigonometric-functions | edit | choice | Osnovna funkcija g |  | src/graphs/functions/TrigonometricFunctionsGraph.tsx:161 | keep: setup chooser (src/learning/content/functionGuidedLessons.ts:538) |
 
 ## isometry
 
@@ -611,9 +611,9 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | complex-roots | edit | data-editor | Preizkusna točka z |  | src/graphs/complex/ComplexRootsGraph.tsx:345 | keep: data editor |
 | complex-roots | edit | choice | Primer korenov |  | src/graphs/complex/ComplexRootsGraph.tsx:340 | keep: setup chooser |
 | complex-roots | edit | readout | Razkritja |  | src/graphs/functions/BaseFunctionGraph.tsx:579 | violation: own readout |
-| linear-map | edit | toggle | Enotski kvadrat |  | src/graphs/linear/LinearMapGraph.tsx:1040 | violation: lesson asks for it (should be a puck) (src/learning/content/linearMapsChapterLessons.ts:62) |
+| linear-map | edit | toggle | Enotski kvadrat |  | src/graphs/linear/LinearMapGraph.tsx:1040 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/linearMapsChapterLessons.ts:62) |
 | linear-map | edit | toggle | Točka p |  | src/graphs/linear/LinearMapGraph.tsx:1041 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/linearMapsChapterLessons.ts:49] |
-| linear-map | edit | toggle | Bézierjeva krivulja |  | src/graphs/linear/LinearMapGraph.tsx:1042 | violation: lesson asks for it (should be a puck) (src/learning/content/linearMapsChapterLessons.ts:67) |
+| linear-map | edit | toggle | Bézierjeva krivulja |  | src/graphs/linear/LinearMapGraph.tsx:1042 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/linearMapsChapterLessons.ts:67) |
 | linear-map | edit | choice | Primer matrike |  | src/graphs/linear/LinearMapGraph.tsx:1067 | keep: setup chooser |
 | linear-map | edit | choice | Način prikaza |  | src/graphs/linear/LinearMapGraph.tsx:1070 | violation: lesson asks for it (should be a puck) (src/learning/content/linearMapsChapterLessons.ts:197) |
 
@@ -628,8 +628,8 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | Demonstration | Panel | Kind | Label | Param | Source | Class |
 | --- | --- | --- | --- | --- | --- | --- |
 | patch-coons | edit | choice | Robna krivulja |  | src/graphs/patches/CoonsPatchPanels.tsx:66 | keep: no lesson step or chapter prompt asks the learner to set it |
-| patch-coons | edit | choice | Kontrolna točka |  | src/graphs/patches/CoonsPatchPanels.tsx:67 | violation: lesson asks for it (should be a puck) (src/learning/content/coonsGuidedLessons.ts:65) |
-| patch-coons | display | toggle | Kontrolna mreža |  | src/graphs/patches/CoonsPatchPanels.tsx:131 | violation: lesson asks for it (should be a puck) (src/learning/content/coonsGuidedLessons.ts:41) |
+| patch-coons | edit | choice | Kontrolna točka |  | src/graphs/patches/CoonsPatchPanels.tsx:67 | keep: setup chooser (src/learning/content/coonsGuidedLessons.ts:65) |
+| patch-coons | display | toggle | Kontrolna mreža |  | src/graphs/patches/CoonsPatchPanels.tsx:131 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/coonsGuidedLessons.ts:41) |
 | patch-coons | display | toggle | Senčena krpa |  | src/graphs/patches/CoonsPatchPanels.tsx:132 | keep: no lesson step or chapter prompt asks the learner to set it |
 | patch-coons | display | toggle | Premikanje točk po višini (z) |  | src/graphs/patches/CoonsPatchPanels.tsx:135 | keep: no lesson step or chapter prompt asks the learner to set it |
 | patch-decasteljau | edit | count | Stopnja v smeri u (m) |  | src/graphs/patches/TensorPatchPanels.tsx:111 | keep: no lesson step or chapter prompt asks the learner to set it |
@@ -655,7 +655,7 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | patch-derivatives | display | toggle | Izoparametrične krivulje |  | src/graphs/patches/TensorPatchPanels.tsx:169 | keep: no lesson step or chapter prompt asks the learner to set it |
 | patch-derivatives | display | toggle | Robne krivulje |  | src/graphs/patches/TensorPatchPanels.tsx:171 | keep: no lesson step or chapter prompt asks the learner to set it |
 | patch-derivatives | display | toggle | Senčena krpa |  | src/graphs/patches/TensorPatchPanels.tsx:172 | keep: no lesson step or chapter prompt asks the learner to set it |
-| patch-derivatives | display | toggle | Tangentna ravnina |  | src/graphs/patches/TensorDerivativesPanels.tsx:79 | violation: lesson asks for it (should be a puck) (src/learning/content/patchGuidedExamplesEvaluation.ts:93) |
+| patch-derivatives | display | toggle | Tangentna ravnina |  | src/graphs/patches/TensorDerivativesPanels.tsx:79 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/patchGuidedExamplesEvaluation.ts:93) |
 | patch-derivatives | display | toggle | Normala |  | src/graphs/patches/TensorDerivativesPanels.tsx:80 | keep: no lesson step or chapter prompt asks the learner to set it [review: one-word label also found in lesson text at src/learning/content/patchGuidedExamplesEvaluation.ts:93] |
 | patch-derivatives | display | toggle | Mešani odvod (zasuk) S_uv |  | src/graphs/patches/TensorDerivativesPanels.tsx:81 | keep: no lesson step or chapter prompt asks the learner to set it |
 | patch-derivatives | display | toggle | Premikanje točk po višini (z) |  | src/graphs/patches/TensorPatchPanels.tsx:183 | keep: no lesson step or chapter prompt asks the learner to set it |
@@ -677,7 +677,7 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | patch-joins | edit | choice | Stolpec j krpe B |  | src/graphs/patches/TensorJoinPanels.tsx:139 | keep: no lesson step or chapter prompt asks the learner to set it |
 | patch-joins | display | toggle | Kontrolna mreža |  | src/graphs/patches/TensorPatchPanels.tsx:168 | keep: no lesson step or chapter prompt asks the learner to set it |
 | patch-joins | display | toggle | Izoparametrične krivulje |  | src/graphs/patches/TensorPatchPanels.tsx:169 | keep: no lesson step or chapter prompt asks the learner to set it |
-| patch-joins | display | toggle | Robne krivulje |  | src/graphs/patches/TensorPatchPanels.tsx:171 | violation: lesson asks for it (should be a puck) (src/learning/content/patchGuidedExamplesAdvanced.ts:122) |
+| patch-joins | display | toggle | Robne krivulje |  | src/graphs/patches/TensorPatchPanels.tsx:171 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/patchGuidedExamplesAdvanced.ts:122) |
 | patch-joins | display | toggle | Senčena krpa |  | src/graphs/patches/TensorPatchPanels.tsx:172 | keep: no lesson step or chapter prompt asks the learner to set it |
 | patch-joins | display | toggle | Premikanje točk po višini (z) |  | src/graphs/patches/TensorPatchPanels.tsx:183 | keep: no lesson step or chapter prompt asks the learner to set it |
 | patch-joins | display | choice | Število izoparametričnih krivulj v vsaki smeri |  | src/graphs/patches/TensorPatchPanels.tsx:176 | keep: no lesson step or chapter prompt asks the learner to set it |
@@ -690,7 +690,7 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | patch-subdivision | edit | choice | Indeks j (stolpec mreže) |  | src/graphs/patches/TensorPatchPanels.tsx:135 | keep: no lesson step or chapter prompt asks the learner to set it |
 | patch-subdivision | display | toggle | Kontrolna mreža |  | src/graphs/patches/TensorPatchPanels.tsx:168 | keep: no lesson step or chapter prompt asks the learner to set it |
 | patch-subdivision | display | toggle | Izoparametrične krivulje |  | src/graphs/patches/TensorPatchPanels.tsx:169 | keep: no lesson step or chapter prompt asks the learner to set it |
-| patch-subdivision | display | toggle | Robne krivulje |  | src/graphs/patches/TensorPatchPanels.tsx:171 | violation: lesson asks for it (should be a puck) (src/learning/content/patchGuidedExamplesAdvanced.ts:122) |
+| patch-subdivision | display | toggle | Robne krivulje |  | src/graphs/patches/TensorPatchPanels.tsx:171 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/patchGuidedExamplesAdvanced.ts:122) |
 | patch-subdivision | display | toggle | Senčena krpa |  | src/graphs/patches/TensorPatchPanels.tsx:172 | keep: no lesson step or chapter prompt asks the learner to set it |
 | patch-subdivision | display | toggle | Pokaži dele krpe |  | src/graphs/patches/TensorSubdivisionPanels.tsx:83 | keep: no lesson step or chapter prompt asks the learner to set it |
 | patch-subdivision | display | toggle | Premikanje točk po višini (z) |  | src/graphs/patches/TensorPatchPanels.tsx:183 | keep: no lesson step or chapter prompt asks the learner to set it |
@@ -702,7 +702,7 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | patch-tensor | edit | choice | Indeks j (stolpec mreže) |  | src/graphs/patches/TensorPatchPanels.tsx:135 | keep: no lesson step or chapter prompt asks the learner to set it |
 | patch-tensor | edit | choice | Začetna krpa |  | src/graphs/patches/TensorPatchPanels.tsx:107 | keep: no lesson step or chapter prompt asks the learner to set it |
 | patch-tensor | display | toggle | Kontrolna mreža |  | src/graphs/patches/TensorPatchPanels.tsx:168 | keep: no lesson step or chapter prompt asks the learner to set it |
-| patch-tensor | display | toggle | Izoparametrične krivulje |  | src/graphs/patches/TensorPatchPanels.tsx:169 | violation: lesson asks for it (should be a puck) (src/learning/content/patchGuidedExamplesBasics.ts:84) |
+| patch-tensor | display | toggle | Izoparametrične krivulje |  | src/graphs/patches/TensorPatchPanels.tsx:169 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/patchGuidedExamplesBasics.ts:84) |
 | patch-tensor | display | toggle | Robne krivulje |  | src/graphs/patches/TensorPatchPanels.tsx:171 | keep: no lesson step or chapter prompt asks the learner to set it |
 | patch-tensor | display | toggle | Senčena krpa |  | src/graphs/patches/TensorPatchPanels.tsx:172 | keep: no lesson step or chapter prompt asks the learner to set it |
 | patch-tensor | display | toggle | Premikanje točk po višini (z) |  | src/graphs/patches/TensorPatchPanels.tsx:183 | keep: no lesson step or chapter prompt asks the learner to set it |
@@ -714,7 +714,7 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | patch-triangular | edit | choice | Začetna krpa |  | src/graphs/patches/TensorPatchPanels.tsx:107 | keep: no lesson step or chapter prompt asks the learner to set it |
 | patch-triangular | display | toggle | Kontrolna mreža |  | src/graphs/patches/TensorPatchPanels.tsx:168 | keep: no lesson step or chapter prompt asks the learner to set it |
 | patch-triangular | display | toggle | Izoparametrične krivulje |  | src/graphs/patches/TensorPatchPanels.tsx:169 | keep: no lesson step or chapter prompt asks the learner to set it |
-| patch-triangular | display | toggle | Robne krivulje |  | src/graphs/patches/TensorPatchPanels.tsx:171 | violation: lesson asks for it (should be a puck) (src/learning/content/patchGuidedExamplesAdvanced.ts:122) |
+| patch-triangular | display | toggle | Robne krivulje |  | src/graphs/patches/TensorPatchPanels.tsx:171 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/patchGuidedExamplesAdvanced.ts:122) |
 | patch-triangular | display | toggle | De Casteljaujeva konstrukcija |  | src/graphs/patches/TriangularPatchPanels.tsx:149 | keep: no lesson step or chapter prompt asks the learner to set it |
 | patch-triangular | display | toggle | Senčena krpa |  | src/graphs/patches/TensorPatchPanels.tsx:172 | keep: no lesson step or chapter prompt asks the learner to set it |
 | patch-triangular | display | toggle | Pokaži tenzorsko krpo iste stopnje |  | src/graphs/patches/TriangularPatchPanels.tsx:153 | keep: no lesson step or chapter prompt asks the learner to set it |
@@ -787,7 +787,7 @@ Demonstrations scanned: 138; undeclared: waves; entries: 635; report-only: 45.
 | Demonstration | Panel | Kind | Label | Param | Source | Class |
 | --- | --- | --- | --- | --- | --- | --- |
 | recursion-cobweb | edit | slider | Čas med koraki (ms) |  | src/graphs/recursion/RecursionCobwebGraph.tsx:667 | keep: no lesson step or chapter prompt asks the learner to set it |
-| recursion-growth | edit | slider | Prvi člen a₁ |  | src/graphs/recursion/GrowthGraph.tsx:642 | violation: lesson asks for it (should be a puck) (src/learning/content/recursionGuidedLessons.ts:101) |
+| recursion-growth | edit | slider | Prvi člen a₁ |  | src/graphs/recursion/GrowthGraph.tsx:642 | keep: no lesson step or chapter prompt asks the learner to set it (src/learning/content/recursionGuidedLessons.ts:101) |
 | recursion-growth | edit | choice | Vrsta zaporedja |  | src/graphs/recursion/GrowthGraph.tsx:639 | keep: setup chooser |
 
 ## solids
