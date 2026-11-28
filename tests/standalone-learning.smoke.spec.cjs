@@ -53,7 +53,7 @@ test('each Bézier chapter example opens the shared guided-example surface with 
             await expect.poll(() => h.visiblePoints(page)).toEqual(expect.arrayContaining([midpoint]));
         }
         if (id === 'bezier-curves.bernstein-form.bernstein') {
-            expect(await h.countSetterValue(page, 0)).toBe(1);
+            await expect(page.locator('.puck-strip [data-puck-key="bernstein-degree"]').getByRole('spinbutton')).toHaveAttribute('aria-valuenow', '1');
             expect((await h.boardStats(page)).curves).toBe(2);
         }
         if (id === 'bezier-curves.control-points.bezier') {
