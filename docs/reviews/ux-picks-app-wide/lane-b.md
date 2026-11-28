@@ -83,7 +83,9 @@ Rewritten by handler 3 at its soft budget (2026-11-28). Present state only.
   readout kind in the contract (frozen in task 08)"; U10 contour-map surface preview stays an Orodja inset (auxiliary
   view, never fitted, declares nothing): reclass both to keep in the JSON. A takes waves, spline-/uniform-
   parameterization. U8 needs no decision (`choice` puck kind exists). Weak asks (U7) become pucks only with a quoted
-  asking sentence. Order: U1+U2 (worker running), U3+U4, U5, U6, U7, U8, then U9/U10 reclass.
+  asking sentence. U1+U2 `847726a6a` (A: `9ccd3f9bb`). U3+U4 worker running; before committing it, merge
+  `board-workspace-2` (A's spline-parameterization inventory entries conflict) and regenerate the inventory on the
+  merge (A's recount: 620 entries). Then U5, U6, U7, U8, U9/U10 reclass.
   Stay off `src/workspace` (A's worker). Production preview `just preview 4486` (background).
 - complex-multiplication is committed as `50909308b` (sent to A; pucks Modul/Argument with morph off, Zmnožek/Loki;  graph-check needs `--route /complex-multiplication`, the full registration path doubles the prefix). Stale row for A:  `demonstration-preview-recipes.cjs:14`.
 ### Next

@@ -3,6 +3,7 @@ import {BaseSplineCurveGraph} from "./BaseSplineCurveGraph";
 import {BaseGraphStates} from "../../base/BaseCurveGraph";
 import Slider from "../../../inputs/Slider";
 import {t} from "../../../localization";
+import {PuckOwned} from "../../base/controls/PuckOwnership";
 import {LessonActionRegistry} from "../../base/lesson/LessonActionRegistry";
 import {validateSplineBeta} from "./splineBetaAction";
 import {CurveCollectionPresetData} from "../curvePresetCollections";
@@ -29,8 +30,10 @@ class Graph extends BaseSplineCurveGraph<G1SplineGraphStates> {
 
     protected override workspaceConstructionFirst() { return true; }
 
-    /** Task 08: converted spline graph (legend, control polygon and hull pucks, view marks with the computed junctions, followView). The b sliders stay in the Construction card. */
+    /** Task 08: converted spline graph (legend, control polygon and hull pucks, view marks with the computed junctions, followView). The hide-fixed switch and b 1 are board pucks (the lessons ask for them); b 2 stays a slider in the Construction card. */
     protected override declaresSplineWorkspace(): boolean { return true; }
+    protected override splineHideFixedPuck(): boolean { return true; }
+    protected override splineBetaPucks() { return {count: 1, min: G1_BETA_MIN, max: G1_BETA_MAX}; }
 
     override getGraphCommands(): JSX.Element[] {
         return this.state.initialized ? super.getGraphCommands().concat(this.getBiSetters()
@@ -62,9 +65,9 @@ class Graph extends BaseSplineCurveGraph<G1SplineGraphStates> {
         return <div>
             <div>{t('spline_parameter_b')}</div>
             {bs.map(
-                (b, i) => <div key={i}>
+                (b, i) => <PuckOwned key={i} param={this.splineBetaKey(i)}><div>
                     <Slider customText={`${t('spline_parameter_b')} ${i + 1}`} value={b} min={G1_BETA_MIN} max={G1_BETA_MAX}
-                            onChange={(val) => this.changeBi(i, val)}/></div>
+                            onChange={(val) => this.changeBi(i, val)}/></div></PuckOwned>
             )}</div>;
     }
 

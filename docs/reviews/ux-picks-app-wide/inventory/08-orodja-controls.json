@@ -4,13 +4,13 @@
  "totals": {
   "demonstrations": 138,
   "undeclared": 1,
-  "controls": 620,
+  "controls": 611,
   "byClass": {
+   "keep: setup chooser": 54,
    "keep: data editor": 147,
    "keep: no lesson step or chapter prompt asks the learner to set it": 390,
-   "keep: setup chooser": 54,
-   "violation: lesson asks for it (should be a puck)": 20,
-   "violation: own readout": 9
+   "violation: own readout": 9,
+   "violation: lesson asks for it (should be a puck)": 11
   },
   "reportOnly": 45
  },
@@ -6861,21 +6861,6 @@
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it"
   },
   {
-   "id": "spline-c1",
-   "key": "spline-c1|display|toggle|Skrij fiksne točke",
-   "family": "curves/spline",
-   "panel": "display",
-   "kind": "toggle",
-   "label": "Skrij fiksne točke",
-   "marker": "BooleanField",
-   "labelKey": "hide_fixed_points",
-   "source": "src/graphs/curves/spline/BaseSplineCurveGraph.tsx:67",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/splineGuidedLessons.ts:113",
-   "note": "splineGuidedLessons.ts:113 \"v kartici Orodja vklopi in izklopi Skrij fiksne točke\"; one shared toggle in BaseSplineCurveGraph.tsx:67",
-   "decided": true
-  },
-  {
    "id": "spline-c2",
    "key": "spline-c2|edit|data-editor|Koordinate točk",
    "family": "curves/spline",
@@ -6898,21 +6883,6 @@
    "labelKey": "label_all_points",
    "source": "src/graphs/curves/spline/BaseSplineCurveGraph.tsx:64",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it"
-  },
-  {
-   "id": "spline-c2",
-   "key": "spline-c2|display|toggle|Skrij fiksne točke",
-   "family": "curves/spline",
-   "panel": "display",
-   "kind": "toggle",
-   "label": "Skrij fiksne točke",
-   "marker": "BooleanField",
-   "labelKey": "hide_fixed_points",
-   "source": "src/graphs/curves/spline/BaseSplineCurveGraph.tsx:67",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/splineGuidedLessons.ts:113",
-   "note": "splineGuidedLessons.ts:113 \"v kartici Orodja vklopi in izklopi Skrij fiksne točke\"; one shared toggle in BaseSplineCurveGraph.tsx:67",
-   "decided": true
   },
   {
    "id": "spline-cn",
@@ -6963,34 +6933,6 @@
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it"
   },
   {
-   "id": "spline-cn",
-   "key": "spline-cn|display|toggle|Skrij fiksne točke",
-   "family": "curves/spline",
-   "panel": "display",
-   "kind": "toggle",
-   "label": "Skrij fiksne točke",
-   "marker": "BooleanField",
-   "labelKey": "hide_fixed_points",
-   "source": "src/graphs/curves/spline/BaseSplineCurveGraph.tsx:67",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/splineGuidedLessons.ts:113",
-   "note": "splineGuidedLessons.ts:113 \"v kartici Orodja vklopi in izklopi Skrij fiksne točke\"; one shared toggle in BaseSplineCurveGraph.tsx:67",
-   "decided": true
-  },
-  {
-   "id": "spline-g1",
-   "key": "spline-g1|edit|slider|Parameter b 1",
-   "family": "curves/spline",
-   "panel": "edit",
-   "kind": "slider",
-   "label": "Parameter b 1",
-   "marker": "Slider",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/familyChapters.ts:80",
-   "note": "spline-g1|edit|slider|Parameter b 1",
-   "decided": true
-  },
-  {
    "id": "spline-g1",
    "key": "spline-g1|edit|slider|Parameter b 2",
    "family": "curves/spline",
@@ -7025,58 +6967,6 @@
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it"
   },
   {
-   "id": "spline-g1",
-   "key": "spline-g1|display|toggle|Skrij fiksne točke",
-   "family": "curves/spline",
-   "panel": "display",
-   "kind": "toggle",
-   "label": "Skrij fiksne točke",
-   "marker": "BooleanField",
-   "labelKey": "hide_fixed_points",
-   "source": "src/graphs/curves/spline/BaseSplineCurveGraph.tsx:67",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/splineGuidedLessons.ts:113",
-   "note": "splineGuidedLessons.ts:113 \"v kartici Orodja vklopi in izklopi Skrij fiksne točke\"; one shared toggle in BaseSplineCurveGraph.tsx:67",
-   "decided": true
-  },
-  {
-   "id": "spline-g1-symmetric",
-   "key": "spline-g1-symmetric|edit|slider|Parameter b 1",
-   "family": "curves/spline",
-   "panel": "edit",
-   "kind": "slider",
-   "label": "Parameter b 1",
-   "marker": "Slider",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/familyChapters.ts:81",
-   "note": "spline-g1-symmetric|edit|slider|Parameter b",
-   "decided": true
-  },
-  {
-   "id": "spline-g1-symmetric",
-   "key": "spline-g1-symmetric|edit|slider|Parameter b 2",
-   "family": "curves/spline",
-   "panel": "edit",
-   "kind": "slider",
-   "label": "Parameter b 2",
-   "marker": "Slider",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "note": "spline-g1-symmetric|edit|slider|Parameter b",
-   "decided": true
-  },
-  {
-   "id": "spline-g1-symmetric",
-   "key": "spline-g1-symmetric|edit|slider|Parameter b 3",
-   "family": "curves/spline",
-   "panel": "edit",
-   "kind": "slider",
-   "label": "Parameter b 3",
-   "marker": "Slider",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "note": "spline-g1-symmetric|edit|slider|Parameter b",
-   "decided": true
-  },
-  {
    "id": "spline-g1-symmetric",
    "key": "spline-g1-symmetric|edit|data-editor|Koordinate točk",
    "family": "curves/spline",
@@ -7099,21 +6989,6 @@
    "labelKey": "label_all_points",
    "source": "src/graphs/curves/spline/BaseSplineCurveGraph.tsx:64",
    "cls": "keep: no lesson step or chapter prompt asks the learner to set it"
-  },
-  {
-   "id": "spline-g1-symmetric",
-   "key": "spline-g1-symmetric|display|toggle|Skrij fiksne točke",
-   "family": "curves/spline",
-   "panel": "display",
-   "kind": "toggle",
-   "label": "Skrij fiksne točke",
-   "marker": "BooleanField",
-   "labelKey": "hide_fixed_points",
-   "source": "src/graphs/curves/spline/BaseSplineCurveGraph.tsx:67",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/splineGuidedLessons.ts:113",
-   "note": "splineGuidedLessons.ts:113 \"v kartici Orodja vklopi in izklopi Skrij fiksne točke\"; one shared toggle in BaseSplineCurveGraph.tsx:67",
-   "decided": true
   },
   {
    "id": "spline-parameterization",

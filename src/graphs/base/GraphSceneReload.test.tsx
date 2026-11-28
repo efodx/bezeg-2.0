@@ -117,16 +117,17 @@ describe('inspector controls show the restored scene after a reset', () => {
         const graph = new Graph();
         const view = renderGraph(graph);
         const defaults = [...graph.betas()];
+        // Task 08 audit U4: b1 is a board puck, so Orodja keeps a slider for every beta after the first.
         const sliders = () => Array.from(view.container.querySelectorAll<HTMLInputElement>('.tools input[type="range"]'));
-        expect(sliders().length).toBe(defaults.length);
+        expect(sliders().length).toBe(defaults.length - 1);
 
         fireEvent.change(sliders()[0], {target: {value: '2.5'}});
-        expect(graph.betas()[0]).toBe(2.5);
+        expect(graph.betas()[1]).toBe(2.5);
 
         await settle(() => graph.reset());
 
         expect(graph.betas()).toEqual(defaults);
-        expect(sliders().map(slider => Number(slider.value))).toEqual(defaults);
+        expect(sliders().map(slider => Number(slider.value))).toEqual(defaults.slice(1));
         view.unmount();
     });
 });

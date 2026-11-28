@@ -1,7 +1,11 @@
-import {t} from "../../../localization";
+import {message, t} from "../../../localization";
 import React from "react";
 import BaseCurveGraph, {BaseCurveIds, BaseGraphStates} from "../../base/BaseCurveGraph";
-import type {GraphDeclaration, ViewMarks} from "../../base/declare/graphDeclaration";
+import type {GraphDeclaration, ParameterDeclaration, ViewMarks} from "../../base/declare/graphDeclaration";
+import type {ParameterBinding} from "../../base/writes/parameterArbiter";
+import {PuckOwned} from "../../base/controls/PuckOwnership";
+import {runAs} from "../../base/writes/writeSource";
+import {DomainError} from "../../functions/BaseFunctionGraph";
 import type {EditableCurve} from "../../base/CurveEditingFeature";
 import {BezierSpline} from "../../../bezeg/impl/curve/bezier-spline";
 import {AbstractJXGSplineCurve} from "../object/AbstractJXGSplineCurve";
@@ -9,8 +13,21 @@ import {OnOffSwitch} from "../../../inputs/OnOffSwitch";
 import {LessonActionRegistry} from "../../base/lesson/LessonActionRegistry";
 import {CurveCollectionPresetData} from "../curvePresetCollections";
 
-/** The ids a declared spline graph owns: the common curve ids (legend of the curve and its points, display switches). */
-export type SplineIds = BaseCurveIds;
+/**
+ * The ids a declared spline graph owns: the common curve ids (legend of the curve and its points, display switches), the switch
+ * puck that hides the derived points and the G1 splines' b parameters (board pucks, arbiter keys `param-b-<index>`).
+ */
+export type SplineIds = Omit<BaseCurveIds, "action" | "param"> & {
+    action: BaseCurveIds["action"] | "hide-fixed";
+    param: `param-b-${number}`;
+};
+
+/** The G1 b parameters that are board pucks: the first `count` of the curve's b values, each in `[min, max]`. */
+export interface SplineBetaPucks {
+    readonly count: number;
+    readonly min: number;
+    readonly max: number;
+}
 
 export abstract class BaseSplineCurveGraph<S extends BaseGraphStates> extends BaseCurveGraph<S> {
     /**
@@ -50,9 +67,66 @@ export abstract class BaseSplineCurveGraph<S extends BaseGraphStates> extends Ba
         return [left - pad, top + 2 * pad, right + pad, bottom - pad];
     }
 
+    /** Opt-in: the switch that hides the derived points is a board puck (the lessons ask the learner to flip it). */
+    protected splineHideFixedPuck(): boolean { return false; }
+
+    /** Opt-in: the b parameters of a G1 spline that are board pucks (the lessons ask the learner to move them). */
+    protected splineBetaPucks(): SplineBetaPucks | undefined { return undefined; }
+
+    /** The puck key of the b value `index`, or undefined when it stays a slider in the Construction card. */
+    protected splineBetaKey(index: number): string | undefined {
+        const pucks = this.splineBetaPucks();
+        return pucks && index < pucks.count ? `param-b-${index}` : undefined;
+    }
+
+    private splineBetas(): number[] {
+        const curve = this.jxgCurves[0]?.getCurve() as BezierSpline | undefined;
+        return curve ? [...curve.getBs()] : [];
+    }
+
     protected override declaration(): GraphDeclaration | undefined {
         const common = super.declaration();
-        return common && {...common, followView: this.splineWatchedBox(this.curveViewMarks())};
+        if (!common) return undefined;
+        const actions = this.splineHideFixedPuck()
+            ? [...(common.actions ?? []), {id: "hide-fixed", label: message("hide_fixed_points"), placement: "board" as const, puck: true as const, enabled: true,
+                pressed: this.jxgCurves.length > 0 && this.getFirstJxgCurve().getHideFixed()}]
+            : common.actions;
+        const pucks = this.splineBetaPucks();
+        const parameters: ParameterDeclaration[] | undefined = pucks
+            ? this.splineBetas().slice(0, pucks.count).map((_, i) => ({key: `param-b-${i}`, kind: "range" as const, label: message("spline_b_name"), symbol: `b_${i + 1}`,
+                placement: "board" as const, min: pucks.min, max: pucks.max, step: 0.01, maxDecimals: 2}))
+            : undefined;
+        return {...common, ...(actions ? {actions} : {}), ...(parameters ? {parameters} : {}), followView: this.splineWatchedBox(this.curveViewMarks())};
+    }
+
+    override performAction(id: string): void {
+        if (id !== "hide-fixed" || !this.splineHideFixedPuck()) { super.performAction(id); return; }
+        runAs("learner", () => {
+            const curve = this.getFirstJxgCurve();
+            curve.setHideFixed(!curve.getHideFixed());
+            this.boardUpdate();
+            this.store.notify();
+        });
+    }
+
+    protected override parameterBindings(): Readonly<Record<string, ParameterBinding>> {
+        const bindings: Record<string, ParameterBinding> = {...super.parameterBindings()};
+        const pucks = this.splineBetaPucks();
+        if (!pucks) return bindings;
+        for (let i = 0; i < pucks.count; i++) {
+            bindings[`param-b-${i}`] = {
+                read: () => this.splineBetas()[i] ?? pucks.min,
+                apply: (value: unknown) => {
+                    if (typeof value !== "number" || !Number.isFinite(value) || value < pucks.min || value > pucks.max || i >= this.splineBetas().length) {
+                        throw new DomainError(message("spline_b_refused", {value0: String(pucks.min), value1: String(pucks.max)}));
+                    }
+                    this.getFirstCurve().setB(i, value);
+                    this.boardUpdate();
+                    this.store.notify();
+                },
+            };
+        }
+        return bindings;
     }
 
     /** Typed coordinates for the draggable control points (shared edit-only list). */
@@ -110,12 +184,13 @@ export abstract class BaseSplineCurveGraph<S extends BaseGraphStates> extends Ba
             <OnOffSwitch onChange={(checked) => this.setLabelAll(checked)}
                 label={t("label_all_points")}
                 checked={this.getFirstJxgCurve().getLabelAll()}/>
-            <OnOffSwitch onChange={(checked) => {
-                this.getFirstJxgCurve().setHideFixed(checked);
-                this.store.notify();
-            }}
-                label={t("hide_fixed_points")}
-                checked={this.getFirstJxgCurve().getHideFixed()}/></div></>;
+            <PuckOwned param={this.splineHideFixedPuck() ? "hide-fixed" : undefined}>
+                <OnOffSwitch onChange={(checked) => {
+                    this.getFirstJxgCurve().setHideFixed(checked);
+                    this.store.notify();
+                }}
+                    label={t("hide_fixed_points")}
+                    checked={this.getFirstJxgCurve().getHideFixed()}/></PuckOwned></div></>;
     }
 
     protected setLabelAll(checked: boolean) {

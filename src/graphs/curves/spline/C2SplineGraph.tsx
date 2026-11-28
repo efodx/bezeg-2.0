@@ -27,6 +27,8 @@ class Graph extends BaseSplineCurveGraph<BaseGraphStates> {
 
     /** Task 08: the second converted spline graph (legend, control polygon and hull pucks, view marks, followView). */
     protected override declaresSplineWorkspace(): boolean { return true; }
+    /** The lesson asks the learner to hide and show the derived points: a switch puck. */
+    protected override splineHideFixedPuck(): boolean { return true; }
 
 
 }

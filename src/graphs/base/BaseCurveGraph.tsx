@@ -215,7 +215,7 @@ abstract class BaseCurveGraph<S extends BaseGraphStates> extends BaseGraph<S, Cu
      * operations (`getGraphCommandsArea`).
      */
     protected workspaceConstructionFirst() { return false; }
-    private workspaceConstructionGroup(): React.ReactNode {
+    protected workspaceConstructionGroup(): React.ReactNode {
         if (!this.workspaceConstructionFirst()) { return null; }
         const commands = this.getGraphCommands();
         return commands.length > 0 ? <Commands commands={commands} title={t("construction")}/> : null;

@@ -20,6 +20,8 @@ class C1SplineGraph extends BaseSplineCurveGraph<BaseGraphStates> {
 
     /** Task 08: the first converted spline graph (legend, control polygon and hull pucks, view marks). */
     protected override declaresSplineWorkspace(): boolean { return true; }
+    /** The lesson asks the learner to hide and show the derived points: a switch puck. */
+    protected override splineHideFixedPuck(): boolean { return true; }
 
     override presetCollection() {
         return c1SplinePresetCollection;

@@ -96,11 +96,12 @@ describe('spline-g1-symmetric declares through BaseSplineCurveGraph', () => {
         const {graph, declaration, view} = setup();
         const probe = graph as unknown as Probe;
         const actions = () => new Map((declaration().actions ?? []).map(action => [action.id as string, action]));
-        expect([...actions().keys()]).toEqual(['point-labels', 'control-polygon-0', 'convex-hull-0', 'control-points-0']);
+        expect([...actions().keys()]).toEqual(['point-labels', 'control-polygon-0', 'convex-hull-0', 'control-points-0', 'hide-fixed']);
         expect(actions().get('control-polygon-0')).toMatchObject({placement: 'board', puck: true});
         expect(actions().get('convex-hull-0')).toMatchObject({placement: 'board', puck: true});
         expect(actions().get('control-points-0')).toMatchObject({placement: 'tools', section: 'display'});
-        for (const id of ['point-labels', 'control-polygon-0', 'convex-hull-0', 'control-points-0']) {
+        expect(actions().get('hide-fixed')).toMatchObject({placement: 'board', puck: true, pressed: false});
+        for (const id of ['point-labels', 'control-polygon-0', 'convex-hull-0', 'control-points-0', 'hide-fixed']) {
             const was = actions().get(id)!.pressed;
             act(() => probe.performAction(id));
             expect(actions().get(id)!.pressed, id).toBe(!was);
@@ -120,6 +121,30 @@ describe('spline-g1-symmetric declares through BaseSplineCurveGraph', () => {
         expect(within(root).queryAllByLabelText(new RegExp(`^${t('control_polygon')}`))).toEqual([]);
         expect(within(root).queryAllByLabelText(new RegExp(`^${t('convex_hull')}`))).toEqual([]);
         expect(within(root).getAllByLabelText(new RegExp(`^${t('label_all_points')}`)).length).toBeGreaterThan(0);
+        view.unmount();
+    });
+
+    test('the hide-fixed switch and every b are pucks, Orodja holds no copy and no empty Construction card is left', async () => {
+        const {view} = setup();
+        await waitUntil(() => document.querySelector('.puck-strip [data-puck-key="hide-fixed"]') !== null);
+        await openTools();
+        const root = document.querySelector('#board-card-tools') as HTMLElement;
+        const strip = document.querySelector('.puck-strip') as HTMLElement;
+        for (const key of ['hide-fixed', 'param-b-0', 'param-b-1', 'param-b-2']) expect(strip.querySelector(`[data-puck-key="${key}"]`), key).not.toBeNull();
+        expect(within(root).queryAllByLabelText(new RegExp(`^${t('hide_fixed_points')}`))).toEqual([]);
+        expect(within(root).queryAllByLabelText(new RegExp(`^${t('spline_parameter_b')}`))).toEqual([]);
+        expect(within(root).queryAllByText(t('construction'))).toEqual([]);
+        view.unmount();
+    });
+
+    test('the b parameters are declared range pucks bound to the curve: a learner write moves b, a bad value is refused', () => {
+        const {graph, declaration, view} = setup();
+        expect(declaration().parameters?.map(parameter => parameter.key)).toEqual(['param-b-0', 'param-b-1', 'param-b-2']);
+        expect(declaration().parameters?.[2]).toMatchObject({kind: 'range', placement: 'board', min: 0.01, max: 0.99});
+        act(() => { graph.parameters!.write('param-b-2', 0.25, 'learner'); });
+        expect(graph.getFirstCurve().getB(2)).toBe(0.25);
+        for (const bad of [0, 1, Number.NaN, '0.5']) expect(graph.parameters!.write('param-b-2', bad, 'learner').status, String(bad)).toBe('refused-domain');
+        expect(graph.getFirstCurve().getB(2)).toBe(0.25);
         view.unmount();
     });
 });

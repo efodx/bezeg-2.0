@@ -102,11 +102,12 @@ describe('spline-c1 declares through BaseSplineCurveGraph', () => {
         const {graph, declaration, view} = setup();
         const probe = graph as unknown as Probe;
         const actions = () => new Map((declaration().actions ?? []).map(action => [action.id as string, action]));
-        expect([...actions().keys()]).toEqual(['point-labels', 'control-polygon-0', 'convex-hull-0', 'control-points-0']);
+        expect([...actions().keys()]).toEqual(['point-labels', 'control-polygon-0', 'convex-hull-0', 'control-points-0', 'hide-fixed']);
+        expect(actions().get('hide-fixed')).toMatchObject({placement: 'board', puck: true, pressed: false});
         expect(actions().get('control-polygon-0')).toMatchObject({placement: 'board', puck: true});
         expect(actions().get('convex-hull-0')).toMatchObject({placement: 'board', puck: true});
         expect(actions().get('control-points-0')).toMatchObject({placement: 'tools', section: 'display'});
-        for (const id of ['point-labels', 'control-polygon-0', 'convex-hull-0', 'control-points-0']) {
+        for (const id of ['point-labels', 'control-polygon-0', 'convex-hull-0', 'control-points-0', 'hide-fixed']) {
             const was = actions().get(id)!.pressed;
             act(() => probe.performAction(id));
             expect(actions().get(id)!.pressed, id).toBe(!was);
@@ -122,9 +123,10 @@ describe('spline-c1 declares through BaseSplineCurveGraph', () => {
         await openTools();
         const root = document.querySelector('#board-card-tools') as HTMLElement;
         const strip = document.querySelector('.puck-strip') as HTMLElement;
-        for (const key of ['control-polygon-0', 'convex-hull-0']) expect(strip.querySelector(`[data-puck-key="${key}"]`), key).not.toBeNull();
+        for (const key of ['control-polygon-0', 'convex-hull-0', 'hide-fixed']) expect(strip.querySelector(`[data-puck-key="${key}"]`), key).not.toBeNull();
         expect(within(root).queryAllByLabelText(new RegExp(`^${t('control_polygon')}`))).toEqual([]);
         expect(within(root).queryAllByLabelText(new RegExp(`^${t('convex_hull')}`))).toEqual([]);
+        expect(within(root).queryAllByLabelText(new RegExp(`^${t('hide_fixed_points')}`))).toEqual([]);
         expect(within(root).getAllByLabelText(new RegExp(`^${t('label_all_points')}`)).length).toBeGreaterThan(0);
         view.unmount();
     });

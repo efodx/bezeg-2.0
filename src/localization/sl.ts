@@ -518,6 +518,8 @@ export const sl = {
     "label_all_points": "Označi vse točke",
     "hide_fixed_points": "Skrij fiksne točke",
     "spline_parameter_b": "Parameter b",
+    "spline_b_name": "Parameter",
+    "spline_b_refused": "Parameter b mora biti število od {value0} do {value1}.",
     "continuity_order": "Stopnja zveznosti",
     "spline_degree": "Stopnja zlepka",
     "increase_b1": "Povečaj B1",

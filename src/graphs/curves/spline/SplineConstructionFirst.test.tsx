@@ -25,9 +25,9 @@ type Run = BaseGraph<BaseGraphState> & {
     editing: {select(curve: unknown): void};
     jxgCurves: Array<{getCurve(): Spline}>;
 };
-type Key = 'spline-cn' | 'spline-g1' | 'spline-g1-symmetric';
+type Key = 'spline-cn' | 'spline-g1';
 
-const mount = (key: Key) => mountGraph(graphFactories[key]()).graph as Run;
+const mount = (key: Key | 'spline-g1-symmetric') => mountGraph(graphFactories[key]()).graph as Run;
 const inEdit = (text: string) => screen.queryAllByText(text).filter(element => element.closest('#inspector-edit'));
 const firstCard = () => (screen.getAllByText(t('construction')).find(element => element.closest('.tools')))!.closest('.tools') as HTMLElement;
 const select = (graph: Run) => act(() => graph.editing.select(graph.jxgCurves[0]));
@@ -36,13 +36,12 @@ const xy = (p: Pt): [number, number] => [p.X(), p.Y()];
 const sub = (a: [number, number], b: [number, number]): [number, number] => [a[0] - b[0], a[1] - b[1]];
 const cross = (a: [number, number], b: [number, number]) => a[0] * b[1] - a[1] * b[0];
 const dot = (a: [number, number], b: [number, number]) => a[0] * b[0] + a[1] * b[1];
-const setSlider = (name: string, value: string) => act(() => { fireEvent.change(screen.getByRole('slider', {name}), {target: {value}}); });
 const bName = (i: number) => `${t('spline_parameter_b')} ${i}`;
 
 const firstTask: Record<Key, (root: HTMLElement) => HTMLElement[]> = {
     'spline-cn': r => [within(r).getByRole('group', {name: t('continuity_order')}), within(r).getByRole('group', {name: t('spline_degree')})],
-    'spline-g1': r => [within(r).getByRole('slider', {name: bName(1)}), within(r).getByRole('slider', {name: bName(2)})],
-    'spline-g1-symmetric': r => [within(r).getByRole('slider', {name: bName(1)}), within(r).getByRole('slider', {name: bName(3)})],
+    // b 1 is a board puck here (the lesson asks for it), so b 2 is what the card leads with.
+    'spline-g1': r => [within(r).getByRole('slider', {name: bName(2)})],
 };
 const later = [t('curve_selection'), t('hodograph'), t('curve_offsets')];
 
@@ -54,10 +53,10 @@ describe.each(Object.keys(firstTask) as Key[])('%s construction first', key => {
         const check = () => {
             const card = firstCard();
             expect(card.parentElement!.querySelector('.tools')).toBe(card);
-            const [lead, next] = firstTask[key](card);
+            const [lead, next = lead] = firstTask[key](card);
             expect(card.contains(lead)).toBe(true);
             expect(card.contains(next)).toBe(true);
-            expect(lead.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+            if (next !== lead) expect(lead.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
             for (const text of later) for (const heading of inEdit(text)) if (!card.contains(heading)) follows(card, heading);
             const typed = screen.queryAllByRole('spinbutton').filter(field => !card.contains(field));
             expect(typed.length).toBeGreaterThan(0);
@@ -67,6 +66,14 @@ describe.each(Object.keys(firstTask) as Key[])('%s construction first', key => {
         check();
         select(graph);
         check();
+    });
+});
+
+describe('spline-g1-symmetric construction', () => {
+    test('every b is a board puck, so Orodja leaves no Construction card of sliders', () => {
+        mount('spline-g1-symmetric');
+        expect(screen.queryAllByRole('slider', {name: new RegExp(`^${t('spline_parameter_b')}`)})).toEqual([]);
+        expect(screen.queryAllByText(t('construction')).filter(element => element.closest('.tools'))).toEqual([]);
     });
 });
 
@@ -105,7 +112,7 @@ describe('route acceptance', () => {
         };
         regular();
         const before = handleRatios();
-        setSlider(bName(1), '2');
+        act(() => { graph.parameters!.write('param-b-0', 2, 'learner'); });
         regular();
         const after = handleRatios();
         expect(after[0]).not.toBeCloseTo(before[0], 3);
@@ -126,7 +133,7 @@ describe('route acceptance', () => {
         };
         tangentOk();
         const before = junctions();
-        setSlider(bName(2), '0.8');
+        act(() => { graph.parameters!.write('param-b-1', 0.8, 'learner'); });
         const after = junctions();
         expect(Math.hypot(after[1][0] - before[1][0], after[1][1] - before[1][1])).toBeGreaterThan(1e-3);
         expect(after[0]).toEqual(before[0]);

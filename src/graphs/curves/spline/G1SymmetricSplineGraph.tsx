@@ -3,6 +3,7 @@ import {BaseSplineCurveGraph} from "./BaseSplineCurveGraph";
 import {BaseGraphStates} from "../../base/BaseCurveGraph";
 import Slider from "../../../inputs/Slider";
 import {t} from "../../../localization";
+import {PuckOwned, PuckOwnedGroup} from "../../base/controls/PuckOwnership";
 import {LessonActionRegistry} from "../../base/lesson/LessonActionRegistry";
 import {validateSplineBeta} from "./splineBetaAction";
 import {CurveCollectionPresetData} from "../curvePresetCollections";
@@ -20,8 +21,16 @@ class Graph extends BaseSplineCurveGraph<G1SymmetricSplineGraphStates> {
 
     protected override workspaceConstructionFirst() { return true; }
 
-    /** Task 08: converted spline graph (legend, control polygon and hull pucks, view marks with the computed junctions, followView). The b sliders stay in the Construction card. */
+    /** Task 08: converted spline graph (legend, control polygon and hull pucks, view marks with the computed junctions, followView). The hide-fixed switch and the b parameters are board pucks (the lessons ask for them). */
     protected override declaresSplineWorkspace(): boolean { return true; }
+    protected override splineHideFixedPuck(): boolean { return true; }
+    protected override splineBetaPucks() { return {count: 3, min: G1_SYMMETRIC_BETA_MIN, max: G1_SYMMETRIC_BETA_MAX}; }
+
+    /** The Construction card holds only the b sliders: once the pucks own them all, no empty card is left. */
+    protected override workspaceConstructionGroup(): React.ReactNode {
+        const keys = this.getFirstCurve().getBs().map((_, i) => `param-b-${i}`);
+        return <PuckOwnedGroup params={keys}>{super.workspaceConstructionGroup()}</PuckOwnedGroup>;
+    }
 
     override getGraphCommands(): JSX.Element[] {
         return this.state.initialized ? super.getGraphCommands().concat(this.getBiSetters()
@@ -53,9 +62,9 @@ class Graph extends BaseSplineCurveGraph<G1SymmetricSplineGraphStates> {
 
     private getBiSetters() {
         return this.getFirstCurve().getBs().map(
-            (b, i) => <div key={i}>
+            (b, i) => <PuckOwned key={i} param={this.splineBetaKey(i)}><div>
                 <Slider customText={`${t('spline_parameter_b')} ${i + 1}`} value={b} min={G1_SYMMETRIC_BETA_MIN} max={G1_SYMMETRIC_BETA_MAX}
-                        onChange={(val) => this.changeBi(i, val)}/></div>
+                        onChange={(val) => this.changeBi(i, val)}/></div></PuckOwned>
         );
     }
 

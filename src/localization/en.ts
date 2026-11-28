@@ -519,6 +519,8 @@ export const en: Record<keyof typeof sl, string> = {
     "label_all_points": "Label all points",
     "hide_fixed_points": "Hide fixed points",
     "spline_parameter_b": "Parameter b",
+    "spline_b_name": "Parameter",
+    "spline_b_refused": "The parameter b must be a number from {value0} to {value1}.",
     "continuity_order": "Continuity order",
     "spline_degree": "Spline degree",
     "increase_b1": "Increase B1",
