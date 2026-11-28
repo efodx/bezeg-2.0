@@ -1,12 +1,17 @@
 import {CONTROL_ROW_FILL} from "../../inputs/controlRow";
 import React from "react";
-import BaseFunctionGraph, {BoundingBox, COMPACT_BOARD_WIDTH, DomainError, FunctionLessonActions, LABEL_STYLE, LabelPlacement} from "../functions/BaseFunctionGraph";
-import {FunctionLegend, FunctionReadout} from "../functions/FunctionReadout";
+import BaseFunctionGraph, {BoundingBox, DomainError, FunctionLessonActions, FunctionPanel, LABEL_STYLE, LabelPlacement} from "../functions/BaseFunctionGraph";
 import {FunctionStatus} from "../functions/FunctionStatus";
+import type {FormattedValue, GraphDeclaration, ParameterDeclaration} from "../base/declare/graphDeclaration";
+import type {ParameterBinding} from "../base/writes/parameterArbiter";
+import type {ViewBox} from "../base/writes/viewAdapter";
+import {runAs} from "../base/writes/writeSource";
+import {PuckOwned, PuckOwnedGroup} from "../base/controls/PuckOwnership";
+import {argumentValue, complexValueMessage} from "./complexValueMessage";
 import Slider from "../../inputs/Slider";
 import {PointListInput} from "../../inputs/PointListInput";
 import {ChoiceSelect} from "../../inputs/ChoiceSelect";
-import {currentLanguage, t} from "../../localization";
+import {currentLanguage, message, messageNumber, renderMessage, t, type Message, type MessageNumber} from "../../localization";
 import {formatNumber, NumberLanguage} from "../../analysis/format";
 import {
     ArgumentSum, argumentSum, Complex, COMPLEX_COORDINATE_MAX, COMPLEX_COORDINATE_STEP, COMPLEX_EXAMPLE_IDS, COMPLEX_MAX_OPERAND_MODULUS, complexArgument, ComplexExampleId,
@@ -17,7 +22,7 @@ import {
     moveComplexOperand, setComplexVisibility, setComplexWArgument, setComplexWModulus,
 } from "../../analysis/complexModel";
 import {complexEditMessage} from "./complexMessages";
-import {formatArgument, formatComplex, piMultiple} from "../../analysis/complexFormat";
+import {formatArgument} from "../../analysis/complexFormat";
 import {GraphPalette} from "../styles/GraphPalette";
 import {complexMultiplicationPresetCollection} from "../basics/collections";
 import {RevealButton} from "../../inputs/RevealButton";
@@ -42,6 +47,19 @@ const LABEL_CROWDING = 0.45;
 
 type OperandName = "z" | "w";
 type StatusKind = "hidden" | "z-zero" | "w-zero" | "product-zero" | "reduced" | "not-reduced" | "off-view";
+
+/** The ids of the declaration: the modulus and the argument of w are range pucks, the product and the arcs are switch pucks. */
+export type ComplexMultiplicationIds = {
+    param: "complex-w-modulus" | "complex-w-argument";
+    row: "z" | "z-modulus" | "z-argument" | "w" | "w-modulus" | "w-argument" | "product" | "product-modulus" | "product-argument" | "modulus-rule" | "argument-rule";
+    note: never;
+    legend: "z" | "w" | "product" | "arcs";
+    section: never;
+    action: "product" | "arcs";
+};
+
+/** Half-width margin (units) kept around a product that leaves the default square. */
+const PRODUCT_MARGIN = 0.6;
 
 /** The numbers every part of the display is derived from: one model gives one view, so the board and the inspector agree. */
 interface View {
@@ -111,6 +129,8 @@ const OPPOSITE_PLACEMENT: Readonly<Record<string, LabelPlacement>> = {
 export class ComplexMultiplicationGraph extends BaseFunctionGraph<ComplexModel> {
     private pointZ?: JXG.Point;
     private pointW?: JXG.Point;
+    /** The elements the legend names, by the `object` id of their legend entry (`drawnObject`). */
+    private readonly drawn = new Map<string, JXG.GeometryElement>();
 
     override presetCollection() {
         return complexMultiplicationPresetCollection;
@@ -222,11 +242,6 @@ export class ComplexMultiplicationGraph extends BaseFunctionGraph<ComplexModel> 
         return text.startsWith("≈") ? text : `= ${text}`;
     }
 
-    /** An angle for the narrow board: the multiple of pi where there is one, else two decimals. */
-    private compactAngle(value: number): string {
-        return piMultiple(value) ?? formatNumber(value, this.language(), 2);
-    }
-
     /** "|z| · |w| = |zw|" with the rounded values; "≈" instead of "=" when the rounded factors do not multiply to the rounded product. */
     private modulusRule(view: View): string {
         const round = (value: number) => Number(value.toFixed(4));
@@ -238,16 +253,6 @@ export class ComplexMultiplicationGraph extends BaseFunctionGraph<ComplexModel> 
         if (!view.sum) return t("complex_undefined");
         const sum = this.argumentText(view.sum.sum);
         return view.sum.wasReduced ? `${sum} → ${this.argumentText(view.sum.reduced)}` : sum;
-    }
-
-    private boardArguments(view: View): string {
-        if (!view.sum || view.zArgument === undefined || view.wArgument === undefined) return t("complex_board_arguments_undefined");
-        const first = this.compactAngle(view.zArgument);
-        const second = this.compactAngle(view.wArgument);
-        const sum = this.compactAngle(view.sum.sum);
-        return view.sum.wasReduced
-            ? t("complex_board_arguments_reduced", {value0: first, value1: second, value2: sum, value3: this.compactAngle(view.sum.reduced)})
-            : t("complex_board_arguments", {value0: first, value1: second, value2: sum});
     }
 
     // ---- Board ---------------------------------------------------------------------------------------------------
@@ -274,12 +279,6 @@ export class ComplexMultiplicationGraph extends BaseFunctionGraph<ComplexModel> 
         return {...this.pointLabel(placement, 0.8, pointVisible), cssClass: "complex-point-label"};
     }
 
-    private productOutsideBoard(): boolean {
-        const [left, top, right, bottom] = this.board.getBoundingBox();
-        const {product} = this.viewOf(this.model);
-        return product.re < left || product.re > right || product.im < bottom || product.im > top;
-    }
-
     protected createScene(): void {
         const board = this.board;
         const model = () => this.model;
@@ -291,11 +290,12 @@ export class ComplexMultiplicationGraph extends BaseFunctionGraph<ComplexModel> 
 
         // Layers, lowest first: the argument arcs, the arrows, the product marker, the draggable z and w, the axis names.
         const arc = (
-            argument: () => number | undefined, modulus: () => number, radiusPx: number, color: string, shown: () => boolean,
+            argument: () => number | undefined, modulus: () => number, radiusPx: number, color: string, shown: () => boolean, legendId?: "arcs",
         ) => {
             const curve = this.own(board.create("curve", [[], []], {
                 strokeColor: color, strokeWidth: thin, highlight: false, fixed: true, withLabel: false, visible: shown,
             })) as unknown as { updateDataArray: () => void; dataX: number[]; dataY: number[] };
+            if (legendId) this.drawn.set(legendId, curve as unknown as JXG.GeometryElement);
             curve.updateDataArray = () => {
                 const end = argument();
                 if (end === undefined || !shown()) {
@@ -308,19 +308,21 @@ export class ComplexMultiplicationGraph extends BaseFunctionGraph<ComplexModel> 
                 curve.dataY = Array.from({length: ARC_STEPS + 1}, (_, index) => radius * Math.sin(end * index / ARC_STEPS));
             };
         };
-        arc(() => view().zArgument, () => view().zModulus, ARC_RADIUS_PX.z, colors.z, () => model().anglesVisible);
+        arc(() => view().zArgument, () => view().zModulus, ARC_RADIUS_PX.z, colors.z, () => model().anglesVisible, "arcs");
         arc(() => view().wArgument, () => view().wModulus, ARC_RADIUS_PX.w, colors.w, () => model().anglesVisible);
         arc(() => view().productArgument, () => view().productModulus, ARC_RADIUS_PX.product, colors.product, () => model().anglesVisible && productShown());
 
         // An arrow is the straight parametric curve t -> t (re, im) on [0, 1] with an arrowhead at its end (a curve, so that it is a rendered path of the board).
-        const arrow = (re: () => number, im: () => number, color: string, width: () => number, dash: number, shown: () => boolean) =>
-            this.own(board.create("curve", [(t: number) => t * re(), (t: number) => t * im(), 0, 1], {
+        const arrow = (id: "z" | "w" | "product", re: () => number, im: () => number, color: string, width: () => number, dash: number, shown: () => boolean) => {
+            const curve = this.own(board.create("curve", [(t: number) => t * re(), (t: number) => t * im(), 0, 1], {
                 strokeColor: color, strokeWidth: width, dash, lastArrow: {type: 2, size: 6}, doAdvancedPlot: false, numberPoints: 2,
                 highlight: false, fixed: true, withLabel: false, visible: shown,
             }));
-        arrow(() => model().zRe, () => model().zIm, colors.z, strokeWidth, 0, () => !isZero(view().z));
-        arrow(() => model().wRe, () => model().wIm, colors.w, strokeWidth, W_DASH, () => !isZero(view().w));
-        arrow(() => view().product.re, () => view().product.im, colors.product, () => Math.max(2, this.displaySettings.strokeWidth * 1.6), 0,
+            this.drawn.set(id, curve as JXG.GeometryElement);
+        };
+        arrow("z", () => model().zRe, () => model().zIm, colors.z, strokeWidth, 0, () => !isZero(view().z));
+        arrow("w", () => model().wRe, () => model().wIm, colors.w, strokeWidth, W_DASH, () => !isZero(view().w));
+        arrow("product", () => view().product.re, () => view().product.im, colors.product, () => Math.max(2, this.displaySettings.strokeWidth * 1.6), 0,
             () => productShown() && !view().productZero);
 
         const markerSize = () => Math.max(5, this.displaySettings.pointSize * 1.1);
@@ -360,21 +362,7 @@ export class ComplexMultiplicationGraph extends BaseFunctionGraph<ComplexModel> 
         const extent = () => board.getBoundingBox();
         axisName("Re", () => extent()[2] - 0.02 * (extent()[2] - extent()[0]), () => 0.01 * (extent()[1] - extent()[3]), "right", "bottom");
         axisName("Im", () => 0.015 * (extent()[2] - extent()[0]), () => extent()[1] - 0.02 * (extent()[1] - extent()[3]), "left", "top");
-
-        // The operands, the product (or the word hidden), the argument sum and the key stay on the board; the narrow board drops the last two.
-        this.caption("bottom-left", [
-            {
-                text: () => t("complex_board_operands", {value0: formatComplex(view().z, this.language()), value1: formatComplex(view().w, this.language())}),
-                scale: 1.15, math: true,
-            },
-            {
-                text: () => productShown() ? t("complex_board_product", {value0: formatComplex(view().product, this.language())}) : t("complex_board_product_hidden"),
-                math: true,
-            },
-            {text: () => this.boardArguments(view()), visible: () => model().anglesVisible && productShown(), minBoardWidth: COMPACT_BOARD_WIDTH, math: true},
-            {text: () => t("complex_board_off_view"), color: GraphPalette.warningText, visible: () => productShown() && this.productOutsideBoard()},
-            {text: () => t("complex_board_key"), minBoardWidth: COMPACT_BOARD_WIDTH},
-        ]);
+        // No board caption: the operands, the product, the argument sum, the off-view warning and the key repeat the Odčitki rows, the status and the legend.
     }
 
     protected override syncSceneToModel(): void {
@@ -386,6 +374,7 @@ export class ComplexMultiplicationGraph extends BaseFunctionGraph<ComplexModel> 
     protected override onSceneRemoved(): void {
         this.pointZ = undefined;
         this.pointW = undefined;
+        this.drawn.clear();
     }
 
     // ---- Inspector -----------------------------------------------------------------------------------------------
@@ -404,18 +393,22 @@ export class ComplexMultiplicationGraph extends BaseFunctionGraph<ComplexModel> 
                                     ? undefined : t("complex_coordinate_rejected_hint")}/>
                 <p className="inspector-help">{t("complex_fields_help")}</p>
             </div>
-            <div className="inspector-group">
-                <Slider customText={t("complex_w_modulus_label")} value={view.wModulus} min={0} max={COMPLEX_MAX_OPERAND_MODULUS} step={0.05} decimals={2} fieldDecimals={4}
-                        rejectedHint={t("complex_modulus_rejected_hint", {value0: formatNumber(COMPLEX_MAX_OPERAND_MODULUS, language, 2)})}
-                        onChange={next => this.ignoreOutOfDomain(() => this.setWModulus(next))}/>
-                <Slider customText={t("complex_w_argument_label")} value={view.wArgument ?? 0} min={-MAX_TYPED_ARGUMENT} max={MAX_TYPED_ARGUMENT} step={0.1} decimals={2} fieldDecimals={4}
-                        unavailableReason={wZero ? t("complex_w_argument_zero") : undefined}
-                        rejectedHint={t("complex_argument_rejected_hint", {
-                            value0: formatNumber(-MAX_TYPED_ARGUMENT, language, 2), value1: formatNumber(MAX_TYPED_ARGUMENT, language, 2),
-                        })}
-                        onChange={next => this.ignoreOutOfDomain(() => this.setWArgument(next))}/>
+            <PuckOwnedGroup className="inspector-group" params={["complex-w-modulus", "complex-w-argument"]}>
+                <PuckOwned param="complex-w-modulus">
+                    <Slider customText={t("complex_w_modulus_label")} value={view.wModulus} min={0} max={COMPLEX_MAX_OPERAND_MODULUS} step={0.05} decimals={2} fieldDecimals={4}
+                            rejectedHint={t("complex_modulus_rejected_hint", {value0: formatNumber(COMPLEX_MAX_OPERAND_MODULUS, language, 2)})}
+                            onChange={next => this.ignoreOutOfDomain(() => this.setWModulus(next))}/>
+                </PuckOwned>
+                <PuckOwned param="complex-w-argument">
+                    <Slider customText={t("complex_w_argument_label")} value={view.wArgument ?? 0} min={-MAX_TYPED_ARGUMENT} max={MAX_TYPED_ARGUMENT} step={0.1} decimals={2} fieldDecimals={4}
+                            unavailableReason={wZero ? t("complex_w_argument_zero") : undefined}
+                            rejectedHint={t("complex_argument_rejected_hint", {
+                                value0: formatNumber(-MAX_TYPED_ARGUMENT, language, 2), value1: formatNumber(MAX_TYPED_ARGUMENT, language, 2),
+                            })}
+                            onChange={next => this.ignoreOutOfDomain(() => this.setWArgument(next))}/>
+                </PuckOwned>
                 {!wZero && <p className="inspector-help">{t("complex_polar_help")}</p>}
-            </div>
+            </PuckOwnedGroup>
             <div className="inspector-group">
                 <ChoiceSelect label={t("complex_example_label")} value={state.example} help={t("complex_example_help")}
                               options={COMPLEX_EXAMPLE_IDS.map(id => ({value: id, text: exampleLabel(id)}))}
@@ -424,66 +417,151 @@ export class ComplexMultiplicationGraph extends BaseFunctionGraph<ComplexModel> 
         </>;
     }
 
+    /** The product and the arguments are switch pucks on the board; their Orodja buttons render nothing while the pucks exist. */
     protected override renderReveals(): React.ReactNode {
         const state = this.model;
-        return <>
+        return <PuckOwnedGroup params={["product", "arcs"]}>
             <div className={CONTROL_ROW_FILL} role="group" aria-label={t("complex_actions_label")}>
-                <RevealButton action="toggle-complex-product" revealed={state.productVisible} showLabel={t("complex_show_product")} hideLabel={t("complex_hide_product")}
-                              onToggle={() => this.setProductVisible(!this.model.productVisible)}/>
-                <RevealButton action="toggle-complex-arguments" revealed={state.anglesVisible} showLabel={t("complex_show_arguments")} hideLabel={t("complex_hide_arguments")}
-                              onToggle={() => this.setAnglesVisible(!this.model.anglesVisible)}/>
+                <PuckOwned param="product">
+                    <RevealButton action="toggle-complex-product" revealed={state.productVisible} showLabel={t("complex_show_product")} hideLabel={t("complex_hide_product")}
+                                  onToggle={() => this.setProductVisible(!this.model.productVisible)}/>
+                </PuckOwned>
+                <PuckOwned param="arcs">
+                    <RevealButton action="toggle-complex-arguments" revealed={state.anglesVisible} showLabel={t("complex_show_arguments")} hideLabel={t("complex_hide_arguments")}
+                                  onToggle={() => this.setAnglesVisible(!this.model.anglesVisible)}/>
+                </PuckOwned>
             </div>
             <p className="inspector-help">{t("complex_product_help")}</p>
             <p className="inspector-help">{t("complex_arguments_help")}</p>
-        </>;
+        </PuckOwnedGroup>;
     }
 
+    /** A declared legend replaces the graph's own legend panel. */
     protected override renderLegend(): React.ReactNode {
-        return <FunctionLegend items={[
-            {id: "z", color: GraphPalette.primaryCurve, label: t("complex_legend_z"), kind: "line"},
-            {id: "w", color: GraphPalette.comparisonCurve, label: t("complex_legend_w"), kind: "dashed-line"},
-            {id: "product", color: GraphPalette.additionalCurves[1], label: t("complex_legend_product"), kind: "line"},
-            {id: "arcs", color: GraphPalette.label, label: t("complex_legend_arcs"), kind: "dotted-line"},
-        ]}/>;
+        return null;
     }
+
+    // ---- Declaration (task 08) ---------------------------------------------------------------------------------------
 
     /** The statuses to state in words, most important first; each has a stable id for tests and for assistive technology. */
-    private statuses(model: ComplexModel, view: View): { id: StatusKind; text: string }[] {
-        const result: { id: StatusKind; text: string }[] = [];
-        if (!model.productVisible) result.push({id: "hidden", text: t("complex_status_hidden")});
-        if (isZero(view.z)) result.push({id: "z-zero", text: t("complex_status_z_zero")});
-        if (isZero(view.w)) result.push({id: "w-zero", text: t("complex_status_w_zero")});
+    private statuses(model: ComplexModel, view: View): { id: StatusKind; text: Message }[] {
+        const result: { id: StatusKind; text: Message }[] = [];
+        if (!model.productVisible) result.push({id: "hidden", text: message("complex_mult_status_predict_puck")});
+        if (isZero(view.z)) result.push({id: "z-zero", text: message("complex_status_z_zero")});
+        if (isZero(view.w)) result.push({id: "w-zero", text: message("complex_status_w_zero")});
         if (model.productVisible) {
-            if (view.productZero) result.push({id: "product-zero", text: t("complex_status_product_zero")});
-            else if (view.sum?.wasReduced) result.push({id: "reduced", text: t("complex_status_reduced", {value0: this.argumentEquation(view.sum.sum), value1: this.argumentEquation(view.sum.reduced)})});
-            else if (view.sum) result.push({id: "not-reduced", text: t("complex_status_not_reduced", {value0: this.argumentEquation(view.sum.sum)})});
-            if (view.outsideDefaultView) result.push({id: "off-view", text: t("complex_status_off_view", {value0: this.modulusText(view.productModulus)})});
+            if (view.productZero) result.push({id: "product-zero", text: message("complex_status_product_zero")});
+            else if (view.sum?.wasReduced) result.push({id: "reduced", text: message("complex_status_reduced", {value0: this.argumentEquation(view.sum.sum), value1: this.argumentEquation(view.sum.reduced)})});
+            else if (view.sum) result.push({id: "not-reduced", text: message("complex_status_not_reduced", {value0: this.argumentEquation(view.sum.sum)})});
+            if (view.outsideDefaultView) result.push({id: "off-view", text: message("complex_status_off_view", {value0: this.modulusText(view.productModulus)})});
         }
         return result;
     }
 
-    protected renderReadout(): React.ReactNode {
+    /** The argument rule as a formatted value: the sum, and its reduction when there is one. */
+    private argumentRuleValue(view: View): FormattedValue | Message {
+        if (!view.sum) return message("complex_undefined");
+        return {kind: "formatted", text: this.argumentRule(view)};
+    }
+
+    protected override functionPanel(): FunctionPanel {
         const model = this.model;
-        const language = this.language();
         const view = this.viewOf(model);
         const shown = model.productVisible;
-        const hidden = t("complex_hidden");
-        const rows = [
-            {id: "z", label: t("complex_readout_z"), value: formatComplex(view.z, language)},
-            {id: "z-modulus", label: t("complex_readout_z_modulus"), value: this.modulusText(view.zModulus)},
-            {id: "z-argument", label: t("complex_readout_z_argument"), value: this.argumentText(view.zArgument)},
-            {id: "w", label: t("complex_readout_w"), value: formatComplex(view.w, language)},
-            {id: "w-modulus", label: t("complex_readout_w_modulus"), value: this.modulusText(view.wModulus)},
-            {id: "w-argument", label: t("complex_readout_w_argument"), value: this.argumentText(view.wArgument)},
-            {id: "product", label: t("complex_readout_product"), value: shown ? formatComplex(view.product, language) : hidden},
-            {id: "product-modulus", label: t("complex_readout_product_modulus"), value: shown ? this.modulusText(view.productModulus) : hidden},
-            {id: "product-argument", label: t("complex_readout_product_argument"), value: shown ? this.argumentText(view.productArgument) : hidden},
-            {id: "modulus-rule", label: t("complex_readout_modulus_rule"), value: shown ? this.modulusRule(view) : hidden},
-            {id: "argument-rule", label: t("complex_readout_argument_rule"), value: shown ? this.argumentRule(view) : hidden},
+        const hidden = message("complex_hidden");
+        const row = <Id extends ComplexMultiplicationIds["row"]>(id: Id, name: Message, value: Message | MessageNumber | FormattedValue) => ({id, name, value});
+        const productPoints = shown ? [view.product] : [];
+        return {
+            rows: [
+                row("z", message("complex_readout_z"), complexValueMessage(view.z)),
+                row("z-modulus", message("complex_readout_z_modulus"), messageNumber(view.zModulus, 4)),
+                row("z-argument", message("complex_readout_z_argument"), argumentValue(view.zArgument)),
+                row("w", message("complex_readout_w"), complexValueMessage(view.w)),
+                row("w-modulus", message("complex_readout_w_modulus"), messageNumber(view.wModulus, 4)),
+                row("w-argument", message("complex_readout_w_argument"), argumentValue(view.wArgument)),
+                row("product", message("complex_readout_product"), shown ? complexValueMessage(view.product) : hidden),
+                row("product-modulus", message("complex_readout_product_modulus"), shown ? messageNumber(view.productModulus, 4) : hidden),
+                row("product-argument", message("complex_readout_product_argument"), shown ? argumentValue(view.productArgument) : hidden),
+                row("modulus-rule", message("complex_readout_modulus_rule"), shown ? {kind: "formatted", text: this.modulusRule(view)} : hidden),
+                row("argument-rule", message("complex_readout_argument_rule"), shown ? this.argumentRuleValue(view) : hidden),
+            ],
+            help: message("complex_note"),
+            status: this.statuses(model, view),
+            // Everything the learner watches: the origin the arrows start from, z, w and the product while shown.
+            must: [{re: 0, im: 0}, view.z, view.w, ...productPoints].map(({re, im}) => ({x: re, y: im})),
+        };
+    }
+
+    /**
+     * The box the view frames: the default square, widened (still a square, so the axes keep equal scales) to hold a product that
+     * leaves it, plus a margin so the cards of the workspace do not cover it.
+     */
+    private followBox(): ViewBox {
+        const view = this.viewOf(this.model);
+        const reach = this.model.productVisible ? Math.max(Math.abs(view.product.re), Math.abs(view.product.im)) + PRODUCT_MARGIN : 0;
+        const half = Math.max(VIEW_HALF_WIDTH, reach);
+        return [-half, half, half, -half];
+    }
+
+    /** Parameter writes (ADR 0064): the lesson name is the key. */
+    protected override parameterBindings(): Readonly<Record<string, ParameterBinding>> {
+        return {
+            "complex-w-modulus": {read: () => this.viewOf(this.model).wModulus, apply: (value: number) => this.setWModulus(value)},
+            "complex-w-argument": {read: () => this.viewOf(this.model).wArgument ?? 0, apply: (value: number) => this.setWArgument(value)},
+        };
+    }
+
+    protected override declaration(): GraphDeclaration | undefined {
+        const model = this.model;
+        const view = this.viewOf(model);
+        // Both polar keys are coupled through w on the 0.05 grid (writing the argument moves the modulus), so a lesson step sets them at once
+        // (`morph: false`); a glide would write one key and change the other, which the arbiter rejects as an unleased change.
+        const parameters: ParameterDeclaration[] = [
+            {key: "complex-w-modulus", kind: "range", label: message("complex_mult_modulus_name"), symbol: "|w|", placement: "board", min: 0, max: COMPLEX_MAX_OPERAND_MODULUS, step: 0.05, maxDecimals: 2, morph: false},
+            // The argument of 0 is undefined: the puck is absent while w is 0 (the Orodja slider then says why).
+            ...(isZero(view.w) ? [] : [{
+                key: "complex-w-argument", kind: "range" as const, label: message("complex_mult_argument_name"), symbol: "\\arg w", placement: "board" as const,
+                min: -MAX_TYPED_ARGUMENT, max: MAX_TYPED_ARGUMENT, step: 0.1, maxDecimals: 2, morph: false as const,
+            }]),
         ];
+        const entry = <Id extends ComplexMultiplicationIds["legend"]>(id: Id, label: Message, kind: "line" | "dashed") => ({id, label, kind, object: id});
+        return {
+            ...this.commonDeclaration(),
+            parameters,
+            legend: [
+                ...(isZero(view.z) ? [] : [entry("z", message("complex_mult_key_z"), "line")]),
+                ...(isZero(view.w) ? [] : [entry("w", message("complex_mult_key_w"), "dashed")]),
+                ...(model.productVisible && !view.productZero ? [entry("product", message("complex_mult_key_product"), "line")] : []),
+                ...(model.anglesVisible ? [entry("arcs", message("complex_mult_key_arcs"), "line")] : []),
+            ],
+            actions: [
+                {id: "product", label: message("complex_mult_puck_product"), placement: "board", enabled: true, pressed: model.productVisible, puck: true},
+                {id: "arcs", label: message("complex_mult_puck_arcs"), placement: "board", enabled: true, pressed: model.anglesVisible, puck: true},
+            ],
+            followView: this.followBox(),
+        };
+    }
+
+    override drawnObject(id: string): {color: string; visible: boolean} | undefined {
+        const drawn = this.drawn.get(id);
+        if (!drawn) return undefined;
+        // JSXGraph 1.14 has `evalVisProp` (it resolves function-valued attributes) but its typings do not declare it.
+        const element = drawn as JXG.GeometryElement & {evalVisProp(name: string): unknown};
+        return {color: String(element.evalVisProp("strokecolor")), visible: Boolean(element.evalVisProp("visible"))};
+    }
+
+    override performAction(id: string): void {
+        const model = this.model;
+        if (id === "product") runAs("learner", () => this.setProductVisible(!model.productVisible));
+        else if (id === "arcs") runAs("learner", () => this.setAnglesVisible(!model.anglesVisible));
+        else throw new Error("Unknown action");
+    }
+
+    protected renderReadout(): React.ReactNode {
+        const panel = this.functionPanel();
         return <>
-            <FunctionReadout title={t("function_readouts")} rows={rows} note={t("complex_note")}/>
-            <FunctionStatus className="demo-status" dataAttribute="complex-status" lines={this.statuses(model, view)}/>
+            {this.renderDeclaredReadout()}
+            <FunctionStatus className="demo-status" dataAttribute="complex-status" lines={(panel.status ?? []).map(line => ({id: line.id, text: renderMessage(line.text)}))}/>
         </>;
     }
 }

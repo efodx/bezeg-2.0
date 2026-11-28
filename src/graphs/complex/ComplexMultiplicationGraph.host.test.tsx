@@ -5,14 +5,11 @@ import {ComplexMultiplicationGraph} from './ComplexMultiplicationGraph';
 import {GraphHost} from '../base/GraphHost';
 import {setLanguage} from '../../localization';
 import {enterNumber} from '../../inputs/testEntry';
+import {installBoardShims, openTools, typePuck, waitForPucks, waitUntil} from '../base/realGraphTestHarness';
 
 // jsdom has no canvas and no matchMedia; JSXGraph touches both while creating a board.
-beforeAll(() => {
-    const context = new Proxy({}, {get: (_target, name) => name === 'measureText' ? () => ({width: 0}) : () => undefined});
-    HTMLCanvasElement.prototype.getContext = (() => context) as unknown as HTMLCanvasElement['getContext'];
-    window.matchMedia = (() => ({matches: false, addEventListener: () => undefined, removeEventListener: () => undefined,
-        addListener: () => undefined, removeListener: () => undefined})) as unknown as typeof window.matchMedia;
-});
+// The shared shims also lay the board out, so the puck strip appears.
+beforeAll(installBoardShims);
 
 beforeEach(() => setLanguage('sl'));
 
@@ -50,7 +47,7 @@ test('the visible statuses are plain text; the graph announces them through its 
     expect(live[0].textContent).toContain(document.querySelector('[data-complex-status]')!.textContent);
 });
 
-test('a real board shows z, w and zw: the fields, the polar fields, the example and the Show buttons change the model and the readouts', () => {
+test('a real board shows z, w and zw: the fields, the polar pucks, the example and the switch pucks change the model and the readouts', async () => {
     const graph = new ObservedComplexGraph();
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     expect(graph.state.initialized).toBe(true);
@@ -62,18 +59,19 @@ test('a real board shows z, w and zw: the fields, the polar fields, the example 
     const baseline = boardObjects(graph);
 
     // Show product reveals (1 + i) i = -1 + i
-    const toggle = () => screen.getByRole('button', {name: /zmnožek/}) as HTMLButtonElement;
-    expect(toggle().textContent).toBe('Pokaži zmnožek');
-    act(() => { fireEvent.click(toggle()); });
+    // The product and the arcs are switch pucks on the board, so no Orodja button carries them while a puck exists.
+    expect(screen.queryByRole('button', {name: /zmnožek/})).toBeNull();
+    const toggle = () => act(() => graph.performAction('product'));
+    expect(graph.modelNow()).toMatchObject({productVisible: false});
+    toggle();
     expect(graph.modelNow()).toMatchObject({productVisible: true});
-    expect(toggle().textContent).toBe('Skrij zmnožek');
     expect(readout('product')).toBe('−1 + i');
     expect(readout('product-argument')).toBe('3π/4 ≈ 2,356');
     expect(statusIds()).toEqual(['not-reduced']);
     // Show arguments
-    act(() => { fireEvent.click(screen.getByRole('button', {name: 'Pokaži argumente'})); });
+    act(() => graph.performAction('arcs'));
     expect(graph.modelNow()).toMatchObject({anglesVisible: true});
-    expect(screen.getByRole('button', {name: 'Skrij argumente'})).toBeInTheDocument();
+    expect(screen.queryByRole('button', {name: /argumente/})).toBeNull();
 
     // Cartesian fields: a grid value is applied, an off-grid value is refused with the reason
     act(() => { enterNumber(field('w, Re'), '1'); });
@@ -90,43 +88,46 @@ test('a real board shows z, w and zw: the fields, the polar fields, the example 
     expect(readout('product')).toBe('2');
     expect(boardObjects(graph)).toBe(baseline);
 
-    // the polar fields apply on Enter (not on every keystroke) and then show the polar form of the snapped w
-    act(() => { fireEvent.input(field(/^Modul \|w\|$/), {target: {value: '1.5'}, inputType: 'insertText'}); });
-    expect(graph.modelNow()).toMatchObject({wRe: 1, wIm: 1});
-    expect(field(/^Modul \|w\|$/).value).toBe('1.5');
-    act(() => { fireEvent.keyDown(field(/^Modul \|w\|$/), {key: 'Enter'}); });
+    // the modulus and the argument are range pucks on the board (no Orodja field while they exist); a typed entry applies on Enter and snaps w
+    await waitForPucks('complex-w-modulus');
+    const withPucks = boardObjects(graph);
+    expect(screen.queryByRole('spinbutton', {name: /^Modul/})).toBeNull();
+    typePuck('complex-w-modulus', '1.5');
     expect(graph.modelNow()).toMatchObject({wRe: 1.05, wIm: 1.05});
-    expect(field(/^Modul \|w\|$/).value).toBe('1,4849');
-    expect(field(/^Argument arg w \(rad\)$/).value).toBe('0,7854');
-    // a rejected polar value explains itself
-    act(() => { fireEvent.input(field(/^Modul \|w\|$/), {target: {value: '3'}, inputType: 'insertText'}); });
-    act(() => { fireEvent.keyDown(field(/^Modul \|w\|$/), {key: 'Enter'}); });
+    // a rejected value (above 2,83) leaves w alone
+    typePuck('complex-w-modulus', '3');
     expect(graph.modelNow()).toMatchObject({wRe: 1.05, wIm: 1.05});
 
     // with w = 0 the argument field is disabled and described; its product and argument read "ni definiran"
     act(() => { fireEvent.change(screen.getByLabelText('Primer množenja'), {target: {value: 'zero'}}); });
     expect(graph.modelNow()).toEqual({example: 'zero', zRe: 1, zIm: 1, wRe: 0, wIm: 0, productVisible: false, anglesVisible: false});
+    await openTools();
+    await waitUntil(() => screen.queryByRole('slider', {name: 'Argument arg w (rad)'}) !== null);
     const argumentRange = screen.getByRole('slider', {name: 'Argument arg w (rad)'});
     expect(argumentRange).toHaveAttribute('aria-disabled', 'true');
     const reasonOf = () => (argumentRange.getAttribute('aria-describedby') ?? '').split(' ').map(id => document.getElementById(id)?.textContent ?? '').join(' ');
     expect(reasonOf()).toMatch(/ni definiran/);
-    act(() => { fireEvent.click(toggle()); });
+    toggle();
     expect(readout('product')).toBe('0');
     expect(readout('product-argument')).toBe('ni definiran');
     expect(readout('w-argument')).toBe('ni definiran');
     expect(statusIds()).toEqual(['w-zero', 'product-zero']);
     expect(document.body.textContent).not.toMatch(/NaN|Infinity/);
-    expect(boardObjects(graph)).toBe(baseline);
+    // JSXGraph adds one text label lazily on the first draw at the origin; toggling again must not add more
+    const settled = boardObjects(graph);
+    expect(settled).toBeLessThanOrEqual(withPucks + 1);
+    toggle();
+    toggle();
+    expect(boardObjects(graph)).toBe(settled);
 
     // the English labels follow a live language switch, and the board is asked to redraw its texts
     const update = vi.spyOn(graph as unknown as { boardUpdate: () => void }, 'boardUpdate');
     act(() => { setLanguage('en'); });
     expect(update).toHaveBeenCalled();
-    expect(screen.getByRole('button', {name: 'Hide product'})).toBeInTheDocument();
     expect(screen.getByLabelText('Multiplication example')).toBeInTheDocument();
     expect(readout('product-argument')).toBe('undefined');
-    expect(graph.captionPlainLines()).toEqual(['z = 1 + i, w = 0', 'zw = 0', 'circle: z; square: w; diamond: zw']);
+    expect(graph.captionPlainLines()).toEqual([]);
     expect(reasonOf()).toMatch(/undefined/);
     act(() => { setLanguage('sl'); });
-    expect(graph.captionPlainLines()).toEqual(['z = 1 + i, w = 0', 'zw = 0', 'krog: z; kvadrat: w; romb: zw']);
+    expect(graph.captionPlainLines()).toEqual([]);
 });

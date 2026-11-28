@@ -2189,6 +2189,23 @@ const SAMPLES: readonly Sample[] = [
             {name: 'w at the origin', apply: run('zero', g => { g.setRootsVisible(true); g.setPolygonVisible(true); g.setTestVisible(true); })},
         ] satisfies ParityState[];
     })()},
+    {file: 'complex/__parity__/complex-multiplication.json', demonstration: 'complex-multiplication', states: (() => {
+        type Mult = {setExample(id: string): void; setOperand(which: 'z' | 'w', re: number, im: number): void; setWModulus(value: number): void;
+            setWArgument(value: number): void; setProductVisible(v: boolean): void; setAnglesVisible(v: boolean): void};
+        // every state starts from an example (which hides the product and the arcs), so a state does not inherit the previous one
+        const run = (example: string, change: (g: Mult) => void = () => undefined): ParityState['apply'] =>
+            graph => { runAs('learner', () => { const g = graph as unknown as Mult; g.setExample(example); change(g); }); };
+        return [
+            {name: 'default, product hidden', apply: run('rotation-i')},
+            {name: 'product shown, rotation by i', apply: run('rotation-i', g => { g.setProductVisible(true); g.setAnglesVisible(true); })},
+            {name: 'scaling by 2, arcs hidden', apply: run('scaling', g => { g.setProductVisible(true); g.setAnglesVisible(false); })},
+            {name: 'reduced argument sum', apply: run('general', g => { g.setOperand('z', -1, 1); g.setOperand('w', -1, 1); g.setProductVisible(true); g.setAnglesVisible(true); })},
+            {name: 'w at the origin', apply: run('zero', g => { g.setProductVisible(true); g.setAnglesVisible(true); })},
+            {name: 'polar modulus and argument of w', apply: run('general', g => { g.setWModulus(2); g.setWArgument(0.5); g.setProductVisible(true); g.setAnglesVisible(true); })},
+            {name: 'product outside the default view', apply: run('general', g => { g.setOperand('z', 2, 2); g.setOperand('w', 2, 1.5); g.setProductVisible(true); })},
+            {name: 'z at the origin', apply: run('general', g => { g.setOperand('z', 0, 0); g.setProductVisible(true); g.setAnglesVisible(true); })},
+        ] satisfies ParityState[];
+    })()},
     {file: 'combinatorics/__parity__/counting-tree.json', demonstration: 'counting-tree', states: (() => {
         type Counting = {setState(state: Record<string, unknown>): void};
         const fresh = {view: 'choices', n: 6, k: 3, ordered: true, repetition: false, counts: [1, 4, 4, 2], t: 50};

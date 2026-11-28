@@ -67,10 +67,7 @@
       "outputs": [],
       "captions": [
         "Im",
-        "Re",
-        "krog: z; kvadrat: w; romb: zw",
-        "z = 1 + i, w = i",
-        "zw: skrit"
+        "Re"
       ]
     },
     {
@@ -138,10 +135,7 @@
       "outputs": [],
       "captions": [
         "Im",
-        "Re",
-        "krog: z; kvadrat: w; romb: zw",
-        "z = 1 + i, w = -1",
-        "zw: skrit"
+        "Re"
       ]
     },
     {
@@ -209,10 +203,7 @@
       "outputs": [],
       "captions": [
         "Im",
-        "Re",
-        "krog: z; kvadrat: w; romb: zw",
-        "z = 1 + i, w = 2",
-        "zw: skrit"
+        "Re"
       ]
     },
     {
@@ -280,10 +271,7 @@
       "outputs": [],
       "captions": [
         "Im",
-        "Re",
-        "krog: z; kvadrat: w; romb: zw",
-        "z = 1 + i, w = 1 + i",
-        "zw: skrit"
+        "Re"
       ]
     },
     {
@@ -351,11 +339,7 @@
       "outputs": [],
       "captions": [
         "Im",
-        "Re",
-        "arg: 3π/4 + 3π/4 = 3π/2 → -π/2",
-        "krog: z; kvadrat: w; romb: zw",
-        "z = -1 + i, w = -1 + i",
-        "zw = -2i"
+        "Re"
       ]
     },
     {
@@ -423,10 +407,7 @@
       "outputs": [],
       "captions": [
         "Im",
-        "Re",
-        "krog: z; kvadrat: w; romb: zw",
-        "z = 1 + i, w = 0",
-        "zw: skrit"
+        "Re"
       ]
     }
   ]

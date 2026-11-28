@@ -3,7 +3,7 @@ import {getLessonForDemonstration} from '../../learning/runtime/lessonCatalog';
 import {LessonAction, UnsupportedLessonActionError} from '../../learning/model';
 import {COMPLEX_EXAMPLE_MODELS, DEFAULT_COMPLEX_MODEL} from '../../analysis/complexModel';
 import {COMPLEX_MAX_PRODUCT_MODULUS, complexModulus, complexMultiply, snapComplexCoordinate} from '../../analysis/complex';
-import {setLanguage, onLanguageChange, messageNumber} from '../../localization';
+import {setLanguage, onLanguageChange, messageNumber, renderMessage} from '../../localization';
 import {DomainError} from '../functions/BaseFunctionGraph';
 import {revealButton} from "../functions/revealElementTree";
 
@@ -16,6 +16,8 @@ function fakeBoard() {
         canvasWidth: 700,
         create: vi.fn((type: string, parents: any[], attributes: any) => {
             const object: any = {type, board, parents, attributes, handlers: {} as Record<string, () => void>};
+            // JSXGraph's evalVisProp resolves a function-valued attribute; the legend reads colour and visibility through it
+            object.evalVisProp = (name: string) => { const key = Object.keys(attributes ?? {}).find(candidate => candidate.toLowerCase() === name); const value = key ? attributes[key] : undefined; return typeof value === 'function' ? value() : value; };
             if (type === 'point') {
                 const free = parents.every((parent: unknown) => typeof parent === 'number');
                 object.x = free ? parents[0] : undefined;
@@ -66,11 +68,11 @@ const resolve = (value: any) => typeof value === 'function' ? value() : value;
 const visible = (object: any) => resolve(object.attributes.visible);
 
 // Creation order per type (see createScene): curves are the argument arcs of z, w and zw and then the arrows of z, w and zw (straight parametric curves
-// with an arrowhead); points are the product marker, z and w; texts are the axis names Re and Im and the caption.
+// with an arrowhead); points are the product marker, z and w; texts are the axis names Re and Im (no board caption: the rows, the status and the legend say it).
 const [ARC_Z, ARC_W, ARC_PRODUCT] = [0, 1, 2];
 const [ARROW_Z, ARROW_W, ARROW_PRODUCT] = [0, 1, 2];
 const [PRODUCT_POINT, Z_POINT, W_POINT] = [0, 1, 2];
-const OBJECT_COUNT = 12;
+const OBJECT_COUNT = 11;
 const arcs = (graph: any) => ofType(graph, 'curve').slice(0, 3);
 const arrows = (graph: any) => ofType(graph, 'curve').slice(3);
 const points = (graph: any) => ofType(graph, 'point');
@@ -104,6 +106,8 @@ const controls = (graph: any) => {
 };
 const rows = (graph: any): Record<string, string> =>
     Object.fromEntries((graph.renderReadout().props.children[0].props.rows as { id: string; value: string }[]).map(row => [row.id, row.value]));
+/** The words of one status line (a declared status is a message). */
+const statusText = (graph: any, index: number): string => renderMessage(graph.statuses(graph.model, graph.viewOf(graph.model))[index].text);
 const statusIds = (graph: any) => graph.statuses(graph.model, graph.viewOf(graph.model)).map((status: { id: string }) => status.id);
 const labelOf = (point: any) => ({anchorX: resolve(point.attributes.label.anchorX), anchorY: resolve(point.attributes.label.anchorY)});
 
@@ -118,7 +122,8 @@ test('initialization draws (1 + i) i with the product and the arcs hidden, from 
     expect(graph.board.setBoundingBox).toHaveBeenCalledWith(BOX, true);
     expect(graph.board.objectsList).toHaveLength(OBJECT_COUNT);
     expect(graph.generatedObjectCount).toBe(OBJECT_COUNT);
-    expect(caption(graph)).toEqual(['z = 1 + i, w = i', 'zw: skrit', 'krog: z; kvadrat: w; romb: zw']);
+    // no board caption: the operands, the product and the key repeat the rows and the legend of the board cards
+    expect(caption(graph)).toEqual([]);
     expect(at(points(graph)[Z_POINT])).toEqual([1, 1]);
     expect(at(points(graph)[W_POINT])).toEqual([0, 1]);
     // the axes are named Re and Im
@@ -179,7 +184,7 @@ test('(1 + i) i = -1 + i is hidden until Show product and then shown with its mo
     });
     expect(statusIds(graph)).toEqual(['not-reduced']);
     expect(at(points(graph)[PRODUCT_POINT])).toEqual([-1, 1]);
-    expect(caption(graph)).toEqual(['z = 1 + i, w = i', 'zw = −1 + i', 'krog: z; kvadrat: w; romb: zw']);
+    expect(caption(graph)).toEqual([]);
     // |zw| = |z||w| and the arguments add: independent values
     expect(complexModulus(complexMultiply({re: 1, im: 1}, {re: 0, im: 1}))).toBeCloseTo(Math.SQRT2, 12);
     // multiplying by 1 keeps the point, by -1 rotates it by pi, by 2 scales it
@@ -203,7 +208,7 @@ test('a zero operand gives the product 0 and an argument that reads "ni definira
         'modulus-rule': '1,4142 · 0 = 0',
     });
     expect(statusIds(graph)).toEqual(['w-zero', 'product-zero']);
-    expect(caption(graph)).toEqual(['z = 1 + i, w = 0', 'zw = 0', 'arg zw: ni definiran', 'krog: z; kvadrat: w; romb: zw']);
+    expect(caption(graph)).toEqual([]);
     // the arrow and the arc of 0 are not drawn
     expect(visible(arrows(graph)[ARROW_W])).toBe(false);
     expect(visible(arrows(graph)[ARROW_PRODUCT])).toBe(false);
@@ -223,7 +228,7 @@ test('a zero operand gives the product 0 and an argument that reads "ni definira
     // English wording
     setLanguage('en');
     expect(rows(graph)['z-argument']).toBe('undefined');
-    expect(graph.statuses(graph.model, graph.viewOf(graph.model))[1].text).toBe('z = 0: its argument is undefined (it is not 0).');
+    expect(statusText(graph, 1)).toBe('z = 0: its argument is undefined (it is not 0).');
 });
 
 test('the argument sum is reduced into (-pi, pi] and the reduction is stated only when it happens', () => {
@@ -232,9 +237,9 @@ test('the argument sum is reduced into (-pi, pi] and the reduction is stated onl
     for (const action of [choice('general'), parameter('complex-z-re', -1), parameter('complex-w-re', -1), product(true), arguments_(true)]) apply(graph, action);
     expect(rows(graph)).toMatchObject({product: '−2i', 'product-modulus': '2', 'product-argument': '−π/2 ≈ −1,571', 'argument-rule': '3π/2 ≈ 4,712 → −π/2 ≈ −1,571'});
     expect(statusIds(graph)).toEqual(['reduced']);
-    expect(graph.statuses(graph.model, graph.viewOf(graph.model))[0].text)
+    expect(statusText(graph, 0))
         .toBe('arg z + arg w = 3π/2 ≈ 4,712 leži zunaj (−π, π]. Odštejemo ali prištejemo 2π in dobimo arg zw = −π/2 ≈ −1,571.');
-    expect(caption(graph)[2]).toBe('arg: 3π/4 + 3π/4 = 3π/2 → −π/2');
+    expect(caption(graph)).toEqual([]);
     // the arcs: z and w sweep 3pi/4 counter-clockwise, zw sweeps -pi/2 (clockwise)
     arcs(graph)[ARC_PRODUCT].updateDataArray();
     const last = arcs(graph)[ARC_PRODUCT].dataX.length - 1;
@@ -410,21 +415,18 @@ test('the largest products stay finite and within |zw| <= 8; those beyond the de
     for (const action of [parameter('complex-z-re', 2), parameter('complex-z-im', 2), parameter('complex-w-re', 2), parameter('complex-w-im', 2)]) apply(graph, action);
     // hidden: nothing about the product leaks
     expect(statusIds(graph)).toEqual(['hidden']);
-    expect(caption(graph).join('|')).not.toMatch(/8/);
+    // the view frames the default square while the product is hidden, and widens (still a square) to hold the shown product
+    expect(graph.getDeclaration().followView).toEqual([-4.5, 4.5, 4.5, -4.5]);
     apply(graph, product(true));
     expect(rows(graph).product).toBe('8i');
     expect(statusIds(graph)).toEqual(['not-reduced', 'off-view']);
-    expect(graph.statuses(graph.model, graph.viewOf(graph.model))[1].text).toBe('Zmnožek zw (|zw| = 8) leži zunaj privzetega pogleda. Pomanjšaj pogled, da ga vidiš (kolešček miške ali ščipanje).');
-    expect(caption(graph)).toContain('zw je zunaj pogleda');
-    // zooming out until the product is inside removes the board line (the live view decides)
-    graph.board.getBoundingBox.mockReturnValue([-10, 10, 10, -10]);
-    expect(caption(graph)).not.toContain('zw je zunaj pogleda');
-    graph.board.getBoundingBox.mockReturnValue(BOX);
-    // a product inside the default view says nothing
+    expect(statusText(graph, 1)).toBe('Zmnožek zw (|zw| = 8) leži zunaj privzetega pogleda. Pomanjšaj pogled, da ga vidiš (kolešček miške ali ščipanje).');
+    expect(graph.getDeclaration().followView).toEqual([-8.6, 8.6, 8.6, -8.6]);
+    // a product inside the default view says nothing and keeps the default square
     apply(graph, choice('rotation-i'));
     apply(graph, product(true));
     expect(statusIds(graph)).toEqual(['not-reduced']);
-    expect(caption(graph)).not.toContain('zw je zunaj pogleda');
+    expect(graph.getDeclaration().followView).toEqual([-4.5, 4.5, 4.5, -4.5]);
     // every product of in-domain grid operands is within the maximum modulus
     for (const a of [-2, -1.05, 0, 0.35, 2]) for (const b of [-2, -0.5, 0, 1.95, 2]) {
         const p = complexMultiply({re: a, im: b}, {re: snapComplexCoordinate(b), im: snapComplexCoordinate(a)});
@@ -593,40 +595,44 @@ test('presets round-trip, an invalid preset loads the default, and capture and r
     expect(graph.board.setBoundingBox).toHaveBeenLastCalledWith(checkpoint.value.boardState.boundingBox, true);
 });
 
-test('the board caption follows the language, a language change notifies subscribers, and compact boards drop the argument line and the key', () => {
+test('the readout words follow the language and a language change notifies subscribers; the board has no caption in either language', () => {
     const graph = makeGraph();
     for (const action of [choice('general'), parameter('complex-z-re', -1), parameter('complex-w-re', -1), product(true), arguments_(true)]) apply(graph, action);
     const listener = vi.fn();
     const unsubscribe = onLanguageChange(listener);
     setLanguage('en');
     expect(listener).toHaveBeenCalledTimes(1);
-    expect(caption(graph)).toEqual(['z = −1 + i, w = −1 + i', 'zw = −2i', 'arg: 3π/4 + 3π/4 = 3π/2 → −π/2', 'circle: z; square: w; diamond: zw']);
+    expect(caption(graph)).toEqual([]);
     expect(rows(graph)).toMatchObject({'product-argument': '−π/2 ≈ −1.571', z: '−1 + i', 'argument-rule': '3π/2 ≈ 4.712 → −π/2 ≈ −1.571'});
     apply(graph, choice('zero'));
     apply(graph, arguments_(true));
-    expect(caption(graph)[1]).toBe('zw: hidden');
     expect(rows(graph).product).toBe('hidden');
     apply(graph, product(true));
-    expect(caption(graph)).toEqual(['z = 1 + i, w = 0', 'zw = 0', 'arg zw: undefined', 'circle: z; square: w; diamond: zw']);
+    expect(rows(graph)['product-argument']).toBe('undefined');
     setLanguage('sl');
-    expect(caption(graph)).toEqual(['z = 1 + i, w = 0', 'zw = 0', 'arg zw: ni definiran', 'krog: z; kvadrat: w; romb: zw']);
     expect(rows(graph)['w-argument']).toBe('ni definiran');
-    // below 520 px the labels stay short: the argument line and the key are left out
-    graph.board.canvasWidth = 390;
-    expect(caption(graph)).toEqual(['z = 1 + i, w = 0', 'zw = 0']);
-    graph.board.canvasWidth = 700;
-    expect(caption(graph)).toHaveLength(4);
+    expect(caption(graph)).toEqual([]);
     unsubscribe();
 });
 
-test('the legend and the inspector name z, w and zw with words, patterns and shapes', () => {
+test('the declared legend names z, w, zw and the arcs with words and shapes, only for what is drawn, and the inspector no longer carries a legend', () => {
     const graph = makeGraph();
-    const legend = collect(graph.renderLegend()).FunctionLegend[0].props.items;
-    expect(legend.map((item: any) => item.id)).toEqual(['z', 'w', 'product', 'arcs']);
-    expect(legend.map((item: any) => item.label)).toEqual([
-        'z: polna črta s krogom', 'w: črtkana črta s kvadratom', 'zw (po Pokaži zmnožek): debela črta z rombom', 'Argumenti (po Pokaži argumente): loki od pozitivne realne osi',
+    const legend = () => graph.getDeclaration().legend.map((entry: any) => ({id: entry.id, label: renderMessage(entry.label), kind: entry.kind, visible: graph.drawnObject(entry.object)?.visible}));
+    expect(graph.renderLegend()).toBeNull();
+    expect(legend()).toEqual([
+        {id: 'z', label: 'Število z (krog)', kind: 'line', visible: true}, {id: 'w', label: 'Število w (kvadrat)', kind: 'dashed', visible: true},
     ]);
-    expect(new Set(legend.map((item: any) => item.kind)).size).toBeGreaterThan(1);
+    apply(graph, product(true));
+    apply(graph, arguments_(true));
+    expect(legend().map((entry: any) => [entry.id, entry.label, entry.visible])).toEqual([
+        ['z', 'Število z (krog)', true], ['w', 'Število w (kvadrat)', true], ['product', 'Zmnožek zw (romb)', true], ['arcs', 'Loki argumentov', true],
+    ]);
+    // the drawn object of an entry is the element the board shows: its colour is not the colour of the others
+    expect(new Set(['z', 'w', 'product'].map(id => graph.drawnObject(id).color)).size).toBe(3);
+    // a factor at 0 has no arrow, so its entry is absent
+    apply(graph, choice('zero'));
+    expect(legend().map((entry: any) => entry.id)).toEqual(['z']);
+    apply(graph, choice('rotation-i'));
     expect(controls(graph).showProduct.props.children).toBe('Pokaži zmnožek');
     expect(controls(graph).showArguments.props.children).toBe('Pokaži argumente');
     expect(controls(graph).select.props.options.map((option: any) => option.value)).toEqual(['rotation-i', 'identity', 'negation', 'scaling', 'general', 'zero']);
@@ -652,7 +658,7 @@ test('no readout, caption or status ever shows NaN, Infinity, -0 or a raw undefi
                             apply(graph, product(shown));
                             apply(graph, arguments_(shown));
                             const text = [...caption(graph), ...Object.values(rows(graph)),
-                                ...graph.statuses(graph.model, graph.viewOf(graph.model)).map((status: { text: string }) => status.text)].join(' | ');
+                                ...graph.statuses(graph.model, graph.viewOf(graph.model)).map((status: { text: any }) => renderMessage(status.text))].join(' | ');
                             expect(text).not.toMatch(/NaN|Infinity|−0(?![.,\d])|[0-9]e-\d/);
                             if (language === 'sl') expect(text).not.toMatch(/undefined/);
                         }
@@ -666,15 +672,15 @@ test('no readout, caption or status ever shows NaN, Infinity, -0 or a raw undefi
 test('an argument sum without a pi-multiple form is stated with "≈" alone, never "= ≈"', () => {
     const graph = makeGraph();
     for (const action of [choice('general'), parameter('complex-z-im', 0.5), product(true), arguments_(true)]) apply(graph, action);
-    const text = graph.statuses(graph.model, graph.viewOf(graph.model))[0].text as string;
+    const text = statusText(graph, 0);
     expect(text).toMatch(/^arg z \+ arg w ≈ 1,249 leži v \(−π, π\]/);
     expect(text).not.toContain('= ≈');
     // reduced case: 1 + 0.5i squared has argument sum 0.927 (no reduction); z = w = -1 + 0.5i has 2 * 2.678 = 5.356 -> -0.927
     for (const action of [parameter('complex-z-re', -1), parameter('complex-w-re', -1), parameter('complex-w-im', 0.5)]) apply(graph, action);
-    const reduced = graph.statuses(graph.model, graph.viewOf(graph.model))[0].text as string;
+    const reduced = statusText(graph, 0);
     expect(reduced).toMatch(/^arg z \+ arg w ≈ 5,356 leži zunaj \(−π, π\]\. Odštejemo ali prištejemo 2π in dobimo arg zw ≈ −0,927\.$/);
     setLanguage('en');
-    expect(graph.statuses(graph.model, graph.viewOf(graph.model))[0].text).toMatch(/^arg z \+ arg w ≈ 5\.356 lies outside .* arg zw ≈ −0\.927\.$/);
+    expect(statusText(graph, 0)).toMatch(/^arg z \+ arg w ≈ 5\.356 lies outside .* arg zw ≈ −0\.927\.$/);
 });
 
 test('a refused edit throws a DomainError whose text is localized in both languages and whose reason is a structured message', () => {
