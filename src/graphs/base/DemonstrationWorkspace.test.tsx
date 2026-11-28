@@ -144,7 +144,7 @@ test('valid family investigation URLs resolve into the chapter-owned guided exam
     expect(screen.queryByRole('region', {name: 'Investigation instructions'})).not.toBeInTheDocument();
     const resolved = resolveGuidedExample('?explore=foundations.why-weights.bernstein', 'bernstein');
     const retainedPrompt = resolved?.lesson.steps.flatMap(step => step.frames ?? [])
-        .find(frame => frame.prompt?.en.includes('Change the degree with its selector'));
+        .find(frame => frame.prompt?.en.includes('With the Degree control change the value'));
     expect(resolved?.owner).toEqual({chapterId: 'foundations', sectionId: 'reading-bernstein'});
     expect(retainedPrompt?.kind).toBe('observation');
     expect(screen.getByRole('link', {name: 'Return to chapter'})).toHaveAttribute('href', '/bezeg-2.0/learn/foundations#reading-bernstein');

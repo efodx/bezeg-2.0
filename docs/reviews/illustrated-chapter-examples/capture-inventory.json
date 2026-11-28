@@ -1392,7 +1392,7 @@
       "id": "foundations.worked-weight.bernstein.degree-comparison",
       "demonstrationId": "bernstein",
       "path": "/bezeg-2.0/bernstein?example=family.foundations.worked-weight.bernstein",
-      "sceneFingerprint": "f32eb0d6e0434ada3c1df626040211a95526aa46824a7fa6d6fca62677172ef1",
+      "sceneFingerprint": "4b6d101a99655ab98753b212864675b731894ac8a8134ac8d53f2b7f67f706e6",
       "actions": [
         "bernstein-degree: {\"kind\":\"bernstein-degree\",\"degree\":2}",
         "bernstein-stacked-area: {\"kind\":\"bernstein-stacked-area\",\"visible\":false}"

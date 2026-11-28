@@ -25,7 +25,10 @@ test('the stacked area chart switch is a representation option in Display', () =
 
 test('Edit keeps the degree stepper and no longer carries the representation switch', () => {
     const graph = bernsteinGraph(false);
-    const labels = (graph.getGraphCommands() as React.ReactElement<{label?: string}>[]).map(element => element.props.label);
+    // the stepper is wrapped in PuckOwned (the board degree puck owns it), so it is the wrapper's param that names it
+    const commands = graph.getGraphCommands() as React.ReactElement<{param?: string; label?: string; children?: React.ReactElement<{children?: React.ReactElement<{label?: string}>}>}>[];
+    expect(commands.map(element => element.props.param)).toContain('bernstein-degree');
+    const labels = commands.map(element => element.props.children?.props.children?.props.label);
     expect(labels).toContain(t('polynomial_degree_label'));
     expect(labels).not.toContain(t('stacked_area_chart'));
 });

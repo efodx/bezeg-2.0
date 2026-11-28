@@ -55,7 +55,7 @@
   "locale": "sl-SI",
   "colorScheme": "light",
   "fingerprints": {
-    "inventory": "3f134d27ab885477717ece63306729d1f499e672cda03b7fed50ece718979538",
+    "inventory": "579649dbeac2910ce4a1362d27c3dbd73e30a4a04c64a2b261824e2e245fe192",
     "entries": {
       "analysis.convergence.fixed-point": "7faba2c2882c18dd394f6ba4f6d77face3db79ba9bf678a06fa3f9324407f467",
       "analysis.convergence.sequence": "7ea456025d65b71b531ff7331c8e4e43e6e0c6a0f86b622253df35bd19695431",
@@ -80,7 +80,7 @@
       "bezier-curves.parameter.decasteljau-parameter": "66eca930b335d57d088ee0b0866b2cf9d08e4ab5939aee30ea21422630927317",
       "foundations.complex-plane.complex-multiplication": "d2a1e1c5c07f7ef75f99c8fa738a5d7f6f10c6ce6541ef70af0d298b3635b602",
       "foundations.reading-bernstein.bernstein": "a4a5703b04272a8ccfb82395c7890f9d72bf8f26023c4f7af8931924ac08fb54",
-      "foundations.worked-weight.bernstein.degree-comparison": "0b9928baca3296572cf5be7da8005d99cd1c320765068e692b68d61d4fca45c3",
+      "foundations.worked-weight.bernstein.degree-comparison": "79310a6880b336cb5e5d81905a20a0f59365415083786dd0cfa5bba58421ddb9",
       "functions-and-calculus.applications.arc-length": "41a0f4c3dd9722dd8e07f4c76a0121a6451f1e01ba64e33f16ede9c1dc09e56e",
       "functions-and-calculus.applications.area-between-curves": "ef53e71888b8b5dbeb9d115de8cf3c0ce34ac9edf9d98f5cd98b3b75dea81abb",
       "functions-and-calculus.continuity.continuity": "41fb87f0d7adcf2c91049ce739d601656b57303df2c43cf54101aeab64cc3cc0",
@@ -6201,7 +6201,7 @@
       "id": "foundations.worked-weight.bernstein.degree-comparison",
       "demonstrationId": "bernstein",
       "path": "/bezeg-2.0/bernstein?example=family.foundations.worked-weight.bernstein",
-      "sceneFingerprint": "f32eb0d6e0434ada3c1df626040211a95526aa46824a7fa6d6fca62677172ef1",
+      "sceneFingerprint": "4b6d101a99655ab98753b212864675b731894ac8a8134ac8d53f2b7f67f706e6",
       "actions": [
         "bernstein-degree: {\"kind\":\"bernstein-degree\",\"degree\":2}",
         "bernstein-stacked-area: {\"kind\":\"bernstein-stacked-area\",\"visible\":false}"

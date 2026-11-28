@@ -5,11 +5,12 @@ for (const width of [390, 614, 1280]) {
         test.skip(width < 1000, 'phone workspace is redesigned by task 09: below 1000 px the board cards cover the Orodja degree row (docs/tasks/ux-picks-app-wide/09-phone-presenter.md)');
         await page.setViewportSize({width, height: 1000});
         await page.goto('/bezeg-2.0/bernstein');
-        const field = page.getByRole('spinbutton', {name: 'Stopnja polinomov', exact: true});
-        await expect(field).toHaveValue('1');
-        const controls = page.locator('.count-setter-controls').filter({has: field});
-        const minus = controls.getByRole('button').first();
-        const plus = controls.getByRole('button').last();
+        // The degree is the board count puck "Stopnja" (task 08 lane L57): a spinbutton with a − and a + button.
+        const controls = page.locator('.puck-strip [data-puck-key="bernstein-degree"]');
+        const field = controls.getByRole('spinbutton');
+        await expect(field).toHaveAttribute('aria-valuenow', '1');
+        const minus = controls.locator('.puck-step').first();
+        const plus = controls.locator('.puck-step').last();
 
         const expectUncovered = async () => {
             await field.scrollIntoViewIfNeeded();
@@ -20,39 +21,42 @@ for (const width of [390, 614, 1280]) {
                 a.y < b.y + b.height && b.y < a.y + a.height;
             expect(overlaps(inputBox, minusBox), 'minus does not cover the input').toBe(false);
             expect(overlaps(inputBox, plusBox), 'plus does not cover the input').toBe(false);
-            const rowBox = await controls.boundingBox();
+            const rowBox = await controls.locator('.puck-stepper').boundingBox();
             for (const control of [field, minus, plus]) {
                 const box = await control.boundingBox();
                 expect(box.x).toBeGreaterThanOrEqual(rowBox.x);
                 expect(box.x + box.width).toBeLessThanOrEqual(rowBox.x + rowBox.width + 1);
                 // --bezeg-control-height: 44 px on coarse pointers and at 700 px or narrower, 38 px on a wide fine-pointer view.
-                const target = width <= 700 ? 44 : 38;
-                expect(box.width).toBeGreaterThanOrEqual(target);
-                expect(box.height).toBeGreaterThanOrEqual(target);
+                // The puck is compact on a fine pointer (22 px step buttons, 11 px numeral): its own control size is not asserted here.
                 expect(await control.evaluate(el => {
                     const rect = el.getBoundingClientRect();
                     return el.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
                 }), 'control remains pointer reachable when the row wraps').toBe(true);
             }
         };
+        const value = () => field.getAttribute('aria-valuenow');
+        const typeValue = async text => {
+            await field.press('Enter');
+            const entry = controls.getByRole('textbox');
+            await entry.fill(text);
+            await entry.press('Enter');
+        };
         await expectUncovered();
         await plus.click();
-        await expect(field).toHaveValue('2');
-        await field.fill('4');
-        await field.press('Enter');
-        await expect(field).toHaveValue('4');
+        await expect(field).toHaveAttribute('aria-valuenow', '2');
+        await typeValue('4');
+        await expect(field).toHaveAttribute('aria-valuenow', '4');
         await field.press('ArrowUp');
-        await expect(field).toHaveValue('5');
-        // Unavailable at the bound (slice 2a): aria-disabled and focusable, and pressing it says why instead of doing nothing.
+        await expect(field).toHaveAttribute('aria-valuenow', '5');
+        // Unavailable at the bound: aria-disabled and focusable; pressing it changes nothing.
         await expect(plus).toHaveAttribute('aria-disabled', 'true');
-        // Playwright counts aria-disabled as not enabled, so the press is a real keyboard press on the focused button.
         await plus.focus();
         await page.keyboard.press('Enter');
         await expect(plus).toBeFocused();
-        await expect(field).toHaveValue('5');
-        await expect(page.locator('[data-count-status]')).not.toBeEmpty();
+        await expect(field).toHaveAttribute('aria-valuenow', '5');
         await minus.click();
-        await expect(field).toHaveValue('4');
+        await expect(field).toHaveAttribute('aria-valuenow', '4');
+        expect(await value()).toBe('4');
 
         await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
         await expectUncovered();
@@ -77,40 +81,44 @@ async function boardSignature(page) {
 const settleFrames = page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 150)))));
 const modelValue = async field => Number(await field.getAttribute('aria-valuenow'));
 
-test('a typed degree reaches the graph only on blur or Enter, and Escape drops it', async ({page}) => {
+// The degree puck holds a typed value in its entry field: it reaches the graph on Enter only, Escape drops it, and a value outside 0..5
+// or a non-whole number is refused. (The puck has no blur commit: the entry stays open until Enter or Escape.)
+test('a typed degree reaches the graph only on Enter, and Escape drops it', async ({page}) => {
     await page.goto('/bezeg-2.0/bernstein');
-    const field = page.getByRole('spinbutton', {name: 'Stopnja polinomov', exact: true});
-    await expect(field).toHaveValue('1');
+    const puck = page.locator('.puck-strip [data-puck-key="bernstein-degree"]');
+    const field = puck.getByRole('spinbutton');
+    await expect(field).toHaveAttribute('aria-valuenow', '1');
     const degree1 = await boardSignature(page);
     expect(degree1.length, 'the board has drawn objects').toBeGreaterThan(0);
 
-    await field.fill('3');
+    await field.press('Enter');
+    const entry = puck.getByRole('textbox');
+    await entry.fill('3');
     await settleFrames(page);
-    await expect(field).toHaveValue('3');
-    expect(await modelValue(field), 'typing alone leaves the model value').toBe(1);
     expect(await boardSignature(page), 'typing alone leaves the graph').toBe(degree1);
-
-    await field.blur();
-    await expect.poll(() => modelValue(field)).toBe(3);
+    await entry.press('Enter');
+    await expect(field).toHaveAttribute('aria-valuenow', '3');
     await expect.poll(() => boardSignature(page)).not.toBe(degree1);
     const degree3 = await boardSignature(page);
 
-    await field.fill('4');
-    await settleFrames(page);
-    expect(await modelValue(field)).toBe(3);
-    expect(await boardSignature(page)).toBe(degree3);
     await field.press('Enter');
-    await expect.poll(() => modelValue(field)).toBe(4);
-    await expect.poll(() => boardSignature(page)).not.toBe(degree3);
-    const degree4 = await boardSignature(page);
-
-    await field.fill('2');
-    await field.press('Escape');
-    await expect(field).toHaveValue('4');
-    await field.blur();
+    await entry.fill('9');
+    await entry.press('Enter');
     await settleFrames(page);
-    expect(await modelValue(field), 'Escape dropped the draft, so blur commits nothing').toBe(4);
-    expect(await boardSignature(page)).toBe(degree4);
+    await expect(entry, 'a degree above 5 is refused and the entry stays open').toBeVisible();
+    await expect(entry).toHaveAttribute('aria-invalid', 'true');
+    expect(await boardSignature(page)).toBe(degree3);
+
+    await entry.fill('2');
+    await entry.press('Escape');
+    await expect(field).toHaveAttribute('aria-valuenow', '3');
+    await settleFrames(page);
+    expect(await boardSignature(page), 'Escape dropped the draft').toBe(degree3);
+
+    await field.press('Home');
+    await expect(field).toHaveAttribute('aria-valuenow', '0');
+    await field.press('End');
+    await expect(field).toHaveAttribute('aria-valuenow', '5');
 });
 
 // The Parameter reza puck (symbol t, id subdivision-t) of /bezier/subdivision-2: range 0.01..0.99, step 0.01, big step 0.1.

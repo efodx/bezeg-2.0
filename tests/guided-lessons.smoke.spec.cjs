@@ -65,7 +65,8 @@ const expectWeights = (page, expected, message) => expect.poll(
 // The stacked switch lives on the Display tab; reads go through the label so hidden tab sections are still reachable.
 const stackedSwitch = page => page.getByLabel('Stacked area chart', {exact: true});
 
-const degree = page => h.countSetterValue(page, 0);
+// The degree n is a board count puck (task 08 lane L57): a spinbutton of the puck strip.
+const degree = async page => Number(await page.locator('.puck-strip [data-puck-key="bernstein-degree"] [role="spinbutton"]').getAttribute('aria-valuenow'));
 
 const bernstein = {
     id: 'bernstein',

@@ -9,10 +9,14 @@
  */
 import type {FunctionParameterName, LessonAction} from '../model';
 import type {ComplexExampleId} from '../../analysis/complex';
+import {frameDeclarer, type FrameDeclaration} from '../../graphs/base/declare/graphDeclaration';
+import type {BernsteinIds} from '../../graphs/bernstein/BernsteinGraph';
 import type {GuidedLesson, GuidedLessonFrame, GuidedLessonFrameKind, LocalizedText} from './guidedLessons';
 
 const text = (sl: string, en: string): LocalizedText => ({sl, en});
-const frame = (id: string, kind: GuidedLessonFrameKind, formulaIds?: readonly string[]): GuidedLessonFrame => ({id, kind, formulaIds});
+const frame = (id: string, kind: GuidedLessonFrameKind, formulaIds?: readonly string[], declare?: FrameDeclaration): GuidedLessonFrame =>
+    ({id, kind, formulaIds, ...(declare ? {declare} : {})});
+const bernsteinFrame = frameDeclarer<BernsteinIds>();
 const complexParameter = (name: FunctionParameterName, value: number): LessonAction => ({kind: 'function-parameter', name: name, value: value});
 const complexExample = (value: ComplexExampleId): LessonAction => ({kind: 'function-choice', name: 'complex-example', value: value});
 const complexProduct = (visible: boolean): LessonAction => ({kind: 'function-visibility', target: 'complex-product', visible: visible});
@@ -94,7 +98,7 @@ const bernstein: GuidedLesson = {
                 'Degree 1 has two functions: \\(B^1_0(t)=1-t\\) and \\(B^1_1(t)=t\\). One decreases, the other increases, and together they give 1.',
             ),
             formulaIds: ['bernstein-definition'],
-            frames: [frame('bernstein-basis-functions-explanation', 'explanation'), frame('bernstein-basis-functions-observation', 'observation')],
+            frames: [frame('bernstein-basis-functions-explanation', 'explanation'), frame('bernstein-basis-functions-observation', 'observation', undefined, bernsteinFrame({open: ['legend']}))],
             observationPrompt: text('Preštej funkcije na grafu, ugotovi, katera pada in katera narašča, in poišči, kje se srečata.', 'Count the functions on the graph, find which one decreases and which increases, and locate where they meet.'),
             expectedObservations: [text('Prikazani sta dve funkciji stopnje 1, ena pada in ena narašča; srečata se pri \\(t=\\tfrac{1}{2}\\) na višini \\(\\tfrac{1}{2}\\).', 'Two degree 1 functions are shown, one decreasing and one increasing; they meet at \\(t=\\tfrac{1}{2}\\) at height \\(\\tfrac{1}{2}\\).')],
             scene: {
@@ -167,8 +171,8 @@ const bernstein: GuidedLesson = {
                 'Degree 5 has six functions, each one narrower, yet the sum is still 1. Try other degrees too.',
             ),
             formulaIds: ['bernstein-definition', 'bernstein-partition-of-unity'],
-            frames: [frame('bernstein-analysis-explanation', 'explanation'), frame('bernstein-analysis-observation', 'observation')],
-            observationPrompt: text('Spreminjaj stopnjo in preštej funkcije; preveri, ali zgornji rob ostane na višini 1.', 'Change the degree, count the functions, and check whether the top edge stays at height 1.'),
+            frames: [frame('bernstein-analysis-explanation', 'explanation'), frame('bernstein-analysis-observation', 'observation', undefined, bernsteinFrame({uses: ['bernstein-degree']}))],
+            observationPrompt: text('S krmilnikom Stopnja poskusi različne vrednosti in preštej funkcije; preveri, ali zgornji rob ostane na višini 1.', 'With the Degree control try different values, count the functions, and check whether the top edge stays at height 1.'),
             expectedObservations: [text('Stopnja \\(n\\) ima \\(n+1\\) funkcij, zgornji rob je vedno na višini 1.', 'Degree \\(n\\) has \\(n+1\\) functions and the top edge is always at height 1.')],
             scene: {
                 id: 'bernstein-analysis-scene', basedOn: 'demonstration-default',

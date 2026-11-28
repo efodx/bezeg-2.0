@@ -1,5 +1,10 @@
-import {t} from "../../localization";
+import {message, t} from "../../localization";
 import React from "react";
+import type {GraphDeclaration, LegendEntry, ParameterDeclaration, ViewMarks} from "../base/declare/graphDeclaration";
+import type {ViewBox} from "../base/writes/viewAdapter";
+import type {ParameterBinding} from "../base/writes/parameterArbiter";
+import {DomainError} from "../functions/BaseFunctionGraph";
+import {PuckOwned} from "../base/controls/PuckOwnership";
 import {PolynomialBezierCurve} from "../../bezeg/impl/curve/polynomial-bezier-curve";
 import {PointImpl} from "../../bezeg/impl/point/point-impl";
 import BaseGraph, {BaseGraphState} from "../base/BaseGraph";
@@ -37,6 +42,22 @@ function connectCurves(c1: ParametricCurve, c2: ParametricCurve): [x: (t: number
 }
 
 
+/**
+ * The ids this graph declares: the degree (a board count puck; the lessons and the chapter prompts ask the learner to change it) and one
+ * legend entry per function B_{i,n}. The stacked-area switch stays in Orodja (Prikaz): the lessons set it by a scene action and no step asks
+ * the learner to flip it. The graph shows no values, so it declares no readouts.
+ */
+export type BernsteinIds = {
+    param: 'bernstein-degree';
+    row: never;
+    note: never;
+    legend: 'fn0' | 'fn1' | 'fn2' | 'fn3' | 'fn4' | 'fn5';
+    section: never;
+    action: never;
+};
+
+const LEGEND_IDS = ['fn0', 'fn1', 'fn2', 'fn3', 'fn4', 'fn5'] as const;
+
 interface BernsteinGraphState extends BaseGraphState {
     n: number;
     isSumGraph: boolean;
@@ -48,6 +69,8 @@ export class BernsteinGraph extends BaseGraph<BernsteinGraphState, CurveCollecti
         return {initialized: false, n: 2, isSumGraph: false, showLabels: false};
     }
     private jxgObjects: any = [];
+    /** The curve (or filled region) drawn for each function, by index; the legend entries resolve to these. */
+    private functionCurves: JXG.Curve[] = [];
     private padding = 0.1;
     /** The (n, isSumGraph) pair the board objects were last generated for; null when nothing is generated. */
     private generatedFor: {n: number, isSumGraph: boolean} | null = null;
@@ -96,6 +119,7 @@ export class BernsteinGraph extends BaseGraph<BernsteinGraphState, CurveCollecti
             .reverse();
         if (objects.length) this.board.removeObject(objects);
         this.jxgObjects = [];
+        this.functionCurves = [];
     }
 
     override presetCollection() {
@@ -129,6 +153,7 @@ export class BernsteinGraph extends BaseGraph<BernsteinGraphState, CurveCollecti
         const polynoms: Array<(t: number) => number> = [];
         const jxgObjects = [];
         const curves: Array<JXG.Curve> = [];
+        const drawn: Array<JXG.Curve> = [];
 
         for (let i = 0; i < numOfPolynoms; i++) {
             const points = Array(numOfPolynoms - 1).fill([0, 0]);
@@ -162,6 +187,7 @@ export class BernsteinGraph extends BaseGraph<BernsteinGraphState, CurveCollecti
                         fillOpacity: 0.42
                     });
                     curves.push(curve);
+                    drawn.push(curve);
                 } else if (i === numOfPolynoms - 1) {
                     let prevPolynom = polynoms[i - 1];
                     const c1: ParametricCurve = [(t: number) => t, (t: number) => prevPolynom(t), 0, 1];
@@ -176,6 +202,7 @@ export class BernsteinGraph extends BaseGraph<BernsteinGraphState, CurveCollecti
                         fillOpacity: 0.42
                     });
                     curves.push(curve);
+                    drawn.push(curve);
                 } else {
                     let prevPolynom = polynoms[i - 1];
                     const c1: ParametricCurve = [(t: number) => t, (t: number) => prevPolynom(t)];
@@ -188,6 +215,7 @@ export class BernsteinGraph extends BaseGraph<BernsteinGraphState, CurveCollecti
                         fillOpacity: 0.42
                     });
                     curves.push(curve);
+                    drawn.push(curve);
                 }
 
             } else {
@@ -197,6 +225,7 @@ export class BernsteinGraph extends BaseGraph<BernsteinGraphState, CurveCollecti
                     dash: basisCurveDash(i)
                 });
                 jxgObjects.push(curve);
+                drawn.push(curve);
                 // let segment = board.create('segment', [[anchor[0], anchor[1]], [anchor[0] + 0.1, anchor[1]]], {
                 //     strokeWidth: () => Contexts.strokeWidth,
                 //     useMathJax: true,
@@ -216,6 +245,7 @@ export class BernsteinGraph extends BaseGraph<BernsteinGraphState, CurveCollecti
             jxgObjects.push(text);
         }
         this.jxgObjects.push(...curves, ...jxgObjects);
+        this.functionCurves = drawn;
 
     }
 
@@ -225,11 +255,71 @@ export class BernsteinGraph extends BaseGraph<BernsteinGraphState, CurveCollecti
                          label={t("stacked_area_chart")}/></div>;
     }
 
+    /** Parameter writes (ADR 0064). `bernstein-degree`: the degree n - 1 through the setter, refused outside 0 to 5. */
+    protected override parameterBindings(): Readonly<Record<string, ParameterBinding>> {
+        return {
+            'bernstein-degree': {
+                read: () => this.state.n - 1,
+                apply: (value: unknown) => {
+                    if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > BERNSTEIN_MAX_DEGREE) {
+                        throw new DomainError(message('bernstein_degree_refused', {value0: '0', value1: String(BERNSTEIN_MAX_DEGREE)}));
+                    }
+                    this.setN(value + 1);
+                },
+            },
+        };
+    }
+
+    /**
+     * Pure data from the state. Board: the degree (the lessons and chapter prompts ask for it). Orodja: the stacked-area switch (Prikaz).
+     * One legend entry per function, named B_{i,n}, as a line, a dashed line or (stacked) a filled area. No readouts: the graph shows no values.
+     */
+    protected override declaration(): GraphDeclaration<BernsteinIds> {
+        const parameters: ParameterDeclaration<BernsteinIds['param']>[] = [
+            {key: 'bernstein-degree', kind: 'count', label: message('bernstein_degree_name'), symbol: 'n', placement: 'board', min: 0, max: BERNSTEIN_MAX_DEGREE},
+        ];
+        return {parameters, legend: this.legendEntries(), marks: this.viewMarks(), followView: this.followBox()};
+    }
+
+    private legendEntries(): LegendEntry<BernsteinIds>[] {
+        const {n, isSumGraph} = this.state;
+        return LEGEND_IDS.slice(0, n).map((id, i): LegendEntry<BernsteinIds> => ({
+            id,
+            label: message('bernstein_legend_fn', {value0: String(i), value1: String(n - 1)}),
+            kind: isSumGraph ? 'area' : basisCurveDash(i) === 0 ? 'line' : 'dashed',
+            object: id,
+        }));
+    }
+
+    /** The curve or filled region a legend entry names, as the board holds it now. */
+    override drawnObject(id: string): {color: string; visible: boolean} | undefined {
+        const index = LEGEND_IDS.findIndex(candidate => candidate === id);
+        const curve = index < 0 ? undefined : this.functionCurves[index];
+        if (!curve) return undefined;
+        // JSXGraph 1.14 has `evalVisProp` (it resolves function-valued attributes) but its typings do not declare it.
+        const drawn = curve as typeof curve & {evalVisProp(name: string): unknown};
+        return {color: String(drawn.evalVisProp(this.state.isSumGraph ? 'fillcolor' : 'strokecolor')), visible: Boolean(drawn.evalVisProp('visible'))};
+    }
+
+    /** The unit square holds every function and the stacked region (heights from 0 to 1 over t from 0 to 1). */
+    private viewMarks(): ViewMarks {
+        return {must: [{kind: 'box', left: 0, top: 1, right: 1, bottom: 0}]};
+    }
+
+    /** The box the initial view frames: the unit square with its padding. */
+    private followBox(): ViewBox {
+        return [-this.padding, 1 + this.padding * 2, 1 + this.padding, -this.padding];
+    }
+
+    override performAction(_id: string): void {
+        throw new Error('Unknown action');
+    }
+
     override getGraphCommands(): JSX.Element[] {
-        return super.getGraphCommands().concat(<CountSetter min={0} max={5} onPlus={() => this.setN(this.state.n + 1)}
+        return super.getGraphCommands().concat(<PuckOwned key="degree" param="bernstein-degree"><div><CountSetter min={0} max={5} onPlus={() => this.setN(this.state.n + 1)}
                                                             label={t("polynomial_degree_label")} n={this.state.n - 1}
                                                             onSet={degree => this.setN(degree + 1)}
-                                                            onMinus={() => this.setN(this.state.n - 1)}/>);
+                                                            onMinus={() => this.setN(this.state.n - 1)}/></div></PuckOwned>);
     }
 
     /** The scene is described by its scene state alone: no curves. */
