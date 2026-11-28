@@ -4,7 +4,7 @@ import {currentLanguage, isMessageNumber, renderMessage, useT, type Message, typ
 import type {FormattedValue, FormulaDeclaration, LegendEntry, ReadoutGroup, ReadoutNote, ReadoutRow} from '../../graphs/base/declare/graphDeclaration';
 import {LiveReadout, SettledReadout} from '../../graphs/base/controls/LiveReadout';
 import {bareName} from '../pucks/puckSymbol';
-import {useIsMeasurePass} from './MeasurePass';
+import {useIsMeasurePass, useNotesDisclosure} from './MeasurePass';
 import {Swatch, type DrawnObject} from './Swatch';
 import {Tex} from './Tex';
 import './cards.css';
@@ -58,7 +58,10 @@ function Notes(props: {notes: readonly ReadoutNote[]; highlight: ReadonlySet<str
     const t = useT();
     const [first, ...rest] = props.notes;
     const hasHighlightedRest = rest.some(note => props.highlight.has(note.id));
-    const [more, setMore] = useState(false);
+    const [localMore, setLocalMore] = useState(false);
+    const shared = useNotesDisclosure();
+    const more = shared ? shared.open : localMore;
+    const setMore = shared ? shared.setOpen : setLocalMore;
     const open = more || hasHighlightedRest;
     if (!first) return null;
     const note = (n: ReadoutNote) => <p key={n.id} data-card-row="" data-note={n.id} data-highlight={props.highlight.has(n.id) || undefined}

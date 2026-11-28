@@ -12,7 +12,7 @@ import {
 } from '../layout/storedLayout';
 import {neighbourDock} from '../pucks/StripGrip';
 import {measureSlot} from '../pucks/measureSlot';
-import {MeasurePassContext} from '../cards/MeasurePass';
+import {MeasurePassContext, NotesDisclosureContext} from '../cards/MeasurePass';
 import {useMeasuredCards, type MeasureOptions} from '../layout/useMeasuredCards';
 import {moreBarHeight} from '../layout/measureCards';
 import {holdHeight, type HeldHeight} from '../layout/holdHeight';
@@ -145,7 +145,9 @@ export function BoardCards({graph, host, highlight: highlightOverride, whenReady
     const folds = presentedFold === undefined ? stored.folds : {...stored.folds, [TOOLS_ID]: presentedFold};
     return lessonActive && lessonFold !== undefined ? {...folds, [LESSON_ID]: lessonFold} : folds;
   }, [stored.folds, presentedFold, lessonFold, lessonActive]);
-  const contentKey = `${shapeKey}|${highlight.join(',')}|${JSON.stringify(effectiveFolds)}`;
+  const [notesOpen, setNotesOpen] = useState(false);
+  const notesDisclosure = useMemo(() => ({open: notesOpen, setOpen: setNotesOpen}), [notesOpen]);
+  const contentKey = `${shapeKey}|${highlight.join(',')}|${JSON.stringify(effectiveFolds)}|notes:${notesOpen}`;
   // Fixed widths belong to the arrangement they were assigned for: a new arrangement or content measures from scratch.
   // A fold changes the column width (it counts open cards only), so it ends the widths assigned under the old fold state:
   // a card folded at load would otherwise be measured at the narrow column and stay that wide once unfolded.
@@ -430,7 +432,7 @@ export function BoardCards({graph, host, highlight: highlightOverride, whenReady
     mutations.observe(element, {childList: true, subtree: true, characterData: true});
     return () => { cancelAnimationFrame(frameId); mutations.disconnect(); };
   }, [lessonActive, measureLive, shown.length]);
-  return <>
+  return <NotesDisclosureContext.Provider value={notesDisclosure}>
     {measureLayer}
     <div ref={layerRef} className="board-cards-layer" data-board-cards-layer="">
       <PreviewHost graph={graph} width={board.w} height={board.h} frame={frame}>
@@ -462,5 +464,5 @@ export function BoardCards({graph, host, highlight: highlightOverride, whenReady
         column={stripColumnDock === 'left' || stripColumnDock === 'right'} lift={stripByPointer ? stripDrag?.offset ?? null : null} grip={stripGrip}/>}
       </PreviewHost>
     </div>
-  </>;
+  </NotesDisclosureContext.Provider>;
 }
