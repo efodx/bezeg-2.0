@@ -1,13 +1,21 @@
-import {t} from "../../../localization";
+import {message} from "../../../localization";
 import {BaseRationalCurveGraph} from "./BaseRationalCurveGraph";
-import {BaseGraphStates} from "../../base/BaseCurveGraph";
-import {CountSetter} from "../../../inputs/CountSetter";
+import {BaseGraphStates, type BaseCurveIds} from "../../base/BaseCurveGraph";
+import type {GraphDeclaration, LegendEntry} from "../../base/declare/graphDeclaration";
+import type {ParameterBinding} from "../../base/writes/parameterArbiter";
+import {DomainError} from "../../functions/BaseFunctionGraph";
+import {watchedBox} from "../bezier/watchedBox";
 import {LessonActionRegistry} from "../../base/lesson/LessonActionRegistry";
 import {CurveCollectionPresetData} from "../curvePresetCollections";
 
 export const MIN_CIRCLE_PIECES = 3;
 export const MAX_CIRCLE_PIECES = 12;
 
+/** The ids of the circle declaration: the common curve ids plus the piece-count parameter and a compact legend of the pieces. */
+export type CircleIds = Omit<BaseCurveIds, "param" | "legend"> & {
+    param: "circle-pieces";
+    legend: BaseCurveIds["legend"] | "pieces" | "control-points";
+};
 
 class RationalBezierCurveGraph extends BaseRationalCurveGraph<BaseGraphStates> {
     defaultPreset(): CurveCollectionPresetData {
@@ -33,20 +41,35 @@ class RationalBezierCurveGraph extends BaseRationalCurveGraph<BaseGraphStates> {
         });
     }
 
-    /** The number of arcs is the first task: it leads the Edit tab and stays there while an arc is selected (graph-control first use, wave 3). */
-    protected override workspaceConstructionFirst() { return true; }
+    /**
+     * Task 08 (lane L48): the board workspace. The number of arcs is a count puck (the chapter prompt asks the learner to change it;
+     * the lesson steps set it by scene), so Orodja has no construction group. The legend is compact: up to 12 pieces would give 24
+     * entries, so the pieces are one entry. The minimum is 3: for n = 2 the half-angle is pi/2, cos(pi/2) is about 0, so the middle
+     * weight vanishes and the middle control point r / cos(alpha) lies at about 1e16 (a point at infinity).
+     */
+    protected override declaresRationalWorkspace() { return true; }
 
-    override getGraphCommands(): JSX.Element[] {
-        // The minimum is 3: for n = 2 the half-angle is pi/2, cos(pi/2) is about 0, so the middle weight vanishes
-        // and the middle control point r / cos(alpha) lies at about 1e16 (a point at infinity).
-        return this.state.initialized ? super.getGraphCommands().concat(
-            <div>
-                <CountSetter label={t("rational_circle_arc_count")} onPlus={() => this.setN(this.jxgCurves.length + 1)}
-                             onSet={count => this.setN(count)}
-                             n={this.jxgCurves.length}
-                             onMinus={() => this.setN(this.jxgCurves.length - 1)}
-                             min={MIN_CIRCLE_PIECES} max={MAX_CIRCLE_PIECES}></CountSetter></div>
-        ) : [];
+    protected override parameterBindings(): Readonly<Record<string, ParameterBinding>> {
+        return {
+            "circle-pieces": {
+                read: () => this.jxgCurves.length,
+                apply: (value: unknown) => {
+                    if (typeof value !== "number" || !Number.isInteger(value) || value < MIN_CIRCLE_PIECES || value > MAX_CIRCLE_PIECES) {
+                        throw new DomainError(message("circle_pieces_refused", {value0: String(MIN_CIRCLE_PIECES), value1: String(MAX_CIRCLE_PIECES)}));
+                    }
+                    this.setN(value);
+                },
+            },
+        };
+    }
+
+    protected override declaration(): GraphDeclaration<CircleIds> | undefined {
+        const common = this.commonCurveDeclaration();
+        const legend: LegendEntry<CircleIds>[] = [
+            {id: "pieces", label: message("circle_pieces_legend"), kind: "line", object: "curve-0"},
+            {id: "control-points", label: message("control_points"), kind: "point", object: "control-points-0"}];
+        return {...common, legend, followView: watchedBox(common.marks),
+            parameters: [{key: "circle-pieces", kind: "count", label: message("rational_circle_arc_count"), symbol: "n", placement: "board", min: MIN_CIRCLE_PIECES, max: MAX_CIRCLE_PIECES}]};
     }
 
     private generateCurves(n: number) {

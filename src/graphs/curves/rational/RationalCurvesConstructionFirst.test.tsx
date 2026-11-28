@@ -7,7 +7,7 @@ import {act, fireEvent, screen, within} from '@testing-library/react';
 import {allGraphFactories as graphFactories} from '../../allGraphFactories';
 import BaseGraph, {BaseGraphState} from '../../base/BaseGraph';
 import {appStorage} from '../../../storage/appStorage';
-import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../base/realGraphTestHarness';
+import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT, typePuck, waitForPucks} from '../../base/realGraphTestHarness';
 import {t} from '../../../localization';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
@@ -32,20 +32,20 @@ const xy = (p: Pt) => [p.X(), p.Y()];
 const follows = (a: Element, b: Element) => expect(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 const typeInto = (field: HTMLElement, value: string) => act(() => { fireEvent.change(field, {target: {value}}); fireEvent.blur(field); });
 
-describe('circle: the number of arcs leads', () => {
-    const firstCard = () => screen.getAllByText(t('construction')).find(element => element.closest('.tools'))!.closest('.tools') as HTMLElement;
-    const countField = () => within(firstCard()).getByRole('spinbutton', {name: t('rational_circle_arc_count')});
+describe('circle: the number of arcs is a count puck', () => {
+    const strip = () => document.querySelector('[data-puck-strip]') as HTMLElement;
+    const countPuck = () => strip().querySelector('[data-puck-key="circle-pieces"]') as HTMLElement;
 
-    test('the count is in the first Edit group, before the arc selection, the typed fields and the weights, before and after selecting', () => {
+    // Task 08 (lane L48): the count is a puck on the strip, not a CountSetter leading Edit; the arc selection and the weight follow as before.
+    test('the count is a puck on the strip, absent from Edit, before and after selecting an arc', async () => {
         const graph = mount('circle');
+        await waitForPucks('circle-pieces');
         const check = () => {
-            const card = firstCard();
-            expect(document.getElementById('inspector-edit')!.querySelector('.tools, .inspector-group')).toBe(card);
-            expect(card.contains(countField())).toBe(true);
-            for (const heading of inEdit(t('curve_selection'))) follows(card, heading);
-            for (const weight of screen.queryAllByRole('spinbutton', {name: t('weight_value')})) follows(card, weight);
-            for (const typed of screen.queryAllByRole('spinbutton')) if (!card.contains(typed)) follows(card, typed);
-            expect(inEdit(t('graph_commands'))).toEqual([]);
+            expect(strip().textContent).toContain(t('rational_circle_arc_count'));
+            expect(within(countPuck()).getByRole('spinbutton')).toBeTruthy();
+            expect(inEdit(t('rational_circle_arc_count'))).toEqual([]);
+            expect(inEdit(t('construction'))).toEqual([]);
+            expect(document.getElementById('inspector-edit')!.querySelector('input[type="number"][aria-label="' + t('rational_circle_arc_count') + '"]')).toBeNull();
         };
         check();
         select(graph);
@@ -53,8 +53,9 @@ describe('circle: the number of arcs leads', () => {
         expect(screen.getAllByRole('spinbutton', {name: t('weight_value')}).length).toBe(1);
     });
 
-    test('acceptance: changing the arc count keeps every arc point on the same circle', () => {
+    test('acceptance: changing the arc count keeps every arc point on the same circle', async () => {
         const graph = mount('circle');
+        await waitForPucks('circle-pieces');
         const radius = 3;
         const onCircle = () => {
             for (const arc of graph.jxgCurves) {
@@ -66,10 +67,10 @@ describe('circle: the number of arcs leads', () => {
         };
         expect(graph.jxgCurves.length).toBe(3);
         onCircle();
-        act(() => { fireEvent.click(within(firstCard()).getByRole('button', {name: t('increase_count')})); });
+        act(() => { fireEvent.click([...countPuck().querySelectorAll<HTMLElement>('.puck-step')].at(-1)!); });
         expect(graph.jxgCurves.length).toBe(4);
         onCircle();
-        typeInto(countField(), '9');
+        typePuck('circle-pieces', '9');
         expect(graph.jxgCurves.length).toBe(9);
         onCircle();
     });

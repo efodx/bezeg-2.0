@@ -436,7 +436,8 @@ const circle = {
     },
     stepProbe: async (page, ctx, step, label) => {
         const pieces = [3, 3, 4, 6, 12][step - 1];
-        await expectCount(page, 0, pieces, `piece counter at ${label}`);
+        // The number of arcs is a count puck on the board strip (task 08 lane L48), not a CountSetter in Orodja.
+        await expect.poll(async () => Number(await page.locator('.puck-strip [data-puck-key="circle-pieces"] [role="spinbutton"]').getAttribute('aria-valuenow')), {message: `piece counter at ${label}`}).toBe(pieces);
         await expect.poll(async () => (await boardStats(page)).curves, {message: `${pieces} curves at ${label}`}).toBe(pieces);
         expect((await boardStats(page)).points, `3 control points per piece at ${label}`).toBe(3 * pieces);
     },
