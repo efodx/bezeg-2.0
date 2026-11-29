@@ -94,6 +94,20 @@ describe('PhoneParameterList', () => {
         expect(input).toHaveValue('7');
     });
 
+    it('Escape in a really focused field reverts: the blur it causes does not commit the typed value', () => {
+        const {graph, write} = fakeGraph([range]);
+        render(<PhoneParameterList graph={graph}/>);
+        const input = screen.getByRole('textbox');
+        act(() => { input.focus(); });
+        expect(document.activeElement).toBe(input);
+        const stored = (input as HTMLInputElement).value;
+        fireEvent.change(input, {target: {value: '2'}});
+        fireEvent.keyDown(input, {key: 'Escape'});
+        expect(document.activeElement).not.toBe(input);
+        expect(write).not.toHaveBeenCalled();
+        expect(input).toHaveValue(stored);
+    });
+
     it('count buttons step by one and stop at the bounds; a refused write shows the refusal', () => {
         const {graph, write} = fakeGraph([count], [], value => value === 6);
         render(<PhoneParameterList graph={graph}/>);

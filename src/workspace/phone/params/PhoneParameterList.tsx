@@ -71,7 +71,9 @@ function ValueField(props: {spoken: string; shown: string; unit?: string; parse(
     const t = useT();
     const [text, setText] = useState<string | null>(null);
     const release = useRef<() => void>();
-    const finish = () => { release.current?.(); release.current = undefined; setText(null); };
+    // False once an entry ended (Enter or Escape): the blur that follows must not commit the stale `text` of this render.
+    const editing = useRef(false);
+    const finish = () => { editing.current = false; release.current?.(); release.current = undefined; setText(null); };
     const submit = () => {
         if (text === null) return;
         const result = props.parse(text);
@@ -83,13 +85,13 @@ function ValueField(props: {spoken: string; shown: string; unit?: string; parse(
     useEffect(() => () => release.current?.(), []);
     return <input className="phone-param-value" inputMode={props.inputMode} autoComplete="off" enterKeyHint="done" readOnly={props.readOnly} value={text ?? props.shown}
         aria-label={t('puck_entry_label', {value0: props.spoken})} size={Math.max(4, props.shown.length + (props.unit?.length ?? 0) + 1)}
-        onFocus={event => { event.currentTarget.select(); setText(props.shown); release.current = props.hold(); }}
+        onFocus={event => { event.currentTarget.select(); setText(props.shown); editing.current = true; release.current = props.hold(); }}
         onChange={event => setText(event.target.value)}
         onKeyDown={event => {
             if (event.key === 'Enter') { event.preventDefault(); submit(); event.currentTarget.blur(); }
             else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); props.onNotice(undefined); finish(); event.currentTarget.blur(); }
         }}
-        onBlur={() => { if (text !== null) submit(); }}/>;
+        onBlur={() => { if (editing.current && text !== null) submit(); }}/>;
 }
 
 interface Drag {startX: number; lastX: number; raw: number; moved: boolean; trackWidth: number; release: () => void}
