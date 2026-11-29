@@ -3,7 +3,7 @@ import type JXG from "jsxgraph";
 import {BoundingBox, DomainError, FillCurve, FunctionLessonActions, FunctionPanel} from "./BaseFunctionGraph";
 import IterativeFunctionGraph, {IterationActionId} from "./IterativeFunctionGraph";
 import type {GraphDeclaration} from "../base/declare/graphDeclaration";
-import type {ParameterBinding} from "../base/writes/parameterArbiter";
+import type {Lease, ParameterBinding} from "../base/writes/parameterArbiter";
 import {PuckOwned, PuckOwnedGroup} from "../base/controls/PuckOwnership";
 import {currentWrite} from "../base/writes/writeSource";
 import {FunctionStatus} from "./FunctionStatus";
@@ -71,12 +71,12 @@ const exampleText = (id: keyof typeof SERIES_EXAMPLE_MODELS): string => {
 type StatusId = "convergent" | "oscillating" | "constant" | "divergent" | "tolerance" | "complete";
 
 /**
- * The ids of the series declaration: the ratio q and the tolerance are board pucks (the steps that compare signs and size of q and
- * look for the first term inside the band); a, n, the example and the playback buttons stay in Orodja. The rows are the readouts,
+ * The ids of the series declaration: the first term a, the ratio q, the tolerance and the shown terms n are board pucks (the steps that
+ * compare signs and size of q, look for the first term inside the band and ask for a and n); the example and the playback buttons stay in Orodja. The rows are the readouts,
  * the legend names every drawn object.
  */
 export type SeriesIds = {
-    param: "series-q" | "series-tolerance";
+    param: "series-a" | "series-q" | "series-tolerance" | "series-n";
     row: "terms" | "last-term" | "sum" | "limit" | "error" | "first-within" | "behaviour"; note: "caveat";
     legend: "term" | "sum" | "limit" | "band"; section: never;
     action: IterationActionId;
@@ -142,12 +142,55 @@ export class GeometricSeriesGraph extends IterativeFunctionGraph<GeometricSeries
         return message("series_status_complete", {value0: SERIES_TERMS_MAX});
     }
 
-    /** The one mathematical transition of the iteration: Next step and every playback step reveal one more term. */
+    /** The lease of the running playback on n; absent while paused. */
+    private playLease?: Lease;
+
+    /** The one mathematical transition of the iteration: Next step and every playback step reveal one more term. A playback tick runs inside the lease on n (ADR 0064); Next step is the learner's own write. */
     protected transition(): IterationOutcome {
+        const lease = this.playLease;
+        if (lease === undefined || !this.playback.isPlaying) return this.advance();
+        let outcome: IterationOutcome = "complete";
+        if (lease.run(() => { outcome = this.advance(); })) {
+            if (outcome === "complete") this.releaseLease();
+            return outcome;
+        }
+        return "complete"; // the lease ended under this tick: the playback was stopped by the write that ended it
+    }
+
+    private advance(): IterationOutcome {
         const step = nextSeriesStep(this.model);
         if (!step.advanced) return "complete";
         this.commitModel(step.model);
         return step.outcome;
+    }
+
+    /** Play: leases n first (inside the learner's press or the lesson command), then starts the ticks; no lease is kept for a playback that did not start. */
+    protected override play(): void {
+        this.releaseLease();
+        this.playLease = this.parameters?.lease(["series-n"], reason => {
+            if (reason === "released") return;
+            this.playLease = undefined;
+            this.pauseIteration(); // a learner or lesson write of n, or a lesson frame, took the key
+        });
+        if (this.parameters && !this.playLease) return; // the learner holds n: the arbiter refuses the lease, so playback does not start
+        super.play();
+        if (!this.playback.isPlaying) this.releaseLease();
+    }
+
+    private releaseLease(): void {
+        const lease = this.playLease;
+        this.playLease = undefined;
+        lease?.release();
+    }
+
+    protected override pauseIteration(): void {
+        this.releaseLease();
+        super.pauseIteration();
+    }
+
+    override importPresetData(data: GeometricSeriesModel): void {
+        this.releaseLease();
+        super.importPresetData(data);
     }
 
     /** Back to one revealed term of the same a, q and tolerance; playback stops. */
@@ -286,21 +329,22 @@ export class GeometricSeriesGraph extends IterativeFunctionGraph<GeometricSeries
         const options = SERIES_EXAMPLE_IDS.map(id => ({value: id as string, text: exampleText(id)}));
         const rangeHint = (min: number, max: number) => ({value0: formatNumber(min, language), value1: formatNumber(max, language)});
         return <>
-            <PuckOwnedGroup params={["series-q", "series-tolerance"]} className="inspector-group">
+            <PuckOwnedGroup params={["series-a", "series-q", "series-tolerance", "series-n"]} className="inspector-group">
+                <PuckOwned param="series-a"><Slider customText={t("series_a_label")} min={SERIES_A_MIN} max={SERIES_A_MAX} step={0.1} value={state.a}
+                        rejectedHint={t("series_a_rejected_hint", rangeHint(SERIES_A_MIN, SERIES_A_MAX))}
+                        onChange={next => this.ignoreOutOfDomain(() => this.setA(next))}/></PuckOwned>
                 <PuckOwned param="series-q"><Slider customText={t("series_q_label")} min={SERIES_Q_MIN} max={SERIES_Q_MAX} step={0.05} value={state.q}
                         rejectedHint={t("series_q_rejected_hint", rangeHint(SERIES_Q_MIN, SERIES_Q_MAX))}
                         onChange={next => this.ignoreOutOfDomain(() => this.setQ(next))}/></PuckOwned>
                 <PuckOwned param="series-tolerance"><Slider customText={t("series_tolerance_label")} min={SERIES_TOLERANCE_MIN} max={SERIES_TOLERANCE_MAX} step={0.01} decimals={3} value={state.tolerance}
                         rejectedHint={t("series_tolerance_rejected_hint", rangeHint(SERIES_TOLERANCE_MIN, SERIES_TOLERANCE_MAX))}
                         onChange={next => this.ignoreOutOfDomain(() => this.setTolerance(next))}/></PuckOwned>
-            </PuckOwnedGroup>
-            <div className="inspector-group">
-                <CountSetter label={t("series_terms_label")} n={state.terms} min={SERIES_TERMS_MIN} max={SERIES_TERMS_MAX}
+                <PuckOwned param="series-n"><CountSetter label={t("series_terms_label")} n={state.terms} min={SERIES_TERMS_MIN} max={SERIES_TERMS_MAX}
                              rejectedHint={t("series_terms_rejected_hint", {value0: SERIES_TERMS_MIN, value1: SERIES_TERMS_MAX})}
                              onPlus={() => this.ignoreOutOfDomain(() => this.setTerms(state.terms + 1))}
                              onMinus={() => this.ignoreOutOfDomain(() => this.setTerms(state.terms - 1))}
-                             onSet={next => this.ignoreOutOfDomain(() => this.setTerms(next))}/>
-            </div>
+                             onSet={next => this.ignoreOutOfDomain(() => this.setTerms(next))}/></PuckOwned>
+            </PuckOwnedGroup>
             <div className="inspector-group">
                 <PlaybackButtons placement="graph" groupLabel={t("series_iteration_controls")} nextLabel={t("next_step")} resetLabel={t("reset")} playing={playing}
                                  onNext={() => this.ignoreOutOfDomain(() => this.nextStep())}
@@ -309,9 +353,6 @@ export class GeometricSeriesGraph extends IterativeFunctionGraph<GeometricSeries
                 <p className="inspector-help">{t("series_playback_note", {value0: SERIES_TERMS_MAX})}</p>
             </div>
             <div className="inspector-group">
-                <Slider customText={t("series_a_label")} min={SERIES_A_MIN} max={SERIES_A_MAX} step={0.1} value={state.a}
-                        rejectedHint={t("series_a_rejected_hint", rangeHint(SERIES_A_MIN, SERIES_A_MAX))}
-                        onChange={next => this.ignoreOutOfDomain(() => this.setA(next))}/>
                 <p className="inspector-help">{t("series_fields_help")}</p>
             </div>
             <div className="inspector-group">
@@ -332,7 +373,10 @@ export class GeometricSeriesGraph extends IterativeFunctionGraph<GeometricSeries
     /** Parameter writes (ADR 0064): the lesson names are the keys. */
     protected override parameterBindings(): Readonly<Record<string, ParameterBinding>> {
         return {
+            "series-a": {read: () => this.model.a, apply: (value: number) => this.setA(value)},
             "series-q": {read: () => this.model.q, apply: (value: number) => this.setQ(value)},
+            // A morph or a sweep writes between whole numbers: the shown count is rounded, the model refuses a value outside 1..50.
+            "series-n": {read: () => this.model.terms, apply: (value: number) => this.setTerms(Number.isFinite(value) ? Math.round(value) : value)},
             "series-tolerance": {read: () => this.model.tolerance, apply: (value: number) => this.setTolerance(value)},
         };
     }
@@ -348,10 +392,14 @@ export class GeometricSeriesGraph extends IterativeFunctionGraph<GeometricSeries
             followView: followBox(this.model),
             formula: {label: message("series_formula_label"), tex: "S_n=a\\,\\dfrac{1-q^n}{1-q}"},
             parameters: [
+                {key: "series-a", kind: "range", label: message("series_a_name"), symbol: "a", help: message("series_a_help"), placement: "board",
+                    min: SERIES_A_MIN, max: SERIES_A_MAX, step: 0.1, maxDecimals: 1},
                 {key: "series-q", kind: "range", label: message("series_q_name"), symbol: "q", help: message("series_q_help"), placement: "board",
                     min: SERIES_Q_MIN, max: SERIES_Q_MAX, step: 0.05, maxDecimals: 2},
                 {key: "series-tolerance", kind: "range", label: message("series_tolerance_name"), help: message("series_tolerance_help"), placement: "board",
                     min: SERIES_TOLERANCE_MIN, max: SERIES_TOLERANCE_MAX, step: 0.01, maxDecimals: 2},
+                {key: "series-n", kind: "range", label: message("series_n_name"), symbol: "n", help: message("series_n_help"), placement: "board",
+                    min: SERIES_TERMS_MIN, max: SERIES_TERMS_MAX, step: 1, maxDecimals: 0},
             ],
             legend: [
                 {id: "term", label: message("series_legend_term"), kind: "line", object: "term"},

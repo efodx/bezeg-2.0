@@ -44,8 +44,8 @@ describe('Geometric series declares through IterativeFunctionGraph', () => {
             const declaration = graph.getDeclaration() as GraphDeclaration;
             expect(checkDeclaration(declaration)).toEqual([]);
             for (const parameter of declaration.parameters ?? []) expect(graph.parameters!.keys()).toContain(parameter.key);
-            expect(declaration.parameters?.map(parameter => [parameter.key, parameter.kind, parameter.placement])).toEqual([['series-q', 'range', 'board'], ['series-tolerance', 'range', 'board']]);
-            expect(declaration.parameters?.map(parameter => parameter.symbol)).toEqual(['q', undefined]);
+            expect(declaration.parameters?.map(parameter => [parameter.key, parameter.kind, parameter.placement])).toEqual([['series-a', 'range', 'board'], ['series-q', 'range', 'board'], ['series-tolerance', 'range', 'board'], ['series-n', 'range', 'board']]);
+            expect(declaration.parameters?.map(parameter => parameter.symbol)).toEqual(['a', 'q', undefined, 'n']);
             expect(declaration.actions?.map(action => action.id)).toEqual(['next-step', 'play', 'reset']);
             expect(declaration.legend?.map(entry => entry.id)).toEqual(LEGEND);
             for (const entry of declaration.legend ?? []) expect(graph.drawnObject(entry.object), entry.id).toBeDefined();
@@ -122,5 +122,21 @@ describe('Geometric series declares through IterativeFunctionGraph', () => {
         act(() => { graph.parameters!.write('series-tolerance', 1.5, 'learner'); }); // above 1
         act(() => { graph.parameters!.write('series-tolerance', -0.1, 'learner'); }); // below 0
         expect(graph.parameters!.read('series-tolerance')).toBe(0.25);
+    });
+
+    test('the first term a and the shown terms n are pucks: writes read back, n is rounded, refusals change nothing', () => {
+        const graph = new GeometricSeriesGraph();
+        mountGraph(graph);
+        act(() => { graph.parameters!.write('series-a', 2.5, 'learner'); });
+        expect(graph.parameters!.read('series-a')).toBe(2.5);
+        act(() => { graph.parameters!.write('series-a', 6, 'learner'); }); // above 5
+        act(() => { graph.parameters!.write('series-a', 0, 'learner'); }); // below 0.1
+        expect(graph.parameters!.read('series-a')).toBe(2.5);
+        act(() => { graph.parameters!.write('series-n', 7.4, 'learner'); });
+        expect(graph.parameters!.read('series-n')).toBe(7);
+        act(() => { graph.parameters!.write('series-n', 51, 'learner'); }); // above 50
+        act(() => { graph.parameters!.write('series-n', 0, 'learner'); }); // below 1
+        act(() => { graph.parameters!.write('series-n', Number.NaN, 'learner'); });
+        expect(graph.parameters!.read('series-n')).toBe(7);
     });
 });

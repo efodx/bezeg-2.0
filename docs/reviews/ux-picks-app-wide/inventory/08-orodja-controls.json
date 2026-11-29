@@ -4,13 +4,14 @@
  "totals": {
   "demonstrations": 138,
   "undeclared": 1,
-  "controls": 606,
+  "controls": 604,
   "byClass": {
    "keep: setup chooser": 54,
    "keep: data editor": 147,
-   "keep: no lesson step or chapter prompt asks the learner to set it": 390,
-   "violation: own readout": 9,
-   "violation: lesson asks for it (should be a puck)": 6
+   "keep: no lesson step or chapter prompt asks the learner to set it": 391,
+   "keep: decided, see note": 7,
+   "violation: own readout": 3,
+   "violation: lesson asks for it (should be a puck)": 2
   },
   "reportOnly": 45
  },
@@ -270,8 +271,8 @@
    "kind": "readout",
    "label": "(unlabelled)",
    "marker": "ReadoutScrollTable",
-   "cls": "violation: own readout",
-   "note": "ReadoutScrollTable outside the declared panel; declaration has no table",
+   "cls": "keep: decided, see note",
+   "note": "no table readout kind in the contract (frozen in task 08)",
    "decided": true
   },
   {
@@ -1400,8 +1401,8 @@
    "marker": "ReadoutHeading",
    "labelKey": "levelsets_graph_surface_title",
    "source": "src/graphs/levelsets/ContourPanels.tsx:118",
-   "cls": "violation: own readout",
-   "note": "second view (3D surface preview) rendered in Orodja; needs a contract decision, not a declared row",
+   "cls": "keep: decided, see note",
+   "note": "auxiliary view in Orodja: never fitted, declares nothing (as the patch second boards)",
    "decided": true
   },
   {
@@ -2060,8 +2061,8 @@
    "kind": "readout",
    "label": "(unlabelled)",
    "marker": "ReadoutScrollTable",
-   "cls": "violation: own readout",
-   "note": "ReadoutScrollTable outside the declared panel; declaration has no table",
+   "cls": "keep: decided, see note",
+   "note": "no table readout kind in the contract (frozen in task 08)",
    "decided": true
   },
   {
@@ -2554,36 +2555,6 @@
   },
   {
    "id": "geometric-series",
-   "key": "geometric-series|edit|slider|Prvi člen a",
-   "family": "functions",
-   "panel": "edit",
-   "kind": "slider",
-   "label": "Prvi člen a",
-   "marker": "Slider",
-   "labelKey": "series_a_label",
-   "source": "src/graphs/functions/GeometricSeriesGraph.tsx:278",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/schoolFunctionGraphsBatchCGuidedLessons.ts:79",
-   "note": "geometric-series|edit|slider|Prvi člen",
-   "decided": true
-  },
-  {
-   "id": "geometric-series",
-   "key": "geometric-series|edit|count|Prikazani členi n",
-   "family": "functions",
-   "panel": "edit",
-   "kind": "count",
-   "label": "Prikazani členi n",
-   "marker": "CountSetter",
-   "labelKey": "series_terms_label",
-   "source": "src/graphs/functions/GeometricSeriesGraph.tsx:264",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/schoolFunctionGraphsBatchCGuidedLessons.ts:241",
-   "note": "geometric-series|edit|count|Prikazani",
-   "decided": true
-  },
-  {
-   "id": "geometric-series",
    "key": "geometric-series|edit|choice|Primer vrste",
    "family": "functions",
    "panel": "edit",
@@ -2591,7 +2562,6 @@
    "label": "Primer vrste",
    "marker": "select",
    "labelKey": "series_example_label",
-   "param": "series-q",
    "source": "src/graphs/functions/GeometricSeriesGraph.tsx:289",
    "cls": "keep: setup chooser"
   },
@@ -3326,8 +3296,8 @@
    "kind": "readout",
    "label": "(unlabelled)",
    "marker": "ReadoutList",
-   "cls": "violation: own readout",
-   "note": "route list and strings table rendered outside the declared panel; declaration has no list/table",
+   "cls": "keep: decided, see note",
+   "note": "no table readout kind in the contract (frozen in task 08)",
    "decided": true
   },
   {
@@ -3338,8 +3308,8 @@
    "kind": "readout",
    "label": "Poti na strani 1 od 6",
    "marker": "ReadoutHeading",
-   "cls": "violation: own readout",
-   "note": "route list and strings table rendered outside the declared panel; declaration has no list/table",
+   "cls": "keep: decided, see note",
+   "note": "no table readout kind in the contract (frozen in task 08)",
    "decided": true
   },
   {
@@ -3448,9 +3418,9 @@
    "marker": "select",
    "labelKey": "linear_map_mode_label",
    "source": "src/graphs/linear/LinearMapGraph.tsx:1070",
-   "cls": "violation: lesson asks for it (should be a puck)",
+   "cls": "keep: decided, see note",
    "evidence": "src/learning/content/linearMapsChapterLessons.ts:197",
-   "note": "linear-map|edit|choice|Način prikaza",
+   "note": "asked (\"izberi način prikaza »Lastne smeri«\", linearMapsChapterLessons.ts:201, 224, 644, 792) but the picker has 7 modes and a choice puck holds at most 4 (MAX_CHOICE_PUCK_OPTIONS, graphDeclaration.ts:88); needs a contract decision",
    "decided": true
   },
   {
@@ -5189,9 +5159,9 @@
    "marker": "BooleanField",
    "labelKey": "tri_overlay_triangulation",
    "source": "src/graphs/compgeo/TriangulationGraph.tsx:390",
-   "cls": "violation: lesson asks for it (should be a puck)",
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
    "evidence": "src/learning/content/compgeoGuidedLessons.ts:894",
-   "note": "point-set-triangulation|edit|toggle|Triangulacija",
+   "note": "the only mention (compgeoGuidedLessons.ts:966, \"Preden prikažeš triangulacijo, napovej\") is a temporal clause, not an instruction; the next step's scene shows the triangulation; delaunay keeps the same switch",
    "decided": true
   },
   {
@@ -6356,8 +6326,8 @@
    "marker": "FunctionReadout",
    "labelKey": "root_finding_table_title",
    "source": "src/graphs/functions/RootFindingGraph.tsx:405",
-   "cls": "violation: own readout",
-   "note": "iterate table (RootFindingGraph.tsx:405); declaration has no table",
+   "cls": "keep: decided, see note",
+   "note": "no table readout kind in the contract (frozen in task 08)",
    "decided": true
   },
   {
