@@ -26,9 +26,10 @@ export interface RangeSweep {
 export function planRangeSweep(parameter: Pick<RangeParameter, 'min' | 'max' | 'sweep'>, start: number): RangeSweep {
     const span = parameter.max - parameter.min;
     const usable = (value: number | undefined): value is number => value !== undefined && Number.isFinite(value) && value > 0;
-    const declared = parameter.sweep?.halfWidth;
+    const swing = parameter.sweep || undefined;
+    const declared = swing?.halfWidth;
     const halfWidth = Math.min(span / 2, usable(declared) ? declared : span * DEFAULT_SWEEP_HALF_WIDTH_SHARE);
-    const period = usable(parameter.sweep?.period) ? parameter.sweep.period : DEFAULT_SWEEP_PERIOD_MS;
+    const period = usable(swing?.period) ? swing.period : DEFAULT_SWEEP_PERIOD_MS;
     const low = Math.min(parameter.max - 2 * halfWidth, Math.max(parameter.min, start - halfWidth));
     const centre = low + halfWidth;
     const ratio = halfWidth > 0 ? Math.max(-1, Math.min(1, (start - centre) / halfWidth)) : 0;

@@ -18,6 +18,7 @@ interface Running {readonly lease: Lease; handle?: number; origin?: number}
 /** The sweeps of one graph's arbiter. */
 export class Sweeps {
     private readonly running = new Map<string, Running>();
+    private readonly shown = new Map<string, number>();
     private readonly listeners = new Set<() => void>();
 
     constructor(private readonly arbiter: ParameterArbiter, private readonly scheduler: AnimationScheduler = browserScheduler) {}
@@ -38,6 +39,7 @@ export class Sweeps {
     /** Starts sweeping `parameter` from its current value; nothing happens when the learner holds the key or it is not bound. */
     start(parameter: SweepParameter): boolean {
         const key = parameter.key;
+        if (parameter.kind === 'range' && parameter.sweep === false) return false;
         if (this.running.has(key) || !this.arbiter.keys().includes(key)) return false;
         const start = Number(this.arbiter.read(key));
         if (!Number.isFinite(start)) return false;
@@ -64,6 +66,21 @@ export class Sweeps {
         sweep.handle = this.scheduler.request(frame);
         this.notify();
         return true;
+    }
+
+    /**
+     * A puck for `key` is on show until the returned function is called. When the last puck of a running sweep goes, the sweep ends: its
+     * parameter has left the declaration, so nothing shows the sweep or can stop it. The check waits one microtask, so a puck that unmounts
+     * and mounts again in one commit (StrictMode's effect replay, a strip re-layout) keeps the sweep.
+     */
+    attach(key: string): () => void {
+        this.shown.set(key, (this.shown.get(key) ?? 0) + 1);
+        return () => {
+            const left = (this.shown.get(key) ?? 1) - 1;
+            if (left > 0) { this.shown.set(key, left); return; }
+            this.shown.delete(key);
+            queueMicrotask(() => { if (!this.shown.has(key)) this.stop(key); });
+        };
     }
 
     stop(key: string): void {

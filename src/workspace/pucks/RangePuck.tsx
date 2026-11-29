@@ -90,7 +90,8 @@ export function RangePuck(props: RangePuckProps) {
     }, [typing]);
     const fmt = (v: number) => formatRange(v, parameter, language);
     const valueText = unit ? `${fmt(value)} ${unit}` : fmt(value);
-    const widthCh = widestChars(parameter, language) + (unit ? unit.length + 1 : 0) + 0.4;
+    // A typed value finer than the step is wider than any on-grid one; the box covers the value shown.
+    const widthCh = Math.max(widestChars(parameter, language), fmt(value).length) + (unit ? unit.length + 1 : 0) + 0.4;
 
     /** Writes `next`; only once it was applied does it offer the undo for a jump from `jumpFrom`, or end the offer for any other write. */
     const write = (next: number, jumpFrom?: number): boolean => {

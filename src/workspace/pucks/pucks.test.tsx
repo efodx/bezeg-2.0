@@ -143,6 +143,15 @@ describe('range puck', () => {
         }
     });
 
+    it('widens the value box to cover a value finer than the step, so a typed 12,5 keeps its unit visible', () => {
+        const parameter = range({min: 0, max: 180, step: 1, entryDecimals: 1, unit: message('curvature_unit_degrees')});
+        const {rerender} = render(<RangePuck parameter={parameter} value={12} onWrite={() => undefined}/>);
+        const width = () => parseFloat(document.querySelector<HTMLElement>('.puck-value')!.style.width);
+        const onGrid = width();
+        rerender(<RangePuck parameter={parameter} value={12.5} onWrite={() => undefined}/>);
+        expect(width()).toBeGreaterThan(onGrid);
+    });
+
     describe('track jump undo', () => {
         beforeEach(() => { vi.useFakeTimers(); });
         afterEach(() => { vi.useRealTimers(); });

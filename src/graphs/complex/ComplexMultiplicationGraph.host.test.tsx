@@ -6,6 +6,7 @@ import {ComplexMultiplicationGraph} from './ComplexMultiplicationGraph';
 import {GraphHost} from '../base/GraphHost';
 import {setLanguage} from '../../localization';
 import {enterNumber} from '../../inputs/testEntry';
+import {sweepsFor} from '../../workspace/sweep/sweeps';
 import {installBoardShims, openTools, typePuck, waitForPucks, waitUntil} from '../base/realGraphTestHarness';
 
 // jsdom has no canvas and no matchMedia; JSXGraph touches both while creating a board.
@@ -22,6 +23,10 @@ class ObservedComplexGraph extends ComplexMultiplicationGraph {
 
     modelNow() {
         return this.model;
+    }
+
+    declaredParameters() {
+        return this.declaration()?.parameters ?? [];
     }
 
     ownedObjects() {
@@ -135,4 +140,20 @@ test('a real board shows z, w and zw: the fields, the polar pucks, the example a
     expect(reasonOf()).toMatch(/undefined/);
     act(() => { setLanguage('sl'); });
     expect(graph.captionPlainLines()).toEqual([]);
+});
+
+test('the polar pucks are coupled through w, so neither offers a sweep and the sweeps refuse both keys', async () => {
+    const graph = new ObservedComplexGraph();
+    render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
+    await waitForPucks('complex-w-argument');
+    expect(document.querySelector('.puck-strip [data-puck-key="complex-w-modulus"]')).not.toBeNull();
+    expect(document.querySelector('.puck-strip .puck-sweep')).toBeNull();
+    const sweeps = sweepsFor(graph.parameters!);
+    const polar = graph.declaredParameters().filter(parameter => parameter.key.startsWith('complex-w-'));
+    expect(polar.map(parameter => parameter.key)).toEqual(['complex-w-modulus', 'complex-w-argument']);
+    for (const parameter of polar) {
+        if (parameter.kind !== 'range') throw new Error('a polar parameter is a range');
+        expect(sweeps.start(parameter)).toBe(false);
+        expect(sweeps.isRunning(parameter.key)).toBe(false);
+    }
 });

@@ -587,3 +587,29 @@ test('the t puck wraps: Left from 0 is 359 and Right from 359 is 0, and a typed 
     typePuck('simson-t', '12.5');
     expect(graph.settings.t).toBe(12.5);
 });
+
+test('a sweep on the angle ends when exact mode removes its puck, and the angle stays where it was at the switch', async () => {
+    let queue: Array<{id: number; callback: FrameRequestCallback}> = [];
+    let ids = 1;
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => { const id = ids++; queue.push({id, callback}); return id; });
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(id => { queue = queue.filter(entry => entry.id !== id); });
+    const frame = (time: number) => { const run = queue; queue = []; act(() => { for (const entry of run) entry.callback(time); }); };
+    const graph = new Observed();
+    mount(graph);
+    await waitForPucks('simson-t');
+    const button = () => document.querySelector<HTMLButtonElement>('.puck-strip [data-puck-key="simson-t"] .puck-sweep')!;
+    fireEvent.click(button());
+    frame(0);
+    frame(1000);
+    const atSwitch = graph.settings.t;
+    expect(atSwitch).not.toBe(60);
+    await act(async () => { fireEvent.change(select('[data-simson-mode]'), {target: {value: 'exact'}}); });
+    frame(1500);
+    frame(2000);
+    await act(async () => { fireEvent.change(select('[data-simson-mode]'), {target: {value: 'glider'}}); });
+    await waitForPucks('simson-t');
+    frame(2500);
+    expect(graph.settings.t).toBe(atSwitch);
+    expect(button()).toHaveAttribute('aria-pressed', 'false');
+    vi.restoreAllMocks();
+});

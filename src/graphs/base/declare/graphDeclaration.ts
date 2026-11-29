@@ -77,9 +77,9 @@ export interface RangeParameter<K extends string = string> extends ParameterBase
     /**
      * How this parameter swings when the learner lets it move by itself (task 06 slice 5): half the swing in value units
      * (default a quarter of the range) and the period of one full swing in ms (default 4000). The swing is centred on the
-     * value it starts from and kept inside the range.
+     * value it starts from and kept inside the range. `false`: no sweep is offered (a parameter coupled to another, whose motion would drag it).
      */
-    readonly sweep?: {readonly halfWidth?: number; readonly period?: number};
+    readonly sweep?: {readonly halfWidth?: number; readonly period?: number} | false;
     /** `false`: a lesson step sets this value at once instead of gliding it (values between two steps are not valid states, e.g. a bracket's ends). */
     readonly morph?: false;
 }

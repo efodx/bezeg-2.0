@@ -519,13 +519,13 @@ export class ComplexMultiplicationGraph extends BaseFunctionGraph<ComplexModel> 
         const model = this.model;
         const view = this.viewOf(model);
         // Both polar keys are coupled through w on the 0.05 grid (writing the argument moves the modulus), so a lesson step sets them at once
-        // (`morph: false`); a glide would write one key and change the other, which the arbiter rejects as an unleased change.
+        // (`morph: false`, and no sweep: it would drift the modulus); a glide would write one key and change the other, which the arbiter rejects as an unleased change.
         const parameters: ParameterDeclaration[] = [
-            {key: "complex-w-modulus", kind: "range", label: message("complex_mult_modulus_name"), symbol: "|w|", placement: "board", min: 0, max: COMPLEX_MAX_OPERAND_MODULUS, step: 0.05, maxDecimals: 2, morph: false},
+            {key: "complex-w-modulus", kind: "range", label: message("complex_mult_modulus_name"), symbol: "|w|", placement: "board", min: 0, max: COMPLEX_MAX_OPERAND_MODULUS, step: 0.05, maxDecimals: 2, morph: false, sweep: false},
             // The argument of 0 is undefined: the puck is absent while w is 0 (the Orodja slider then says why).
             ...(isZero(view.w) ? [] : [{
                 key: "complex-w-argument", kind: "range" as const, label: message("complex_mult_argument_name"), symbol: "\\arg w", placement: "board" as const,
-                min: -MAX_TYPED_ARGUMENT, max: MAX_TYPED_ARGUMENT, step: 0.1, maxDecimals: 2, morph: false as const,
+                min: -MAX_TYPED_ARGUMENT, max: MAX_TYPED_ARGUMENT, step: 0.1, maxDecimals: 2, morph: false as const, sweep: false as const,
             }]),
         ];
         const entry = <Id extends ComplexMultiplicationIds["legend"]>(id: Id, label: Message, kind: "line" | "dashed") => ({id, label, kind, object: id});

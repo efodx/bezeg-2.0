@@ -33,6 +33,8 @@ export function useSweep(graph: BaseGraph<BaseGraphState>, parameter: SweepParam
     const locked = parameter.locked === true;
     // A learner who asks for reduced motion, or a step that locks the parameter, stops a sweep already running.
     useEffect(() => { if ((reduced || locked) && sweeps) sweeps.stop(key); }, [reduced, locked, sweeps, key]);
-    if (!sweeps || reduced || locked) return undefined;
+    // A puck that goes (its parameter left the declaration) takes its sweep with it.
+    useEffect(() => sweeps?.attach(key), [sweeps, key]);
+    if (!sweeps || reduced || locked || (parameter.kind === 'range' && parameter.sweep === false)) return undefined;
     return {running, toggle: () => sweeps.toggle(parameter)};
 }
