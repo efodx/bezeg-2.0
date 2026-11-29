@@ -7,6 +7,7 @@ import {demonstrationMotionAssets} from './demonstrationMotionAssets';
 import {DemonstrationPreview} from './DemonstrationPreview';
 import {isGuidedLessonAvailable} from './learning/runtime/lessonAvailability';
 import {useT} from './localization';
+import {searchEntries} from './demonstrationSearch';
 import './DemonstrationCollection.css';
 
 export type DemonstrationCollectionProps = {
@@ -23,10 +24,6 @@ export type DemonstrationCollectionProps = {
     searchInputRef?: React.Ref<HTMLInputElement>;
     className?: string;
 };
-
-function normalize(value: string) {
-    return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
-}
 
 function investigation(demonstration: Demonstration, t: ReturnType<typeof useT>) {
     const specific: Partial<Record<Demonstration['id'], 'catalog_investigation_affine' | 'catalog_investigation_extrapolation'
@@ -49,12 +46,9 @@ export function DemonstrationCollection({topic, query, onTopicChange, onQueryCha
     const {demonstrations, families} = getDemonstrationCatalog();
     // Teaching order: family by family. The flat registry lists feature-registered rows (src/graphs/graphLoaders.ts) after the legacy ones.
     const ordered = families.flatMap(family => family.demonstrations);
-    const terms = normalize(query.trim()).split(/\s+/).filter(Boolean);
-    const filtered = ordered.filter(entry => {
-        if (topic && entry.family !== topic) return false;
+    const filtered = searchEntries(ordered.filter(entry => !topic || entry.family === topic), query, entry => {
         const family = families.find(item => item.id === entry.family)!;
-        const haystack = normalize(`${entry.catalogTitle} ${family.title} ${investigation(entry, t)}`);
-        return terms.every(term => haystack.includes(term));
+        return `${entry.catalogTitle} ${family.title} ${investigation(entry, t)}`;
     });
 
     const labels = {
