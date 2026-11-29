@@ -87,11 +87,15 @@ for (const {route, scrolled} of editingCases) {
         expect((await boardPoints()).length).toBe(initial.length);
 
         for (const language of ['sl', 'en']) {
+            // The header language select is the desktop's; inside the phone boundary the language is in the "more" menu.
+            await page.setViewportSize({width: 1440, height: 1000});
             await page.locator('#bezeg-language').selectOption(language);
             const modes = page.locator('.curve-editing-mode-buttons');
             await expect(modes.locator('button[aria-pressed="true"]')).toHaveCount(1);
             for (const width of [1440, 390]) {
                 await page.setViewportSize({width, height: 1000});
+                // Inside the phone boundary the editing modes are in the sheet's Orodja tab.
+                if (width === 390) await page.locator('[data-phone="sheet"]').getByRole('tab', {name: language === 'sl' ? 'Orodja' : 'Tools', exact: true}).click();
                 await modes.scrollIntoViewIfNeeded();
                 for (const button of await modes.getByRole('button').all()) {
                     const box = await button.boundingBox();
@@ -103,6 +107,8 @@ for (const {route, scrolled} of editingCases) {
                 await modes.screenshot({path: testInfo.outputPath(`${language}-${width}.png`)});
             }
         }
+        // The loop ends at 390 px, inside the phone boundary; the enlarged-text and preset steps below use the desktop's tool card.
+        await page.setViewportSize({width: 1440, height: 1000});
         await page.locator('html').evaluate(el => el.style.fontSize = '200%');
         await group.scrollIntoViewIfNeeded();
         await expect(group).toBeVisible();

@@ -2,15 +2,20 @@ const {test, expect} = require('@playwright/test');
 
 for (const width of [390, 614, 1280]) {
     test(`Bernstein degree remains uncovered at ${width}px`, async ({page}) => {
-        test.skip(width < 1000, 'phone workspace is redesigned by task 09: below 1000 px the board cards cover the Orodja degree row (docs/tasks/ux-picks-app-wide/09-phone-presenter.md)');
         await page.setViewportSize({width, height: 1000});
         await page.goto('/bezeg-2.0/bernstein');
-        // The degree is the board count puck "Stopnja" (task 08 lane L57): a spinbutton with a − and a + button.
-        const controls = page.locator('.puck-strip [data-puck-key="bernstein-degree"]');
+        // Wider than the phone boundary (700 px) the degree is the board count puck "Stopnja" (task 08 lane L57): a spinbutton
+        // with a − and a + button. Inside it (390 and 614 px) it is the phone count row of the Parametri tab, which has the
+        // same spinbutton and step buttons.
+        const phone = width <= 700;
+        const controls = phone
+            ? page.locator('[data-phone="sheet"] [data-param-key="bernstein-degree"]')
+            : page.locator('.puck-strip [data-puck-key="bernstein-degree"]');
         const field = controls.getByRole('spinbutton');
         await expect(field).toHaveAttribute('aria-valuenow', '1');
-        const minus = controls.locator('.puck-step').first();
-        const plus = controls.locator('.puck-step').last();
+        const step = phone ? '.phone-param-step' : '.puck-step';
+        const minus = controls.locator(step).first();
+        const plus = controls.locator(step).last();
 
         const expectUncovered = async () => {
             await field.scrollIntoViewIfNeeded();
@@ -21,9 +26,14 @@ for (const width of [390, 614, 1280]) {
                 a.y < b.y + b.height && b.y < a.y + a.height;
             expect(overlaps(inputBox, minusBox), 'minus does not cover the input').toBe(false);
             expect(overlaps(inputBox, plusBox), 'plus does not cover the input').toBe(false);
-            const rowBox = await controls.locator('.puck-stepper').boundingBox();
+            const rowBox = await controls.locator(phone ? '.phone-param-control' : '.puck-stepper').boundingBox();
             for (const control of [field, minus, plus]) {
                 const box = await control.boundingBox();
+                // Phone targets are at least 44 x 44 px (acceptance criterion 1 of the phone workspace spec).
+                if (phone) {
+                    expect(box.width, 'phone target width').toBeGreaterThanOrEqual(44);
+                    expect(box.height, 'phone target height').toBeGreaterThanOrEqual(44);
+                }
                 expect(box.x).toBeGreaterThanOrEqual(rowBox.x);
                 expect(box.x + box.width).toBeLessThanOrEqual(rowBox.x + rowBox.width + 1);
                 // --bezeg-control-height: 44 px on coarse pointers and at 700 px or narrower, 38 px on a wide fine-pointer view.

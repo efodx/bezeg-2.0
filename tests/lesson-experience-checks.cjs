@@ -27,12 +27,10 @@ module.exports = function registerExperienceChecks() {
     test.describe('Lesson reading experience', () => {
         for (const language of ['sl', 'en']) {
             test(`${language}: Back and Next stay under the pointer after pointer Next activations on a phone`, async ({page}) => {
-                test.skip(true, 'phone workspace is redesigned by task 09 (docs/tasks/ux-picks-app-wide/09-phone-presenter.md)');
                 await page.setViewportSize({width: 390, height: 844});
                 await h.useLanguage(page, language);
                 await page.goto('/bezeg-2.0/analysis/taylor?learn=1&source=reading#preserved');
-                const panel = h.lessonPanel(page);
-                await expect(panel).toBeVisible();
+                await expect(h.phoneNav(page)).toBeVisible();
                 await page.waitForFunction(() => !!window.MathJax?.typesetPromise);
                 await page.evaluate(async () => {
                     await window.MathJax.startup.promise;
@@ -42,24 +40,14 @@ module.exports = function registerExperienceChecks() {
                 const next = h.nextButton(page);
                 await h.settle(page);
 
-                // In one column Back and Next are the card's last row and rest on the bottom edge of the window while
-                // the card reaches below it. A press there leaves the row under the pointer and the page where it
-                // is, so the same tap advances again. (A frame that ends inside the window takes the row up with
-                // the card's end, and a press deep in the text returns the page to the graph: the phone test in
-                // lesson-graph-access.smoke.spec.cjs covers that.)
-                const resting = () => panel.evaluate(element => {
-                    const row = element.querySelector('.guided-lesson-navigation').getBoundingClientRect();
-                    const button = element.querySelector('.guided-lesson-nav-next');
+                // Back and Next are the fixed row under the sheet, at the bottom edge of the window. A press leaves the row under the
+                // pointer, the page where it is and the board rectangle unchanged, so the same tap advances again.
+                const resting = () => h.phoneNav(page).evaluate(row => {
+                    const button = row.querySelector('[data-phone="next"]');
                     const box = button.getBoundingClientRect();
                     const x = box.left + box.width / 2;
                     const y = box.top + box.height / 2;
-                    return {
-                        x, y,
-                        rowBelowWindowBottom: row.bottom - window.innerHeight,
-                        cardBelowWindowBottom: element.getBoundingClientRect().bottom - window.innerHeight,
-                        readingTop: element.querySelector('.guided-lesson-reading').getBoundingClientRect().top,
-                        centerHitsNext: button.contains(document.elementFromPoint(x, y)),
-                    };
+                    return {x, y, rowBelowWindowBottom: row.getBoundingClientRect().bottom - window.innerHeight, centerHitsNext: button.contains(document.elementFromPoint(x, y))};
                 });
                 const snapshot = async () => ({
                     positions: await Promise.all([h.backButton(page), next].map(async button => {
@@ -67,48 +55,131 @@ module.exports = function registerExperienceChecks() {
                         return Object.fromEntries(['x', 'y', 'width', 'height'].map(key => [key, box[key]]));
                     })),
                     pageY: await page.evaluate(() => window.scrollY),
+                    board: await page.locator('#jgbox').evaluate(element => {
+                        const rect = element.getBoundingClientRect();
+                        return [rect.x, rect.y, rect.width, rect.height].map(Math.round);
+                    }),
                 });
-
-                // Enlarging the text after the page has loaded pushes the card down the page. Read from a little past
-                // the graph's top edge, so that a press which realigned the page to the graph would show as a move.
-                await page.locator('.guided-lesson-layer').evaluate(layer => scrollTo(0, layer.getBoundingClientRect().top + scrollY + 60));
                 const first = await resting();
-                expect(first.cardBelowWindowBottom, 'the enlarged card reaches below the window').toBeGreaterThan(0);
                 expect(Math.abs(first.rowBelowWindowBottom), 'the row rests on the bottom edge of the window').toBeLessThanOrEqual(1);
-                expect(first.readingTop, 'the start of the text is in the window').toBeGreaterThanOrEqual(0);
                 expect(first.centerHitsNext, 'the centre of Next is a pointer target').toBe(true);
                 const before = await snapshot();
-                expect(before.pageY, 'the page is scrolled past the top of the graph').toBeGreaterThan(0);
-                // The first tap enters a reading frame (frame 2 is a calculation); the repeated tap enters frame 3, an
-                // observation frame, whose task is worked with the graph: there the page comes to the graph, with the
-                // start of the task in view (GuidedLesson.tsx, the observation alignment of c2ac1463).
-                for (const press of ['first', 'repeated']) {
+                expect(before.pageY, 'the page does not scroll').toBe(0);
+                for (const press of ['first', 'repeated', 'third']) {
                     const progressBefore = await h.progress(page);
                     await page.mouse.click(first.x, first.y);
                     await h.settle(page);
                     expect(await h.progress(page), `${press} tap: the pointer advances to the next frame`).not.toBe(progressBefore);
-                    expect((await resting()).cardBelowWindowBottom, `${press} tap: the new frame's card still reaches below the window`).toBeGreaterThan(0);
-                    const task = await panel.evaluate(element => element.classList.contains('guided-lesson-task'));
-                    expect(task, `${press} tap: the frame kind this check expects`).toBe(press === 'repeated');
-                    if (!task) {
-                        expect(await snapshot(), `${press} tap at the same point moves neither the row nor the page`).toEqual(before);
-                        continue;
-                    }
-                    const view = await panel.evaluate(element => ({
-                        layerTop: document.querySelector('.guided-lesson-layer').getBoundingClientRect().top,
-                        promptTop: element.querySelector('.guided-lesson-exploration').getBoundingClientRect().top,
-                    }));
-                    expect(Math.abs(view.layerTop), `${press} tap: an observation frame brings the page to the graph`).toBeLessThanOrEqual(1);
-                    expect(view.promptTop, `${press} tap: the start of the task is in the window`).toBeGreaterThanOrEqual(0);
-                    expect(view.promptTop, `${press} tap: the start of the task is in the window`).toBeLessThan(844);
+                    expect(await snapshot(), `${press} tap at the same point moves neither the row, the page nor the board`).toEqual(before);
                 }
             });
         }
 
+        // Inside the phone boundary the lesson's sheet and Nazaj/Naprej are laid out by one function; the same rectangles are read in the browser.
+        for (const view of [{width: 390, height: 844}, {width: 360, height: 740}, {width: 844, height: 390}]) {
+            test(`no two phone panels overlap at ${view.width}x${view.height}`, async ({page}) => {
+                await page.setViewportSize(view);
+                await h.useLanguage(page, 'en');
+                await page.goto('/bezeg-2.0/analysis/taylor?learn=1&source=reading');
+                await expect(h.phoneNav(page)).toBeVisible();
+                await h.settle(page);
+                const panels = () => page.evaluate(() => {
+                    const rect = element => {
+                        const box = element.getBoundingClientRect();
+                        return [Math.round(box.left), Math.round(box.top), Math.round(box.right), Math.round(box.bottom)];
+                    };
+                    return Object.fromEntries([['topBar', '[data-phone="top-bar"]'], ['board', '#jgbox'], ['sheet', '[data-phone="sheet"]'], ['nav', '[data-phone="nav"]']]
+                        .map(([name, selector]) => [name, rect(document.querySelector(selector))]));
+                });
+                const overlapping = rects => {
+                    const names = Object.keys(rects);
+                    const found = [];
+                    for (let a = 0; a < names.length; a += 1) for (let b = a + 1; b < names.length; b += 1) {
+                        const [p, q] = [rects[names[a]], rects[names[b]]];
+                        if (Math.min(p[2], q[2]) - Math.max(p[0], q[0]) > 1 && Math.min(p[3], q[3]) - Math.max(p[1], q[1]) > 1) found.push(`${names[a]} ${p} / ${names[b]} ${q}`);
+                    }
+                    return found;
+                };
+                const first = await panels();
+                expect(overlapping(first), `phone panels overlap: ${JSON.stringify(first)}`).toEqual([]);
+                await h.nextButton(page).click();
+                await h.settle(page);
+                const second = await panels();
+                expect(overlapping(second), `after Next: phone panels overlap: ${JSON.stringify(second)}`).toEqual([]);
+                expect(second, 'a frame change moves no panel').toEqual(first);
+                // The sheet, the top bar, the board and the row stay inside the window.
+                for (const [name, [left, top, right, bottom]] of Object.entries(second)) {
+                    expect(left, `${name} left`).toBeGreaterThanOrEqual(-1);
+                    expect(top, `${name} top`).toBeGreaterThanOrEqual(-1);
+                    expect(right, `${name} right`).toBeLessThanOrEqual(view.width + 1);
+                    expect(bottom, `${name} bottom`).toBeLessThanOrEqual(view.height + 1);
+                }
+            });
+        }
+
+        // The sheet's three resting heights: at each the sheet, the board and the row stay in the window and clear of each other.
+        for (const view of [{width: 390, height: 844}, {width: 360, height: 740}, {width: 390, height: 844, enlarged: true}]) {
+            test(`the phone sheet stays within the window at every height at ${view.width}x${view.height}${view.enlarged ? ' with enlarged text' : ''}`, async ({page}) => {
+                await page.setViewportSize({width: view.width, height: view.height});
+                await h.useLanguage(page, 'en');
+                await page.goto('/bezeg-2.0/analysis/taylor?learn=1&source=reading');
+                await expect(h.phoneNav(page)).toBeVisible();
+                if (view.enlarged) await page.addStyleTag({content: 'html {font-size:200% !important}'});
+                await h.settle(page);
+                const sheet = page.locator('[data-phone="sheet"]');
+                const rects = () => page.evaluate(() => {
+                    const rect = selector => {
+                        const box = document.querySelector(selector).getBoundingClientRect();
+                        return {top: Math.round(box.top), bottom: Math.round(box.bottom), left: Math.round(box.left), right: Math.round(box.right)};
+                    };
+                    return {board: rect('#jgbox'), sheet: rect('[data-phone="sheet"]'), nav: rect('[data-phone="nav"]')};
+                });
+                for (const height of ['peek', 'half', 'full']) {
+                    while ((await sheet.getAttribute('data-height')) !== height) {
+                        const current = await sheet.getAttribute('data-height');
+                        const order = ['peek', 'half', 'full'];
+                        await page.locator(`[data-phone="${order.indexOf(current) < order.indexOf(height) ? 'sheet-taller' : 'sheet-shorter'}"]`).click();
+                    }
+                    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+                    const now = await rects();
+                    const label = `${height}: ${JSON.stringify(now)}`;
+                    expect(now.sheet.top, label).toBeGreaterThanOrEqual(now.board.bottom - 1);
+                    expect(now.nav.top, label).toBeGreaterThanOrEqual(now.sheet.bottom - 1);
+                    expect(now.nav.bottom, label).toBeLessThanOrEqual(view.height + 1);
+                    expect(now.sheet.left, label).toBeGreaterThanOrEqual(-1);
+                    expect(now.sheet.right, label).toBeLessThanOrEqual(view.width + 1);
+                    expect(now.board.bottom - now.board.top, `${label}: the board keeps room`).toBeGreaterThan(100);
+                    await expect(h.nextButton(page), label).toBeInViewport({ratio: 1});
+                    await h.noHorizontalOverflow(page);
+                }
+            });
+        }
+
+        // The collapsed lesson tab of the board workspace is the sheet at its peek here: it leaves the whole board free.
+        test('at 390 px the sheet at its peek leaves the board free', async ({page}) => {
+            await page.setViewportSize({width: 390, height: 844});
+            await h.useLanguage(page, 'en');
+            await page.goto('/bezeg-2.0/bezier/reduction?learn=1', {waitUntil: 'domcontentloaded'});
+            await expect(h.phoneNav(page)).toBeVisible();
+            for (let frame = 0; frame < 8 && await h.observationFrame(page).count() === 0; frame += 1) await h.nextButton(page).click();
+            await expect(h.observationFrame(page)).toHaveCount(1);
+            const half = await page.locator('#jgbox').boundingBox();
+            await h.phoneMenuAction(page, 'menu-hide');
+            const sheet = page.locator('[data-phone="sheet"]');
+            await expect(sheet).toHaveAttribute('data-height', 'peek');
+            await expect.poll(async () => (await page.locator('#jgbox').boundingBox()).height).toBeGreaterThan(half.height);
+            const board = await page.locator('#jgbox').boundingBox();
+            const bar = await page.locator('[data-phone="top-bar"]').boundingBox();
+            const peek = await sheet.boundingBox();
+            expect(board.y, 'the board starts below the top bar').toBeGreaterThanOrEqual(bar.y + bar.height - 1);
+            expect(board.y + board.height, 'the sheet at its peek does not cover the board').toBeLessThanOrEqual(peek.y + 1);
+        });
+
         test('same-frame reading position survives math reflow after hide and reopen', async ({page}) => {
             // A short board, as 200% zoom leaves when projecting: the lesson card is cut there and its reading scrolls. (A CSS
-            // `zoom` on html is no stand-in: the card is measured in zoomed pixels and the board in CSS pixels.)
-            await page.setViewportSize({width: 1100, height: 380});
+            // `zoom` on html is no stand-in: the card is measured in zoomed pixels and the board in CSS pixels.) The window is the
+            // shortest outside the phone boundary (`max-height: 500px`), where the desktop's lesson card is what is under test.
+            await page.setViewportSize({width: 1100, height: 520});
             await h.useLanguage(page, 'en');
             await page.goto('/bezeg-2.0/analysis/taylor?learn=1');
             const panel = h.lessonPanel(page);
@@ -134,22 +205,6 @@ module.exports = function registerExperienceChecks() {
             await settleMath();
             expect(await h.progress(page)).toBe(progress);
             expect(await scrollPort.evaluate(el => el.scrollTop)).toBeCloseTo(before, 0);
-        });
-        test('at 390 px the collapsed lesson tab leaves the top of the board free', async ({page}) => {
-            test.skip(true, 'phone workspace is redesigned by task 09 (docs/tasks/ux-picks-app-wide/09-phone-presenter.md)');
-            await page.setViewportSize({width: 390, height: 844});
-            await h.useLanguage(page, 'en');
-            await page.goto('/bezeg-2.0/bezier/reduction?learn=1', {waitUntil: 'domcontentloaded'});
-            const panel = h.lessonPanel(page);
-            await expect(panel).toBeVisible();
-            for (let frame = 0; frame < 8 && await h.observationFrame(page).count() === 0; frame += 1) await h.nextButton(page).click();
-            await expect(h.observationFrame(page)).toBeVisible();
-            await h.hideButton(page).click();
-            await expect(h.reopenButton(page)).toBeVisible();
-            // Board captions start at its top left corner, right where the tab sits.
-            const tab = await h.reopenButton(page).boundingBox();
-            const board = await page.locator('#jgbox').boundingBox();
-            expect(board.y, 'the board starts below the tab').toBeGreaterThanOrEqual(tab.y + tab.height);
         });
         for (const language of ['sl', 'en']) {
             test(`${language}: navigation keeps one position from explanation through observation and completion`, async ({page}) => {
@@ -215,14 +270,8 @@ module.exports = function registerExperienceChecks() {
             for (const view of [
                 {name: 'desktop', width: 1440, height: 1000},
                 {name: 'projection', width: 1920, height: 1080, presenting: true},
-                {name: 'narrow', width: 390, height: 844},
-                {name: 'landscape', width: 844, height: 390},
-                {name: 'enlarged', width: 390, height: 844, enlarged: true},
-                {name: 'small-enlarged', width: 320, height: 844, enlarged: true},
-                {name: 'small-enlarged-wide-font', width: 320, height: 844, enlarged: true, fontFamily: 'Verdana, system-ui'},
             ]) {
                 test(`${language} ${view.name}: persistent actions, scroll ownership, and safe exit`, async ({page}, testInfo) => {
-                    test.skip(view.width <= 700 || view.height <= 400, 'phone workspace is redesigned by task 09 (docs/tasks/ux-picks-app-wide/09-phone-presenter.md)');
                     await page.setViewportSize({width: view.width, height: view.height});
                     await h.useLanguage(page, language);
                     await page.goto('/bezeg-2.0/analysis/taylor?learn=1&source=reading#preserved');
@@ -237,21 +286,6 @@ module.exports = function registerExperienceChecks() {
                     // Exercise wider font metrics without depending on the host's default UI font.
                     if (view.fontFamily) await page.addStyleTag({content: `body {font-family:${view.fontFamily} !important}`});
                     if (view.presenting) await page.getByRole('button', {name: language === 'en' ? 'Presentation mode' : 'Predstavitveni način', exact: true}).click();
-                    if (view.width === 320) {
-                        const degreeControls = page.locator('.workspace-inspector .count-setter-controls');
-                        expect(await degreeControls.evaluate(el => el.scrollWidth <= el.parentElement.clientWidth + 1), 'degree stepper fits its inspector row even with enlarged text').toBe(true);
-                        for (const control of await degreeControls.locator('button, input').all()) {
-                            const box = await control.boundingBox();
-                            expect(box.width).toBeGreaterThanOrEqual(44);
-                            expect(box.height).toBeGreaterThanOrEqual(44);
-                        }
-                        for (const tab of await page.locator('.workspace-inspector .inspector-tabs button').all()) {
-                            const box = await tab.boundingBox();
-                            expect(box.width).toBeGreaterThanOrEqual(44);
-                            expect(box.height).toBeGreaterThanOrEqual(44);
-                            expect(await tab.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'inspector tab labels remain readable within their targets').toBe(true);
-                        }
-                    }
                     await expect(h.backButton(page)).toBeDisabled();
                     await expect(h.backButton(page)).toHaveAccessibleName(language === 'en' ? 'Back: previous frame' : 'Nazaj: prejšnji okvir');
                     await expect(h.nextButton(page)).toHaveAccessibleName(language === 'en' ? 'Next: next frame' : 'Naprej: naslednji okvir');
@@ -373,16 +407,6 @@ module.exports = function registerExperienceChecks() {
                             return {documentOverflow, documentWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth, offenders};
                         });
                         expect(overflow.documentOverflow, `document horizontal overflow: ${JSON.stringify(overflow)}`).toBe(false);
-                        if (view.width === 320) {
-                            const headingOverlap = await page.locator('.workspace-inspector .inspector-heading').evaluate(el => {
-                                const title = el.querySelector(':scope > div').getBoundingClientRect();
-                                const button = el.querySelector(':scope > button').getBoundingClientRect();
-                                return {overlap: title.right > button.left + 1 && title.bottom > button.top + 1 && button.bottom > title.top + 1,
-                                    title: {left: title.left, right: title.right, top: title.top, bottom: title.bottom},
-                                    button: {left: button.left, right: button.right, top: button.top, bottom: button.bottom}};
-                            });
-                            expect(headingOverlap.overlap, `inspector title and collapse action overlap: ${JSON.stringify({headingOverlap, overflow})}`).toBe(false);
-                        }
                         await testInfo.attach(`${language}-${view.name}-${position}`, {body: await page.screenshot(), contentType: 'image/png'});
                     }
                     await exit.click();
@@ -420,14 +444,135 @@ module.exports = function registerExperienceChecks() {
                 });
             }
         }
+        // Inside the phone boundary the actions are the top bar's "more" button and the fixed Nazaj/Naprej row; the text scrolls inside the sheet.
+        for (const language of ['sl', 'en']) {
+            for (const view of [
+                {name: 'narrow', width: 390, height: 844},
+                {name: 'landscape', width: 844, height: 390},
+                {name: 'enlarged', width: 390, height: 844, enlarged: true},
+                {name: 'small-enlarged', width: 320, height: 844, enlarged: true},
+                {name: 'small-enlarged-wide-font', width: 320, height: 844, enlarged: true, fontFamily: 'Verdana, system-ui'},
+            ]) {
+                test(`${language} ${view.name}: phone persistent actions, scroll ownership, and safe exit`, async ({page}) => {
+                    await page.setViewportSize({width: view.width, height: view.height});
+                    await h.useLanguage(page, language);
+                    await page.goto('/bezeg-2.0/analysis/taylor?learn=1&source=reading#preserved');
+                    const nav = h.phoneNav(page);
+                    await expect(nav).toBeVisible();
+                    await page.waitForFunction(() => !!window.MathJax?.typesetPromise);
+                    await page.evaluate(async () => {
+                        await window.MathJax.startup.promise;
+                        await window.MathJax.typesetPromise();
+                    });
+                    if (view.enlarged) await page.addStyleTag({content: 'html {font-size:200% !important}'});
+                    if (view.fontFamily) await page.addStyleTag({content: `body {font-family:${view.fontFamily} !important}`});
+                    await h.settle(page);
+                    const sheet = page.locator('[data-phone="sheet"]');
+                    const more = h.phoneMoreButton(page);
+                    if (view.width === 320) {
+                        // The degree count row of the Parametri tab and the top bar heading, at 320 px with enlarged text.
+                        await sheet.locator('#phone-tab-params').click();
+                        const degree = sheet.locator('[data-phone="tab-panel"][data-tab="params"] .phone-param--count').first();
+                        await expect(degree).toBeVisible();
+                        const control = degree.locator('.phone-param-control');
+                        expect(await control.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'the degree stepper fits its row even with enlarged text').toBe(true);
+                        for (const part of await control.locator('button, [role="spinbutton"]').all()) {
+                            const box = await part.boundingBox();
+                            expect(box.width).toBeGreaterThanOrEqual(44);
+                            expect(box.height).toBeGreaterThanOrEqual(44);
+                        }
+                        const bar = await page.locator('[data-phone="top-bar"]').evaluate(element => {
+                            const box = child => child.getBoundingClientRect();
+                            const title = box(element.querySelector('.phone-title'));
+                            const others = [...element.querySelectorAll('.phone-back, [data-phone="more-button"]')].map(box);
+                            return {overlap: others.some(other => title.right > other.left + 1 && other.right > title.left + 1 && title.bottom > other.top + 1 && other.bottom > title.top + 1),
+                                title: [title.left, title.right], others: others.map(other => [other.left, other.right])};
+                        });
+                        expect(bar.overlap, `the top bar's title overlaps its buttons: ${JSON.stringify(bar)}`).toBe(false);
+                        await sheet.locator('#phone-tab-lesson').click();
+                    }
+                    await expect(h.backButton(page)).toBeDisabled();
+                    await expect(h.backButton(page)).toHaveAccessibleName(language === 'en' ? 'Back: previous frame' : 'Nazaj: prejšnji okvir');
+                    await expect(h.nextButton(page)).toHaveAccessibleName(language === 'en' ? 'Next: next frame' : 'Naprej: naslednji okvir');
+                    const navPosition = () => nav.locator('button').evaluateAll(buttons => buttons.map(button => {
+                        const {x, y, width, height} = button.getBoundingClientRect();
+                        return {x: Math.round(x), y: Math.round(y), width: Math.round(width), height: Math.round(height)};
+                    }));
+                    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+                    const firstPosition = await navPosition();
+                    await h.nextButton(page).click();
+                    await h.settle(page);
+                    expect(await navPosition(), 'the row stays put after a frame change at this viewport').toEqual(firstPosition);
+                    await h.backButton(page).click();
+                    await h.settle(page);
+                    expect(await navPosition(), 'the row stays put after returning to the first frame').toEqual(firstPosition);
+
+                    // Every action is in the window, a 44 px target, with its text inside it and reachable by pointer.
+                    for (const control of [more, h.nextButton(page)]) {
+                        await expect(control).toBeVisible();
+                        const box = await control.boundingBox();
+                        expect(box.width).toBeGreaterThanOrEqual(44);
+                        expect(box.height).toBeGreaterThanOrEqual(44);
+                        expect(await control.evaluate(element => element.scrollWidth <= element.clientWidth + 1), 'action text fits its button').toBe(true);
+                        expect(box.x).toBeGreaterThanOrEqual(0);
+                        expect(box.x + box.width).toBeLessThanOrEqual(view.width + 1);
+                        expect(box.y).toBeGreaterThanOrEqual(0);
+                        expect(box.y + box.height).toBeLessThanOrEqual(view.height + 1);
+                        expect(await control.evaluate(el => {
+                            const r = el.getBoundingClientRect();
+                            return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+                        }), 'action is pointer reachable').toBe(true);
+                    }
+                    // The text scrolls inside the sheet: the page never does.
+                    expect(await page.evaluate(() => scrollY), 'the page does not scroll').toBe(0);
+                    await h.noHorizontalOverflow(page);
+
+                    // Hide (portrait: the sheet lowers to its peek) and reopen by the Explanation tab keep the row anchored; landscape has no Hide.
+                    const progress = await h.progress(page);
+                    const originalUrl = page.url();
+                    const boardId = await page.locator('#jgbox').evaluate(el => Object.values(window.JXG.boards).find(b => b.containerObj === el).id);
+                    if (view.width < view.height) {
+                        await h.phoneMenuAction(page, 'menu-hide');
+                        await expect(sheet).toHaveAttribute('data-height', 'peek');
+                        expect(await navPosition(), 'the row stays anchored while the sheet is at its peek').toEqual(firstPosition);
+                        await sheet.locator('#phone-tab-lesson').click();
+                        await expect(sheet).not.toHaveAttribute('data-height', 'peek');
+                        expect(await navPosition(), 'navigation stays anchored after hide and reopen').toEqual(firstPosition);
+                        expect(await h.progress(page), 'hide and reopen keep the frame').toBe(progress);
+                    }
+                    await h.noHorizontalOverflow(page);
+
+                    // Exit asks first: the dialog opens on the safe choice, keeps focus inside, and Escape returns to the lesson unchanged.
+                    await more.click();
+                    await page.locator('[data-phone="menu-exit"]').click();
+                    const dialog = page.getByRole('dialog');
+                    await expect(dialog).toBeVisible();
+                    const safe = dialog.getByRole('button', {name: language === 'en' ? 'Continue example' : 'Nadaljuj vodeni primer', exact: true});
+                    await expect(safe).toBeFocused();
+                    await page.keyboard.press('Shift+Tab');
+                    await expect(dialog.getByRole('button').last()).toBeFocused();
+                    await page.keyboard.press('Tab');
+                    await expect(safe).toBeFocused();
+                    await page.keyboard.press('Escape');
+                    await expect(dialog).toBeHidden();
+                    expect(page.url()).toBe(originalUrl);
+                    expect(await h.progress(page)).toBe(progress);
+                    expect(await page.locator('#jgbox').evaluate(el => Object.values(window.JXG.boards).find(b => b.containerObj === el).id)).toBe(boardId);
+                    // A new frame starts at the top of the sheet's text, with Next still in the window.
+                    await h.nextButton(page).click();
+                    await h.settle(page);
+                    expect(await sheet.locator('.phone-panels').evaluate(el => el.scrollTop), 'a new frame starts at the top of the text').toBe(0);
+                    await expect(h.nextButton(page), 'Next stays in the window when the next frame starts').toBeInViewport();
+                });
+            }
+        }
         // Board workspace (task 04): cards float over the board by design, so the old ADR 0061 'never covers the graph' check becomes:
         // the open lesson card stays inside the window and does not overlap the other open cards.
         for (const view of [
             {width: 1440, height: 900}, {width: 1920, height: 1080}, {width: 1024, height: 768},
-            {width: 844, height: 390}, {width: 390, height: 844}, {width: 1920, height: 1080, presenting: true},
+            {width: 1920, height: 1080, presenting: true},
         ]) {
             test(`the open card stays in the window and clear of other cards at ${view.width}x${view.height}${view.presenting ? ' in Presentation' : ''}`, async ({page}) => {
-                test.skip(view.width <= 700 || view.height <= 400, 'phone workspace is redesigned by task 09 (docs/tasks/ux-picks-app-wide/09-phone-presenter.md)');
                 await page.setViewportSize({width: view.width, height: view.height});
                 await h.useLanguage(page, 'en');
                 await page.goto('/bezeg-2.0/analysis/taylor?learn=1&source=reading');

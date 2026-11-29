@@ -124,27 +124,67 @@ test('a multi-frame authored example advances and returns to its owning chapter 
     await expect(page.locator('#jgbox')).toHaveCount(0);
 });
 
-// Skipped: phone workspace (390 px) is redesigned by task 09; the board workspace has no phone layout yet (docs/tasks/ux-picks-app-wide/09-phone-presenter.md).
-test.skip('a guided example stays keyboard-accessible at narrow width and enlarged text', async ({page}) => {
+// Inside the phone boundary the lesson is the sheet's Razlaga tab with the fixed Nazaj/Naprej row under it (docs/specs/phone-graph-workspace.md).
+test('a guided example stays keyboard-accessible at narrow width and enlarged text', async ({page}) => {
     await page.setViewportSize({width: 390, height: 844});
     await h.useLanguage(page, 'en');
     await page.goto(`${chapter}#parameter`);
     await exampleLink(page, 'parameter', 'bezier-curves.parameter.decasteljau-parameter').click();
-    await expect(panel(page)).toBeVisible();
-    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
-    const bounds = await panel(page).boundingBox();
-    expect(bounds.x).toBeGreaterThanOrEqual(0);
-    expect(bounds.x + bounds.width).toBeLessThanOrEqual(390);
-    for (const action of [panel(page).locator('.guided-lesson-nav-next'), panel(page).locator('.guided-lesson-hide')]) {
-        await action.scrollIntoViewIfNeeded();
+    const text = page.locator('[data-phone="lesson-text"]');
+    await expect(text).toBeVisible();
+    // The phone layout reads the text scale on resize, as when a device's text size changes.
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; window.dispatchEvent(new Event('resize')); });
+    const sheet = page.locator('[data-phone="sheet"]');
+    const next = page.locator('[data-phone="nav"] [data-phone="next"]');
+    const more = page.locator('[data-phone="more-button"]');
+    for (const action of [next, more]) {
         await expect(action).toBeInViewport({ratio: 1});
-        expect((await action.boundingBox()).height).toBeGreaterThanOrEqual(44);
+        const box = await action.boundingBox();
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(390);
     }
-    await expect(panel(page).getByRole('link', {name: 'Return to chapter', exact: true})).toBeVisible();
-    const next = panel(page).locator('.guided-lesson-nav-next');
-    await next.focus();
+    await h.noHorizontalOverflow(page);
+
+    // Tab from the Razlaga tab reaches the lesson text and the frame's own controls, then Naprej, in that order.
+    const area = () => page.evaluate(() => {
+        const active = document.activeElement;
+        if (active?.closest('[data-phone="lesson-text"]')) return 'text';
+        if (active?.closest('[data-phone="lesson-uses"]')) return 'controls';
+        if (active?.closest('[data-phone="nav"]')) return active.getAttribute('data-phone') === 'next' ? 'next' : 'back';
+        return 'other';
+    });
+    await sheet.getByRole('tab', {name: 'Explanation', exact: true}).focus();
+    const visited = [];
+    for (let presses = 0; presses < 80 && visited.at(-1) !== 'next'; presses += 1) {
+        await page.keyboard.press('Tab');
+        const now = await area();
+        if (now !== visited.at(-1)) visited.push(now);
+    }
+    expect(visited.at(-1), 'Tab reaches Naprej').toBe('next');
+    const rank = {text: 0, controls: 1, back: 2, next: 3};
+    const order = visited.filter(name => name !== 'other').map(name => rank[name]);
+    expect(order, 'text, the frame controls, Nazaj, Naprej in document order').toEqual([...order].sort((a, b) => a - b));
+    expect(await page.evaluate(() => document.activeElement?.getBoundingClientRect().bottom), 'the focused Naprej is in the window').toBeLessThanOrEqual(844);
+
     await page.keyboard.press('Enter');
-    await expect(panel(page).locator('.guided-lesson-progress')).toContainText('part 2/2');
+    await expect(page.locator('[data-phone="counter"]')).toContainText('part 2/2');
+    await page.keyboard.press('Shift+Tab');
+    expect(await area(), 'Nazaj follows after the first frame').toBe('back');
+
+    // The "more" menu: Hide lowers the sheet to its peek; the Explanation tab brings it back, both by keyboard.
+    await more.focus();
+    await page.keyboard.press('Enter');
+    const hide = page.locator('[data-phone="menu-hide"]');
+    await expect(hide).toBeVisible();
+    await hide.focus();
+    await page.keyboard.press('Enter');
+    await expect(sheet).toHaveAttribute('data-height', 'peek');
+    await expect(next, 'Naprej stays reachable while the sheet is at its peek').toBeInViewport({ratio: 1});
+    await sheet.getByRole('tab', {name: 'Explanation', exact: true}).focus();
+    await page.keyboard.press('Enter');
+    await expect(sheet).not.toHaveAttribute('data-height', 'peek');
+    await expect(text).toBeVisible();
 });
 
 test('a Splines chapter prompt does not widen the page with enlarged text', async ({page}) => {

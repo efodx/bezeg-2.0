@@ -2,8 +2,17 @@
 const {test, expect} = require('@playwright/test');
 
 const lessonPanel = page => page.locator('section.guided-lesson');
-const nextButton = page => lessonPanel(page).locator('.guided-lesson-nav-next');
-const backButton = page => lessonPanel(page).locator('.guided-lesson-nav-back');
+// Inside the phone boundary (width up to 700 px or height up to 500 px) the phone presenter hides the lesson's own
+// Back/Next row and shows its fixed navigation row under the sheet; each locator matches whichever of the two is shown.
+const nextButton = page => page.locator('section.guided-lesson .guided-lesson-nav-next:visible, [data-phone="nav"] [data-phone="next"]');
+const backButton = page => page.locator('section.guided-lesson .guided-lesson-nav-back:visible, [data-phone="nav"] [data-phone="prev"]');
+const phoneNav = page => page.locator('[data-phone="nav"]');
+const phoneMoreButton = page => page.locator('[data-phone="more-button"]');
+// A phone action of the "more" menu (menu-hide, menu-exit, menu-reset-view, menu-chapter).
+async function phoneMenuAction(page, action) {
+    await phoneMoreButton(page).click();
+    await page.locator(`[data-phone="${action}"]`).click();
+}
 // The lesson is a board card since task 04: folding it hides the instructions and unfolding reopens them (same button).
 const hideButton = page => page.locator('#board-card-lesson .board-card-fold');
 const exitButton = page => lessonPanel(page).getByRole('button', {name: /Exit example|Končaj vodeni primer/});
@@ -15,6 +24,16 @@ const normalizeTitle = title => title.replace(/\s+/g, ' ').trim().toLowerCase();
 async function expectLessonIdentity(page, expectedTitle) {
     const panel = lessonPanel(page);
     await expect(panel).toBeVisible();
+    // Inside the phone boundary the page heading is the demonstration's title in the top bar and the lesson's own heading is
+    // not drawn; the lesson's name is the "more" menu's heading. (The hidden heading's accessible name repeats a title's
+    // mathematics, so the region's name is not compared here.)
+    if (await phoneNav(page).count()) {
+        await phoneMoreButton(page).click();
+        await expect(page.locator('[data-phone="menu-heading"]')).toHaveText(expectedTitle);
+        await page.keyboard.press('Escape');
+        await expect(page.locator('[data-phone="menu-heading"]')).toHaveCount(0);
+        return;
+    }
     const panelHeading = panel.getByRole('heading', {level: 2});
     if (await panelHeading.count()) {
         await expect(panelHeading).toHaveText(expectedTitle);
@@ -249,6 +268,11 @@ async function settle(page) {
 // alreadySettled: the caller's previous action was settle(page) and nothing happened since, so skip the repeat.
 async function reveal(page, alreadySettled = false) {
     if (!alreadySettled) await settle(page);
+    // The phone's navigation row never hides: the sheet lowering to peek leaves it in place.
+    if (await phoneNav(page).count()) {
+        await expect(nextButton(page)).toBeVisible();
+        return;
+    }
     if (!(await nextButton(page).isVisible())) {
         await reopenButton(page).focus();
         await page.keyboard.press('Enter');
@@ -259,6 +283,8 @@ async function reveal(page, alreadySettled = false) {
 
 async function progress(page, alreadySettled = false) {
     await reveal(page, alreadySettled);
+    // The phone's step counter reads "Step 3/6 · part 1/2", the same numbers as the lesson's own progress line.
+    if (await phoneNav(page).count()) return (await page.locator('[data-phone="counter"]').innerText()).replace(/\s+/g, ' ').trim();
     return (await lessonPanel(page).locator('.guided-lesson-progress').innerText()).replace(/\s+/g, ' ').trim();
 }
 
@@ -284,7 +310,8 @@ async function back(page) {
 }
 
 async function exitAndConfirm(page) {
-    await exitButton(page).click();
+    if (await phoneNav(page).count()) await phoneMenuAction(page, 'menu-exit');
+    else await exitButton(page).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.getByRole('button', {name: /Exit and restore graph|Zapusti in povrni graf/}).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -335,7 +362,7 @@ async function pressNextWithKeyboard(page) {
 }
 
 module.exports = {
-    lessonPanel, nextButton, backButton, hideButton, exitButton, observationFrame, exitAndConfirm, learnButton, reopenButton, expectLessonIdentity,
+    phoneNav, phoneMoreButton, phoneMenuAction, lessonPanel, nextButton, backButton, hideButton, exitButton, observationFrame, exitAndConfirm, learnButton, reopenButton, expectLessonIdentity,
     failOnRuntimeErrors, useLanguage, boardStats, boardWeights, visiblePoints, offscreenPoints, surfaceEvidence, assertSurfaceEvidence, settle, reveal, progress, stepNumber, isFinishing,
     advance, back, advanceToStep, stepToCompletion, noHorizontalOverflow, pressNextWithKeyboard,
     openInspectorTab, openToolsCard, readoutRow, countSetterValue,

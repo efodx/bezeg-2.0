@@ -138,173 +138,88 @@ test('Taylor observation can hide, edit, reopen the same frame, continue and res
     expect(new URL(page.url()).pathname).toBe(`${BASE}/analysis/taylor`);
 });
 
-// Skipped: phone workspace (390 px) is redesigned by task 09; the board workspace has no phone layout yet (docs/tasks/ux-picks-app-wide/09-phone-presenter.md).
-test.skip('on a phone Back and Next rest on the bottom of the window and a frame change deep in the text returns to the graph', async ({page}) => {
+// Phone presenter (inside `(max-width: 700px), (max-height: 500px)`): the lesson is the sheet's Razlaga tab and Nazaj/Naprej are a
+// fixed row at the bottom of the window, so a frame change never scrolls the page or moves the board (spec acceptance 2).
+test('on a phone Back and Next rest on the bottom of the window and a frame change leaves the page and the board where they are', async ({page}) => {
     await h.useLanguage(page, 'sl');
     await page.setViewportSize({width: 390, height: 844});
     await page.goto(`${BASE}/analysis/taylor?learn=1`);
-    const panel = h.lessonPanel(page);
-    await expect(panel).toBeVisible();
+    await expect(h.phoneNav(page)).toBeVisible();
     await h.settle(page);
     const next = h.nextButton(page);
-    const nextBottom = () => next.evaluate(button => Math.round(button.getBoundingClientRect().bottom));
+    const back = h.backButton(page);
+    const bottom = locator => locator.evaluate(button => Math.round(button.getBoundingClientRect().bottom));
     await expect(next, 'Next is in the first screen').toBeInViewport({ratio: 1});
-    // The document order is the order on the screen: heading, text, then Back and Next.
-    expect(await panel.evaluate(element => [...element.querySelectorAll('.guided-lesson-heading, .guided-lesson-reading, .guided-lesson-navigation')].map(part => part.className.split(' ')[0])))
-        .toEqual(['guided-lesson-heading', 'guided-lesson-reading', 'guided-lesson-navigation']);
-    // While the card reaches below the window the row rests on the window's bottom edge.
-    expect(await panel.evaluate(element => element.getBoundingClientRect().bottom), 'the card reaches below the first screen').toBeGreaterThan(844);
-    const restingBottom = await nextBottom();
+    await expect(back, 'Back is in the first screen').toBeInViewport({ratio: 1});
+    const restingBottom = await bottom(next);
     expect(restingBottom, 'the row rests on the bottom edge of the window').toBeGreaterThan(844 - 16);
-    await page.evaluate(() => scrollBy(0, 60));
-    expect(await nextBottom(), 'the row stays there while the text scrolls').toBe(restingBottom);
-    // Deep in the text nothing of the card is pinned to the top; Next is still in the window, at the card's end.
-    await panel.evaluate(element => scrollTo(0, element.getBoundingClientRect().top + scrollY + 240));
-    expect(await panel.locator('.guided-lesson-heading').evaluate(element => element.getBoundingClientRect().bottom), 'the heading scrolls away with the page').toBeLessThan(0);
-    expect(await panel.locator('.guided-lesson-reading').evaluate(element => element.getBoundingClientRect().top), 'the start of the text is above the window').toBeLessThan(0);
-    await expect(next).toBeInViewport({ratio: 1});
+    expect(restingBottom).toBeLessThanOrEqual(844);
+    expect(await bottom(back), 'Back is in the same row as Next').toBe(restingBottom);
+    const board = () => page.locator('#jgbox').evaluate(element => {
+        const rect = element.getBoundingClientRect();
+        return [rect.x, rect.y, rect.width, rect.height].map(Math.round);
+    });
+    const boardBefore = await board();
+    expect(await page.evaluate(() => scrollY), 'the page does not scroll').toBe(0);
+    // The sheet scrolls its own text; the row stays on the bottom edge while it does.
+    await page.locator('[data-phone="sheet"] .phone-panels').evaluate(element => element.scrollBy(0, 60));
+    expect(await bottom(next), 'the row stays there while the text scrolls').toBe(restingBottom);
+
     const progress = await h.progress(page);
     await next.click();
     await h.settle(page);
     expect(await h.progress(page)).not.toBe(progress);
-    // The new frame starts with the graph it changed in view, and Next is back on the bottom edge.
-    expect(Math.abs(await page.locator('section.workspace-graph').evaluate(element => element.getBoundingClientRect().top)), 'the page returns to the graph').toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => scrollY), 'a frame change leaves the page at the top').toBe(0);
+    expect(await board(), 'a frame change leaves the board rectangle unchanged').toEqual(boardBefore);
+    expect(await bottom(next), 'the row is on the bottom edge again').toBe(restingBottom);
     await expect(page.locator('#jgbox')).toBeInViewport({ratio: 1});
-    await expect(panel.locator('.guided-lesson-frame h3')).toBeInViewport();
-    expect(await nextBottom(), 'the row is on the bottom edge again').toBe(restingBottom);
-    // A frame change with the start of the text in view leaves the page where it is.
-    const offset = await page.evaluate(() => scrollY);
-    await next.click();
+    // A mouse-free walk back: Back works by the same row.
+    await back.click();
     await h.settle(page);
-    expect(await page.evaluate(() => scrollY), 'no realignment when the frame start is in view').toBe(offset);
-    // Beside the graph the row is back in the toolbar, before the text.
+    expect(await h.progress(page)).toBe(progress);
+
+    // Beside the graph the row is back in the lesson card's toolbar, before the text.
     await page.setViewportSize({width: 1440, height: 900});
-    await expect(panel.locator('.guided-lesson-toolbar .guided-lesson-navigation')).toHaveCount(1);
-    expect(await panel.locator('.guided-lesson-navigation').evaluate(element => getComputedStyle(element).position)).toBe('static');
+    await expect(h.lessonPanel(page).locator('.guided-lesson-toolbar .guided-lesson-navigation')).toHaveCount(1);
+    await expect(h.phoneNav(page)).toHaveCount(0);
+    expect(await h.lessonPanel(page).locator('.guided-lesson-navigation').evaluate(element => getComputedStyle(element).position)).toBe('static');
 });
 
-// Skipped: phone workspace (390 px) is redesigned by task 09; the board workspace has no phone layout yet (docs/tasks/ux-picks-app-wide/09-phone-presenter.md).
-test.skip('lesson actions stay reachable at narrow size and 200% text in Presentation', async ({page}) => {
-    await h.useLanguage(page, 'en');
-    await page.setViewportSize({width: 390, height: 844});
-    await page.goto(`${BASE}/analysis/taylor`);
-    await h.learnButton(page).click();
-    await expect(h.lessonPanel(page)).toBeVisible();
-    await h.settle(page);
-    await reachTaylorLagrangeObservation(page);
-    expect(await page.locator('.workspace-inspector').evaluate(element => getComputedStyle(element).visibility), 'at 390 px the tools stay visible below the card while it is read').toBe('visible');
+// The Presentation part of the former narrow-size check is removed: the phone has no Presentation button (owner decision O4b of
+// docs/specs/phone-graph-workspace.md: Presentation is tied to classroom projection, which a phone does not do). Narrow size and 200% text
+// are covered by `standalone-learning` (a guided example stays keyboard-accessible at narrow width and enlarged text).
 
-    // Enlarge rem-based lesson copy without changing the emulated device viewport.
-    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
-    await h.settle(page);
-    await h.noHorizontalOverflow(page);
-    const panel = h.lessonPanel(page);
-    const reading = panel.locator('.guided-lesson-reading');
-    // At 700 px and narrower the page scrolls, not the card (ADR 0061): the card is as long as its text, nothing of it
-    // pins to the top of the window, and Back and Next are its last row, resting on the window's bottom edge.
-    expect(await reading.evaluate(element => element.scrollHeight > element.clientHeight + 1), 'the reading region does not scroll inside the card').toBe(false);
-    expect(await panel.evaluate(element => [getComputedStyle(element).overflowY, getComputedStyle(element).maxHeight])).toEqual(['visible', 'none']);
-    expect(await panel.locator('.guided-lesson-controls').evaluate(element => getComputedStyle(element).position), 'the heading scrolls with the page').toBe('static');
-    expect(await panel.evaluate(element => {
-        const row = element.lastElementChild;
-        return [row.className, getComputedStyle(row).position, getComputedStyle(row).bottom];
-    }), 'Back and Next are the last row and rest on the bottom of the window').toEqual(['guided-lesson-navigation', 'sticky', '0px']);
-    const cardTall = await panel.evaluate(element => element.getBoundingClientRect().height > innerHeight);
-    const hide = h.hideButton(page);
-    // A card that fits the window has one position; a taller one is checked at its top, middle and bottom. Next is in
-    // reach at each of them; Hide belongs to the heading at the card's top.
-    for (const fraction of cardTall ? [0, .5, 1] : [0]) {
-        await panel.evaluate((element, f) => {
-            const rect = element.getBoundingClientRect();
-            scrollTo(0, rect.top + scrollY + Math.max(0, rect.height - innerHeight) * f);
-        }, fraction);
-        for (const [name, action] of fraction === 0 ? [['Next', h.nextButton(page)], ['Hide', hide]] : [['Next', h.nextButton(page)]]) {
-            await expect(action).toBeVisible();
-            const actionBox = await action.boundingBox();
-            expect(actionBox.y, `${name} stays in the window at card position ${fraction}`).toBeGreaterThanOrEqual(0);
-            expect(actionBox.y + actionBox.height, `${name} stays in the window at card position ${fraction}`).toBeLessThanOrEqual(844);
-            expect(await action.evaluate(button => {
-                const r = button.getBoundingClientRect();
-                return button.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
-            }), `${name} is pointer reachable at card position ${fraction}`).toBe(true);
-        }
-    }
-    if (cardTall) expect(await panel.locator('.guided-lesson-heading').evaluate(element => element.getBoundingClientRect().bottom), 'the heading has scrolled away at the card\'s end').toBeLessThan(0);
-    expect(await panel.evaluate(element => element.scrollTop), 'prose scroll belongs to the page, not the card').toBe(0);
-    await h.noHorizontalOverflow(page);
-
-    await hide.click();
-    await expect(panel).toHaveCount(0);
-    const reopen = h.reopenButton(page);
-    await expect(reopen).toBeVisible();
-    const tabMetrics = await reopen.evaluate(action => {
-        const board = document.querySelector('#jgbox');
-        const a = action.getBoundingClientRect();
-        const b = board.getBoundingClientRect();
-        const overlaps = a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-        const hit = document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2);
-        return {overlaps, width: a.width, height: a.height, hit: action.contains(hit)};
-    });
-    expect(tabMetrics.overlaps, 'the compact lesson tab overlays the graph').toBe(true);
-    expect(tabMetrics.width).toBeGreaterThanOrEqual(44);
-    expect(tabMetrics.height).toBeGreaterThanOrEqual(44);
-    expect(tabMetrics.hit, 'the compact lesson tab receives pointer hits').toBe(true);
-
-    await page.setViewportSize({width: 844, height: 390});
-    await h.noHorizontalOverflow(page);
-    const shortLandscape = await boardSnapshot(page);
-    expect(shortLandscape.size.width).toBeGreaterThan(300);
-    expect(shortLandscape.size.height).toBeGreaterThan(120);
-    await expect(reopen).toBeVisible();
-
-    await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
-    await page.setViewportSize({width: 1280, height: 800});
-    await page.getByRole('button', {name: 'Presentation mode', exact: true}).click();
-    await expect(page.getByRole('button', {name: 'Exit presentation', exact: true})).toBeVisible();
-    const boardBeforePresentationReopen = await boardSnapshot(page);
-    await reopen.click();
-    await h.settle(page);
-    const boardAfterPresentationReopen = await boardSnapshot(page);
-    expect(boardAfterPresentationReopen.id).toBe(boardBeforePresentationReopen.id);
-    // The docked card takes its column in Presentation, so the board is resized (ADR 0061): JSXGraph keeps the scene
-    // centred and to scale instead of keeping the identical bounding box.
-    const before = boardBeforePresentationReopen;
-    const after = boardAfterPresentationReopen;
-    const centre = ([left, top, right, bottom]) => [(left + right) / 2, (top + bottom) / 2];
-    expect(centre(after.view)[0], 'same view centre (x) after reopening in Presentation').toBeCloseTo(centre(before.view)[0], 3);
-    expect(centre(after.view)[1], 'same view centre (y) after reopening in Presentation').toBeCloseTo(centre(before.view)[1], 3);
-    expect((after.view[2] - after.view[0]) / after.size.width, 'same horizontal scale after reopening in Presentation').toBeCloseTo((before.view[2] - before.view[0]) / before.size.width, 3);
-    expect((after.view[1] - after.view[3]) / after.size.height, 'same vertical scale after reopening in Presentation').toBeCloseTo((before.view[1] - before.view[3]) / before.size.height, 3);
-    await h.hideButton(page).click();
-    await expect(reopen).toBeVisible();
-});
-
-// Skipped: phone workspace (390 px, touch) is redesigned by task 09; the board workspace has no phone layout yet (docs/tasks/ux-picks-app-wide/09-phone-presenter.md).
-test.skip('touch learners can hide, reopen by touch, and explicitly exit', async ({browser}) => {
+test('touch learners can hide, reopen by touch, and explicitly exit', async ({browser}) => {
     const context = await browser.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true});
     const page = await context.newPage();
     try {
         await h.useLanguage(page, 'en');
-        await page.goto(`${BASE}/analysis/taylor`);
-        await h.learnButton(page).tap();
-        const panel = h.lessonPanel(page);
-        await expect(panel).toBeVisible();
+        await page.goto(`${BASE}/analysis/taylor?learn=1`);
+        const sheet = page.locator('[data-phone="sheet"]');
+        await expect(h.nextButton(page)).toBeVisible();
         await h.settle(page);
         const before = await boardSnapshot(page);
-        await h.hideButton(page).tap();
-        await expect(panel).toHaveCount(0);
-        const reopen = h.reopenButton(page);
-        await expect(reopen).toBeVisible();
-        await reopen.tap();
-        await h.settle(page);
-        await expect(panel).toBeVisible();
-        expect((await boardSnapshot(page)).id).toBe(before.id);
-        await panel.getByRole('button', {name: 'Exit example', exact: true}).tap();
+        await expect(sheet).not.toHaveAttribute('data-height', 'peek');
+        // "More" → Hide lowers the sheet to its peek (the lesson stays mounted and Next stays in reach).
+        await h.phoneMoreButton(page).tap();
+        await page.locator('[data-phone="menu-hide"]').tap();
+        await expect(sheet).toHaveAttribute('data-height', 'peek');
+        const tab = sheet.getByRole('tab', {name: 'Explanation', exact: true});
+        await expect(tab).toBeVisible();
+        const tabBox = await tab.boundingBox();
+        expect(tabBox.height, 'the Explanation tab is a touch target').toBeGreaterThanOrEqual(44);
+        await tab.tap();
+        await expect(sheet).not.toHaveAttribute('data-height', 'peek');
+        await expect(page.locator('[data-phone="lesson-text"]')).toBeVisible();
+        expect((await boardSnapshot(page)).id, 'the same board after hiding and reopening').toBe(before.id);
+        await h.phoneMoreButton(page).tap();
+        await page.locator('[data-phone="menu-exit"]').tap();
         await expect(page.getByRole('dialog')).toBeVisible();
         await page.getByRole('button', {name: 'Exit and restore graph', exact: true}).tap();
         await expect(page.getByRole('dialog')).toHaveCount(0);
-        await expect(panel).toHaveCount(0);
-        await expect(h.learnButton(page)).toBeVisible();
+        await expect(h.phoneNav(page)).toHaveCount(0);
+        await expect(sheet.getByRole('tab', {name: 'Explanation', exact: true})).toHaveCount(0);
+        expect((await boardSnapshot(page)).id, 'exit keeps the board').toBe(before.id);
     } finally {
         await context.close();
     }

@@ -2807,9 +2807,6 @@ async function collectOffscreen(page, row, label, found) {
     if (outside.length) found.push(`${label}: ${outside.join(' ')}`);
 }
 
-// Rows whose 390 px walk fails on the board workspace (points fall outside the lesson view); restored by task 09.
-const PHONE_WALK_BROKEN = new Set(['interval-sweep', 'curve-parametric', 'ear-clipping', 'rational-elevation', 'rational-subdivision', 'linear-program']);
-
 // Shared runtime behaviour (GuidedLesson.tsx) is identical for every lesson, so it is tested once on these rows.
 const SHARED_RUNTIME_ROWS = [bernstein, farin, splineG1];
 
@@ -2836,14 +2833,13 @@ for (const row of LESSONS) {
         });
 
         test('en 390x844: every frame in order keeps points in view, math blocks inside the viewport and Next pointer-clickable', async ({page}) => {
-            // Phone check: the board workspace has no phone layout until task 09 (docs/tasks/ux-picks-app-wide/09-phone-presenter.md).
-            test.skip(PHONE_WALK_BROKEN.has(row.id), 'task 09: at 390 px the lesson view no longer keeps every visible point in view');
             await page.setViewportSize({width: 390, height: 844});
             await openLesson(page, row, 'en');
             await expectLessonIdentity(page, row.titles.en);
             await expect(backButton(page)).toBeDisabled();
             const lesson = lessonPanel(page);
-            for (const control of [nextButton(page), exitButton(page)]) {
+            // Inside the phone boundary Exit is an item of the top bar's "more" menu, so the button that opens it is checked.
+            for (const control of [nextButton(page), h.phoneMoreButton(page)]) {
                 await expect(control).toBeVisible();
                 const box = await control.boundingBox();
                 expect(box.x).toBeGreaterThanOrEqual(-1);
