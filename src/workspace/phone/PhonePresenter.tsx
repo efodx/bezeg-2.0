@@ -174,7 +174,7 @@ function TopBar({rect, host, t, director, onHide, onExit}: {rect: Rect; host: Wo
     const demonstration = findDemonstration(location.pathname);
     return <header className="phone-top-bar" data-phone="top-bar" style={cssRect(rect)}>
         <Link className="phone-back" to={returnContext?.location ?? '/bezeg-2.0/demonstrations'} state={withoutBezierHandoff(location.state)}>
-            <span aria-hidden="true">‹ </span>{t('demonstrations')}
+            <span aria-hidden="true">‹&nbsp;</span><span className="phone-back-label">{t('demonstrations')}</span>
         </Link>
         <h1 className="phone-title">{demonstration?.workspaceTitle ?? 'Bezeg'}</h1>
         <MoreMenu host={host} t={t} director={director} onHide={onHide} onExit={onExit}/>
