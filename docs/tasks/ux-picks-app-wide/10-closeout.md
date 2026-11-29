@@ -18,6 +18,21 @@ Nothing of the old workspace paths or the prototype scaffolding remains, and the
 
 Order from the triage: A extract `normalise`/`renderDeclaration` from `parity.ts` into a neutral helper (35 importers); B delete the parity tool, recordings, goldens and graph-check rows, with docs; C remove the `data-declared-panel` duplicates from the 59 graph files by family (the marker and `declared` prop stay for waves); D waves-only cleanup of the fallback/fit comments and the `StaticToolsCard` test fallback; E leftover greps and `just check-localization`; F phone CSS waits for task 09. `src/DemonstrationsOpeningPrototype.tsx` belongs to another stream and stays.
 
+## Status (handler 16, 2026-11-29)
+
+Done except slice F (phone CSS, waits for task 09). Evidence:
+- **Steps 1-2:** slices A-E on master (`d1801252d`, `d5dad79e0`, `b21300371`, `58f125b40`); the source-diff review found no learner-visible loss (`.command-logs/h16-slice-C-review.md`, local); the leftover greps found nothing.
+- **Step 3:** docs in `18f63d4b5`, including a dated breaking-change entry in `docs/capabilities.md`.
+- **Step 4:**
+  - `just check` passed on slice C;
+  - the full smoke checklist found no failures ([report](../../reviews/ux-picks-app-wide/smoke/10-full/report.md));
+  - fuzzer and probe results are in [10-fuzz-probe](../../reviews/ux-picks-app-wide/briefs/notes/10-fuzz-probe.md): 122 routes x 5 seeds and six pilots x 50 seeds pass; drags and puck drags match the baseline; the Taylor lesson walk settles slower (within the limit), recorded as a follow-up.
+- **Step 5:** the owner keeps the `ux-picks` branch and worktree. The 4460 preview stays up while task 09's phone prototypes use it as reference.
+- **Kept on purpose:**
+  - the undeclared fallback and the visible-points fit (waves, surface graphs);
+  - `StaticToolsCard` (test-only);
+  - written-but-unread `status` fields in about 20 graphs.
+
 ## Acceptance
 
 - Spec acceptance 1 to 12 all hold and the evidence is linked from this file.
