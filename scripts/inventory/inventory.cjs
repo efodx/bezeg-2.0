@@ -82,7 +82,7 @@ function analyse(file) {
             const resolved = resolveModule(file, spec);
             const add = (local, imported) => info.imports.set(local, {spec, resolved, imported});
             if (!clause.isTypeOnly) {
-                if (/PlaybackButtons|runtime\/animation|iterationController|useGraphAdjacentPlayback|PlaybackSlot/.test(spec)) info.playback = true;
+                if (/PlaybackButtons|runtime\/animation|iterationController/.test(spec)) info.playback = true;
                 if (/base\/declare\//.test(spec)) info.declares = true;
             }
             if (clause.name) add(clause.name.text, 'default');

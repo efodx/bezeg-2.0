@@ -96,5 +96,4 @@ drag of a board point), `hpan` (finger drag on an empty part of the board), `hpi
 The summary prints per route how often each action ran and was skipped. `hrotate` checks, besides I1 to I5, that the board survives:
 `info` tags the JSXGraph board object each step and a missing tag after the rotation fails as `R` (the board was built again).
 On a route in `COUPLED_FIELDS`, other parameter rows are not compared during a write (the same exemption as the desktop number fields).
-`--skip-entry-escape` leaves Escape out of the ways a typed entry ends, to get past a phone value field that commits on Escape.
 `FUZZ_DEBUG=1` also prints the address of an unexpected navigation.

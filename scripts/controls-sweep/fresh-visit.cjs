@@ -33,7 +33,7 @@ console.log('routes', routes.length, new Set(routes.map(r => r.id)).size);
 const arg = process.argv[2];
 const only = arg && !arg.startsWith('--') && arg !== 'all' ? new Set(arg.split(',')) : null;
 
-/** Runs in the page: the visible Edit and playback-slot controls, the board box and the inspector geometry. */
+/** Runs in the page: the visible Edit controls, the board box and the inspector geometry. */
 const collect = () => {
   const vis = el => { const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && !el.closest('[hidden]'); };
   const nameOf = el => {
@@ -53,21 +53,19 @@ const collect = () => {
   const clipTop = Math.max(0, cr.top), clipBot = Math.min(innerHeight, cr.bottom);
   const phone = innerWidth <= 700;
   const controls = [];
-  for (const root of [document.querySelector('[data-playback-slot]'), edit]) if (root && vis(root)) for (const el of root.querySelectorAll('button,input,select,textarea,summary,[role=slider],[role=button],[role=tab],[role=switch],a[href],[tabindex="0"]')) {
+  for (const root of [edit]) if (root && vis(root)) for (const el of root.querySelectorAll('button,input,select,textarea,summary,[role=slider],[role=button],[role=tab],[role=switch],a[href],[tabindex="0"]')) {
     if (!vis(el)) continue;
     const r = el.getBoundingClientRect();
     const top = r.top + scrollY, bot = r.bottom + scrollY;
     const inView = phone ? (bot <= innerHeight && top >= 0) : (r.top >= clipTop && r.bottom <= clipBot);
-    controls.push({slot: root !== edit, name: nameOf(el), role: roleOf(el), y: Math.round(top), h: Math.round(r.height), inView});
+    controls.push({name: nameOf(el), role: roleOf(el), y: Math.round(top), h: Math.round(r.height), inView});
   }
   const box = document.querySelector('#jgbox'); const br = box?.getBoundingClientRect();
-  const slot = document.querySelector('[data-playback-slot]'); const sr = slot?.getBoundingClientRect();
   const hd = document.querySelector('.workspace-heading h1');
   return {
     title: hd?.textContent, inspectorWidth: Math.round(ir.width), inspectorTop: Math.round(ir.top + scrollY), contentVisible: vis(content), editVisible: !!(edit && vis(edit)),
     contentH: Math.round(cr.height), clipBottom: Math.round(clipBot),
     boardTop: br ? Math.round(br.top + scrollY) : null, boardBottom: br ? Math.round(br.bottom + scrollY) : null,
-    slot: sr && sr.height > 0 ? {y: Math.round(sr.top + scrollY), h: Math.round(sr.height), text: slot.textContent.replace(/\s+/g, ' ').slice(0, 60)} : null,
     docHeight: document.documentElement.scrollHeight, controls,
     entry: [...document.scripts].map(s => s.src).filter(Boolean),
   };

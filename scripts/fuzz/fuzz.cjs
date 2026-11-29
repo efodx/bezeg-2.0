@@ -15,8 +15,6 @@ const REPEAT = +opt('--repeat', 5);
 const INJECT = argv.includes('--inject-stale');
 // --phone: a touch context at 390x844 and the phone presenter's touch actions (README, "Phone mode"). A replayed case file carries its own flag.
 let PHONE = argv.includes('--phone');
-// --skip-entry-escape: no Escape to end a typed entry (the phone value field commits on Escape, a defect that would end every seed early).
-const SKIP_ENTRY_ESCAPE = argv.includes('--skip-entry-escape');
 const replayArg = opt('--replay');
 if (!opt('--base')) { console.error('usage: node scripts/fuzz/fuzz.cjs --base <url> [--route <path>]... [--lesson <path>] [--seeds N | --seed S] [--steps K] [--replay <case|dir>] [--repeat R] [--inject-stale] [--phone] [--all-routes] [--selftest] [--out <dir>]'); process.exit(2); }
 fs.mkdirSync(OUT, {recursive: true});
@@ -218,7 +216,7 @@ function genPhone(rnd, c, extra) {
     const ph = c.phone, rows = ph.rows.filter(r => !r.locked), rangeR = rows.filter(r => !r.count);
     add('hdrag', () => ({a: 'hdrag', k: pick(rangeR).k, f1: +R(0.05, 0.95).toFixed(2), f2: +R(0.05, 0.95).toFixed(2), dy: pick([0, 0, 0, 40, 100, 200]), hold: I(0, 400)}), rangeR.length, 4);
     add('hstep', () => ({a: 'hstep', k: pick(rows).k, s: I(0, 1), n: I(1, 3)}), rows.length, 3);
-    add('htype', () => ({a: 'htype', k: pick(rows).k, mode: pick(['in', 'in', 'out', 'off', 'nan']), f: +R(0, 1).toFixed(3), end: pick(SKIP_ENTRY_ESCAPE ? ['Enter', 'Enter', 'Tab'] : ['Enter', 'Enter', 'Tab', 'Escape'])}), rows.length, 3);
+    add('htype', () => ({a: 'htype', k: pick(rows).k, mode: pick(['in', 'in', 'out', 'off', 'nan']), f: +R(0, 1).toFixed(3), end: pick(['Enter', 'Enter', 'Tab', 'Escape'])}), rows.length, 3);
     add('htab', () => ({a: 'htab', i: I(0, Math.max(0, ph.tabs - 1))}), ph.tabs > 1, 2);
     add('hsheet', () => ({a: 'hsheet', s: I(0, 1)}), ph.steps, 2);
     add('hhandle', () => ({a: 'hhandle', dy: pick([-320, -160, -60, 60, 160, 320])}), ph.handle, 2);
