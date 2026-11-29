@@ -63,7 +63,7 @@ interface PlaybackButtonsProps extends Partial<PlaybackBlocks> {
      * One live control for a run whose motion also needs manual scrubbing (a time or construction-parameter Slider). The graph owns its
      * value and edits. It renders right after the group. The phone presenter shows the graph's own parameter row instead.
      */
-    readonly companion?: {readonly label: string; readonly children: React.ReactNode};
+    readonly companion?: {readonly children: React.ReactNode};
 }
 
 /**

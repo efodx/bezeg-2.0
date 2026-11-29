@@ -57,7 +57,7 @@ export function DecasteljauAnimationControls(props: DecasteljauAnimationControls
         {!puckOwned && <PlaybackButtons groupLabel={t("animation_controls")} className="decasteljau-animation-actions" playing={playing}
                          {...playbackBlocks({atStart: props.status === "ready" && props.parameter === 0, atEnd: false, playing})}
                          onPlayPause={playing ? props.onPause : props.onPlay} onReset={props.onStop}
-                         companion={{label: t("animation_parameter"), children:
+                         companion={{children:
                              <div className="decasteljau-animation-slider">
                                  <Slider customText={t("animation_parameter")} min={0} max={1} value={parameter}
                                          onChange={props.onParameterChange}/>
