@@ -5780,5 +5780,6 @@ export const sl = {
     "phone_sheet_shorter": "Nižja plošča",
     "phone_sheet_tabs": "Zavihki nadzora",
     "phone_tab_parameters": "Parametri",
+    "phone_view_reset": "Ponastavi pogled",
     ...fragmentSl,
 } as const;

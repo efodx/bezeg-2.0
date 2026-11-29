@@ -71,6 +71,33 @@ export {fitFormulaRows};
 /** Replaces a formula row's source and typesets that row again. */
 const retypesetFormulaRow = (row: HTMLElement, tex: string) => typesetMath(row, () => row.isConnected, () => { row.textContent = tex; });
 
+/**
+ * The lesson's own controls as a presenter that does not render the lesson's chrome needs them (the phone presenter, task 09
+ * slice 3d): the progress, the navigation, "Povrni" and the exits. Every action is the one the lesson's own buttons run, so the
+ * runtime is driven through its session and not through its DOM. A new object is registered whenever a field changes.
+ */
+export interface LessonController {
+    readonly title: string;
+    readonly stepIndex: number;
+    readonly stepCount: number;
+    readonly frameIndex: number;
+    readonly frameCount: number;
+    readonly atFirst: boolean;
+    readonly atLast: boolean;
+    /** The closing card is showing: the lesson has no Nazaj/Naprej any more, only an exit. */
+    readonly complete: boolean;
+    /** The graph differs from the state the frame prepared: "Povrni" is offered. */
+    readonly graphDiffers: boolean;
+    /** The lesson was opened from a chapter, so it can return there. */
+    readonly hasChapter: boolean;
+    next(): void;
+    back(): void;
+    restore(): void;
+    /** "Končaj": asks to leave (the lesson's confirmation, rendered in its slot), or closes at once on the closing card. */
+    exit(): void;
+    returnToChapter(): void;
+}
+
 export function GuidedLesson(props: {
     lesson: LessonDefinition;
     capabilities: LessonGraphCapabilities;
@@ -81,6 +108,8 @@ export function GuidedLesson(props: {
     registerGraphActions?: (actions: {animationControls?: React.ReactNode} | undefined) => void;
     /** Reports the open frame's declaration (undefined when it declares none); called on every frame change and cleared on unmount. */
     registerFrameDeclaration?: (declaration: FrameDeclaration | undefined) => void;
+    /** Hands the lesson's controls to a presenter that draws its own navigation. Present: the lesson never scrolls the page or hides itself on Escape. */
+    registerController?: (controller: LessonController | undefined) => void;
     /** `'card'`: the lesson fills a board card that the card shell moves and folds, so it renders no drag, dock or hide controls and has no placement of its own. Absent: today's docked column. */
     presentation?: 'card';
     /** Card presentation: a task frame asks the card layer to fold (`true`) or open (`false`) the card instead of hiding the lesson itself. */
@@ -102,7 +131,7 @@ export function GuidedLesson(props: {
     const [exitRequested, setExitRequested] = useState(false);
     const [exitError, setExitError] = useState(false);
     const layerRef = useRef<HTMLDivElement>(null);
-    const navigationFocus = useRef<'back' | 'next'>();
+    const navigationFocus = useRef<'back' | 'next' | 'external'>();
     const lessonRef = useRef<HTMLElement>(null);
     const completionHeadingRef = useRef<HTMLHeadingElement>(null);
     const compactTabRef = useRef<HTMLButtonElement>(null);
@@ -131,7 +160,9 @@ export function GuidedLesson(props: {
     const session = current.session;
     const startupError = startupFailure?.session === session ? startupFailure.error : undefined;
     const setStartupError = (error: Error | undefined) => setStartupFailure(error && {session, error});
-    const {registerClose, registerExit, registerGraphActions, registerFrameDeclaration} = props;
+    const {registerClose, registerExit, registerGraphActions, registerFrameDeclaration, registerController} = props;
+    const presenterOwnsLayout = useRef(false);
+    useEffect(() => { presenterOwnsLayout.current = registerController !== undefined; }, [registerController]);
     useEffect(() => {
         registerClose?.(() => session.close({restoreCompleted: true}));
         return () => registerClose?.(undefined);
@@ -225,6 +256,7 @@ export function GuidedLesson(props: {
     // On a phone or a short window the page is brought to the graph's top edge, so the board stays in view above
     // (or beside) the card's first rows. The layer shares the graph's cell; without it the card itself is aligned.
     const alignLessonInWindow = () => {
+        if (presenterOwnsLayout.current) return; // the presenter owns the window's layout
         (layerRef.current ?? lessonRef.current)?.scrollIntoView?.({block: 'start'});
     };
 
@@ -367,7 +399,7 @@ export function GuidedLesson(props: {
     useEffect(() => () => clearHandoffTimer(), []);
 
     useEffect(() => {
-        if (!overlayVisible) return undefined;
+        if (!overlayVisible || registerController) return undefined;
         const handleEscape = (event: KeyboardEvent) => {
             if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('[role="dialog"]')) return;
             const target = event.target;
@@ -377,7 +409,7 @@ export function GuidedLesson(props: {
         };
         document.addEventListener('keydown', handleEscape);
         return () => document.removeEventListener('keydown', handleEscape);
-    }, [overlayVisible]);
+    }, [overlayVisible, registerController]);
 
     useEffect(() => {
         if (!exitRequested) return;
@@ -459,11 +491,12 @@ export function GuidedLesson(props: {
         }
         // Activating Next or Back keeps focus on that control while it stays enabled, so repeated Enter keeps
         // advancing; the change itself is announced by the role=status progress region, not by a focus move.
-        const navigated = navigationFocus.current;
+        const pressed = navigationFocus.current;
         navigationFocus.current = undefined;
+        const navigated = pressed === 'external' ? undefined : pressed;
         const navigationButton = navigated && lessonRef.current?.querySelector<HTMLButtonElement>(`.guided-lesson-nav-${navigated}`);
         if (navigationButton && !navigationButton.disabled) navigationButton.focus({preventScroll: true});
-        else (completionHeadingRef.current ?? lessonRef.current)?.focus({preventScroll: true});
+        else if (pressed !== 'external') (completionHeadingRef.current ?? lessonRef.current)?.focus({preventScroll: true});
         // Align a newly entered lesson once. Even a fractionally clipped navigation button can
         // be clicked; realigning the page after that click would move it away from the pointer.
         if (enteringLesson && lessonRef.current && window.matchMedia?.('(max-width: 700px), (max-height: 520px)').matches) {
@@ -681,6 +714,28 @@ export function GuidedLesson(props: {
         }
     };
     const chapterReturnLink = !isComplete && props.chapterOwner && <a className="guided-lesson-chapter-return" href={props.chapterOwner.returnPath} onClick={returnToChapter}>{props.chapterOwner.returnLabel}</a>;
+    // The phone presenter's controller: fields change the registered object, the actions always run this render's closures.
+    const controls = useRef({next: () => {}, back: () => {}, restore: () => {}, exit: () => {}, returnToChapter: () => {}});
+    useEffect(() => { controls.current = {
+        next: () => { navigationFocus.current = 'external'; refresh(() => morphStep(() => session.next())); },
+        back: () => { navigationFocus.current = 'external'; refresh(() => morphStep(() => session.back())); },
+        restore: restoreFrame,
+        exit: () => requestExit(),
+        returnToChapter: continueInChapter,
+    }; });
+    const stepCount = props.lesson.steps.length;
+    const atFirst = snapshot.stepIndex === 0 && snapshot.frameIndex === 0;
+    const atLast = snapshot.stepIndex === stepCount - 1 && snapshot.frameIndex === frames.length - 1;
+    const hasChapter = Boolean(props.chapterOwner);
+    useEffect(() => {
+        registerController?.({
+            title: lessonTitle, stepIndex: snapshot.stepIndex, stepCount, frameIndex: snapshot.frameIndex, frameCount: frames.length,
+            atFirst, atLast, complete: isComplete, graphDiffers, hasChapter,
+            next: () => controls.current.next(), back: () => controls.current.back(), restore: () => controls.current.restore(),
+            exit: () => controls.current.exit(), returnToChapter: () => controls.current.returnToChapter(),
+        });
+    }, [registerController, lessonTitle, snapshot.stepIndex, snapshot.frameIndex, stepCount, frames.length, atFirst, atLast, isComplete, graphDiffers, hasChapter]);
+    useEffect(() => () => registerController?.(undefined), [registerController]);
     const lessonHeading = <h2 id="guided-lesson-title" className="guided-lesson-title" title={lessonTitle}>{lessonTitle}</h2>;
 
     if (startupError) {

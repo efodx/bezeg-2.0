@@ -20,11 +20,14 @@ import {phoneLayout, type PhoneLayoutInput, type Rect, type SafeArea, type Sheet
 import {PhoneSheet, type SheetTab} from './PhoneSheet';
 import {PhoneReadouts, PhoneTools} from './PhoneTabPanels';
 import {PhoneParameterList} from './params/PhoneParameterList';
-import {DEFAULT_SHEET_VIEW, readSheetView, writeSheetView, type SheetTabId, type SheetView} from './sheetState';
+import {frameNeeds, PhoneLessonPanel, PhoneNavRow} from './PhoneLesson';
+import type {ViewDirector} from '../view/viewDirector';
+import {readSheetView, writeSheetView, type SheetTabId, type SheetView} from './sheetState';
 import './phone.css';
 
 interface Environment {width: number; height: number; safeArea: SafeArea; textScale: number}
 const NO_RECTS: readonly Rect[] = [];
+const LESSON_START_VIEW: SheetView = {tab: 'lesson', height: 'half'};
 
 function measure(probe: HTMLElement | null): Environment {
     const style = probe ? getComputedStyle(probe) : undefined;
@@ -48,9 +51,11 @@ export function PhonePresenter({graph, host}: {graph: PresentedGraph; host: Work
     const [environment, setEnvironment] = useState<Environment>(() => measure(null));
     useSyncExternalStore(graph.store.subscribe, () => graph.store.getVersion());
     const lessonActive = host.lesson.active;
-    // The exploring tab and height are stored (P4); a lesson keeps its own, unstored view (the lesson slice gives it Razlaga).
+    // The exploring tab and height are stored (P4); a lesson keeps its own, unstored view: it opens on Razlaga at half height.
     const [exploring, setExploring] = useState<SheetView>(readSheetView);
-    const [lessonView, setLessonView] = useState<SheetView>(DEFAULT_SHEET_VIEW);
+    const [lessonView, setLessonView] = useState<SheetView>(LESSON_START_VIEW);
+    const [seenActive, setSeenActive] = useState(lessonActive);
+    if (seenActive !== lessonActive) { setSeenActive(lessonActive); if (lessonActive) setLessonView(LESSON_START_VIEW); }
     const view = lessonActive ? lessonView : exploring;
     const setView = lessonActive ? setLessonView : setExploring;
     const sheet = view.height;
@@ -96,7 +101,7 @@ export function PhonePresenter({graph, host}: {graph: PresentedGraph; host: Work
     // The view director fits into the board rectangle, as on the desktop (A4, A5): the whole board is free, nothing covers it.
     const geometry = useMemo(() => width > 0 && height > 0 ? {canvas: {width, height}, free: {x: 0, y: 0, width, height}, obstacles: NO_RECTS} : null, [width, height]);
     const declaration = graph.getDeclaration();
-    useViewDirector({graph, host: host.view, geometry, boardSize: {w: width, h: height}, frameTick: host.view?.frameTick ?? 0,
+    const director = useViewDirector({graph, host: host.view, geometry, boardSize: {w: width, h: height}, frameTick: host.view?.frameTick ?? 0,
         marks: declaration?.marks, followView: declaration?.followView, dragging: false});
 
     // The top bar comes first in the document (focus order: top bar, board, sheet): it is portalled into a host placed before the board.
@@ -111,23 +116,58 @@ export function PhonePresenter({graph, host}: {graph: PresentedGraph; host: Work
         return () => { element.remove(); setBarHost(null); };
     }, []);
 
-    // Extension point: the lesson slice adds Razlaga here (and its stored view stays out of `exploring`).
+    // Razlaga comes first in a lesson. A frame that opens Orodja shows its section there, so Orodja's own tab gives it up meanwhile
+    // (the panels exist once in the document).
+    const needs = frameNeeds(graph, host);
+    const lessonTab = lessonActive && view.tab === 'lesson';
     const tabs: SheetTab[] = [
-        {id: 'params', label: t('phone_tab_parameters'), content: <PhoneParameterList graph={graph}/>},
+        ...(lessonActive ? [{id: 'lesson', label: t('guided_lesson_explanation'), content: <PhoneLessonPanel graph={graph} host={host} toolsHere={lessonTab}/>}] : []),
+        {id: 'params', label: t('phone_tab_parameters'), content: <>
+            <PhoneParameterList graph={graph}/>
+            {!lessonActive && <PhoneViewControls host={host}/>}
+        </>},
         {id: 'readouts', label: t('shell_card_readouts'), content: <PhoneReadouts graph={graph} host={host}/>},
-        {id: 'tools', label: t('shell_card_tools'), content: <PhoneTools graph={graph} host={host}/>},
+        {id: 'tools', label: t('shell_card_tools'), content: needs.showsTools && lessonTab ? null : <PhoneTools graph={graph} host={host}/>},
     ];
     const tab = tabs.some(entry => entry.id === view.tab) ? view.tab : tabs[0].id;
 
+    // The section a frame's used Orodja controls live in is the one Orodja shows, as on the desktop.
+    const setToolsSection = host.tools.setSection;
+    const frame = host.frame;
+    useEffect(() => { if (lessonActive && needs.toolsSection) setToolsSection(needs.toolsSection); }, [lessonActive, frame, needs.toolsSection, setToolsSection]);
+
+    // Nazaj/Naprej: the sheet's height and the board stay as they are; another open tab returns to Razlaga. A new frame starts at the top of the text.
+    const navigate = useCallback((go: () => void) => {
+        setLessonView(previous => previous.tab === 'lesson' ? previous : {...previous, tab: 'lesson'});
+        go();
+        root.current?.querySelector<HTMLElement>('.phone-panels')?.scrollTo?.({top: 0});
+    }, []);
+    // Končaj asks the lesson to confirm: its dialog is in Razlaga, so that tab opens first.
+    const exitPending = useRef(false);
+    const controller = host.lesson.controller;
+    useEffect(() => {
+        if (!exitPending.current || !controller || view.tab !== 'lesson') return;
+        exitPending.current = false;
+        controller.exit();
+    }, [controller, view.tab]);
+    const requestExit = useCallback(() => {
+        if (lessonTab && controller) { controller.exit(); return; }
+        exitPending.current = true;
+        setLessonView(previous => ({...previous, tab: 'lesson'}));
+    }, [lessonTab, controller]);
+    const hide = useCallback(() => setHeight('peek'), [setHeight]);
+
     return <div ref={root} className="phone-presenter" data-phone="root">
         <div ref={probe} className="phone-safe-probe" aria-hidden="true"/>
-        {barHost && createPortal(<TopBar rect={layout.topBar} host={host} t={t}/>, barHost)}
+        {barHost && createPortal(<TopBar rect={layout.topBar} host={host} t={t} director={director} onHide={layout.landscape ? undefined : hide} onExit={requestExit}/>, barHost)}
         <PhoneSheet rect={layout.sheet} landscape={layout.landscape} height={sheet} tops={tops} onHeight={setHeight} tabs={tabs} tab={tab} onTab={setTab}/>
-        {layout.nav && <div className="phone-nav" data-phone="nav" style={cssRect(layout.nav)}/>}
+        {layout.nav && <PhoneNavRow host={host} style={cssRect(layout.nav)} onNavigate={navigate} onExit={requestExit}/>}
     </div>;
 }
 
-function TopBar({rect, host, t}: {rect: Rect; host: WorkspaceCardHost; t: ReturnType<typeof useT>}) {
+interface MenuContext {director?: ViewDirector; onHide?: () => void; onExit: () => void}
+
+function TopBar({rect, host, t, director, onHide, onExit}: {rect: Rect; host: WorkspaceCardHost; t: ReturnType<typeof useT>} & MenuContext) {
     const location = useLocation();
     const returnContext = readDemonstrationReturnContext(location.state);
     const demonstration = findDemonstration(location.pathname);
@@ -136,12 +176,12 @@ function TopBar({rect, host, t}: {rect: Rect; host: WorkspaceCardHost; t: Return
             <span aria-hidden="true">‹ </span>{t('demonstrations')}
         </Link>
         <h1 className="phone-title">{demonstration?.workspaceTitle ?? 'Bezeg'}</h1>
-        <MoreMenu host={host} t={t}/>
+        <MoreMenu host={host} t={t} director={director} onHide={onHide} onExit={onExit}/>
     </header>;
 }
 
 /** The "⋯" menu button pattern: Escape closes and returns focus to the button, arrows move, Tab and a press outside close; no overlay. */
-function MoreMenu({host, t}: {host: WorkspaceCardHost; t: ReturnType<typeof useT>}) {
+function MoreMenu({host, t, director, onHide, onExit}: {host: WorkspaceCardHost; t: ReturnType<typeof useT>} & MenuContext) {
     const {language, locked} = useLanguage();
     const [open, setOpen] = useState(false);
     const button = useRef<HTMLButtonElement>(null);
@@ -172,6 +212,8 @@ function MoreMenu({host, t}: {host: WorkspaceCardHost; t: ReturnType<typeof useT
         else if (event.key === 'End') { event.preventDefault(); list[list.length - 1]?.focus(); }
         else if (event.key === 'Tab') close(false);
     };
+    const controller = host.lesson.active ? host.lesson.controller : undefined;
+    const act = (action: () => void) => () => { close(false); action(); };
     const choose = (language: Language) => { setLanguage(language); close(true); };
 
     return <div className="phone-menu-wrap">
@@ -179,7 +221,12 @@ function MoreMenu({host, t}: {host: WorkspaceCardHost; t: ReturnType<typeof useT
             data-phone="more-button" aria-label={t('phone_more_actions')} title={t('phone_more_actions')} onClick={() => open ? close(true) : setOpen(true)}>
             <span aria-hidden="true">⋯</span>
         </button>
-        {open && <div ref={menu} className="phone-menu" role="menu" aria-label={t('phone_more_actions')} onKeyDown={onKeyDown}>
+        {open && <div ref={menu} className="phone-menu" role="menu" aria-label={controller?.title ?? t('phone_more_actions')} onKeyDown={onKeyDown}>
+            {controller && <div className="phone-menu-heading" role="presentation" data-phone="menu-heading">{controller.title}</div>}
+            {controller && onHide && <button type="button" role="menuitem" data-phone="menu-hide" onClick={act(onHide)}>{t('hide_lesson_short')}</button>}
+            {controller && <button type="button" role="menuitem" data-phone="menu-exit" onClick={act(onExit)}>{t('exit_lesson_short')}</button>}
+            {director && <button type="button" role="menuitem" data-phone="menu-reset-view" onClick={act(() => director.resetView())}>{t('phone_view_reset')}</button>}
+            {controller?.hasChapter && <button type="button" role="menuitem" data-phone="menu-chapter" onClick={act(controller.returnToChapter)}>{t('chapter_return')}</button>}
             {host.switchDemonstration && <button type="button" role="menuitem" onClick={() => { close(false); host.switchDemonstration?.(); }}>{t('library_switch')}</button>}
             <div role="group" aria-label={t('language')}>
                 {(['sl', 'en'] as const).map(code => <button key={code} type="button" role="menuitemradio" aria-checked={language === code}
@@ -188,5 +235,20 @@ function MoreMenu({host, t}: {host: WorkspaceCardHost; t: ReturnType<typeof useT
                 </button>)}
             </div>
         </div>}
+    </div>;
+}
+
+/** Pan, zoom and fit while exploring: the board toolbar's actions as 44 px buttons (a lesson hides them: drag and pinch, and "Ponastavi pogled"). */
+function PhoneViewControls({host}: {host: WorkspaceCardHost}) {
+    const t = useT();
+    const navigation = host.navigation;
+    if (!navigation || navigation.actions.length === 0) return null;
+    return <div className="phone-view-controls" data-phone="view-controls" role="group" aria-label={t('graph_pan_and_zoom')}>
+        {navigation.actions.map(action => {
+            const shown = navigation.labels[action];
+            return action === 'fit'
+                ? <button key={action} type="button" data-navigation={action} onClick={() => navigation.navigate(action)}>{t('fit_points')}</button>
+                : shown && <button key={action} type="button" data-navigation={action} aria-label={shown.label} title={shown.label} onClick={() => navigation.navigate(action)}>{shown.text}</button>;
+        })}
     </div>;
 }

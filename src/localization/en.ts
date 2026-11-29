@@ -5781,5 +5781,6 @@ export const en: Record<keyof typeof sl, string> = {
     "phone_sheet_shorter": "Shorter sheet",
     "phone_sheet_tabs": "Control tabs",
     "phone_tab_parameters": "Parameters",
+    "phone_view_reset": "Reset view",
     ...fragmentEn,
 };

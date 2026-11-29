@@ -1,0 +1,73 @@
+// The phone's lesson (docs/specs/phone-graph-workspace.md, "Following a lesson"): the Razlaga tab and the Nazaj/Naprej row.
+// The lesson itself (`GuidedLesson`) is portalled into the host's persistent slot, which Razlaga holds, so its text, formulas and frame
+// action are the desktop card's. Its own heading, counter, navigation and "Povrni" row are hidden there (phone.css): the controls
+// below are drawn from the lesson's controller (`host.lesson.controller`) and run the same session calls.
+import type {CSSProperties} from 'react';
+import {useT} from '../../localization';
+import {LessonCardBody} from '../cards/LessonCardBody';
+import {ReadoutsBody} from '../cards/ReadoutsBody';
+import type {WorkspaceCardHost, ToolsSection} from '../presenter/cardHost';
+import type {PresentedGraph} from '../presenter/cardSpecs';
+import {PhoneTools} from './PhoneTabPanels';
+import {PhoneParameterList} from './params/PhoneParameterList';
+
+const NO_IDS: readonly string[] = [];
+const TOOL_SECTIONS: readonly ToolsSection[] = ['edit', 'display', 'save'];
+
+/** What the open frame asks of the sheet: its used controls, the readouts it talks about and whether Orodja is shown in Razlaga. */
+export function frameNeeds(graph: PresentedGraph, host: WorkspaceCardHost) {
+    const declaration = graph.getDeclaration();
+    const frame = host.lesson.active ? host.frame : undefined;
+    const uses = frame?.uses ?? NO_IDS;
+    const used = [...(declaration?.parameters ?? []), ...(declaration?.actions ?? [])].filter(control => uses.includes('key' in control ? control.key : control.id));
+    const inTools = used.filter(control => control.placement === 'tools');
+    const toolsSection = inTools.map(control => control.tab ?? control.section).find((tab): tab is ToolsSection => TOOL_SECTIONS.includes(tab as ToolsSection));
+    const highlight = frame?.highlight ?? NO_IDS;
+    // A frame that opens Orodja shows the section in Razlaga, unless the rows it uses already bring its controls there.
+    const showsTools = (frame?.open ?? []).includes('tools') && inTools.length === 0;
+    const showsReadouts = highlight.length > 0 || (frame?.open ?? []).includes('readouts');
+    return {declaration, uses, highlight, toolsSection, showsTools, showsReadouts};
+}
+
+/** The Razlaga tab: the lesson's text, "Povrni", the frame's used controls, its highlighted readouts and the Orodja section it opens. */
+export function PhoneLessonPanel({graph, host, toolsHere}: {graph: PresentedGraph; host: WorkspaceCardHost; toolsHere: boolean}) {
+    const t = useT();
+    const {declaration, uses, highlight, showsTools, showsReadouts} = frameNeeds(graph, host);
+    const controller = host.lesson.controller;
+    const complete = controller?.complete === true;
+    const marked = new Set(highlight);
+    const groups = (declaration?.readouts ?? [])
+        .map(group => ({...group, rows: marked.size > 0 ? group.rows.filter(row => marked.has(row.id)) : group.rows}))
+        .filter(group => group.rows.length > 0);
+    const notes = (declaration?.notes ?? []).filter(note => marked.size === 0 || marked.has(note.id));
+    return <div className="phone-lesson">
+        <div data-phone="lesson-text" className="phone-lesson-text"><LessonCardBody slot={host.lesson.slot}/></div>
+        {controller?.graphDiffers && !complete && <div className="phone-lesson-restore">
+            <button type="button" data-phone="restore" title={t('guided_lesson_restore_title')} onClick={controller.restore}>{t('guided_lesson_restore')}</button>
+        </div>}
+        {!complete && uses.length > 0 && <div className="phone-lesson-uses" data-phone="lesson-uses"><PhoneParameterList graph={graph} keys={uses}/></div>}
+        {!complete && showsReadouts && declaration && <section className="phone-card" data-phone="lesson-readouts">
+            <h3>{t('shell_card_readouts')}</h3>
+            <ReadoutsBody formula={marked.size === 0 ? declaration.formula : undefined} groups={groups} notes={notes} highlight={highlight}
+                legend={declaration.legend} drawnObject={id => graph.drawnObject(id)}/>
+        </section>}
+        {!complete && showsTools && toolsHere && <section className="phone-card" data-phone="lesson-tools"><h3>{t('shell_card_tools')}</h3><PhoneTools graph={graph} host={host}/></section>}
+    </div>;
+}
+
+/** The fixed row under the sheet: Nazaj and Naprej of equal width around the step counter. On the closing card only the exit remains. */
+export function PhoneNavRow({host, style, onNavigate, onExit}: {host: WorkspaceCardHost; style: CSSProperties; onNavigate: (go: () => void) => void; onExit: () => void}) {
+    const t = useT();
+    const controller = host.lesson.controller;
+    return <nav className="phone-nav" data-phone="nav" style={style} aria-label={t('guided_lesson_navigation')}>
+        {controller?.complete ? <button type="button" className="phone-nav-button phone-nav-single" data-phone="next" onClick={onExit}>{t('finish_lesson_short')}</button> : <>
+            <button type="button" className="phone-nav-button" data-phone="prev" aria-label={t('guided_lesson_previous_frame_accessible')}
+                disabled={!controller || controller.atFirst} onClick={() => controller && onNavigate(controller.back)}>{t('guided_lesson_previous_frame_short')}</button>
+            <div className="phone-nav-counter" data-phone="counter" role="status" aria-live="polite">
+                {controller ? t('guided_lesson_counter', {value0: controller.stepIndex + 1, value1: controller.stepCount, value2: controller.frameIndex + 1, value3: controller.frameCount}) : ''}
+            </div>
+            <button type="button" className="phone-nav-button phone-nav-primary" data-phone="next" aria-label={controller?.atLast ? t('finish_lesson_accessible') : t('guided_lesson_next_frame_accessible')}
+                disabled={!controller} onClick={() => controller && onNavigate(controller.next)}>{controller?.atLast ? t('finish_lesson_short') : t('guided_lesson_next_frame_short')}</button>
+        </>}
+    </nav>;
+}

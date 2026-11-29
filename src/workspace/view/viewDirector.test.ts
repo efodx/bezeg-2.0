@@ -202,6 +202,31 @@ describe('the view director', () => {
         expect(made.director.isPaused()).toBe(true);
     });
 
+    test('resetView drops the learner\'s pan as a tagged write and fits again (Ponastavi pogled)', () => {
+        const made = rig({geometry: OPEN});
+        settle(made);
+        made.clock.run(2000);
+        runAs('learner', () => made.adapter.navigating(() => made.adapter.setIntent([-9, 7.5, 11, -7.5])));
+        expect(made.director.isPaused()).toBe(true);
+        const sources: unknown[] = [];
+        made.adapter.subscribe(change => sources.push(change));
+        expect(() => made.director.resetView()).not.toThrow(); // the arbiter is strict: an untagged write would throw
+        made.clock.run(2000);
+        expect(made.director.isPaused()).toBe(false);
+        expect(made.adapter.intent().box).toEqual(INTENT);
+        expect(sources).toEqual([{source: 'learner', navigation: false}]);
+    });
+
+    test('resetView returns to the view a lesson frame wrote, not to the first one', () => {
+        const made = rig({geometry: OPEN});
+        settle(made);
+        runAs('lesson', () => made.adapter.setIntent([-4, 3, 4, -3]));
+        runAs('learner', () => made.adapter.navigating(() => made.adapter.setIntent([-1, 3, 7, -3])));
+        made.director.resetView();
+        made.clock.run(2000);
+        expect(made.adapter.intent().box).toEqual([-4, 3, 4, -3]);
+    });
+
     test('disposal mid-glide shows the intent again, leaving the intent and listeners alone', () => {
         const made = rig();
         settle(made);

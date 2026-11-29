@@ -61,3 +61,29 @@ html:has(.is-phone-presenter), html:has(.is-phone-presenter) body { overflow: hi
 .phone-card { margin-bottom: 12px; }
 .phone-card > h3 { margin: 0 0 4px; font-size: 1rem; }
 .phone-nav { border-top: 1px solid var(--workspace-rule, #c9c4ae); }
+
+/* The lesson (slice 3d). Razlaga holds the lesson's persistent slot: only its text, formulas and frame action show here. The lesson's own
+   heading, counter, Nazaj/Naprej and Povrni row are drawn by the phone presenter from the lesson's controller (PhoneLesson). */
+.phone-lesson-text .guided-lesson-toolbar, .phone-lesson-text .guided-lesson-utilities, .phone-lesson-text .guided-lesson-navigation,
+.phone-lesson-text .guided-lesson-restore-row, .phone-lesson-text .guided-lesson-heading > .guided-lesson-title { display: none; }
+.phone-lesson-text .guided-lesson-slot, .phone-lesson-text .lesson-card-body, .phone-lesson-text .guided-lesson { display: block; min-width: 0; max-height: none; overflow: visible; }
+.phone-lesson-text .guided-lesson-controls { position: static; padding: 0; margin: 0; }
+.phone-lesson-text .guided-lesson-heading { padding: 0; min-height: 0; }
+.phone-lesson-text .guided-lesson-reading { overflow: visible; max-height: none; padding: 0; }
+.phone-lesson-text .guided-lesson-reading h3 { margin: 0 0 4px; font-size: 1rem; }
+.phone-lesson-text .guided-lesson-footer { margin-top: 8px; }
+.phone-lesson-restore { display: flex; justify-content: flex-end; position: sticky; top: -8px; z-index: 2; margin: 0 -12px; padding: 4px 12px; background: var(--workspace-panel, #fffdf5); }
+.phone-lesson-restore button { min-height: 44px; min-width: 44px; padding: 0 16px; }
+.phone-lesson-uses { margin-top: 8px; }
+.phone-lesson .phone-card { margin-top: 12px; }
+
+.phone-nav { display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+.phone-nav-button { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 4px 8px; font: inherit; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+.phone-nav-button:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.phone-nav-counter { flex: 0 1 auto; max-width: 38%; font-size: .8rem; line-height: 1.2; text-align: center; }
+.phone-nav-single { flex: 1 1 auto; }
+
+.phone-menu .phone-menu-heading { padding: 8px 12px 4px; font-weight: 700; max-width: 18rem; overflow-wrap: anywhere; }
+
+.phone-view-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.phone-view-controls button { min-width: 44px; min-height: 44px; padding: 0 12px; font: inherit; }

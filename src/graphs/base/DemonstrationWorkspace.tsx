@@ -15,7 +15,7 @@ import "./DemonstrationWorkspaceIdentity.css";
 import {LearningPrompt} from './LearningPrompt';
 import {PlaybackSlotContext, type PlaybackSlot} from './PlaybackSlotContext';
 import {useGraphAdjacentPlayback} from './useGraphAdjacentPlayback';
-import {GuidedLesson} from '../../learning/runtime/GuidedLesson';
+import {GuidedLesson, type LessonController} from '../../learning/runtime/GuidedLesson';
 import {getLessonForDemonstration} from '../../learning/runtime/lessonCatalog';
 import type {LessonGraphCapabilities} from '../../learning/model';
 import {useChapterActivity} from '../../learning/chapter/useChapterActivity';
@@ -225,13 +225,17 @@ export function DemonstrationWorkspace(props: {
     const [frameTick, setFrameTick] = useState(0);
     const registerFrame = useCallback((declaration: FrameDeclaration | undefined) => { setFrameDeclaration(declaration); setFrameTick(tick => tick + 1); }, []);
     const autofit = useSyncExternalStore(autofitSwitch.subscribe, autofitSwitch.get);
+    // The lesson's controls, for a presenter that draws its own navigation (the phone's). Registered by the lesson, cleared with it.
+    const [lessonController, setLessonController] = useState<LessonController>();
     const [lessonFoldRequest, setLessonFoldRequest] = useState<{folded: boolean; seq: number}>();
     const requestLessonFold = useCallback((folded: boolean) => setLessonFoldRequest(previous => ({folded, seq: (previous?.seq ?? 0) + 1})), []);
     const cardHost: WorkspaceCardHost = {
         // Reading frames leave the graph and the tools operable; "Povrni" in the lesson restores the frame's prepared state.
         tools: {panels: {edit: props.edit, display: props.display, save: props.save}, section, setSection, locked: false},
-        lesson: {slot: lessonSlot, active: lessonActive, mode: shownLessonMode, foldRequest: lessonFoldRequest, reportCardFolded: setLessonCardFolded},
+        lesson: {slot: lessonSlot, active: lessonActive, mode: shownLessonMode, foldRequest: lessonFoldRequest, reportCardFolded: setLessonCardFolded, controller: lessonController},
         frame: lessonActive ? frameDeclaration : undefined,
+        // The pan, zoom and fit actions the board's toolbar offers; the phone presenter shows them while exploring (a learner action, as the toolbar's).
+        navigation: {actions: actions as readonly string[], labels: Object.fromEntries(Object.entries(navigationLabels).map(([action, [text, label]]) => [action, {text, label}])), navigate: props.navigate},
         view: {surface: demonstration?.view === 'surface', onDirector: setViewDirector, frameTick},
         switchDemonstration: demonstration && !props.pickerUnavailable ? () => {
             if (props.graphBusy) return;
@@ -295,6 +299,7 @@ export function DemonstrationWorkspace(props: {
             registerExit={registerLessonExit}
             registerGraphActions={setLessonGraphActions}
             registerFrameDeclaration={registerFrame}
+            registerController={phonePresenter ? setLessonController : undefined}
             presentation={props.lessonCard ? 'card' : undefined}
             onRequestFold={requestLessonFold}
             cardFolded={lessonCardFolded}

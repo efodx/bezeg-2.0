@@ -1,0 +1,36 @@
+ok   taylor 360x740: 13 body lines at rest below the heading (panel 429,668)
+taylor 360x740 start {"scrollY":0,"scrollX":0,"board":"0,44,360,296","sheet":"half","sheetH":328,"tab":"tab-lesson","counter":"Korak 1/8 · del 1/5","next":"Naprej","outside":[]}
+taylor 360x740 forward presses 21, last counter Korak 8/8 · del 3/3
+ok   taylor 360x740: Nazaj 21 times returns to the first frame (forward 21)
+ok   taylor 360x740: window never scrolled (0 of 43 reads)
+ok   taylor 360x740: board rect constant (1 distinct: 0,44,360,296)
+ok   taylor 360x740: sheet height constant (half)
+ok   taylor 360x740: all visible points inside the board (0 frames with points outside)
+ok   taylor 360x740: console errors 0 
+ok   taylor 390x844: 15 body lines at rest below the heading (panel 471,772)
+taylor 390x844 start {"scrollY":0,"scrollX":0,"board":"0,44,390,338","sheet":"half","sheetH":390,"tab":"tab-lesson","counter":"Korak 1/8 · del 1/5","next":"Naprej","outside":[]}
+taylor 390x844 forward presses 21, last counter Korak 8/8 · del 3/3
+ok   taylor 390x844: Nazaj 21 times returns to the first frame (forward 21)
+ok   taylor 390x844: window never scrolled (0 of 43 reads)
+ok   taylor 390x844: board rect constant (1 distinct: 0,44,390,338)
+ok   taylor 390x844: sheet height constant (half)
+ok   taylor 390x844: all visible points inside the board (0 frames with points outside)
+ok   taylor 390x844: console errors 0 
+ok   decasteljau 360x740: 9 body lines at rest below the heading (panel 429,668)
+decasteljau 360x740 start {"scrollY":0,"scrollX":0,"board":"0,44,360,296","sheet":"half","sheetH":328,"tab":"tab-lesson","counter":"Korak 1/7 · del 1/2","next":"Naprej","outside":[]}
+decasteljau 360x740 forward presses 18, last counter Korak 7/7 · del 3/3
+ok   decasteljau 360x740: Nazaj 18 times returns to the first frame (forward 18)
+ok   decasteljau 360x740: window never scrolled (0 of 37 reads)
+ok   decasteljau 360x740: board rect constant (1 distinct: 0,44,360,296)
+ok   decasteljau 360x740: sheet height constant (half)
+ok   decasteljau 360x740: all visible points inside the board (0 frames with points outside)
+ok   decasteljau 360x740: console errors 0 
+ok   decasteljau 390x844: 12 body lines at rest below the heading (panel 471,772)
+decasteljau 390x844 start {"scrollY":0,"scrollX":0,"board":"0,44,390,338","sheet":"half","sheetH":390,"tab":"tab-lesson","counter":"Korak 1/7 · del 1/2","next":"Naprej","outside":[]}
+decasteljau 390x844 forward presses 18, last counter Korak 7/7 · del 3/3
+ok   decasteljau 390x844: Nazaj 18 times returns to the first frame (forward 18)
+ok   decasteljau 390x844: window never scrolled (0 of 37 reads)
+ok   decasteljau 390x844: board rect constant (1 distinct: 0,44,390,338)
+ok   decasteljau 390x844: sheet height constant (half)
+ok   decasteljau 390x844: all visible points inside the board (0 frames with points outside)
+ok   decasteljau 390x844: console errors 0 

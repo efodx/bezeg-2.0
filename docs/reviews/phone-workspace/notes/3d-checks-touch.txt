@@ -1,0 +1,42 @@
+ok   taylor: a frame with a used parameter row exists
+ok   taylor: no Povrni before an edit
+ok   taylor: touch drag on row taylor-center changed 0 -> -1.75
+ok   taylor: Povrni appears after the row edit
+restore hit target: 433 restore
+first tap after a touch drag produced no click (any control; Chrome emulation); tapping again
+ok   taylor: Povrni restores the row value (0 -> edited -1.75 -> 0)
+ok   taylor: Povrni goes away after restoring
+ok   taylor: touch drag moved board point jxgBoard1P45 (0.00,0.00) -> (1.65,0.00)
+ok   taylor: Povrni appears after the board-point edit
+first tap after a touch drag produced no click; tapping again
+ok   taylor: Povrni restores the point (0.00,0.00)
+ok   taylor: a tap on the board keeps the sheet at half
+ok   taylor: no pan/zoom arrows during the lesson
+ok   taylor: console errors 0 
+ok   decasteljau: a frame with a used parameter row exists
+ok   decasteljau: no Povrni before an edit
+ok   decasteljau: touch drag on row decasteljau-t changed 0.25 -> 0.03
+ok   decasteljau: Povrni appears after the row edit
+restore hit target: 569 restore
+first tap after a touch drag produced no click (any control; Chrome emulation); tapping again
+ok   decasteljau: Povrni restores the row value (0.25 -> edited 0.03 -> 0.25)
+ok   decasteljau: Povrni goes away after restoring
+ok   decasteljau: touch drag moved board point jxgBoard1P1201 (-3.00,-2.00) -> (-1.68,-1.18)
+ok   decasteljau: Povrni appears after the board-point edit
+first tap after a touch drag produced no click; tapping again
+ok   decasteljau: Povrni restores the point (-3.00,-2.00)
+ok   decasteljau: a tap on the board keeps the sheet at half
+ok   decasteljau: no pan/zoom arrows during the lesson
+ok   decasteljau: console errors 0 
+ok   exploring: pan and pinch changed the view -6.811,10,6.811,-4 -> -3.514,11.892,1.351,-2.108
+ok   exploring: Ponastavi pogled restores -6.811,10,6.811,-4 (was -6.811,10,6.811,-4)
+ok   exploring: console errors 0 
+ok   lesson: pan and pinch changed the view -8.514,10,8.514,-4 -> -4.392,12.365,1.689,-1.635
+ok   lesson: Ponastavi pogled restores -8.514,10,8.514,-4 (was -8.514,10,8.514,-4)
+ok   lesson: console errors 0 
+English radio aria-disabled during the lesson: 
+ok   English counter reads "Step 1/8 · part 1/5"
+last frame Naprej label: Finish
+after last Naprej: {"text":"Taylor polynomial and the error of the approximationExitExample completeThe final scene is ready. Continue exploring the","nextLabel":"Finish","nav":true}
+after closing-card action: url http://127.0.0.1:4494/bezeg-2.0/analysis/taylor?phone=1&learnChapter=analysis&learnSection=taylor sheet half was half
+ok   english: console errors 0 

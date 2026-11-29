@@ -23,7 +23,7 @@ export interface ViewDirectorInput {
     followView?: ViewBox;
 }
 
-export function useViewDirector({graph, host, geometry, boardSize, frameTick, marks, dragging, followView}: ViewDirectorInput): void {
+export function useViewDirector({graph, host, geometry, boardSize, frameTick, marks, dragging, followView}: ViewDirectorInput): ViewDirector | undefined {
     const adapter = graph.mainViewAdapter;
     const arbiter = graph.parameters;
     const eligible = host !== undefined && directorEligible({marks, boundKeys: arbiter?.keys(), surface: host.surface});
@@ -58,4 +58,5 @@ export function useViewDirector({graph, host, geometry, boardSize, frameTick, ma
         }
         seen.current = {director, tick: frameTick, w: boardSize.w, h: boardSize.h};
     }, [director, frameTick, boardSize.w, boardSize.h]);
+    return director;
 }

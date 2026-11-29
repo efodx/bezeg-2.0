@@ -4,7 +4,8 @@ import type {SheetHeight} from './phoneLayout';
 
 export const SHEET_STORAGE_KEY = 'bezeg.phone.sheet';
 export const SHEET_HEIGHTS: readonly SheetHeight[] = ['peek', 'half', 'full'];
-export type SheetTabId = 'params' | 'readouts' | 'tools';
+/** `lesson` (Razlaga) exists only while a lesson is open and is never stored. */
+export type SheetTabId = 'params' | 'readouts' | 'tools' | 'lesson';
 export const SHEET_TAB_IDS: readonly SheetTabId[] = ['params', 'readouts', 'tools'];
 export interface SheetView {tab: SheetTabId; height: SheetHeight}
 export const DEFAULT_SHEET_VIEW: SheetView = {tab: 'params', height: 'half'};

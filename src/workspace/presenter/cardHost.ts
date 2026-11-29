@@ -2,6 +2,7 @@
 // owning the panels, the lesson state and Presentation; the presenter only reads this and stays free of route knowledge.
 import type {ReactNode} from 'react';
 import type {FrameDeclaration, ToolsTab} from '../../graphs/base/declare/graphDeclaration';
+import type {LessonController} from '../../learning/runtime/GuidedLesson';
 import type {ViewDirector} from '../view/viewDirector';
 
 export type ToolsSection = ToolsTab;
@@ -25,11 +26,15 @@ export interface WorkspaceCardHost {
         foldRequest: {folded: boolean; seq: number} | undefined;
         /** The card layer reports whether the lesson card is folded to its chip: folded is explore (the graph is handed back). */
         reportCardFolded: (folded: boolean) => void;
+        /** The lesson's own controls (progress, Nazaj/Naprej, Povrni, exits) while a presenter that draws its own navigation runs; undefined otherwise. */
+        controller?: LessonController;
     };
     /** The open lesson frame's declaration (highlight, used controls), undefined when the frame declares none or no lesson is open. */
     frame: FrameDeclaration | undefined;
     /** The view director (task 07): whether the demonstration's view is a surface (never fitted), and where the card layer hands its director, if it made one. Absent: no director. */
     view?: {surface: boolean; onDirector: (director: ViewDirector | undefined) => void; frameTick: number};
+    /** The board's pan, zoom and fit actions with their glyphs and names, and the call that runs one. */
+    navigation?: {actions: readonly string[]; labels: Readonly<Record<string, {text: string; label: string}>>; navigate: (action: string) => void};
     /** Opens the demonstration picker (the header's "Zamenjaj demonstracijo"); undefined when this route has none or it is unavailable. The phone top bar's menu uses it. */
     switchDemonstration?: () => void;
     fullScreen: boolean;

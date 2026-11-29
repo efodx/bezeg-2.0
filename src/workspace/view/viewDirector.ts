@@ -6,7 +6,7 @@ import type {ViewMarks} from '../../graphs/base/declare/graphDeclaration';
 import type {FitBox} from '../../graphs/base/fitBoundingBox';
 import type {Lease, LeaseEndReason, ParameterArbiter} from '../../graphs/base/writes/parameterArbiter';
 import {viewBoxesEqual, type ViewAdapter, type ViewBox, type ViewChange} from '../../graphs/base/writes/viewAdapter';
-import {activeGesture, onLearnerGestureEnd} from '../../graphs/base/writes/writeSource';
+import {activeGesture, onLearnerGestureEnd, runAs} from '../../graphs/base/writes/writeSource';
 import {autofitSwitch, type AutofitSwitch} from './autofitSwitch';
 import {coveredMarks, fitIntent} from './fitIntent';
 import {fitView, type Point, type Rect} from './viewFit';
@@ -140,12 +140,18 @@ export class ViewDirector {
     private intentSeen: ViewBox | undefined;
     /** The follow box seen by the write that moved the intent since the last fit; taken into `intentWonAt` at the next fit. */
     private intentPending: {follow: ViewBox | undefined} | undefined;
+    /** The view the scene last asked for (the graph, a lesson frame, Reset or a Preset; never the learner's pan and zoom): what `resetView` returns to. */
+    private sceneIntent: ViewBox;
+    /** Whether the scene's own writes keep the axis units equal: a reset shows the view the same way (a pan or zoom clears it). */
+    private sceneKeepAspect: boolean;
 
     constructor(deps: ViewDirectorDeps) {
         this.adapter = deps.adapter;
         this.follow = deps.follow ?? (() => undefined);
         this.followSeen = this.follow();
         this.intentSeen = deps.adapter.intent().box;
+        this.sceneIntent = this.intentSeen;
+        this.sceneKeepAspect = deps.adapter.intent().keepAspectRatio;
         this.arbiter = deps.arbiter;
         this.marks = deps.marks;
         this.equalAxisUnits = deps.equalAxisUnits ?? (() => deps.adapter.intent().keepAspectRatio);
@@ -214,6 +220,21 @@ export class ViewDirector {
         this.trigger('glide', true);
     }
 
+    /**
+     * "Ponastavi pogled": the learner's pan and zoom are dropped. The intent goes back to the view the scene last asked for (the open
+     * lesson frame's, or the graph's own while exploring) as a tagged learner write, then the fit shows it with the marks in view
+     * once, even when Samodejno is off. A view the learner is holding in a gesture is left alone.
+     */
+    resetView(): void {
+        if (this.disposed) return;
+        const base = this.sceneIntent;
+        if (!viewBoxesEqual(this.adapter.intent().box, base)) {
+            runAs('learner', () => this.adapter.setIntent(base, {keepAspectRatio: this.sceneKeepAspect}));
+        }
+        this.intentWonAt = undefined;
+        this.fitNow();
+    }
+
     /** A card drag is active: nothing is shown until the drop. */
     setDragging(dragging: boolean): void {
         if (this.disposed || this.dragging === dragging) return;
@@ -259,6 +280,7 @@ export class ViewDirector {
         // A scene may write the default view and then its own (and the next step the same again): only the net move since the last
         // fit counts, so a step that ends where the intent already was does not become a new say over the follow box.
         const written = this.adapter.intent().box;
+        if (change.source !== 'learner') { this.sceneIntent = written; this.sceneKeepAspect = this.adapter.intent().keepAspectRatio; }
         if (change.source === 'learner') { this.intentSeen = written; this.intentPending = undefined; }
         else this.intentPending = sameFollow(written, this.intentSeen) ? undefined : {follow: this.follow()};
         // Only navigation (pan, zoom, arrows) is the learner taking the view; a Reset, a Preset or a lesson write glides.
