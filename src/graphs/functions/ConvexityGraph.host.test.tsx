@@ -5,6 +5,7 @@ import {ConvexityGraph} from './ConvexityGraph';
 import {GraphHost} from '../base/GraphHost';
 import {setLanguage} from '../../localization';
 import {installBoardShims, puckControl, waitForPucks} from '../base/realGraphTestHarness';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // The cards hold formulas; jsdom never loads MathJax, so the layout would wait for it forever and the pucks stay hidden.
 vi.mock('../../mathjax/loadMathJax', () => ({typesetMath: () => Promise.resolve(), loadMathJax: () => Promise.resolve({})}));
@@ -28,12 +29,16 @@ class ObservedConvexityGraph extends ConvexityGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const statusIds = () => [...document.querySelectorAll('[data-convexity-status]')].map(element => element.getAttribute('data-convexity-status'));
 const boardObjects = (graph: ObservedConvexityGraph) => graph.liveBoard().objectsList.length;
 
 test('a real board shows chord and tangent: a, b and t are pucks, the switch puck and the example select change the model and the readout', async () => {
     const graph = new ObservedConvexityGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     await waitForPucks('show-second-derivative');
     expect(graph.state.initialized).toBe(true);

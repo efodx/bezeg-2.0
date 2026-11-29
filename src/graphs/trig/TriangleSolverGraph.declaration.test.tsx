@@ -10,16 +10,11 @@ vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
 beforeEach(() => setLanguage('sl'));
 
-class ObservedGraph extends TriangleSolverGraph {
-    rows() { return this.readoutRows(); }
-    statusLine() { return document.querySelector('[data-triangle-status]')?.textContent ?? ''; }
-}
-
 const FRESH = {mode: 'sides', A: {x: 0, y: 0}, B: {x: 7, y: 0}, C: {x: 2, y: 4}, data: {type: 'sss', a: 5, b: 6, c: 7}};
 const valueText = (value: unknown): string => (value as {kind?: string}).kind === 'formatted' ? (value as {text: string}).text : renderMessage(value as never);
 
 function setup(state: Record<string, unknown>) {
-    const graph = new ObservedGraph();
+    const graph = new TriangleSolverGraph();
     const {view} = mountGraph(graph);
     act(() => runAs('learner', () => graph.setState({...FRESH, ...state} as never)));
     return {graph, view, declaration: () => graph.getDeclaration() as GraphDeclaration<TriangleSolverIds>};
@@ -54,11 +49,10 @@ describe('Triangle solver declaration', () => {
             expect((current.legend ?? []).map(entry => entry.id)).toEqual(legend);
             for (const entry of current.legend ?? []) expect(graph.drawnObject(entry.id)?.visible).toBe(true);
 
-            expect(current.readouts![0].rows.map(entry => entry.id)).toEqual(graph.rows().map(entry => entry.id));
-            if (row) expect(valueText(graph.rows().find(entry => entry.id === row)?.value)).toBe(value);
-            else expect(graph.rows()).toEqual([]);
-            expect(renderMessage(current.notes!.find(note => note.id === 'status')!.text)).toBe(graph.statusLine());
-            expect(graph.statusLine()).toMatch(status);
+            const rows = current.readouts![0].rows;
+            if (row) expect(valueText(rows.find(entry => entry.id === row)?.value)).toBe(value);
+            else expect(rows).toEqual([]);
+            expect(renderMessage(current.notes!.find(note => note.id === 'status')!.text)).toMatch(status);
             // A state without a triangle draws nothing the view must keep.
             if (row) expect(current.marks!.must!.length).toBeGreaterThan(0);
             view.unmount();

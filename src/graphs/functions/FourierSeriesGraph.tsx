@@ -451,10 +451,9 @@ export class FourierSeriesGraph extends BaseFunctionGraph<FourierSeriesModel> {
         return result;
     }
 
-    protected renderReadout(): React.ReactNode {
+    protected override renderReadout(): React.ReactNode {
         const lines = this.functionPanel().status ?? [];
         return <>
-            {this.renderDeclaredReadout()}
             <FunctionStatus className="demo-status" lines={lines.map(line => ({id: line.id, text: renderMessage(line.text)}))} dataAttribute="fourier-status"/>
         </>;
     }

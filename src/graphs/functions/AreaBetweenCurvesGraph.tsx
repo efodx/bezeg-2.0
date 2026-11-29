@@ -280,10 +280,6 @@ export class AreaBetweenCurvesGraph extends BaseFunctionGraph<AreaBetweenModel> 
             must: [{x: a, y: 0}, {x: b, y: 0}, ...INTERSECTIONS.map(x => ({x, y: INTERSECTION_HEIGHT}))],
         };
     }
-
-    protected renderReadout(): React.ReactNode {
-        return this.renderDeclaredReadout();
-    }
 }
 
 export default AreaBetweenCurvesGraph;

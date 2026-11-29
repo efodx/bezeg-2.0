@@ -6,6 +6,7 @@ import {CURVE_PAIR_CROSSING} from './CurvePairGraph';
 import {BEZIER_CLIPPING_PRESET_KEY} from './bezierClippingPresetCollection';
 import {clipDistancePaths} from './ClipDistancePlot';
 import {GraphHost} from '../base/GraphHost';
+import {noteText, showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {AnimationScheduler} from '../../learning/runtime/animation';
 import {LessonAction} from '../../learning/model';
@@ -69,7 +70,7 @@ const crossing = () => ({id: BEZIER_CLIPPING_PRESET_KEY, data: CURVE_PAIR_CROSSI
 function setup() {
     const frames = manualScheduler();
     const graph = new Observed({}, frames.scheduler);
-    const view = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
+    const view = render(<MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>);
     return {graph, frames, view};
 }
 const load = (graph: Observed, next: PointSetModel) => act(() => { graph.loadModel(next); });
@@ -78,7 +79,7 @@ const button = (action: string) => document.querySelector(`button[data-action="$
 const toEnd = (graph: Observed) => { while (graph.step < graph.run().length - 1) click('next-step'); };
 const select = () => screen.getByLabelText(/^(Toleranca|Tolerance)$/) as HTMLSelectElement;
 const pick = (value: number) => act(() => { fireEvent.change(select(), {target: {value: String(value)}}); });
-const text = (name: string) => document.querySelector(`[data-bezier-clipping="${name}"]`)?.textContent ?? null;
+const text = (name: string) => noteText(name) ?? document.querySelector(`[data-bezier-clipping="${name}"]`)?.textContent ?? null;
 /** The caption span that is not hidden. */
 const caption = () => [...document.querySelectorAll('[data-bezier-clipping="inset-caption"] span')].filter(s => !(s as HTMLElement).hidden).map(s => s.textContent);
 const live = () => document.querySelector('[data-bezier-clipping-live]')!;

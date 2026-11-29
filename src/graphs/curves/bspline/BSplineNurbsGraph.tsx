@@ -410,27 +410,17 @@ export class BSplineNurbsGraph extends BaseGraph<BSplineNurbsState, BSplinePrese
         if (!this.state.initialized) return [];
         const {knots, degree, points, weights, example, showCircle, t: param, refusal} = this.state;
         const [start, end] = domain(knots, degree, points.length - 1);
-        const notes = this.readoutNotes();
         const options: { value: string, text: string }[] = NURBS_EXAMPLE_IDS.map(id => ({value: id, text: t(id === 'circle' ? "bsn_example_circle" : "bsn_example_unit")}));
         if (example === 'custom') options.push({value: 'custom', text: t("bsn_example_custom")});
         return super.getGraphCommands().concat(
             <div key="example"><ChoiceSelect label={t("bsn_example")} value={example} options={options}
                                              onChange={value => this.selectExample(value as NurbsExampleId)}/>
                 <ResetExampleButton action="reset" atExample={this.atOrigin()} onReset={() => this.resetToOrigin()}/></div>,
-            // The old panel's sentences, rendered from the declared notes: the board cards show them, so the panel is hidden when declared
-            // (`data-declared-panel`) and stays the tests' reading of the same text.
-            <div key="error" className="inspector-group" data-declared-panel="">
-                {notes.filter(note => note.id === 'error').map(note => <p key={note.id} data-readout-note data-nurbs-readout="radial-error">{renderMessage(note.text)}</p>)}
-                <p className="inspector-help">{t("bsn_radial_error_help")}</p>
-            </div>,
             <PuckOwned key="circle" param="circle"><div><OnOffSwitch checked={showCircle} label={t("bsn_circle")} onChange={show => this.setShowCircle(show)}/></div></PuckOwned>,
             <PuckOwned key="position" param="nurbs-t"><div>
                 <Slider min={start} max={end} step={0.001} decimals={3} value={Math.min(end, Math.max(start, param))}
                         customText={t("bsb_slider_t")} help={t("bsn_slider_help")} onChange={value => this.setT(value)}/>
             </div></PuckOwned>,
-            <div key="point" data-declared-panel="">
-                {notes.filter(note => note.id === 'point').map(note => <p key={note.id} data-readout-note data-nurbs-readout="point">{renderMessage(note.text)}</p>)}
-            </div>,
             <div key="points"><BSplinePointList points={points} onEdit={(index, value) => this.editPoint(index, value)}/></div>,
             <div key="weights" className="inspector-group" role="group" aria-labelledby="bsn-weights-title">
                 <h3 id="bsn-weights-title">{t("bsn_weights_title")}</h3>

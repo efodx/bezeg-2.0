@@ -5,6 +5,7 @@ import {onLanguageChange, renderMessage, setLanguage} from '../../localization';
 import {refusalTexts} from './refusalTexts.testutil';
 import {GraphPalette} from '../styles/GraphPalette';
 import {areaFill, INTERSECTIONS} from '../../analysis/areaBetween';
+import {declaredRows} from '../base/declare/declaredReading.testutil';
 
 const BOX = [-1.3, 4.2, 5.3, -1];
 const S = Math.sqrt(1.5);
@@ -82,7 +83,7 @@ const textAt = (graph: any, index: number) => {
     const parent = ofType(graph, 'text')[index].parents[2];
     return typeof parent === 'function' ? parent() : parent;
 };
-const readout = (graph: any) => Object.fromEntries((graph.renderReadout().props.rows as { id: string; value: string }[]).map(row => [row.id, row.value]));
+const readout = (graph: any) => Object.fromEntries(declaredRows(graph).map(row => [row.id, row.value]));
 /** The two results as the readout rows carry them (the board writes no caption: the results are rows, the formulas the legend). */
 const valuesText = (graph: any) => `∫(g − f) dx = ${readout(graph).signed}, ploščina = ${readout(graph).unsigned}`;
 const DEFAULT_OBJECTS = 12;
@@ -341,7 +342,7 @@ test('readouts: a, b, ∫f, ∫g, signed ∫(g-f), unsigned ∫|g-f| and the sha
     const graph = makeGraph();
     expect(readout(graph)).toEqual({a: '0,78', b: '3,22', 'int-f': '1,2247', 'int-g': '6,1237', signed: '4,899', unsigned: '4,899', shaded: '4,899'});
     expect(Object.keys(readout(graph))).toEqual(['a', 'b', 'int-f', 'int-g', 'signed', 'unsigned', 'shaded']);
-    const labels = () => (graph.renderReadout().props.rows as { id: string; label: string }[]).map(row => row.label);
+    const labels = () => declaredRows(graph).map(row => row.label);
     expect(labels().slice(2)).toEqual(['∫ f(x) dx', '∫ g(x) dx', '∫ (g(x) − f(x)) dx (predznačeno)', '∫ |g(x) − f(x)| dx (ploščina)', 'Pobarvano: ploščina med f in g']);
     apply(graph, mode('under-f'));
     expect(labels()[6]).toBe('Pobarvano: ∫ f(x) dx');

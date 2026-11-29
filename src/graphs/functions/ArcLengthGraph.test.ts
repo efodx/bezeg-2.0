@@ -4,6 +4,7 @@ import {LessonAction, UnsupportedLessonActionError} from '../../learning/model';
 import {onLanguageChange, renderMessage, setLanguage} from '../../localization';
 import {refusalTexts} from './refusalTexts.testutil';
 import {GraphPalette} from '../styles/GraphPalette';
+import {declaredRows} from '../base/declare/declaredReading.testutil';
 
 const BOX = [-0.6, 2.2, 3.8, -1.3];
 const DEFAULT = {a: 0, b: Math.PI, n: 2};
@@ -76,7 +77,7 @@ const groups = (list: number[]) => list.reduce<number[][]>((result, value) => {
 const pointA = (graph: any) => ofType(graph, 'point')[POINT_A];
 const pointB = (graph: any) => ofType(graph, 'point')[POINT_B];
 /** The two lengths as the readout rows carry them (the board writes no caption: the rule is the legend entry, the lengths are rows). */
-const readoutRows = (graph: any) => Object.fromEntries((graph.renderReadout().props.rows as { id: string; value: string }[]).map(row => [row.id, row.value]));
+const readoutRows = (graph: any) => Object.fromEntries(declaredRows(graph).map(row => [row.id, row.value]));
 const lengthsText = (graph: any) => `lomljenka ${readoutRows(graph).polyline}, lok ${readoutRows(graph).arc}`;
 
 beforeEach(() => setLanguage('sl'));
@@ -241,7 +242,7 @@ test('names, targets and kinds the graph does not own are unsupported', () => {
 
 test('readouts: a, b, n, polyline length, arc length and difference, in both languages', () => {
     const graph = makeGraph();
-    const byId = () => Object.fromEntries((graph.renderReadout().props.rows as { id: string; value: string }[]).map(row => [row.id, row.value]));
+    const byId = () => Object.fromEntries(declaredRows(graph).map(row => [row.id, row.value]));
     expect(byId()).toEqual({a: '0', b: '3,14', n: '2', polyline: '3,7242', arc: '3,8202', difference: '0,096'});
     setLanguage('en');
     apply(graph, parameter('n', 100));

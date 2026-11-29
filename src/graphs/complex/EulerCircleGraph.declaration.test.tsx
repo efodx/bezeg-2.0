@@ -5,20 +5,16 @@ import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/re
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
 import {runAs} from '../base/writes/writeSource';
 import {renderMessage, setLanguage} from '../../localization';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
 beforeEach(() => setLanguage('sl'));
 
-class ObservedGraph extends EulerCircleGraph {
-    rows() { return this.readoutRows(); }
-    statusLine() { return document.querySelector('[data-euler-status]')?.textContent ?? ''; }
-}
-
 const FRESH = {degrees: 30, omega: 2, degree: 5, velocity: true, acceleration: false, mode: 'motion', b: 45};
 
 function setup(state: Record<string, unknown>) {
-    const graph = new ObservedGraph();
+    const graph = new EulerCircleGraph();
     const {view} = mountGraph(graph);
     act(() => runAs('learner', () => graph.setState({...FRESH, ...state} as never)));
     return {graph, view, declaration: () => graph.getDeclaration() as GraphDeclaration<EulerCircleIds>};
@@ -58,11 +54,9 @@ describe('Euler circle declaration', () => {
             expect((current.legend ?? []).length).toBe(9);
             const visible = (current.legend ?? []).filter(entry => graph.drawnObject(entry.id)?.visible).map(entry => entry.id);
             expect(visible.sort()).toEqual([...legend].sort());
-            expect(current.readouts![0].rows.map(entry => entry.id)).toEqual(graph.rows().map(entry => entry.id));
-            const shown = graph.rows().find(entry => entry.id === row);
+            const shown = {value: declaredReading(graph).value(row)};
             expect(shown?.value).toBe(value);
             expect(current.notes!.map(entry => entry.id)).toEqual(note);
-            expect(renderMessage(current.notes!.find(entry => entry.id === 'status')!.text)).toBe(graph.statusLine());
             expect(current.marks!.must!.length).toBeGreaterThan(0);
             view.unmount();
         });

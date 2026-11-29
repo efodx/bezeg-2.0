@@ -6,6 +6,7 @@ import {getLessonForDemonstration} from '../runtime/lessonCatalog';
 import {UnsupportedLessonActionError} from '../model';
 import type {LessonAction} from '../model';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../graphs/base/realGraphTestHarness';
+import {noteIds, noteText, showing} from '../../graphs/compgeo/declaredText';
 import {VoronoiGraph} from '../../graphs/compgeo/VoronoiGraph';
 import {DelaunayGraph} from '../../graphs/compgeo/DelaunayGraph';
 import {PointSetGraph} from '../../graphs/compgeo/PointSetGraph';
@@ -26,8 +27,11 @@ const guided = () => compgeoGuidedLessons.find(l => l.demonstrationId === 'voron
 const stepOf = (stepId: string) => lesson().steps.find(step => step.id === stepId)!;
 const sceneOf = (stepId: string): LessonAction[] => stepOf(stepId).scene!.actions as LessonAction[];
 const STEPS = ['vor-sites', 'vor-predict', 'vor-cell', 'vor-diagram', 'vor-dual', 'vor-drag', 'vor-explore'];
-const readout = (name: string) => document.querySelector(`[data-voronoi="readout"] [data-readout="${name}"]`)?.textContent;
-const panel = (name: string) => document.querySelector(`[data-voronoi="${name}"]`);
+const readout = (name: string) => noteText(name);
+/** The old panel blocks, from the declaration: the readout block is its counts, the vertex list its per-vertex notes; null while absent. */
+const panel = (name: string): string | null => name === 'readout' ? noteText('vertices') ?? null
+    : name === 'vertices' ? (noteIds().filter(id => id.startsWith('vertex-')).map(id => noteText(id)).join(' ') || null)
+    : noteText(name) ?? null;
 const click = (selector: string) => act(() => { (document.querySelector(selector) as HTMLElement).click(); });
 const pts = TRI_EXAMPLE_POINTS.map(([x, y]) => ({x, y}));
 const ps = (operation: string, extra: object): LessonAction => ({kind: 'point-set', operation, ...extra}) as LessonAction;
@@ -40,7 +44,7 @@ function kernel(points: readonly {x: number; y: number}[]) {
 }
 
 function mountVor() {
-    const graph = new VoronoiGraph();
+    const graph = showing(new VoronoiGraph());
     const mounted = mountGraph(graph);
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
@@ -109,7 +113,7 @@ test('step 5 selects the triangle P1P2P6 and reads the vertex (4, -1); the trian
         h.scene('vor-dual');
         expect(h.graph.selectedTriangle()).toBe(VORONOI_TRIANGLE_INDEX);
         expect(h.graph.overlayShown('delaunay')).toBe(true);
-        expect(panel('selected-vertex')!.textContent).toContain('(4, -1)');
+        expect(panel('selected-vertex')!).toContain('(4, -1)');
         const triangles = h.graph.delaunay()!.triangles;
         const count = new Map<string, number>();
         for (const [a, b, c] of triangles) for (const [u, v] of [[a, b], [b, c], [a, c]]) {
@@ -150,10 +154,10 @@ test('set-construction x k equals the Next step control x k (Voronoi has no next
         withMounted(h => {
             h.scene('vor-cell');
             h.apply(ps('set-construction', {count: k}));
-            const viaAction = [h.graph.construction, panel('construction')?.textContent];
+            const viaAction = [h.graph.construction, panel('construction')];
             h.scene('vor-cell');
             for (let i = 0; i < k; i++) click('[data-action="next-step"]');
-            expect([h.graph.construction, panel('construction')?.textContent]).toEqual(viaAction);
+            expect([h.graph.construction, panel('construction')]).toEqual(viaAction);
             expect(h.graph.construction).toBe(k);
         });
     }
@@ -203,7 +207,7 @@ test('the Delaunay lesson is the required prerequisite, and the dual step and an
 
 test('the new actions are rejected by every other point-set graph', () => {
     const actions = [ps('select-site', {site: 0}), ps('set-construction', {count: 1}), ps('set-query-point', {point: [1, 1]})];
-    for (const make of [() => new DelaunayGraph(), () => new PointSetGraph()]) {
+    for (const make of [() => showing(new DelaunayGraph()), () => showing(new PointSetGraph())]) {
         const graph = make();
         const mounted = mountGraph(graph);
         try {
@@ -226,7 +230,7 @@ test('invalid values throw and change nothing; DegenerateSitesGraph inherits the
         h.scene('vor-sites');
         expect(() => h.capabilities.apply(ps('set-construction', {count: 1}))).toThrow(/choose a site first/);
     });
-    const graph = new DegenerateSitesGraph();
+    const graph = showing(new DegenerateSitesGraph());
     const mounted = mountGraph(graph);
     try {
         const capabilities = graph.getLessonCapabilities();
@@ -237,7 +241,7 @@ test('invalid values throw and change nothing; DegenerateSitesGraph inherits the
 
 test('set-mode: sites and four-point on VoronoiGraph and DegenerateSitesGraph; every other point-set graph, a refused count and an unknown mode throw and change nothing', () => {
     const mode = (value: unknown) => ps('set-mode', {mode: value});
-    for (const make of [() => new DelaunayGraph(), () => new PointSetGraph()]) {
+    for (const make of [() => showing(new DelaunayGraph()), () => showing(new PointSetGraph())]) {
         const graph = make();
         const mounted = mountGraph(graph);
         try {
@@ -245,7 +249,7 @@ test('set-mode: sites and four-point on VoronoiGraph and DegenerateSitesGraph; e
             for (const value of ['sites', 'four-point']) expect(() => capabilities.apply(mode(value))).toThrow(UnsupportedLessonActionError);
         } finally { mounted.view.unmount(); }
     }
-    for (const make of [() => new VoronoiGraph(), () => new DegenerateSitesGraph()]) {
+    for (const make of [() => showing(new VoronoiGraph()), () => showing(new DegenerateSitesGraph())]) {
         const graph = make();
         const mounted = mountGraph(graph);
         try {
@@ -260,13 +264,13 @@ test('set-mode: sites and four-point on VoronoiGraph and DegenerateSitesGraph; e
             act(() => { capabilities.apply(ps('set-points', {mode: 'points', points: [[0, 0], [1, 0], [2, 3]]})); });
             expect(() => capabilities.apply(mode('four-point'))).toThrow(/exactly 4 sites/);
             expect(graph.mode).toBe('sites');
-            expect(document.querySelector('[data-voronoi="mode-refused"]')).toBeNull();
+            expect(noteText('mode-refused')).toBeUndefined();
         } finally { mounted.view.unmount(); }
     }
 });
 
 test('set-mode does what the mode control does: sites, points and chosen site stay; the refusal message of the control is cleared', () => {
-    const graph = new DegenerateSitesGraph();
+    const graph = showing(new DegenerateSitesGraph());
     const mounted = mountGraph(graph);
     try {
         const capabilities = graph.getLessonCapabilities();
@@ -274,9 +278,9 @@ test('set-mode does what the mode control does: sites, points and chosen site st
         act(() => { capabilities.apply(ps('set-points', {mode: 'points', points: [[0, 0], [1, 0], [2, 3]]})); });
         act(() => { capabilities.apply(ps('select-site', {site: 1})); });
         act(() => { fireEvent.change(document.querySelectorAll('select')[1] as HTMLSelectElement /* the mode select follows the examples select */, {target: {value: 'four-point'}}); });
-        expect(document.querySelector('[data-voronoi="mode-refused"]')).not.toBeNull();
+        expect(noteText('mode-refused')).toBeDefined();
         act(() => { capabilities.apply(ps('set-mode', {mode: 'sites'})); });
-        expect(document.querySelector('[data-voronoi="mode-refused"]')).toBeNull();
+        expect(noteText('mode-refused')).toBeUndefined();
         expect([graph.model.points.length, graph.cellSite, graph.mode]).toEqual([3, 1, 'sites']);
     } finally { mounted.view.unmount(); }
 });
@@ -284,7 +288,7 @@ test('set-mode does what the mode control does: sites, points and chosen site st
 test('lesson B5 validates and runs in one synchronous sequence: every scene sets its mode and points; the quoted determinants are the readouts', () => {
     const l = getLessonForDemonstration('voronoi-degenerate')!;
     expect(l.steps.map(step => step.id)).toEqual(['deg-near', 'deg-predict', 'deg-on', 'deg-off', 'deg-collinear', 'deg-convention', 'deg-explore']);
-    const graph = new DegenerateSitesGraph();
+    const graph = showing(new DegenerateSitesGraph());
     const mounted = mountGraph(graph);
     try {
         const capabilities = graph.getLessonCapabilities();
@@ -293,11 +297,11 @@ test('lesson B5 validates and runs in one synchronous sequence: every scene sets
             capabilities.restoreState(checkpoint);
             for (const action of l.steps.find(step => step.id === id)!.scene!.actions) capabilities.apply(action);
         });
-        const four = (name: string) => document.querySelector(`[data-fourpoint="${name}"]`)?.textContent ?? '';
+        const four = (name: string) => noteText(name === 'vertices' ? 'four-vertices' : name) ?? '';
         for (const id of ['deg-near', 'deg-predict']) {
             run(id);
             expect(graph.mode, id).toBe('sites');
-            expect(document.querySelector('[data-voronoi="readout"]'), id).toBeNull();
+            expect(panel('readout'), id).toBeNull();
             expect(document.querySelector('[data-voronoi="four-point"]'), id).toBeNull();
         }
         run('deg-on');
@@ -306,8 +310,8 @@ test('lesson B5 validates and runs in one synchronous sequence: every scene sets
         expect([four('incircle').includes('D = -30'), four('vertices')]).toEqual([true, 'Voronojeva oglišča: 2; stopnje: 3, 3.']);
         run('deg-collinear');
         expect(graph.mode).toBe('sites');
-        expect(document.querySelector('[data-readout="lines"]')?.textContent).toBe('Premic: 4');
-        expect(document.querySelector('[data-voronoi="collinear"]')?.textContent).toContain('triangulacije ni');
+        expect(noteText('lines')).toBe('Premic: 4');
+        expect(noteText('collinear')).toContain('triangulacije ni');
         run('deg-convention');
         expect(four('incircle')).toContain('D = 0');
         run('deg-explore');

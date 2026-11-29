@@ -10,6 +10,7 @@ import {DomainError} from './BaseFunctionGraph';
 import {LessonAction} from '../../learning/model';
 import {DEFAULT_FUNCTION_INVERSE_MODEL} from '../../analysis/functionInverseModel';
 import {installBoardShims} from '../base/realGraphTestHarness';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 beforeAll(installBoardShims);
 
@@ -67,7 +68,10 @@ class ObservedInverseGraph extends FunctionInverseGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 /** The learner's write of a bound parameter, as the board puck makes it (x0 and the base are pucks on the board, not fields in Orodja). */
 const learnerWrite = (graph: FunctionInverseGraph, key: string, value: number | string) => {
     let result: ReturnType<NonNullable<FunctionInverseGraph['parameters']>['write']> | undefined;
@@ -83,6 +87,7 @@ const boardObjects = (graph: ObservedInverseGraph) => graph.liveBoard().objectsL
 
 const mount = () => {
     const graph = new ObservedInverseGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     expect(graph.state.initialized).toBe(true);
     return graph;

@@ -18,8 +18,8 @@ import {ChoiceSelect} from "../../inputs/ChoiceSelect";
 import {PointListInput} from "../../inputs/PointListInput";
 import {BooleanField} from "../../inputs/BooleanField";
 import Slider from "../../inputs/Slider";
-import {ReadoutHeading, ReadoutHelp, ReadoutList, ReadoutListRow} from "../base/controls/ReadoutParts";
-import {LiveReadout, SettledReadout} from "../base/controls/LiveReadout";
+import {ReadoutListRow} from "../base/controls/ReadoutParts";
+import {SettledReadout} from "../base/controls/LiveReadout";
 import {PlaybackButtons, playbackBlocks} from "../base/controls/PlaybackButtons";
 import {GraphPalette} from "../styles/GraphPalette";
 import {pointLabelMath} from "../styles/pointLabelMath";
@@ -1198,7 +1198,6 @@ export class DescentGraph extends BaseGraph<DescentGraphState, DescentState> {
         return <>
             <DescentPlayback graph={this}/>
             {this.getGraphCommandsArea()}
-            <DescentReadout graph={this}/>
         </>;
     }
 }
@@ -1227,20 +1226,6 @@ function DescentPlayback(props: {graph: DescentGraph}) {
                 unavailableReason={runs ? undefined : noRun}
                 rejectedHint={text("descent_graph_time_rejected", {value0: params.value0})}
                 valueText={value => `${dec(value, 2)} ${text("descent_graph_unit_s")}`} onChange={value => graph.setTime(value)}/></PuckOwned>
-    </div>;
-}
-
-/** The status sentence, the labelled values and the one announcement region (silent while the run plays). */
-function DescentReadout(props: {graph: DescentGraph}) {
-    const text = useT();
-    const {graph} = props;
-    useSyncExternalStore(graph.subscribeHost, graph.hostSnapshot);
-    return <div className="inspector-group" data-declared-panel="">
-        <ReadoutHeading>{text("descent_graph_readout_title")}</ReadoutHeading>
-        <p data-descent-status="" data-readout-note="">{graph.statusText()}</p>
-        <ReadoutList label={text("descent_graph_readout_title")} rows={graph.readoutRows()}/>
-        <ReadoutHelp hooks={{"data-descent-hint": "", "data-readout-note": ""}}>{text("descent_graph_depth_hint")}</ReadoutHelp>
-        <LiveReadout readout={graph.status} muted={graph.playing}/>
     </div>;
 }
 

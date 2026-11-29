@@ -13,7 +13,8 @@ import {appStorage} from "../../storage/appStorage";
 import {renderMessage, setLanguage, t} from "../../localization";
 import {FakeSurfaceView} from "./FakeSurfaceView";
 import TensorJoinGraph, {JOIN_ALPHA_KEY, JOIN_MODE_KEY} from "./TensorJoinGraph";
-import {JoinReportPanel, joinReportCase} from "./TensorJoinPanels";
+import {joinReportCase, STATE_KEYS} from "./TensorJoinPanels";
+import {declaredReading} from "../base/declare/declaredReading.testutil";
 import {joinStartingScenes, patchPresetCollections} from "./patchPresetCollections";
 import {classifyJoin} from "./tensorJoins";
 import type {Xyz} from "./surface-view/surfaceScene";
@@ -23,10 +24,13 @@ beforeAll(installBoardShims);
 beforeEach(() => appStorage.clear());
 afterEach(() => { setLanguage("sl"); vi.restoreAllMocks(); });
 
+let readGraph: TensorJoinGraph | undefined;
+
 function mount() {
     const view = new FakeSurfaceView();
     const graph = new TensorJoinGraph({viewFactory: () => view});
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
+    readGraph = graph;
     return {graph, view};
 }
 
@@ -39,8 +43,8 @@ const chooseMode = (mode: string) => chooseOnPuckNow(JOIN_MODE_KEY, mode);
 const alphaPuck = () => puckControl(JOIN_ALPHA_KEY);
 const alphaSlider = () => screen.getByLabelText<HTMLInputElement>(t("patch_join_alpha"));
 const alphaField = () => screen.getByRole<HTMLInputElement>("spinbutton", {name: t("number_field_label", {value0: t("patch_join_alpha")})});
-const state = () => document.querySelector('[data-readout="state"] dd')!.textContent;
-const note = () => document.querySelector('[data-readout-note]')!.textContent!;
+const state = () => declaredReading(readGraph!).value("state");
+const note = () => declaredReading(readGraph!).notes[0]!;
 /** The paragraph the alpha slider points at with aria-describedby (its help, which carries the reason while disabled). */
 const alphaDescription = () => alphaSlider().getAttribute("aria-describedby")!.split(" ")
     .map(id => document.getElementById(id)!.textContent!).join(" ");
@@ -108,7 +112,7 @@ describe("mode select and the report", () => {
         const gap = graph.joinReport().positionGap;
         expect(gap).toBeGreaterThan(0.1);
         expect(state()).toBe(t("patch_join_state_none"));
-        expect(note()).toBe(t("patch_join_report_no_c0", {value0: document.querySelector('[data-readout="position-gap"] dd')!.textContent!}));
+        expect(note()).toBe(t("patch_join_report_no_c0", {value0: declaredReading(readGraph!).value("position-gap")!}));
     });
 });
 
@@ -271,15 +275,13 @@ describe("report wording", () => {
         expect(report).toMatchObject({c0: true, c1: false, g1: false});
         expect(report.maxNormalAngle!).toBeLessThan(1e-6);
         expect(joinReportCase(report)).toBe("c0-planes");
-        const rendered = render(<JoinReportPanel report={report}/>);
-        expect(rendered.container.querySelector('[data-readout="state"] dd')!.textContent).toBe(t("patch_join_state_c0_planes"));
-        const text = rendered.container.querySelector('[data-readout-note]')!.textContent!;
-        expect(text).toBe(t("patch_join_report_c0_planes"));
+        expect(t(STATE_KEYS["c0-planes"])).toBe(t("patch_join_state_c0_planes"));
+        const text = t("patch_join_report_c0_planes");
         expect(text).toContain("tangentni ravnini");
         expect(text).toContain("ni C1 in ni G1 s stalnim razmerjem");
         expect(text).not.toContain("ostri rob.");
         learner(() => setLanguage("en"));
-        expect(rendered.container.querySelector('[data-readout-note]')!.textContent).toContain("neither C1 nor G1 with a constant ratio");
+        expect(t("patch_join_report_c0_planes")).toContain("neither C1 nor G1 with a constant ratio");
     });
 
     it("the C1 and G1 texts only claim tangent planes where they are defined", () => {
@@ -297,10 +299,8 @@ describe("report wording", () => {
         const report = classifyJoin(a, b);
         expect(report).toMatchObject({c0: true, derivativesVanish: true});
         expect(joinReportCase(report)).toBe("vanish");
-        const rendered = render(<JoinReportPanel report={report}/>);
-        expect(rendered.container.querySelector('[data-readout="state"] dd')!.textContent).toBe(t("patch_join_state_vanish"));
-        const text = rendered.container.querySelector('[data-readout-note]')!.textContent!;
-        expect(text).toBe(t("patch_join_report_vanish"));
+        expect(t(STATE_KEYS.vanish)).toBe(t("patch_join_state_vanish"));
+        const text = t("patch_join_report_vanish");
         expect(text).toContain("ni določena z odvodom");
         expect(text).toContain("ne moremo sklepati");
     });
@@ -392,7 +392,6 @@ describe("Reset, Preset restore and language", () => {
         const heading = t("patch_join_report_heading");
         learner(() => setLanguage("en"));
         expect(t("patch_join_report_heading")).not.toBe(heading);
-        expect(screen.getByText(t("patch_join_report_heading"))).toBeTruthy();
         expect(screen.getByText(t("patch_join_heading"))).toBeTruthy();
         expect(state()).toBe("G1, not C1");
         expect(note()).toBe(t("patch_join_report_g1", {value0: "2"}));

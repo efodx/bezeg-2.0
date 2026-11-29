@@ -7,13 +7,17 @@ import {installBoardShims} from '../base/realGraphTestHarness';
 import {DEFAULT_LP_STATE, serializeLpState} from '../../optimization/lpModel';
 import LinearProgramGraph from './LinearProgramGraph';
 import {LP_PRESET_KEY} from './lpPresetCollection';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 beforeAll(installBoardShims);
 afterEach(() => localStorage.clear());
 
 const KEY = `bezeg-2.0:preset-${LP_PRESET_KEY}`;
+/** The graph mounted last: its row readouts are counted from its declaration, what the Odčitki card shows. */
+let readGraph: LinearProgramGraph | undefined;
 const mount = () => {
     const graph = new LinearProgramGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     return graph;
 };
@@ -27,7 +31,7 @@ const content = (graph: LinearProgramGraph) => {
     const {constraints, objective, sweep} = graph.state;
     return {constraints, objective, sweep};
 };
-const rowReadouts = () => document.querySelectorAll('[data-readout^="row-"]').length;
+const rowReadouts = () => declaredReading(readGraph!).ids.filter(id => id.startsWith('row-')).length;
 
 describe('LP Preset round trip', () => {
     test('a saved Preset of another shape is accepted, equals the saved data and draws it', async () => {

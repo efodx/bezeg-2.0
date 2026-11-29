@@ -15,6 +15,7 @@ import {DEFAULT_EULER_CIRCLE_STATE, EulerCircleAction} from '../../complex/euler
 import {
     ACCELERATION_DASH, EulerCircleGraph, PROJECTION_DASH, RADIUS_DASH, RADIUS_WIDTH, STEP_INTERVAL_MS, UNIT_CIRCLE_DASH,
 } from './EulerCircleGraph';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 beforeAll(installBoardShims);
 beforeEach(() => setLanguage('sl'));
@@ -44,6 +45,7 @@ class ObservedGraph extends EulerCircleGraph {
 
 function mountGraph(strict = false, reduced = false) {
     const graph = new ObservedGraph();
+    current = graph;
     graph.reduced = reduced;
     const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
     const view = render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
@@ -80,12 +82,15 @@ const enter = (key: string, value: string) => typePuck(key, value);
 /** What a puck shows: its value, or the hint of a refused entry. */
 const puckText = (key: string) => document.querySelector(`.puck-strip [data-puck-key="${key}"]`)?.textContent ?? '';
 const ready = () => waitForPucks('euler-angle');
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const labelOf = (id: string) => document.querySelector(`[data-readout="${id}"] dt`)?.textContent;
-const hasRow = (id: string) => document.querySelector(`[data-readout="${id}"]`) !== null;
+/** The graph under test: the readouts and the status are read from its declaration, what the Odčitki card shows. */
+let current: ObservedGraph | undefined;
+const reading = () => declaredReading(current!);
+const readout = (id: string) => reading().value(id);
+const labelOf = (id: string) => reading().name(id);
+const hasRow = (id: string) => reading().has(id);
 const press = (label: string) => act(() => { fireEvent.click(screen.getByRole('button', {name: label})); });
-const status = () => document.querySelector('[data-euler-status]')!.textContent!;
-const live = () => document.querySelector('[data-readout-live]')!.textContent!;
+const status = () => reading().status();
+
 const noBadText = () => expect(document.body.textContent).not.toMatch(/NaN|Infinity|undefined/);
 /** A write from outside the DOM (a lesson action, a test) is the learner's. */
 const set = (graph: ObservedGraph, patch: Partial<typeof DEFAULT_EULER_CIRCLE_STATE>) => act(() => { runAs('learner', () => graph.setState(patch)); });
@@ -157,9 +162,9 @@ describe('mount and the numbers', () => {
         flip('show-velocity');
         expect(graph.state.velocity).toBe(false);
         for (const id of ['velocity', 'speed', 'between']) expect(hasRow(id), id).toBe(false);
-        for (const row of Array.from(document.querySelectorAll('[data-readout]'))) {
-            expect(row.querySelector('dt')?.textContent?.trim().length, row.getAttribute('data-readout') ?? '').toBeGreaterThan(0);
-            expect(row.querySelector('dd')?.textContent?.trim().length, row.getAttribute('data-readout') ?? '').toBeGreaterThan(0);
+        for (const id of reading().ids) {
+            expect(reading().name(id)?.trim().length, id).toBeGreaterThan(0);
+            expect(reading().value(id)?.trim().length, id).toBeGreaterThan(0);
         }
     });
 
@@ -274,17 +279,6 @@ describe('typed values and the drag', () => {
         dragHandleTo(handle, 0, 0);
         expect(graph.state).toBe(before);
         expect(handle.X()).toBeCloseTo(1, 12);
-    });
-
-    test('a program-changed angle is announced once in the live status', () => {
-        vi.useFakeTimers();
-        const {graph} = mountGraph();
-        set(graph, {degrees: 60});
-        act(() => { vi.advanceTimersByTime(600); });
-        expect(live()).toContain(t('euler_circle_graph_status_exact', {value0: '60', value1: '(1/2; √3/2)'}));
-        set(graph, {degrees: 10});
-        act(() => { vi.advanceTimersByTime(600); });
-        expect(live()).toContain('θ = 10°');
     });
 });
 

@@ -46,19 +46,6 @@ export interface InversionPanelProps extends InversionPanelActions {
     outside: ReadonlySet<InversionPlaceId>;
 }
 
-/**
- * The readouts and controls of the inversion graph: the status chip, the inversion radius, the fields of the current focus
- * (X; the source circle or line; the power circle and the direction; the two circles and the intersection), then the example and
- * focus choice and the readouts as words. The status paragraph keeps its element mounted (live region); state is words, never
- * colour alone.
- */
-export function InversionPanel(props: InversionPanelProps) {
-    return <>
-        <InversionReadouts {...props}/>
-        <InversionControls {...props}/>
-    </>;
-}
-
 /** The arbiter keys of the inversion radius and the secant direction (range pucks on the board). */
 export const INVERSION_RADIUS_KEY = "inversion-radius";
 export const INVERSION_THETA_KEY = "inversion-theta";
@@ -81,22 +68,15 @@ export function InversionControls(props: InversionPanelProps) {
     </>;
 }
 
-/** The status sentence and the readouts as words, the status paragraph kept mounted (live region). */
-export function InversionReadouts(props: InversionPanelProps) {
+/** The live region of the graph (the state sentence); the readouts themselves are the declaration's (Odčitki card). */
+export function InversionLiveStatus(props: InversionPanelProps) {
     const t = useT();
     const {language} = useLanguage();
     const {fields} = props;
     const texts = inversionTexts(props.view, t, language, props.outside, fields.radius);
     // The one announcement of the graph: the state sentence the chip shows (decision 63); a drag settles before it is read.
     const liveReadout = useStatusReadout(texts.chip, true);
-    const rows = texts.rows.filter(row => row.text !== texts.chip);
-    return <div className="inspector-group inversion-panel" data-inversion-state={texts.state} data-inversion-focus-now={fields.focus}>
-        <p data-readout-note className="inspector-help pointset-status" data-inversion-chip>{texts.chip}</p>
-        {fields.hasCentre && rows.length > 0 && <ul className="pointset-list inversion-readouts">
-            {rows.map(row => <li data-readout-note key={row.id} data-inversion-readout={row.id} data-outside-view={row.outsideView}>{row.text}</li>)}
-        </ul>}
-        <LiveReadout readout={liveReadout} dataAttribute="inversion-live"/>
-    </div>;
+    return <LiveReadout readout={liveReadout} dataAttribute="inversion-live"/>;
 }
 
 function ExampleAndFocus(props: InversionPanelProps) {

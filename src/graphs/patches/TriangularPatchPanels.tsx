@@ -1,12 +1,10 @@
-import {formatNumber} from "../../analysis/format";
 import {CountSetter} from "../../inputs/CountSetter";
 import {ChoiceSelect} from "../../inputs/ChoiceSelect";
 import {OnOffSwitch} from "../../inputs/OnOffSwitch";
 import Slider from "../../inputs/Slider";
-import {currentLanguage, useT} from "../../localization";
+import {useT} from "../../localization";
 import {ReadoutHelp} from "../base/controls/ReadoutParts";
 import {PuckOwned, usePuckOwns} from "../base/controls/PuckOwnership";
-import {FunctionReadout} from "../functions/FunctionReadout";
 import {defaultTriangularPatchPresets} from "./patchPresetCollections";
 import type {PatchDensity} from "./patchSceneBuilder";
 import {PatchPointChooser} from "./PatchPointChooser";
@@ -113,13 +111,6 @@ export function TriangularPatchEditPanel({state, selection, actions, puckKeys}: 
                                onCommit={coordinates => actions.setSelectedCoordinates(coordinates)}/>
                 : <p className="inspector-help">{t("patch_triangular_select_point_help")}</p>}
         </div>
-        {/* The readouts are declared (rows and notes); this copy is hidden while the board cards show them. */}
-        {selection && <div data-declared-panel=""><FunctionReadout title={t("patch_bernstein_heading")} rows={[{
-            id: "bernstein-weight", label: t("patch_triangular_bernstein_weight", {
-                value0: subscriptDigits(selection.index[0]), value1: subscriptDigits(selection.index[1]), value2: subscriptDigits(selection.index[2]),
-            }),
-            value: formatNumber(selection.weight, currentLanguage(), 4),
-        }]} note={t("patch_triangular_bernstein_help")}/></div>}
         <div className="inspector-group"><h3>{t("patch_starting_heading")}</h3>
             <ChoiceSelect label={t("patch_starting_heading")} value={shownPatch} options={startingPatchOptions(t, matching === undefined)}
                           onChange={value => { if (value !== shownPatch && value !== CUSTOM_PATCH) actions.useStartingPatch(Number(value)); }}/>
@@ -140,8 +131,6 @@ export function TriangularPatchEditPanel({state, selection, actions, puckKeys}: 
             <ParameterInset attach={actions.setInsetContainer} label={t("patch_parameter_inset_label")}/>
             <TriangularInsetHelp puckKeys={puckKeys}/>
         </div>
-        <div data-declared-panel=""><FunctionReadout title={t("patch_parameter_w")} rows={[{id: "parameter-w", label: "w", value: formatNumber(barycentricW(state.u, state.v), currentLanguage(), 2)}]}
-                         note={t("patch_parameter_w_help")}/></div>
         <div className="inspector-group"><h3>{t("patch_subdivision_heading")}</h3>
             <OnOffSwitch label={t("patch_subdivision_show")} checked={state.subdivisionPreview} onChange={on => actions.setSubdivisionPreview(on)}/>
             <p className="inspector-help">{t("patch_subdivision_help")}</p>

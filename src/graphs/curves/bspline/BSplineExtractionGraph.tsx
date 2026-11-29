@@ -348,13 +348,6 @@ export class BSplineExtractionGraph extends BaseGraph<BSplineExtractionState, BS
         const options: { value: string, text: string }[] = INSERTION_EXAMPLE_IDS.map(id => ({value: id, text: t(id === 'quadratic' ? "bse_example_quadratic" : "bse_example_cubic")}));
         if (example === 'custom') options.push({value: 'custom', text: t("bse_example_custom")});
         return super.getGraphCommands().concat(
-            // The old panel, rendered from the declared sentences: the board cards show them, so the panel is hidden when declared
-            // (`data-declared-panel`) and stays the tests' reading of the same text.
-            <div key="readout" className="inspector-group" data-declared-panel="">
-                <p className="inspector-help">{t("bse_help")}</p>
-                <h3 id="bse-readout-title">{t("bse_pieces_title")}</h3>
-                {this.pieceNotes().map(note => <p key={note.id} data-readout-note data-extraction-readout={note.id}>{renderMessage(note.text)}</p>)}
-            </div>,
             // The host-dependent "open as Bezier" buttons stay visible in Orodja.
             this.hostBridge.openAsBezier && pieces.length
                 ? <div key="pieces" className="inspector-group" role="group" aria-labelledby="bse-pieces-title">

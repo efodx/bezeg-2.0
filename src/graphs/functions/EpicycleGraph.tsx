@@ -7,9 +7,6 @@ import {TransientState} from "../base/BaseGraph";
 import {ChoiceSelect} from "../../inputs/ChoiceSelect";
 import {InspectorDisclosure} from "../../inputs/InspectorDisclosure";
 import {guard, guardField} from "../base/controls/guard";
-import {FunctionStatusLine} from "./FunctionStatus";
-import {LiveReadout} from "../base/controls/LiveReadout";
-import {useStatusReadout} from "../base/controls/useStatusReadout";
 import {PointListInput} from "../../inputs/PointListInput";
 import Slider from "../../inputs/Slider";
 import {currentLanguage, message, messageNumber, renderMessage, t, useT} from "../../localization";
@@ -561,18 +558,12 @@ export class EpicycleGraph extends BaseFunctionGraph<EpicycleModel> {
         </div>;
     }
 
-    protected renderReadout(): React.ReactNode {
+    protected override renderReadout(): React.ReactNode {
         const state = this.model;
         const analysis = this.analysisOf(state);
         const {centre, terms} = epicycleTerms(analysis, state.N);
-        const largest = terms.length === 0 ? undefined : terms.reduce((best, term) => (term.modulus > best.modulus ? term : best));
         const rows = [{k: 0, modulus: centre}, ...terms];
         return <>
-            <EpicycleStatus graph={this} lines={[{id: "status", text: largest
-                ? t("epicycle_status", {
-                    value0: state.N, value1: rows.length, value2: largest.k, value3: this.number(largest.modulus, 4), value4: this.number(this.errorOf(state), 5),
-                })
-                : t("epicycle_status_no_rotating", {value0: state.N, value1: rows.length, value2: this.number(this.errorOf(state), 5)})}]}/>
             <InspectorDisclosure title={t("epicycle_terms_summary")}>
                 <EpicycleTable rows={rows}/>
             </InspectorDisclosure>
@@ -720,19 +711,6 @@ function EpicyclePlayback(props: { graph: EpicycleGraph }) {
                                      formatValue={value => formatNumber(value, language, 2)}
                                      onChange={(next: number) => { try { graph.setTime(next); } catch (error) { if (!(error instanceof DomainError)) throw error; } }}/>}}/>
         <p className="inspector-help">{text("epicycle_playback_help")}</p>
-    </div>;
-}
-
-/** The status sentence and its one announcement region, silent while the run plays (the host state is read here, not in the inspector). */
-function EpicycleStatus(props: { graph: EpicycleGraph; lines: readonly FunctionStatusLine[] }) {
-    const {graph} = props;
-    useSyncExternalStore(graph.subscribeHost, graph.hostSnapshot);
-    const readout = useStatusReadout(props.lines.map(line => line.text).join("\n"), true);
-    return <div data-declared-panel="">
-        <div className="inspector-group function-status epicycle-status">
-            {props.lines.map(line => <p key={line.id} className="inspector-help" data-epicycle-status={line.id} data-readout-note="">{line.text}</p>)}
-        </div>
-        <LiveReadout readout={readout} muted={graph.playing}/>
     </div>;
 }
 

@@ -17,6 +17,8 @@ import {FivePointGraph} from '../../graphs/projective/FivePointGraph';
 import {FIVE_POINT_EXAMPLES, FivePointExampleId} from '../../graphs/projective/fivePointModel';
 import {MIN_CIRCLE_PIECES} from '../../graphs/curves/rational/RationalBezierCurveCircleGraphN';
 import {setLanguage} from '../../localization';
+import {declaredLine} from '../../graphs/projective/projectiveReading.testutil';
+import {fivePointMessages} from '../../graphs/projective/fivePointText';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -170,10 +172,12 @@ function arcOf(e: Expected) {
     return {p0, p1, p2, w2, w, f1, f2, s, ends: [[x0, y0], [x1, y1], [x2, y2]]};
 }
 
+let shownGraph: FivePointGraph | undefined;
 function mount() {
     const graph = createGraph('projective-five-point');
     if (!(graph instanceof FivePointGraph)) throw new Error('projective-five-point must be the five-point graph.');
     const mounted = mountGraph(graph);
+    shownGraph = graph;
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     return {
@@ -185,8 +189,7 @@ function mount() {
         }),
     };
 }
-const line = (name: string) => document.querySelector(`[data-projective-line="${name}"]`)?.textContent ?? null;
-const statusNode = () => document.querySelector('[data-projective-status]');
+const line = (name: string) => declaredLine(shownGraph!, name) || null;
 
 /** A number as the graph prints it: at most four decimals, no trailing zeros, the decimal comma in Slovenian. */
 const printed = (value: number, language: 'sl' | 'en', digits = 4): string => {
@@ -320,8 +323,8 @@ test('K4: every scene, applied in one synchronous sequence out of order and twic
                     expect(eq(f15(p.x), EXAMPLE_POINTS[e.example][i][0]) && eq(f15(p.y), EXAMPLE_POINTS[e.example][i][1]), `${id} point ${i}`).toBe(true);
                 });
                 expect(m.graph.extrapolating, `${id} ${language} extrapolation`).toBe(e.extrapolating);
-                expect(statusNode()?.getAttribute('data-projective-status'), `${id} ${language} status`).toBe(e.status);
-                expect(statusNode()?.getAttribute('data-projective-stale'), `${id} ${language} stale`).toBe('false');
+                expect(fivePointMessages(m.graph.scene(), m.graph.shown()?.stale === true, 'sl').kind, `${id} ${language} status`).toBe(e.status);
+                expect(m.graph.shown()?.stale === true, `${id} ${language} stale`).toBe(false);
                 if (e.status === 'ok') {
                     const arc = arcOf(e);
                     expect(line('control'), `${id} ${language} control`).toContain(`P₀ = ${exactPrinted(arc.p0)}, P₁ = ${exactPrinted(arc.p1)}, P₂ = ${exactPrinted(arc.p2)}`);

@@ -611,11 +611,10 @@ export class FourierCoefficientsGraph extends BaseFunctionGraph<FourierCoefficie
         return null;
     }
 
-    protected renderReadout(): React.ReactNode {
+    protected override renderReadout(): React.ReactNode {
         const model = this.model;
         if (model.view === "decay") {
             return <>
-                {this.renderDeclaredReadout()}
                 <div className="inspector-group">
                     <FourierDecaySpectra selections={model.selections} N={model.n} scale={model.scale} colors={decayColors()} exampleName={id => this.exampleName(id)}/>
                 </div>
@@ -623,7 +622,6 @@ export class FourierCoefficientsGraph extends BaseFunctionGraph<FourierCoefficie
         }
         const view = this.viewOf(model);
         return <>
-            {this.renderDeclaredReadout()}
             <div className="inspector-group">
                 <FourierSpectrumBars coefficients={view.coefficients} K={model.K} selected={model.selected}/>
             </div>

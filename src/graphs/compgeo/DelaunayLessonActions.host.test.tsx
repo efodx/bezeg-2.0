@@ -8,6 +8,7 @@ import {EarClippingGraph} from './EarClippingGraph';
 import {HullTraceGraph} from './HullTraceGraph';
 import {PointSetGraph} from './PointSetGraph';
 import {GraphHost} from '../base/GraphHost';
+import {noteIds, noteText, showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {AnimationScheduler} from '../../learning/runtime/animation';
 import {LessonAction, LessonAnimationCommand, UnsupportedLessonActionError} from '../../learning/model';
@@ -50,10 +51,10 @@ const traceStep = (step: number | 'end'): PointSetAction => ({kind: 'point-set',
 const selectTriangle = (triangle: number | null): PointSetAction => ({kind: 'point-set', operation: 'select-triangle', triangle});
 const setPoints = (points: [number, number][]): PointSetAction => ({kind: 'point-set', operation: 'set-points', mode: 'points', points});
 const apply = (graph: Observed, ...actions: LessonAction[]) => act(() => { for (const action of actions) graph.run1(action); });
-const parts = () => [...document.querySelectorAll('[data-delaunay], [data-readout]')].map(node => node.textContent);
+const parts = () => noteIds().map(id => noteText(id));
 const click = (action: string) => act(() => { fireEvent.click(document.querySelector(`button[data-action="${action}"]`) as HTMLButtonElement); });
 const clickTriangle = (index: number) => act(() => { fireEvent.click(document.querySelector(`button[data-triangle="${String(index)}"]`) as HTMLButtonElement); });
-const selected = () => document.querySelector('[data-delaunay="selected-triangle"]')?.textContent;
+const selected = () => noteText('selected-triangle');
 const shownCount = (graph: Observed) => graph.triangulation()?.triangles.length ?? 0;
 const sortedTriples = (graph: Observed) => (graph.triangulation()?.triangles ?? []).map(tri => [...tri].sort().join(',')).sort();
 
@@ -62,7 +63,7 @@ function setup() {
     cleanup();
     const frames = manualScheduler();
     const graph = new Observed({}, frames.scheduler);
-    render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
+    render(<MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>);
     return {graph, frames};
 }
 const snapshot = (graph: Observed) => ({step: graph.step, state: graph.state, shown: parts(), playing: graph.isPlaying, triangles: graph.triangulation()?.triangles});

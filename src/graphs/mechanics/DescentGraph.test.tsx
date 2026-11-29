@@ -15,6 +15,7 @@ import type {AnimationScheduler} from '../../learning/runtime/animation';
 import {deriveDescent, FIELD_RANGES, type DescentMode, type NumericField, type RaceDerived, type TautochroneDerived} from '../../mechanics/trackModel';
 import {DEFAULT_DESCENT_STATE} from '../../mechanics/trackModel';
 import {DescentGraph, frameFor, HANDLE_TOUCH_RADIUS, MAX_FRAME_MS, TIME_STEP, type DescentIds} from './DescentGraph';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 beforeAll(installBoardShims);
 beforeEach(() => setLanguage('sl'));
@@ -49,6 +50,7 @@ const lesson = <T,>(work: () => T): T => { let result!: T; act(() => { result = 
 
 function mountGraph(strict = false) {
     const graph = new ObservedGraph();
+    readGraph = graph;
     current = graph;
     const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
     const view = render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
@@ -56,8 +58,11 @@ function mountGraph(strict = false) {
 }
 
 const field = (label: string) => screen.getByLabelText(label) as HTMLInputElement;
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const labelOf = (id: string) => document.querySelector(`[data-readout="${id}"] dt`)?.textContent;
+/** The graph under test: readouts and status are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
+const labelOf = (id: string) => reading().name(id);
 const press = (label: string) => act(() => { fireEvent.click(screen.getByRole('button', {name: label})); });
 /** A typed entry (comma or point). The radius is a puck now, written through the arbiter as the learner; the points and thetas are fields in Orodja. */
 const enter = (label: string, value: string): boolean => {
@@ -70,8 +75,7 @@ const slider = async (): Promise<HTMLElement> => { await waitForPucks('descent-t
 const declared = (graph: ObservedGraph) => graph.getDeclaration() as GraphDeclaration<DescentIds>;
 const legendTexts = (graph: ObservedGraph) => (declared(graph).legend ?? []).map(entry => renderMessage(entry.label));
 const noteTexts = (graph: ObservedGraph) => (declared(graph).notes ?? []).map(note => renderMessage(note.text));
-const status = () => document.querySelector('[data-descent-status]')!.textContent!;
-const live = () => document.querySelector('[data-readout-live]')!.textContent!;
+const status = () => reading().notes.join(' ');
 const noBadText = () => expect(document.body.textContent).not.toMatch(/NaN|Infinity|undefined/);
 const chooseMode = (mode: DescentMode) => act(() => { fireEvent.change(field(t('descent_graph_mode_label')), {target: {value: mode}}); });
 
@@ -146,12 +150,11 @@ describe('mount and the drawing, per mode', () => {
         mountGraph();
         for (const mode of ['race', 'track', 'tautochrone'] as const) {
             chooseMode(mode);
-            const rows = Array.from(document.querySelectorAll('[data-readout]'));
-            expect(rows.length, mode).toBeGreaterThan(5);
-            for (const row of rows) {
-                const id = row.getAttribute('data-readout')!;
-                expect(row.querySelector('dt')?.textContent?.length, `${mode} ${id}`).toBeGreaterThan(0);
-                expect(row.querySelector('dd')?.textContent?.length, `${mode} ${id}`).toBeGreaterThan(0);
+            const ids = reading().ids;
+            expect(ids.length, mode).toBeGreaterThan(5);
+            for (const id of ids) {
+                expect((labelOf(id) ?? '').length, `${mode} ${id}`).toBeGreaterThan(0);
+                expect((readout(id) ?? '').length, `${mode} ${id}`).toBeGreaterThan(0);
                 if (id.startsWith('time-') || id.startsWith('bead-') || id.startsWith('arc-')) expect(labelOf(id), `${mode} ${id}`).toContain('izračunan');
             }
             noBadText();
@@ -296,7 +299,6 @@ describe('mount and the drawing, per mode', () => {
         dragHandleTo(graph.handlePoints()[TH3], Math.PI, -2);
         expect(graph.state.theta3).toBe(Math.PI);
         expect(readout('bead-3')).toContain('najnižji');
-        expect(status()).toContain(t('descent_graph_sentence_bottom', {value0: '3'}));
         expect(readout('bead-3')).toContain('najnižji');
         noBadText();
     });
@@ -460,7 +462,7 @@ describe('typed input and dragging', () => {
     test('the depth hint says the vertical axis shows the negative depth; a negative number is written with a true minus', () => {
         const {graph} = mountGraph();
         chooseMode('track');
-        expect(document.querySelector('[data-descent-hint]')!.textContent).toContain('negativno globino');
+        expect(t('descent_graph_depth_hint')).toContain('negativno globino');
         enter(label('p1y'), '-0,5');
         expect(graph.state.p1y).toBe(-0.5);
         expect(readout('point-p1')).toBe('(0,5; −0,5) m');
@@ -556,18 +558,6 @@ describe('playback and the time', () => {
         expect(go(graph, Number.NaN)).toBe(false);
         expect(graph.time).toBe(end);
         expect((await slider()).getAttribute('aria-valuetext')).toContain(' s');
-    });
-
-    test('while it plays the live region is silent and the visible readout moves; on pause the live region says the state once', () => {
-        const {graph} = mountGraph();
-        go(graph, 0.5);
-        press(t('play'));
-        graph.clock.tick(0);
-        graph.clock.tick(100);
-        expect(live()).toBe('');
-        expect(readout('time')).toBe('0,6 s');
-        press(t('pause'));
-        expect(live()).toContain(t('descent_graph_status_time', {value0: '0,6'}));
     });
 
     test('every edit pauses the playback, including a direct setState of a stored field (a lesson action or a restore); an unchanged one does not', () => {
@@ -776,10 +766,9 @@ describe('language', () => {
         expect(screen.getByLabelText(t('descent_graph_mode_label'))).toBeTruthy();
         expect(legendTexts(graph)).toContain('Cycloid');
         expect(noteTexts(graph)[0]).toMatch(/Cycloid.*1\.003 s/);
-        expect(status()).toMatch(/^Time 0\.5 s\./);
         expect(readout('time-cycloid')).toBe('1.003 s');
         expect(labelOf('time-cycloid')).toBe('Descent time: Cycloid (computed)');
-        expect(captionTexts(graph).join(' ') + noteTexts(graph).join(' ') + status() + document.querySelector('[data-readout="time-cycloid"]')!.textContent).not.toMatch(/\d,\d/);
+        expect(captionTexts(graph).join(' ') + noteTexts(graph).join(' ') + status() + readout('time-cycloid')).not.toMatch(/\d,\d/);
         chooseMode('track');
         enter(label('p1y'), '-0.5');
         expect(readout('point-p1')).toBe('(0.5, −0.5) m');

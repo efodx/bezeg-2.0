@@ -1,10 +1,9 @@
 import React, {useEffect, useId, useRef, useState, useSyncExternalStore} from "react";
 import {useT} from "../../localization";
 import Slider from "../../inputs/Slider";
-import {LiveReadout} from "../base/controls/LiveReadout";
 import {PlaybackButtons, playbackBlocks} from "../base/controls/PlaybackButtons";
 import {useReducedMotion} from "../base/controls/reducedMotion";
-import {ReadoutHeading, ReadoutList} from "../base/controls/ReadoutParts";
+import {ReadoutHeading} from "../base/controls/ReadoutParts";
 import type {SurfaceView} from "../patches/surface-view/surfaceScene";
 import type ContourMapGraph from "./ContourMapGraph";
 import {FUNCTION_KEYS} from "./ContourMapGraph";
@@ -34,19 +33,6 @@ export function ContourPlayback(props: {graph: ContourMapGraph}) {
         <Slider customText={text("levelsets_graph_steps_label")} min={0} max={last} step={1} grid={1} bigStep={5} decimals={0} value={step}
                 rejectedHint={text("levelsets_graph_steps_rejected", params)}
                 onChange={value => graph.setStepIndex(Math.round(value))}/>
-    </div>;
-}
-
-/** The status sentence and the labelled readout rows (the declared Odčitki card shows them; the legend is the legend card). */
-export function ContourReadout(props: {graph: ContourMapGraph}) {
-    const text = useT();
-    const {graph} = props;
-    useSyncExternalStore(graph.subscribeHost, graph.hostSnapshot);
-    return <div className="inspector-group" data-declared-panel="">
-        <ReadoutHeading>{text("levelsets_graph_readout_title")}</ReadoutHeading>
-        <p data-contour-status="" data-readout-note="">{graph.statusText()}</p>
-        <ReadoutList label={text("levelsets_graph_readout_title")} rows={graph.readoutRows()}/>
-        <LiveReadout readout={graph.status} muted={graph.playing}/>
     </div>;
 }
 

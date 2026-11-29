@@ -5,6 +5,7 @@ import {AccumulationGraph} from './AccumulationGraph';
 import {GraphHost} from '../base/GraphHost';
 import {setLanguage} from '../../localization';
 import {installBoardShims, puckControl, waitForPucks} from '../base/realGraphTestHarness';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // The cards hold formulas; jsdom never loads MathJax, so the layout would wait for it forever and the pucks stay hidden.
 vi.mock('../../mathjax/loadMathJax', () => ({typesetMath: () => Promise.resolve(), loadMathJax: () => Promise.resolve({})}));
@@ -28,11 +29,15 @@ class ObservedAccumulationGraph extends AccumulationGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const statusIds = (graph: AccumulationGraph) => (graph.getDeclaration()?.status ?? []).map(line => line.id);
 
 test('a real board hides A until its switch puck is pressed; a and x are board pucks, including x left of a, and the labels follow the language', async () => {
     const graph = new ObservedAccumulationGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     await waitForPucks('show-accumulation');
     expect(graph.state.initialized).toBe(true);
@@ -77,6 +82,7 @@ test('a real board hides A until its switch puck is pressed; a and x are board p
 
 test('the label of A(x) follows the point: hidden before the reveal, shown after it and hidden again when A is hidden', async () => {
     const graph = new ObservedAccumulationGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     await waitForPucks('show-accumulation');
     // jsdom gives the label no screen position, so JSXGraph's computed state is unreliable there; compare what the label asks for (its visible attribute).

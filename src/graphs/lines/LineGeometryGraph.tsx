@@ -11,8 +11,8 @@ import type {LessonAction} from "../../learning/model";
 import type {LessonActionRegistry} from "../base/lesson/LessonActionRegistry";
 import {ChoiceSelect} from "../../inputs/ChoiceSelect";
 import {PointListInput} from "../../inputs/PointListInput";
-import {ReadoutHeading, ReadoutList, ReadoutListRow} from "../base/controls/ReadoutParts";
-import {LiveReadout, SettledReadout} from "../base/controls/LiveReadout";
+import {ReadoutListRow} from "../base/controls/ReadoutParts";
+import {SettledReadout} from "../base/controls/LiveReadout";
 import {GraphPalette} from "../styles/GraphPalette";
 import {pointLabelMath} from "../styles/pointLabelMath";
 import {fitBoundingBox} from "../base/fitBoundingBox";
@@ -1000,12 +1000,6 @@ export class LineGeometryGraph extends BaseGraph<LineGeometryGraphState, LineGeo
     protected override workspaceEdit(): React.ReactNode {
         return <>
             {this.getGraphCommandsArea()}
-            <div className="inspector-group" data-declared-panel="">
-                <ReadoutHeading>{t("line_geometry_readout_title")}</ReadoutHeading>
-                <p data-line-status="" data-readout-note="">{this.statusText()}</p>
-                <ReadoutList label={t("line_geometry_readout_title")} rows={this.readoutRows()}/>
-                <LiveReadout readout={this.status}/>
-            </div>
         </>;
     }
 }

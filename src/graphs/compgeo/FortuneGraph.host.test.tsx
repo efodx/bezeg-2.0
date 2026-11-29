@@ -10,6 +10,7 @@ import {serializePointSetModel} from '../../compgeo/pointSetModel';
 import {GraphHost} from '../base/GraphHost';
 import {selectedPointKeyBehaviour} from '../base/selectedPointKeyBehaviour';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
+import {noteText, showing} from './declaredText';
 import {setLanguage} from '../../localization';
 import {runFortune} from './fortuneRun';
 import {READOUT_SETTLE_MS} from '../base/controls/LiveReadout';
@@ -43,8 +44,8 @@ type Shown = {elType: string; name?: string; id?: string; dataX?: number[]; data
 const everything = (graph: Observed) => graph.liveBoard().objectsList as Shown[];
 const named = (graph: Observed, ...names: string[]) => everything(graph).filter(o => names.includes(o.name ?? ''));
 const beachSamples = (graph: Observed) => (named(graph, 'fortune-beach')[0]?.dataX ?? []).length;
-const mount = (graph: Observed | VoronoiGraph) => render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
-const part = (name: string) => document.querySelector(`[data-fortune="${name}"]`)?.textContent;
+const mount = (graph: Observed | VoronoiGraph) => render(<MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>);
+const part = (name: string) => noteText(name);
 const button = (action: string) => document.querySelector(`button[data-action="${action}"]`) as HTMLButtonElement;
 const click = (action: string) => act(() => { fireEvent.click(button(action)); });
 const trigger = (target: object, name: string) => (target as {triggerEventHandlers(names: string[], args: unknown[]): void}).triggerEventHandlers([name], []);
@@ -90,7 +91,7 @@ test('stepping around D: the beach line reads A, B, A, C, A before D and the can
             expect(part('beach')).toContain('D');
             expect(named(graph, 'fortune-circle-cancelled')).toHaveLength(1);
             expect(named(graph, 'fortune-circle-cancelled-mark')).toHaveLength(1);
-            expect(document.querySelector('[data-fortune="note"]')?.textContent).toBeTruthy();
+            expect(part('note')).toBeTruthy();
             expect(named(graph, 'fortune-circle')).toHaveLength(graph.run().view(step)?.scheduled.length ?? -1);
         }
     }
@@ -155,7 +156,10 @@ test('a smaller trace clamps the kept step; an example returns to step 0', () =>
 });
 
 
-const queueEntries = () => [...document.querySelectorAll('[data-fortune="queue"] li')] as HTMLElement[];
+/** The entries of the queue note and of the cancelled-events note (a "; " list after the colon; the empty queue has no colon). */
+const listOf = (id: string): string[] => { const text = noteText(id); return text?.includes(': ') ? text.slice(text.indexOf(': ') + 2).split('; ') : []; };
+const queueNames = () => listOf('queue');
+const cancelledNames = () => listOf('cancelled');
 const live = () => document.querySelector('[data-fortune-live]')?.textContent ?? '';
 /** Chooses an example in the shared example select (the label is in either language). */
 function chooseExample(id: string) {
@@ -182,29 +186,27 @@ test('every step of the default example: beach text, one beach curve with the ar
         expect(named(graph, 'fortune-circle')).toHaveLength(view.scheduled.length);
         expect(named(graph, 'fortune-circle-cancelled')).toHaveLength(view.cancelled.length);
         expect(named(graph, 'fortune-breakpoint')).toHaveLength(view.breakpoints.length);
-        expect(queueEntries().filter(li => !li.hasAttribute('data-cancelled'))).toHaveLength(view.state.sweep.queue.length);
-        expect(queueEntries().filter(li => li.hasAttribute('data-cancelled'))).toHaveLength(view.cancelled.length);
+        expect(queueNames()).toHaveLength(view.state.sweep.queue.length);
+        expect(cancelledNames()).toHaveLength(view.cancelled.length);
         expect(part('vertices')).toBe(`Oglišča: ${view.state.vertices.length} od ${graph.run().result!.diagram.vertices.length}`);
     }
 });
 
-test('the queue shows a cancelled circle event struck through and named so in text, in both languages', () => {
+test('the cancelled circle event is named in its own note as a false alarm, in both languages', () => {
     const graph = new Observed();
     mount(graph);
     const dStep = stepOfSite(graph, 3);
     for (let k = 0; k < dStep - 1; k++) click('next-step');
-    expect(queueEntries().filter(li => li.hasAttribute('data-cancelled'))).toHaveLength(0);
-    expect(queueEntries()[0].hasAttribute('data-next')).toBe(true);
+    expect(cancelledNames()).toHaveLength(0);
+    expect(noteText('cancelled')).toBeUndefined();
     click('next-step');
-    const cancelled = queueEntries().filter(li => li.hasAttribute('data-cancelled'));
-    expect(cancelled).toHaveLength(1);
-    expect(cancelled[0].querySelector('s')?.textContent).toMatch(/^krožni dogodek \(/);
-    expect(cancelled[0].textContent).toContain('preklican, lažni alarm');
-    expect(cancelled[0].hasAttribute('aria-label')).toBe(false);
+    expect(cancelledNames()).toHaveLength(1);
+    expect(cancelledNames()[0]).toMatch(/^krožni dogodek \(/);
+    expect(noteText('cancelled')).toContain('lažni alarmi');
     act(() => { setLanguage('en'); });
-    const english = queueEntries().filter(li => li.hasAttribute('data-cancelled'));
-    expect(english[0].textContent).toContain('cancelled, false alarm');
-    expect(english[0].querySelector('s')?.textContent).toMatch(/^circle event \(/);
+    expect(cancelledNames()).toHaveLength(1);
+    expect(cancelledNames()[0]).toMatch(/^circle event \(/);
+    expect(noteText('cancelled')).toContain('false alarms');
 });
 
 test('the live region announces the step, the event and the beach line in Slovenian and English, and is silent while playing', async () => {
@@ -362,7 +364,7 @@ test('the view is followed: the sweep line spans the visible box and, at the end
 });
 
 const fortuneObjects = (graph: Observed) => everything(graph).filter(o => (o.name ?? '').startsWith('fortune-'));
-const refusal = () => document.querySelector('[data-fortune="refusal"]')?.textContent;
+const refusal = () => noteText('refusal');
 
 test('unmounting disposes the owned drawing handles and the fortune objects; a remount draws again', () => {
     const graph = new Observed();
@@ -645,12 +647,12 @@ test('C-2: importPresetData of a shorter set with a stale step 999 clamps the st
     expect(part('step')).toBe(`Korak ${shortRun.length} od ${shortRun.length}`);
 });
 
-describe('C-7: the event processed at a step is highlighted on the board and in the side list', () => {
+describe('C-7: the event processed at a step is highlighted on the board and in the readout', () => {
     const CURRENT = ['fortune-current-site', 'fortune-current-circle', 'fortune-current-vertex'];
     const current = (graph: Observed) => named(graph, ...CURRENT);
     const circleSteps = (graph: Observed) =>
         Array.from({length: graph.run().length}, (_, k) => k).filter(k => graph.run().view(k)?.current?.kind === 'circle');
-    const currentMarks = () => [...document.querySelectorAll('[data-fortune="current-event"] li[data-current]')] as HTMLElement[];
+    const currentNote = () => noteText('current');
     const width = (o: Shown) => Number((o as unknown as JXG.GeometryElement).visProp.strokewidth ?? 0);
     const centreOf = (curve: Shown, scale: number) => {
         const [xs, ys] = [curve.dataX ?? [], curve.dataY ?? []];
@@ -661,10 +663,10 @@ describe('C-7: the event processed at a step is highlighted on the board and in 
         const graph = new Observed();
         mount(graph);
         expect(current(graph)).toHaveLength(0);
-        expect(currentMarks()).toHaveLength(0);
+        expect(currentNote()).toBeUndefined();
         act(() => graph.goTo(graph.run().length - 1));
         expect(current(graph)).toHaveLength(0);
-        expect(currentMarks()).toHaveLength(0);
+        expect(currentNote()).toBeUndefined();
     });
 
     test('the first site-event step rings site A, and the next one rings site B', () => {
@@ -739,30 +741,22 @@ describe('C-7: the event processed at a step is highlighted on the board and in 
         expect(board.objectsList.filter(o => CURRENT.includes((o as Shown).name ?? ''))).toHaveLength(0);
     });
 
-    test('the side list marks the current event in text and aria, in Slovenian and English, besides the next one', () => {
+    test('the current event note names it, in Slovenian and English', () => {
         const graph = new Observed();
         mount(graph);
         click('next-step');
-        expect(currentMarks()).toHaveLength(1);
-        expect(currentMarks()[0].getAttribute('aria-current')).toBe('true');
-        expect(document.querySelector('[data-fortune="current-event"] p')?.textContent).toBe('Trenutni dogodek (pravkar obdelan)');
-        expect(currentMarks()[0].textContent).toContain('mesto A');
-        expect(currentMarks()[0].textContent).toContain('trenutni dogodek');
-        expect(queueEntries()[0].hasAttribute('data-next')).toBe(true);
-        expect(queueEntries().some(li => li.hasAttribute('data-current'))).toBe(false);
+        expect(currentNote()).toBe('Pravkar obdelani dogodek: mesto A');
         act(() => { setLanguage('en'); });
-        expect(document.querySelector('[data-fortune="current-event"] p')?.textContent).toBe('Current event (just processed)');
-        expect(currentMarks()[0].textContent).toContain('site A');
-        expect(currentMarks()[0].textContent).toContain('current event');
+        expect(currentNote()).toBe('Event just processed: site A');
         const [step] = circleSteps(graph);
         act(() => graph.goTo(step));
-        expect(currentMarks()[0].textContent).toMatch(/^● circle event \(/);
+        expect(currentNote()).toMatch(/^Event just processed: circle event \(/);
         act(() => { setLanguage('sl'); });
-        expect(currentMarks()[0].textContent).toMatch(/krožni dogodek \(/);
+        expect(currentNote()).toMatch(/^Pravkar obdelani dogodek: krožni dogodek \(/);
         act(() => graph.goTo(0));
-        expect(currentMarks()).toHaveLength(0);
+        expect(currentNote()).toBeUndefined();
         act(() => graph.goTo(graph.run().length - 1));
-        expect(currentMarks()).toHaveLength(0);
+        expect(currentNote()).toBeUndefined();
     });
 });
 

@@ -16,15 +16,19 @@ import TensorSubdivisionGraph, {SPLIT_VALUE_KEY} from "./TensorSubdivisionGraph"
 import {patchPresetCollections} from "./patchPresetCollections";
 import {patchFromNet} from "./patchSceneBuilder";
 import type {Xyz} from "./surface-view/surfaceScene";
+import {declaredReading} from "../base/declare/declaredReading.testutil";
 
 beforeAll(installBoardShims);
 beforeEach(() => appStorage.clear());
 afterEach(() => { setLanguage("sl"); vi.restoreAllMocks(); });
 
+let readGraph: TensorSubdivisionGraph | undefined;
+
 function mount() {
     const view = new FakeSurfaceView();
     const graph = new TensorSubdivisionGraph({viewFactory: () => view});
     const rendered = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
+    readGraph = graph;
     return {graph, view, rendered};
 }
 
@@ -38,7 +42,7 @@ const elevateButton = (axis: "u" | "v") => document.querySelector<HTMLButtonElem
 const unavailable = (axis: "u" | "v") => elevateButton(axis).getAttribute("aria-disabled") === "true";
 const reason = (axis: "u" | "v") => document.querySelector(`[data-elevate-reason="${axis}"]`);
 const piecesSwitch = () => screen.getByLabelText<HTMLInputElement>(t("patch_show_pieces"));
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)!.textContent;
+const readout = (id: string) => declaredReading(readGraph!).valueWithUnit(id);
 const lockedNotice = () => document.querySelector('[data-patch-note="split-locked"]');
 const eval3 = (graph: TensorSubdivisionGraph, u: number, v: number): Xyz => {
     const p = patchFromNet(graph.state.net).eval(u, v);

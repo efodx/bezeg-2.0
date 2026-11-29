@@ -347,10 +347,9 @@ export class BinomialNormalGraph extends BaseFunctionGraph<BinomialNormalModel> 
         return model.poisson ? this.poissonOf(model).tail : 0;
     }
 
-    protected renderReadout(): React.ReactNode {
+    protected override renderReadout(): React.ReactNode {
         const status = this.functionPanel().status ?? [];
         return <>
-            {this.renderDeclaredReadout()}
             <FunctionStatus dataAttribute="prob-binomial" lines={status.map(line => ({id: line.id, text: renderMessage(line.text)}))}/>
         </>;
     }

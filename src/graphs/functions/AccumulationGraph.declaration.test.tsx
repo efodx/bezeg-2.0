@@ -25,9 +25,9 @@ const states: {name: string; writes: Writes; shown: boolean; status: string; fn?
 
 describe('Accumulation declares through BaseFunctionGraph', () => {
     for (const {name, writes, shown, fn, status} of states) {
-        test(`${name}: consistent, rows equal the inspector, legend and pucks follow the scene`, () => {
+        test(`${name}: consistent, legend and pucks follow the scene`, () => {
             const graph = new AccumulationGraph();
-            const {view} = mountGraph(graph);
+            mountGraph(graph);
             act(() => {
                 if (fn) runAs('learner', () => (graph as unknown as {setFunction(value: string): void}).setFunction(fn));
                 for (const [key, value] of Object.entries(writes)) graph.parameters!.write(key, value, 'lesson');
@@ -44,12 +44,6 @@ describe('Accumulation declares through BaseFunctionGraph', () => {
             expect(graph.drawnObject('tangent')?.visible).toBe(shown);
             const rows = (declaration.readouts ?? []).flatMap(group => [...group.rows]);
             expect(rows.map(row => row.id)).toEqual(['a', 'x', 'f-x', 'signed-integral', 'slope', 'above-axis', 'below-axis']);
-            for (const row of rows) {
-                const text = view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent;
-                const value = row.value;
-                const expected = 'kind' in value && value.kind === 'number' ? formatNumber(value.value, 'sl', value.maxDecimals) : renderMessage(value as never);
-                expect(text, row.id).toBe(expected);
-            }
             expect(declaration.status?.map(line => line.id)).toContain(status);
             expect(declaration.marks?.must.length).toBeGreaterThanOrEqual(3);
             expect(declaration.marks?.nice?.length).toBe(shown ? 2 : 1);

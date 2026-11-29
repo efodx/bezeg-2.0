@@ -18,6 +18,7 @@ import {enterNumber} from '../../inputs/testEntry';
 import {puckKeyOf, typeControl} from '../../graphs/random/simulationTestPucks';
 import {markovDistribution, markovStationary} from '../../random/exact';
 import {runMarkov} from '../../random/runners';
+import {readout, readoutLabel, status, notes, trackGraph} from './lessonReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -71,15 +72,11 @@ const stateOfRun = (run: Run) => ({mode: 'markov', seed: run.seed, n: run.n, sho
 // ---- the graph ---------------------------------------------------------------------------------------------------------------------------
 
 const stripped = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, '');
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
-const readoutLabel = (id: string) => document.querySelector(`[data-readout="${id}"] dt`)?.textContent ?? null;
-const status = () => document.querySelector('[data-random-status]')?.textContent ?? null;
-const notes = () => [...document.querySelectorAll('[data-random-note]')].map(node => node.textContent);
 
 function mountSimulation() {
     const graph = createGraph('prob-simulation');
     if (!(graph instanceof SimulationGraph)) throw new Error('prob-simulation must be the simulation graph.');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     const free = JSON.stringify(graph.state);

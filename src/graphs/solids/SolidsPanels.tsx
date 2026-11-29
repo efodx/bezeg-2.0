@@ -1,5 +1,5 @@
 import {Button} from 'react-bootstrap';
-import {formatNumber, NOT_A_NUMBER_TEXT} from '../../analysis/format';
+import {formatNumber} from '../../analysis/format';
 import {ChoiceSelect} from '../../inputs/ChoiceSelect';
 import {OnOffSwitch} from '../../inputs/OnOffSwitch';
 import Slider from '../../inputs/Slider';
@@ -10,13 +10,12 @@ import {
 } from '../../solids/solidsModel';
 import {LiveReadout} from '../base/controls/LiveReadout';
 import {useStatusReadout} from '../base/controls/useStatusReadout';
-import {FunctionReadout, type ReadoutRow} from '../functions/FunctionReadout';
 import {azimuthDegrees, type SurfaceCameraActions} from '../patches/SurfaceCameraPanel';
 import {CAMERA_PRESETS} from '../patches/surface-view/surfaceMath';
 import type {SolidsReadouts} from './solidsScene';
 import {PuckOwned, PuckOwnedGroup} from '../base/controls/PuckOwnership';
 import {
-    approximate, captionKeys, meshNoteKey, SOLIDS_AXIS_KEY, SOLIDS_CURSOR_KEY, SOLIDS_DISCS_KEY, SOLIDS_NORMAL_KEYS, SOLIDS_OFFSET_KEY, SOLIDS_PYRAMIDS_ACTION, SOLIDS_SHEAR_KEY,
+    SOLIDS_AXIS_KEY, SOLIDS_CURSOR_KEY, SOLIDS_DISCS_KEY, SOLIDS_NORMAL_KEYS, SOLIDS_OFFSET_KEY, SOLIDS_PYRAMIDS_ACTION, SOLIDS_SHEAR_KEY,
 } from './solidsDeclaration';
 
 export interface SolidsPanelActions extends SurfaceCameraActions {
@@ -108,68 +107,18 @@ export function SolidsEditPanel({state, actions}: {state: SolidsPanelState; acti
 
 const fmt = (value: number, digits: number) => formatNumber(value, currentLanguage(), digits);
 
+/** The graph's one announcement region; the readouts, notes and captions are the declared rows, notes and legend on the board cards. */
 export function SolidsReadoutPanel({mode, solid, readouts}: {mode: SolidsMode; solid: SolidId; readouts: SolidsReadouts}) {
     const t = useT();
-    const rows: ReadoutRow[] = [];
-    const notes: string[] = [t('solids_graph_units_note')];
-    let summary = '';
+    let summary: string;
     if (readouts.mode === 'section') {
-        rows.push(
-            {id: 'kind', label: t('solids_graph_row_kind'), value: t(`solids_graph_kind_${readouts.kind}`)},
-            {id: 'sides', label: t('solids_graph_row_sides'), value: String(readouts.sides)},
-            {id: 'area', label: t('solids_graph_row_area'), value: readouts.area === undefined ? NOT_A_NUMBER_TEXT : fmt(readouts.area, 5)},
-        );
-        readouts.corners.forEach((corner, i) => rows.push({
-            id: `corner-${i}`, label: t('solids_graph_row_corner', {value0: i + 1}),
-            value: corner.kind === 'vertex' ? t('solids_graph_corner_vertex', {value0: corner.vertices[0] + 1})
-                : t('solids_graph_corner_edge', {value0: corner.vertices[0] + 1, value1: corner.vertices[1] + 1}),
-        }));
-        rows.push(
-            {id: 'kept-volume', label: t('solids_graph_row_kept_volume'), value: fmt(readouts.keptVolume, 5)},
-            {id: 'solid-volume', label: t('solids_graph_row_solid_volume'), value: fmt(readouts.solidVolume, 5)},
-        );
-        if (readouts.coplanarFace) notes.push(t('solids_graph_coplanar_note'));
-        notes.push(t('solids_graph_section_note'));
         summary = readouts.kind === 'polygon'
             ? t('solids_graph_summary_polygon', {value0: readouts.sides, value1: fmt(readouts.area ?? 0, 5)}) : t(`solids_graph_kind_${readouts.kind}`);
     } else if (readouts.mode === 'stack') {
-        const names = readouts.pair === 'failing'
-            ? [t('solids_graph_name_cone'), t('solids_graph_name_cylinder')] : [t('solids_graph_name_straight'), t('solids_graph_name_sheared')];
-        const volumes: Array<[number, number]> = [[readouts.meshVolume, readouts.exact], [readouts.otherVolume, readouts.otherExact]];
-        volumes.forEach(([mesh, exact], i) => rows.push(
-            {id: `volume-${i}`, label: t('solids_graph_row_volume_of_mesh', {value0: names[i]}), value: fmt(mesh, 5)},
-            {id: `exact-${i}`, label: t('solids_graph_row_volume_of_exact', {value0: names[i]}), value: fmt(exact, 5)},
-        ));
-        rows.push(
-            {id: 'height', label: t('solids_graph_row_slice_height'), value: fmt(readouts.sliceHeight, 4)},
-            {id: 'slice-0', label: t('solids_graph_row_slice_area', {value0: names[0]}), value: fmt(readouts.sliceArea, 5)},
-            {id: 'slice-1', label: t('solids_graph_row_slice_area', {value0: names[1]}), value: fmt(readouts.otherSliceArea, 5)},
-        );
-        // The shear conclusion appears only once the stack is sheared, so a lesson can ask for it at shear 0 (SV3).
-        if (readouts.pair === 'failing') notes.push(t('solids_graph_failing_note'));
-        else if (readouts.shear !== 0) notes.push(t('solids_graph_sheared_note'));
-        notes.push(t('solids_graph_cavalieri_note'));
-        if (approximate(readouts.meshVolume, readouts.exact)) notes.push(t(meshNoteKey(solid, readouts.meshVolume, readouts.exact)));
         summary = t('solids_graph_summary_slices', {value0: fmt(readouts.sliceArea, 4), value1: fmt(readouts.otherSliceArea, 4)});
     } else if (readouts.mode === 'volume') {
-        if (readouts.pyramids) {
-            readouts.pyramids.forEach((volume, i) => rows.push({id: `pyramid-${i}`, label: t('solids_graph_row_pyramid', {value0: i + 1}), value: fmt(volume, 5)}));
-            rows.push({id: 'pyramids-sum', label: t('solids_graph_row_pyramids_sum'), value: fmt(readouts.meshVolume, 5)});
-            notes.push(t('solids_graph_pyramids_note'));
-        } else rows.push(
-            {id: 'volume-mesh', label: t('solids_graph_row_mesh_volume'), value: fmt(readouts.meshVolume, 5)},
-            {id: 'volume-exact', label: t('solids_graph_row_exact_volume'), value: fmt(readouts.exact, 5)},
-        );
-        if (approximate(readouts.meshVolume, readouts.exact)) notes.push(t(meshNoteKey(solid, readouts.meshVolume, readouts.exact)));
         summary = t('solids_graph_summary_volume', {value0: fmt(readouts.meshVolume, 4), value1: fmt(readouts.exact, 4)});
     } else {
-        rows.push(
-            {id: 'axis', label: t('solids_graph_row_axis'), value: t(`solids_graph_axis_${readouts.axis}`)},
-            {id: 'volume-mesh', label: t('solids_graph_row_mesh_volume'), value: fmt(readouts.meshVolume, 5)},
-            {id: 'volume-exact', label: t('solids_graph_row_exact_volume'), value: fmt(readouts.exact, 5)},
-            {id: 'disc-sum', label: t(readouts.axis === 'y' ? 'solids_graph_row_washer_sum' : 'solids_graph_row_disc_sum', {value0: readouts.discs}), value: fmt(readouts.discSum, 5)},
-        );
-        notes.push(t(meshNoteKey(solid, readouts.meshVolume, readouts.exact)));
         summary = t('solids_graph_summary_revolve', {value0: fmt(readouts.discSum, 4), value1: fmt(readouts.exact, 4)});
     }
     // One localized sentence per mode. Revolve names the axis (a program change can move it) and leaves the mode word out, because
@@ -178,14 +127,7 @@ export function SolidsReadoutPanel({mode, solid, readouts}: {mode: SolidsMode; s
         ? t('solids_graph_live_revolve', {value0: t(`solids_graph_solid_${solid}`), value1: t(`solids_graph_axis_${readouts.axis}`), value2: summary})
         : t('solids_graph_live', {value0: t(`solids_graph_mode_${mode}`), value1: t(`solids_graph_solid_${solid}`), value2: summary});
     const live = useStatusReadout(liveText, true);
-    // The readouts and the captions are the declared rows, notes and legend on the board cards (`data-declared-panel`).
-    return <>
-        <FunctionReadout title={t('solids_graph_readout_heading')} rows={rows} note={notes} declaredPanel/>
-        <div className="inspector-group" data-solids-captions="" data-declared-panel=""><h3>{t('solids_graph_captions_heading')}</h3>
-            <ul>{captionKeys(mode, solid, readouts).map(key => <li key={key} data-caption={key}>{t(key)}</li>)}</ul>
-        </div>
-        <LiveReadout readout={live} dataAttribute="solids-live"/>
-    </>;
+    return <LiveReadout readout={live} dataAttribute="solids-live"/>;
 }
 
 const MAX_ELEVATION_DEGREES = CAMERA_PRESETS.top.el * 180 / Math.PI;

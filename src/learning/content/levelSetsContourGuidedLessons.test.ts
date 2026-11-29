@@ -16,6 +16,7 @@ import {setLanguage, t} from '../../localization';
 import {sceneActions} from '../runtime/lessonCatalog';
 import {levelSetsGradientLesson, levelSetsSurfaceLesson} from './levelSetsContourGuidedLessons';
 import type {GuidedLesson} from './guidedLessons';
+import {readout, readoutIds, readoutLabels, status, trackGraph} from './lessonReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -57,9 +58,6 @@ const levelValues = (current: ContourState): number[] => {
     return Array.from({length: current.levelCount}, (_, i) => current.level / 8 + i * step);
 };
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
-const readoutIds = () => [...document.querySelectorAll('[data-readout]')].map(node => node.getAttribute('data-readout'));
-const status = () => document.querySelector('[data-contour-status]')?.textContent ?? '';
 /** The numbers of a readout: true minus, the decimal comma of Slovenian. */
 const nums = (text: string | null, language: Language): number[] =>
     ((language === 'sl' ? (text ?? '').replace(/,/g, '.') : text ?? '').replace(/−/g, '-').match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
@@ -124,7 +122,7 @@ const plain = (graph: TestGraph): ContourState => {
 
 function mountContour() {
     const graph = new TestGraph();
-    render(React.createElement(MemoryRouter, null, React.createElement(GraphHost, {create: () => graph})));
+    render(React.createElement(MemoryRouter, null, React.createElement(GraphHost, {create: () => trackGraph(graph)})));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     const free = JSON.stringify(graph.state);
@@ -362,7 +360,7 @@ describe.each(LANGUAGES)('LS1 and LS2 prompt labels in %s', language => {
         const gradientPlan = PLANS.find(plan => plan.id === 'ls2-numeric')!;
         m.scene(gradientPlan.lesson, gradientPlan.id);
         toggleNumeric();
-        const dts = [...document.querySelectorAll('[data-readout] dt')].map(node => node.textContent ?? '');
+        const dts = readoutLabels();
         for (const label of [L.rLevel, L.probeF, L.gradient, L.norm, L.tangent, L.dot, L.numeric, L.error, L.length]) expect({label: label(), shown: dts.includes(label())}).toEqual({label: label(), shown: true});
         expect({label: L.fn(), control: screen.queryAllByLabelText(L.fn()).length > 0}).toEqual({label: L.fn(), control: true});
         // the pucks show their bare label (the level's symbol c is typeset next to it)

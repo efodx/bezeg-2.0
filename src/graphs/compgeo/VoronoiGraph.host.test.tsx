@@ -8,6 +8,7 @@ import {VORONOI_DEFAULT_QUERY, VORONOI_EXAMPLE, VORONOI_PRESET_KEY, voronoiColle
 import {sameCyclicPolygon} from './voronoiConstruction';
 import {GraphHost} from '../base/GraphHost';
 import type {AnimationScheduler} from '../../learning/runtime/animation';
+import {noteIds, noteText, showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {gridToBoard, serializePointSetModel} from '../../compgeo/pointSetModel';
 import {Rational, RationalPoint} from '../../compgeo/rational';
@@ -72,9 +73,9 @@ class Observed extends VoronoiGraph {
 type Shown = {elType: string; center?: {X(): number; Y(): number}; Radius?(): number; name?: string; plaintext?: string; X?: () => number; Y?: () => number; dataX?: number[]; dataY?: number[]; visProp?: Record<string, unknown>};
 const objects = (graph: Observed) => graph.liveBoard().objectsList as unknown as Shown[];
 const named = (graph: Observed, name: string) => objects(graph).filter(o => o.name === name);
-const mount = (graph: Observed) => { hosted = graph; return render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>); };
-const readout = (name: string) => document.querySelector(`[data-readout="${name}"]`)?.textContent;
-const part = (name: string) => document.querySelector(`[data-voronoi="${name}"]`)?.textContent;
+const mount = (graph: Observed) => { hosted = graph; return render(<MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>); };
+const readout = (name: string) => noteText(name);
+const part = (name: string) => noteText(name);
 const button = (action: string) => document.querySelector(`button[data-action="${action}"]`) as HTMLButtonElement;
 const click = (action: string) => act(() => { fireEvent.click(button(action)); });
 const siteButton = (site: number) => document.querySelector(`button[data-site="${site}"]`) as HTMLButtonElement;
@@ -114,7 +115,7 @@ test('the B4 example shows the 7 spec vertices as exact text, 8 finite edges, 5 
     expect(readout('rays')).toBe('Poltrakov: 5');
     expect(readout('unbounded')).toBe('Neomejenih celic: 5');
     expect(readout('bounded')).toBe('Omejenih celic: 2');
-    const listed = [...document.querySelectorAll('[data-vertex]')].map(v => v.textContent ?? '');
+    const listed = noteIds().filter(id => id.startsWith('vertex-')).map(id => noteText(id) ?? '');
     expect(listed).toHaveLength(7);
     for (const [x, y] of SPEC_VERTICES) expect(listed.some(text => text.includes(`= ${pointText(x, y)};`))).toBe(true);
     expect(graph.drawingStats()).toMatchObject({segments: 8, rays: 5, vertexMarkers: 7, openCells: 5, closedCells: 2});

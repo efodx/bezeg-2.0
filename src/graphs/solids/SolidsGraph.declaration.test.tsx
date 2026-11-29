@@ -4,7 +4,7 @@ import {message, renderMessage, setLanguage} from '../../localization';
 import type {SolidsState} from '../../solids/solidsModel';
 import {createGraph} from '../base/createTestGraph';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {normalise, renderDeclaration} from '../base/declare/declarationRender';
+import {renderDeclaration} from '../base/declare/declarationRender';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT, surfaceViewOf} from '../base/realGraphTestHarness';
 import {runAs} from '../base/writes/writeSource';
 import SolidsGraph from './SolidsGraph';
@@ -43,8 +43,8 @@ const declared = (graph: SolidsGraph) => graph.getDeclaration() as GraphDeclarat
 const learn = (work: () => void) => act(() => runAs('learner', work));
 
 describe('solids declaration', () => {
-    test.each(STATES)('$name: consistent, drawn and equal to the panel', ({state, pucks, pyramids}) => {
-        const {graph, view, fake} = mount();
+    test.each(STATES)('$name: consistent and drawn', ({state, pucks, pyramids}) => {
+        const {graph, fake} = mount();
         learn(() => graph.setState(state));
         const declaration = declared(graph);
         expect(checkDeclaration(declaration)).toEqual([]);
@@ -57,15 +57,9 @@ describe('solids declaration', () => {
         for (const key of pucks) expect(graph.parameters!.keys()).toContain(key);
         expect((declaration.actions ?? []).map(action => action.id)).toEqual(pyramids ? [SOLIDS_PYRAMIDS_ACTION] : []);
 
-        // rows and notes: the panel's, in its order
-        const panel = [...view.container.querySelectorAll('[data-declared-panel] [data-readout]')].map(element => [normalise(element.querySelector('dt')?.textContent ?? ''), normalise(element.querySelector('dd')?.textContent ?? '')]);
-        expect(panel.length).toBeGreaterThan(0);
-        expect(renderDeclaration(declaration).rows.map(row => [row.name, row.value])).toEqual(panel);
-        expect(renderDeclaration(declaration).notes).toEqual([...view.container.querySelectorAll('[data-declared-panel] [data-readout-note]')].map(element => normalise(element.textContent ?? '')));
+        expect(renderDeclaration(declaration).rows.length).toBeGreaterThan(0);
 
-        // the legend: the "Kaj vidiš" captions in their words, each drawn in the scene the view was given, in the view's colour
-        const captions = [...view.container.querySelectorAll('[data-solids-captions] li')].map(element => normalise(element.textContent ?? ''));
-        expect(declaration.legend!.map(entry => normalise(renderMessage(entry.label)))).toEqual(captions);
+        // the legend: each entry drawn in the scene the view was given, in the view's colour
         for (const entry of declaration.legend!) {
             expect(graph.drawnObject(entry.object), entry.id).toEqual(solidsDrawnObject(entry.object, fake.last));
             expect(graph.drawnObject(entry.object)!.visible, entry.id).toBe(true);

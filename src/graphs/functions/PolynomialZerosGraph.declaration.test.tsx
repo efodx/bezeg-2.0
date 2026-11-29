@@ -27,9 +27,9 @@ const states: {name: string; actions: LessonAction[]; derivative: boolean; zeros
 
 describe('Polynomial zeros declares through BaseFunctionGraph', () => {
     for (const {name, actions, derivative, zeros} of states) {
-        test(`${name}: consistent, rows equal the inspector, legend and switch follow the scene`, () => {
+        test(`${name}: consistent, legend and switch follow the scene`, () => {
             const graph = new PolynomialZerosGraph();
-            const {view} = mountGraph(graph);
+            mountGraph(graph);
             act(() => { for (const action of actions) apply(graph, action); });
             const declaration = graph.getDeclaration() as GraphDeclaration;
             expect(checkDeclaration(declaration)).toEqual([]);
@@ -39,9 +39,6 @@ describe('Polynomial zeros declares through BaseFunctionGraph', () => {
             for (const entry of declaration.legend ?? []) expect(graph.drawnObject(entry.object), entry.id).toMatchObject({visible: true});
             const rows = (declaration.readouts ?? []).flatMap(group => [...group.rows]);
             expect(rows.map(row => row.id)).toEqual(['rule', 'degree', 'end', 'y-intercept', ...Array.from({length: zeros}, (_, index) => `zero-${index}`)]);
-            for (const row of rows) {
-                expect(view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent, row.id).toBe(renderMessage(row.value as never));
-            }
             expect(graph.getDeclaration()?.marks).toBe(declaration.marks);
         });
     }

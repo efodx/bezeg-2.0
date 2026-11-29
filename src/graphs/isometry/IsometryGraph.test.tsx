@@ -1,3 +1,4 @@
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 import {expectTypedRefusals} from '../base/typedRefusalBehaviour';
 import {runAs} from '../base/writes/writeSource';
 import React from 'react';
@@ -29,13 +30,17 @@ class ObservedGraph extends IsometryGraph {
 
 function mountGraph(strict = false) {
     const graph = new ObservedGraph();
+    current = graph;
     const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
     const view = render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
     return {graph, view};
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const statusText = () => document.querySelector('[data-isometry-status]')!.textContent;
+/** The graph mounted last: the readouts and the status are read from its declaration, what the Odčitki card shows. */
+let current: ObservedGraph | undefined;
+const reading = () => declaredReading(current!);
+const readout = (id: string) => reading().value(id);
+const statusText = () => reading().status();
 /** A control by name: a slider's exact field is named "<label>, vrednost", a point row's field "<point>, <axis>"; selects and switches are found by label. */
 const field = (label: string) => (screen.queryAllByRole('spinbutton', {name: name => name.replace(/, vrednost$/, '') === label})[0]
     ?? screen.getByLabelText(label)) as HTMLInputElement;
@@ -132,9 +137,8 @@ describe('the five modes draw their spec elements and read the exact kernel', ()
         expect(readout('orientation')).toBe(t('isometry_graph_orientation_kept'));
         expect(readout('fixed')).toBe(t('isometry_graph_fixed_one'));
         expect(pointShownAt(graph, 0, 0)).toBe(true); // the rotation centre marker
-        expect(document.querySelector('[data-readout="angle"] dt')!.textContent).toMatch(/izračunano/);
+        expect(reading().name('angle')).toMatch(/izračunano/);
         expect(statusText()).toContain(t('isometry_graph_class_rotation'));
-        expect(document.querySelector('[data-readout-live]')!.textContent).toBe(statusText());
     });
 
     test('L1 parallel mirrors x = 0 and x = 3 give the translation (6, 0) with no fixed point', () => {
@@ -622,12 +626,12 @@ describe('review repairs', () => {
         act(() => { learnerSet(graph, {...CLASSIFY_EXAMPLES.glide}); });
         expect(shown(graph, 'arrow')).toBe(1);
         expect(shownCaptions(graph)).toContain('vektor premika');
-        expect(document.querySelector('[data-readout="vector"] dt')!.textContent).toBe('Vektor premika');
+        expect(reading().name('vector')).toBe('Vektor premika');
         act(() => { learnerSet(graph, {...CLASSIFY_EXAMPLES.reflection}); });
         expect(shown(graph, 'arrow')).toBe(0);
         expect(shownCaptions(graph)).not.toContain('vektor premika');
         chooseMode('frieze');
-        const type = document.querySelector('[data-readout="type"] dd')!.textContent;
+        const type = reading().value('type')!;
         expect(shownCaptions(graph)).toContain(`tip friza ${type}`);
         act(() => { setLanguage('en'); });
         expect(shownCaptions(graph)).toContain(`frieze type ${type}`);
@@ -635,12 +639,12 @@ describe('review repairs', () => {
 
     test('angles and rosette points are labelled computed', () => {
         const {graph} = mountGraph();
-        for (const id of ['angle', 'half-angle']) expect(document.querySelector(`[data-readout="${id}"] dt`)!.textContent).toMatch(/izračunano/);
+        for (const id of ['angle', 'half-angle']) expect(reading().name(id)).toMatch(/izračunano/);
         chooseMode('rosette');
-        for (const id of ['image-1', 'image-2', 'distinct']) expect(document.querySelector(`[data-readout="${id}"] dt`)!.textContent).toMatch(/izračunano/);
-        expect(document.querySelector('[data-readout="point"] dt')!.textContent).not.toMatch(/izračunano/); // the stored grid point is exact
+        for (const id of ['image-1', 'image-2', 'distinct']) expect(reading().name(id)).toMatch(/izračunano/);
+        expect(reading().name('point')).not.toMatch(/izračunano/); // the stored grid point is exact
         act(() => { setLanguage('en'); });
-        expect(document.querySelector('[data-readout="image-1"] dt')!.textContent).toMatch(/computed/);
+        expect(reading().name('image-1')).toMatch(/computed/);
         expect(graph.state.mode).toBe('rosette');
     });
 
@@ -662,7 +666,6 @@ test('the status, the labels and the board name follow a language switch', () =>
     act(() => { setLanguage('en'); });
     expect(statusText()).toBe('Composite motion: rotation; the orientation of the image is kept.');
     expect(field('P1, x')).toBeInTheDocument();
-    expect(document.querySelector('[data-readout-live]')!.textContent).toContain('rotation');
     expect(readout('half-angle')).toBe('26.57°');
     expect(document.querySelector(`[aria-label="${t('isometry_graph_board_label')}"]`)).not.toBeNull();
 });

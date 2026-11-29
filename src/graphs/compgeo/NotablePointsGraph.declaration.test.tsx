@@ -3,7 +3,6 @@ import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest';
 import {NotablePointsGraph, type NotablePointsIds} from './NotablePointsGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {normalise} from '../base/declare/declarationRender';
 import {renderMessage, setLanguage} from '../../localization';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
@@ -24,9 +23,9 @@ const STATES: readonly {name: string; apply(graph: NotablePointsGraph): void; dr
 ];
 
 describe('triangle centres declaration', () => {
-    test.each(STATES)('$name: consistent, drawn and equal to the panel', ({apply, drawn}) => {
+    test.each(STATES)('$name: consistent, drawn', ({apply, drawn}) => {
         const graph = new NotablePointsGraph();
-        const {view} = mountGraph(graph);
+        mountGraph(graph);
         act(() => { for (const id of OVERLAYS) graph.setOverlay(id, true); });
         act(() => apply(graph));
         const declaration = graph.getDeclaration() as GraphDeclaration<NotablePointsIds>;
@@ -44,10 +43,7 @@ describe('triangle centres declaration', () => {
             expect(object!.visible, entry.id).toBe(drawn === 'degenerate' ? ['triangle', 'centroid'].includes(entry.id) : drawn);
         }
 
-        // the notes are the sentences of the panel, in its order
-        const panel = [...view.container.querySelectorAll('[data-readout-note]')].map(element => normalise(element.textContent ?? ''));
-        expect(declaration.notes!.map(note => normalise(renderMessage(note.text)))).toEqual(panel);
-        expect(panel.length).toBeGreaterThan(0);
+        expect(declaration.notes!.length).toBeGreaterThan(0);
     });
 
     test('a hidden overlay hides its legend entry, and a centre has its own colour', () => {

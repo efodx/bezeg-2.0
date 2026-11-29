@@ -8,6 +8,7 @@ import {installBoardShims, puckControl, typePuck, waitForPucks} from '../base/re
 import {runAs} from '../base/writes/writeSource';
 import {setLanguage} from '../../localization';
 import {enterNumber} from '../../inputs/testEntry';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 import {pointOnCircle} from '../../trig/unitCircle';
 import {angleFromHalfDegrees} from '../../trig/angle';
 import {deriveUnitCircle} from '../../trig/trigModel';
@@ -28,6 +29,7 @@ function mountGraph(strict = false) {
     const graph = new ObservedUnitCircleGraph();
     const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
     const view = render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
+    mounted = graph;
     return {graph, view};
 }
 
@@ -41,7 +43,10 @@ async function mountPucks(strict = false) {
 const asLearner = (fn: () => void) => act(() => { runAs('learner', fn); });
 /** The learner flips a switch puck (a board action) by its id. */
 const flip = (id: string) => act(() => { fireEvent.click(puckControl(id)); });
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+let mounted: UnitCircleGraph | undefined;
+/** The Odčitki card's content, from the declaration of the graph mounted last. */
+const reading = () => declaredReading(mounted!);
+const readout = (id: string) => reading().value(id);
 /** The multiple-of-pi entry stays in Orodja and is found by its own label; the angles in degrees are the pucks `unit-angle` and `unit-second-angle`. */
 const field = (label: string) => screen.getByLabelText(label) as HTMLInputElement;
 const handleOf = (graph: ObservedUnitCircleGraph) => graph.handles().angle!;
@@ -64,9 +69,8 @@ test('mounts the unit circle at 60 degrees with exact special values, the quadra
     expect(readout('sin')).toBe('√3/2 ≈ 0,8660254');
     expect(readout('position')).toBe('v prvem kvadrantu');
     expect(readout('signs')).toBe('cos θ > 0, sin θ > 0');
-    expect(document.querySelector('[data-unit-circle-status]')!.textContent)
+    expect(reading().status())
         .toBe('Točka pri kotu 60° (π/3 rad): cos θ = 1/2 ≈ 0,5, sin θ = √3/2 ≈ 0,8660254, v prvem kvadrantu.');
-    expect(document.querySelector('[data-readout-live]')!.textContent).toContain('Točka pri kotu 60°');
 });
 
 test('a typed angle in degrees or in multiples of pi snaps to half-degrees and is refused outside the stored range', async () => {
@@ -319,7 +323,7 @@ test('the toggles show the cosine, the three symmetric points and the second ang
     expect(graph.state.showAddition).toBe(true);
     expect(readout('sum-angle')).toBe('105°');
     // The first angle is θ in the field and in the sum (not α), in both languages.
-    const label = (id: string) => document.querySelector(`[data-readout="${id}"] dt`)?.textContent;
+    const label = (id: string) => reading().name(id);
     expect(label('sum-angle')).toBe('Kot θ + β');
     expect(label('sum-point')).toBe('(cos (θ + β); sin (θ + β))');
     act(() => { setLanguage('en'); });
@@ -383,11 +387,9 @@ test('StrictMode mount registers its listeners once and unmount releases the own
 test('the status and labels follow a language switch', async () => {
     await mountPucks();
     act(() => { setLanguage('en'); });
-    expect(document.querySelector('[data-unit-circle-status]')!.textContent)
+    expect(reading().status())
         .toBe('Point at angle 60° (π/3 rad): cos θ = 1/2 ≈ 0.5, sin θ = √3/2 ≈ 0.8660254, in the first quadrant.');
     expect(screen.getByLabelText('Angle θ (multiple of π)')).toBeInTheDocument();
-    // the live regions settle after a pause: the graph's own region carries the English sentence
-    expect([...document.querySelectorAll('[data-readout-live]')].map(node => node.textContent).join(' | ')).toContain('Point at angle 60°');
     flip('symmetries');
     expect(readout('symmetry-x')).toBe('(0.5, −0.8660254)');
 });

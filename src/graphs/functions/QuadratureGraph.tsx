@@ -346,10 +346,9 @@ export class QuadratureGraph extends BaseFunctionGraph<QuadratureModel> {
         return {color: String(drawn.evalVisProp(id === "function" ? "strokecolor" : "fillcolor")), visible: Boolean(drawn.evalVisProp("visible"))};
     }
 
-    protected renderReadout(): React.ReactNode {
+    protected override renderReadout(): React.ReactNode {
         const lines = this.functionPanel().status ?? [];
         return <>
-            {this.renderDeclaredReadout()}
             <FunctionStatus className="quadrature-status" dataAttribute="quadrature-status" lines={lines.map(line => ({id: line.id, text: renderMessage(line.text)}))}/>
         </>;
     }

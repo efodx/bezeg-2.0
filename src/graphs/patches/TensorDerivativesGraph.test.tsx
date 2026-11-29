@@ -1,10 +1,11 @@
-import {act, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
+import {act, fireEvent, render, screen, within} from "@testing-library/react";
 import {MemoryRouter} from "react-router-dom";
 import {GraphHost} from "../base/GraphHost";
 import {installBoardShims, settle, waitForPucks} from "../base/realGraphTestHarness";
 import {runAs} from "../base/writes/writeSource";
 import {appStorage} from "../../storage/appStorage";
 import {setLanguage, t} from "../../localization";
+import {declaredReading, declaredStatusLines} from "../base/declare/declaredReading.testutil";
 import {FakeSurfaceView} from "./FakeSurfaceView";
 import TensorDerivativesGraph from "./TensorDerivativesGraph";
 import {PATCH_PARAMETER_KEYS} from "./TensorPatchGraph";
@@ -17,12 +18,15 @@ beforeAll(installBoardShims);
 beforeEach(() => appStorage.clear());
 afterEach(() => { setLanguage("sl"); vi.restoreAllMocks(); });
 
+let readGraph: TensorDerivativesGraph | undefined;
+
 /** Mounts the Demonstration and waits for the board's puck strip (u and v are board pucks). */
 async function mount() {
     const view = new FakeSurfaceView();
     const graph = new TensorDerivativesGraph({viewFactory: () => view});
     const rendered = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     await waitForPucks(PATCH_PARAMETER_KEYS.v);
+    readGraph = graph;
     return {graph, view, rendered};
 }
 
@@ -42,9 +46,9 @@ function expectSceneFollows(graph: TensorDerivativesGraph, view: FakeSurfaceView
 
 const cornerSelect = () => screen.getByLabelText<HTMLSelectElement>(t("patch_derivatives_corners"));
 const chooseCorner = (corner: string) => fireEvent.change(cornerSelect(), {target: {value: corner}});
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)!.textContent;
-const status = () => document.querySelector<HTMLElement>("[data-reason]");
-const live = () => document.querySelector("[data-derivatives-live]")!;
+const readout = (id: string) => declaredReading(readGraph!).valueWithUnit(id);
+/** The declared normal status line (the degenerate reason), or undefined when the normal is defined. */
+const status = () => declaredStatusLines(readGraph!).find(line => line.id === "normal");
 const startingPatch = (name: "preset_bilinear_saddle" | "preset_bicubic_dome" | "preset_collapsed_edge" | "preset_parallel_corner") => screen.getByRole<HTMLOptionElement>("option", {name: t(name), hidden: true});
 const chooseStarting = (name: Parameters<typeof startingPatch>[0]) => fireEvent.change(screen.getByLabelText(t("patch_starting_heading")), {target: {value: startingPatch(name).value}});
 const sw = (key: "patch_show_tangent_plane" | "patch_show_normal" | "patch_show_twist") => screen.getByLabelText<HTMLInputElement>(t(key));
@@ -57,7 +61,7 @@ describe("starting scene", () => {
         for (const role of ["vector-u", "vector-v", "twist", "normal"]) expect(hasRole(view.last, role), role).toBe(true);
         expect(view.last.planes).toHaveLength(1);
         expect(derivativeLabels(view.last).map(label => label.text)).toEqual(["S_u", "S_v", "S_{uv}", "\\mathbf{n}"]);
-        expect(status()).toBeNull();
+        expect(status()).toBeUndefined();
     });
     it("offers the two tensor Presets and the two degenerate patches as starting patches", async () => {
         await mount();
@@ -85,8 +89,8 @@ describe("corner select and the readout", () => {
         const {net, m, n} = graph.state;
         const i0 = cu === 0 ? 0 : m, i1 = cu === 0 ? 1 : m - 1, j0 = cv === 0 ? 0 : n, j1 = cv === 0 ? 1 : n - 1;
         const edge = (a: Xyz, b: Xyz, degree: number, sign: number): Xyz => [sign * degree * (a[0] - b[0]), sign * degree * (a[1] - b[1]), sign * degree * (a[2] - b[2])];
-        expect(readout("su")).toBe(formatted(edge(net[i1][j0], net[i0][j0], m, cu === 0 ? 1 : -1), "sl"));
-        expect(readout("sv")).toBe(formatted(edge(net[i0][j1], net[i0][j0], n, cv === 0 ? 1 : -1), "sl"));
+        expect(readout("Su")).toBe(formatted(edge(net[i1][j0], net[i0][j0], m, cu === 0 ? 1 : -1), "sl"));
+        expect(readout("Sv")).toBe(formatted(edge(net[i0][j1], net[i0][j0], n, cv === 0 ? 1 : -1), "sl"));
     });
     it("shows the corner (u, v) is at and a none entry elsewhere, and choosing the shown corner changes nothing", async () => {
         const {graph} = await mount();
@@ -192,30 +196,24 @@ describe("degenerate normals", () => {
         const {graph, view} = await mount();
         chooseStarting("preset_collapsed_edge");
         expect(graph.state).toMatchObject({u: 0, v: 0.5});
-        expect(status()!.getAttribute("data-reason")).toBe("zero-sv");
-        expect(status()!.textContent).toBe(t("patch_derivatives_degenerate_zero_sv"));
-        expect(status()!.getAttribute("role")).toBeNull();
-        expect(document.querySelectorAll("[data-derivatives-live]")).toHaveLength(1);
-        await waitFor(() => expect(live().textContent).toBe(t("patch_derivatives_degenerate_zero_sv")));
+        expect(status()!.text).toBe(t("patch_derivatives_degenerate_zero_sv"));
         expect(readout("normal")).toBe(t("patch_derivatives_normal_undefined"));
         expect(hasRole(view.last, "normal")).toBe(false);
         expect(view.last.planes ?? []).toEqual([]);
         expectSceneFollows(graph, view);
         act(() => runAs("learner", () => graph.setParameter("u", 0.1)));
-        expect(status()).toBeNull();
-        await waitFor(() => expect(live().textContent).toBe(""));
+        expect(status()).toBeUndefined();
         expect(hasRole(view.last, "normal")).toBe(true);
         expect(view.last.planes).toHaveLength(1);
     });
     it("the parallel-corner starting patch gives the parallel reason in both languages", async () => {
         const {view} = await mount();
         chooseStarting("preset_parallel_corner");
-        expect(status()!.getAttribute("data-reason")).toBe("parallel");
-        const sl = status()!.textContent;
+        const sl = status()!.text;
         expect(sl).toBe(t("patch_derivatives_degenerate_parallel"));
         act(() => setLanguage("en"));
-        expect(status()!.textContent).toBe(t("patch_derivatives_degenerate_parallel"));
-        expect(status()!.textContent).not.toBe(sl);
+        expect(status()!.text).toBe(t("patch_derivatives_degenerate_parallel"));
+        expect(status()!.text).not.toBe(sl);
         expect(view.last.planes ?? []).toEqual([]);
     });
     it("a starting patch keeps the switches the student chose", async () => {
@@ -242,8 +240,7 @@ describe("language", () => {
         act(() => setLanguage("en"));
         expect(t("patch_show_tangent_plane")).not.toBe(slSwitch);
         for (const key of ["patch_show_tangent_plane", "patch_show_normal", "patch_show_twist"] as const) expect(sw(key)).toBeTruthy();
-        expect(screen.getByText(t("patch_derivatives_readout_heading"))).toBeTruthy();
-        expect(screen.getAllByText(t("patch_derivatives_legend")).length).toBeGreaterThan(0);
+        expect(declaredReading(graph).notes).toContain(t("patch_derivatives_legend"));
         expect(cornerSelect()).toBeTruthy();
         expect(graph.state).toMatchObject({u: 0.3, v: 0.65});
     });

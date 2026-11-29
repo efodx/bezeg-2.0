@@ -5,20 +5,16 @@ import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/re
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
 import {runAs} from '../base/writes/writeSource';
 import {renderMessage, setLanguage} from '../../localization';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
 beforeEach(() => setLanguage('sl'));
 
-class ObservedGraph extends ComplexPowerGraph {
-    rows() { return this.readoutRows(); }
-    statusLine() { return document.querySelector('[data-complex-power-status]')?.textContent ?? ''; }
-}
-
 const FRESH = {A: 20, B: 20, n: 5};
 
 function setup(state: Record<string, unknown>) {
-    const graph = new ObservedGraph();
+    const graph = new ComplexPowerGraph();
     const {view} = mountGraph(graph);
     act(() => runAs('learner', () => graph.setState({...FRESH, ...state} as never)));
     return {graph, view, declaration: () => graph.getDeclaration() as GraphDeclaration<ComplexPowerIds>};
@@ -51,11 +47,9 @@ describe('Complex power declaration', () => {
             expect((current.legend ?? []).map(entry => entry.id)).toEqual(['unit', 'path', 'powers', 'z']);
             const visible = (current.legend ?? []).filter(entry => graph.drawnObject(entry.id)?.visible).map(entry => entry.id);
             expect(visible.sort()).toEqual([...legend].sort());
-            expect(current.readouts![0].rows.map(entry => entry.id)).toEqual(graph.rows().map(entry => entry.id));
-            expect(graph.rows().find(entry => entry.id === row)?.value).toBe(value);
+            expect(declaredReading(graph).value(row)).toBe(value);
             expect(current.notes!.map(entry => entry.id)).toEqual(['status']);
             const note = renderMessage(current.notes!.find(entry => entry.id === 'status')!.text);
-            expect(note).toBe(graph.statusLine());
             expect(note).toContain(status);
             expect(current.marks!.must!.length).toBeGreaterThan(0);
             view.unmount();

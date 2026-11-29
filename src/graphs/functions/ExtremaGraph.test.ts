@@ -7,6 +7,7 @@ import {currentLanguage, onLanguageChange, renderMessage, setLanguage, messageNu
 import {DomainError} from './BaseFunctionGraph';
 import type {LegendEntry} from '../base/declare/graphDeclaration';
 import {revealButton} from "./revealElementTree";
+import {declaredRows} from '../base/declare/declaredReading.testutil';
 
 const BOX = [-6, 4.6, 6, -5.6];
 
@@ -96,9 +97,9 @@ const controls = (graph: any) => {
     return {found, inputA, inputB, toggle: button('toggle-classification')};
 };
 const rows = (graph: any): Record<string, string> =>
-    Object.fromEntries((graph.renderReadout().props.children[0].props.rows as { id: string; value: string }[]).map(row => [row.id, row.value]));
+    Object.fromEntries(declaredRows(graph).map(row => [row.id, row.value]));
 const rowLabels = (graph: any): Record<string, string> =>
-    Object.fromEntries((graph.renderReadout().props.children[0].props.rows as { id: string; label: string }[]).map(row => [row.id, row.label]));
+    Object.fromEntries(declaredRows(graph).map(row => [row.id, row.label]));
 const statusIds = (graph: any) => graph.statuses(graph.model, graph.viewOf(graph.model)).map((status: { id: string }) => status.id);
 const statusTexts = (graph: any, language: 'sl' | 'en' = 'sl') => {
     const previous = currentLanguage();

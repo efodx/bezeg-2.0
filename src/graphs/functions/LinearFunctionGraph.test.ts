@@ -3,6 +3,7 @@ import {getLessonForDemonstration} from '../../learning/runtime/lessonCatalog';
 import {LessonAction, UnsupportedLessonActionError} from '../../learning/model';
 import {onLanguageChange, setLanguage} from '../../localization';
 import {refusalTexts} from './refusalTexts.testutil';
+import {declaredNotes, declaredRows} from '../base/declare/declaredReading.testutil';
 
 function fakeBoard() {
     const board: any = {
@@ -53,7 +54,7 @@ const points = (graph: any) => graph.board.objectsList.filter((object: any) => o
 const boardObjectCount = (graph: any) => graph.board.objectsList.length;
 
 /** The equation as its readout row carries it (the board writes no caption). */
-const equationRow = (graph: any) => (graph.renderReadout().props.rows as { id: string; value: string }[]).find(row => row.id === 'equation')!.value;
+const equationRow = (graph: any) => declaredRows(graph).find(row => row.id === 'equation')!.value;
 
 beforeEach(() => setLanguage('sl'));
 
@@ -168,17 +169,17 @@ test('readouts never contain Infinity or NaN, including the vertical and coincid
     const graph = makeGraph();
     const rowsFor = (...coordinates: number[]) => {
         ['x1', 'y1', 'x2', 'y2'].forEach((name, index) => apply(graph, parameter(name, coordinates[index])));
-        return graph.renderReadout().props.rows as { id: string; value: string }[];
+        return declaredRows(graph);
     };
     const text = (rows: { value: string }[]) => rows.map(row => row.value).join('|');
     expect(text(rowsFor(0, 1, 2, 5))).toBe('y = 2x + 1|2|1|2|4');
     const vertical = rowsFor(1, -1, 1, 3);
     expect(text(vertical)).toBe('x = 1|ni določen|ni določen|0|4');
-    expect(graph.renderReadout().props.note).toBeUndefined(); // the reason is shown once, under the k and n fields
+    expect(declaredNotes(graph)).toBeUndefined(); // the reason is shown once, under the k and n fields
     expect(JSON.stringify(graph.renderControls())).toMatch(/navpična/);
     const coincident = rowsFor(2, 2, 2, 2);
     expect(text(coincident)).toMatch(/^—\|ni določen\|ni določen\|0\|0$/);
-    expect(graph.renderReadout().props.note).toBeUndefined();
+    expect(declaredNotes(graph)).toBeUndefined();
     expect(JSON.stringify(graph.renderControls())).toMatch(/sovpadata/);
     for (const rows of [vertical, coincident]) expect(text(rows)).not.toMatch(/Infinity|NaN/);
     setLanguage('en');

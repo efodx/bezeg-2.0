@@ -8,6 +8,7 @@ import {DEGENERATE_EXAMPLES, DEGENERATE_PRESET_KEY, degenerateCollection, degene
 import {VORONOI_EXAMPLE, VORONOI_PRESET_KEY, voronoiCollection} from './voronoiPresetCollection';
 import {GraphHost} from '../base/GraphHost';
 import {selectedPointKeyBehaviour} from '../base/selectedPointKeyBehaviour';
+import {noteIds, noteText, showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {serializePointSetModel} from '../../compgeo/pointSetModel';
 import {enterNumber} from '../../inputs/testEntry';
@@ -52,9 +53,9 @@ class ObservedVoronoi extends VoronoiGraph {
 type Shown = {elType: string; name?: string};
 const objects = (graph: {liveBoard(): JXG.Board}) => graph.liveBoard().objectsList as unknown as Shown[];
 const named = (graph: {liveBoard(): JXG.Board}, name: string) => objects(graph).filter(o => o.name === name);
-const mount = (graph: Observed | ObservedVoronoi) => render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
-const four = (name: string) => document.querySelector(`[data-fourpoint="${name}"]`)?.textContent ?? '';
-const part = (name: string) => document.querySelector(`[data-voronoi="${name}"]`)?.textContent;
+const mount = (graph: Observed | ObservedVoronoi) => render(<MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>);
+const four = (name: string) => noteText(name === 'vertices' ? 'four-vertices' : name) ?? '';
+const part = (name: string) => noteText(name);
 const boardContainer = () => document.querySelector(`[aria-label="${t('pointset_board_label')}"]`) as HTMLElement;
 const live = () => document.querySelector('[data-voronoi-live]')?.textContent ?? '';
 const exampleSelect = () => screen.getByLabelText(t('deg_example_group')) as HTMLSelectElement;
@@ -75,7 +76,8 @@ async function settle(start: () => Promise<void>): Promise<void> {
     act(() => { pending = start(); });
     await act(async () => { await pending; });
 }
-const legalDiagonals = () => [...document.querySelectorAll('[data-fourpoint="diagonals"] li')].map(li => li.textContent ?? '').filter(text => /je dovoljena\./.test(text));
+const diagonalNotes = () => noteIds().filter(id => id.startsWith('diagonal-')).map(id => noteText(id) ?? '');
+const legalDiagonals = () => diagonalNotes().filter(text => /je dovoljena\./.test(text));
 
 test('the graph starts in four-point mode on the unit square: D = 0, one degree-4 vertex, both diagonals legal, the not-unique note', () => {
     const graph = new Observed();
@@ -87,7 +89,7 @@ test('the graph starts in four-point mode on the unit square: D = 0, one degree-
     expect(four('incircle')).toContain('na krožnici');
     expect(four('incircle')).toContain('P1, P2, P3');
     expect(four('vertices')).toBe('Voronojeva oglišča: 1; stopnje: 4.');
-    expect(document.querySelectorAll('[data-fourpoint="diagonals"] li')).toHaveLength(2);
+    expect(diagonalNotes()).toHaveLength(2);
     expect(legalDiagonals()).toEqual(['Diagonala P1–P3 je dovoljena.', 'Diagonala P2–P4 je dovoljena.']);
     expect(four('verdict')).toContain('ni enolična');
     expect(graph.diagram()!.vertices).toHaveLength(1);
@@ -155,8 +157,8 @@ test('five collinear sites: four parallel lines, no vertices, no Delaunay triang
     expect(diagram.edges.filter(e => e.kind === 'line')).toHaveLength(4);
     expect(diagram.vertices).toHaveLength(0);
     expect(graph.delaunay()).toBeUndefined();
-    expect(document.querySelector('[data-readout="lines"]')?.textContent).toBe('Premic: 4');
-    expect(document.querySelector('[data-readout="vertices"]')?.textContent).toBe('Voronojevih oglišč: 0');
+    expect(noteText('lines')).toBe('Premic: 4');
+    expect(noteText('vertices')).toBe('Voronojevih oglišč: 0');
     // the board is not empty: the lines are drawn
     expect(named(graph, 'voronoi-edges')).toHaveLength(1);
     expect(graph.drawingStats()).toMatchObject({lines: 4, vertexMarkers: 0});
@@ -176,7 +178,7 @@ test('duplicates are refused with the message, never moved or merged, including 
     dragSite(graph, 2, 0, 0);
     expect(graph.model.points).toEqual([{x: 0, y: 0}, {x: 1, y: 0}, {x: 0, y: 0}, {x: 0, y: 1}]);
     expect(part('refusal')).toBe('Mesti P1 in P3 sta enaki; premakni eno od njiju.');
-    expect(document.querySelector('[data-fourpoint="incircle"]')).toBeNull();
+    expect(noteText('incircle')).toBeUndefined();
     expect(graph.drawingStats()).toBeUndefined();
     expect(named(graph, 'voronoi-cell')).toHaveLength(0);
     // the user moves it away; nothing was merged
@@ -212,7 +214,7 @@ describe('modes', () => {
         expect(part('collinear')).toContain('triangulacije ni');
         chooseMode('sites');
         expect(graph.mode).toBe('sites');
-        expect(document.querySelector('[data-fourpoint="incircle"]')).toBeNull();
+        expect(noteText('incircle')).toBeUndefined();
         expect(graph.model.points).toBe(four4);
         chooseMode('four-point');
         expect(four('vertices')).toBe('Voronojevih oglišč ni.');
@@ -252,7 +254,7 @@ describe('modes', () => {
         mount(graph);
         expect(graph.mode).toBe('sites');
         expect(screen.queryByLabelText(t('deg_mode_group'))).toBeNull();
-        expect(document.querySelector('[data-voronoi="four-point"]')).toBeNull();
+        expect(noteIds()).not.toContain('incircle');
         act(() => { expect(graph.setMode('four-point')).toBe(false); });
         expect(graph.mode).toBe('sites');
         expect(graph.model.points).toEqual(VORONOI_EXAMPLE.points);
@@ -264,7 +266,7 @@ describe('modes', () => {
         act(() => { graph.loadModel(serializePointSetModel({...VORONOI_EXAMPLE, points: [{x: 0, y: 0}, {x: 2, y: 0}, {x: 1, y: 3}]})); });
         expect(graph.mode).toBe('four-point');
         expect(part('wrong-count')).toContain('natanko štiri mesta, zdaj jih je 3');
-        expect(document.querySelector('[data-fourpoint="incircle"]')).toBeNull();
+        expect(noteText('incircle')).toBeUndefined();
     });
 });
 
@@ -419,14 +421,7 @@ test('unmount leaves no objects or listeners', () => {
     expect(() => act(() => { setLanguage('en'); })).not.toThrow();
 });
 
-describe('four-point readout group and live region', () => {
-    test('the readout is a named group', () => {
-        mount(new Observed());
-        const group = screen.getByRole('group', {name: t('deg_readout_label')});
-        expect(group.getAttribute('data-voronoi')).toBe('four-point');
-        expect(group.querySelector('[data-fourpoint="incircle"]')).not.toBeNull();
-    });
-
+describe('four-point live region', () => {
     test('the live text changes when the sign changes, not when only the determinant does', async () => {
         const graph = new Observed();
         mount(graph);

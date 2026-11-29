@@ -1,6 +1,5 @@
 import React from "react";
 import BaseFunctionGraph, {BoundingBox, DomainError, escapeHtml, FunctionLessonActions, LABEL_STYLE} from "./BaseFunctionGraph";
-import {FunctionLegend, FunctionReadout} from "./FunctionReadout";
 import {clipCurveToView} from "./curveViewClip";
 import {PuckOwned} from "../base/controls/PuckOwnership";
 import Slider from "../../inputs/Slider";
@@ -11,7 +10,7 @@ import {FunctionStatus} from "./FunctionStatus";
 import {currentLanguage, message, messageNumber, t, type Message} from "../../localization";
 import type {FormattedValue, GraphDeclaration, ParameterDeclaration, ReadoutNote, ViewMark, ViewMarks} from "../base/declare/graphDeclaration";
 import {runAs} from "../base/writes/writeSource";
-import {formatNumber, formatSignificant, NumberLanguage} from "../../analysis/format";
+import {formatNumber, formatSignificant} from "../../analysis/format";
 import {
     evaluateTaylorCoefficients, geometricConvergenceInterval, isInsideGeometricConvergence, isTaylorX,
     TAYLOR_DEGREE_MAX, TAYLOR_DEGREE_MIN, TAYLOR_EXAMPLE_IDS, taylorAbsoluteError, taylorCoefficients, taylorErrorBound, taylorExample, TaylorBound, TaylorExample,
@@ -506,16 +505,6 @@ export class TaylorGraph extends BaseFunctionGraph<TaylorModel> {
         </PuckOwned>;
     }
 
-    protected override renderLegend(): React.ReactNode {
-        return <FunctionLegend items={[
-            {id: "function", color: GraphPalette.primaryCurve, label: t("taylor_legend_function"), kind: "line"},
-            {id: "polynomial", color: GraphPalette.comparisonCurve, label: t("taylor_legend_polynomial"), kind: "dashed-line"},
-            {id: "error", color: GraphPalette.warningText, label: t("taylor_legend_error"), kind: "line"},
-            {id: "bound", color: GraphPalette.constructionAccent, label: t("taylor_legend_bound"), kind: "area"},
-            {id: "convergence", color: GraphPalette.additionalCurves[0], label: t("taylor_legend_convergence"), kind: "area"},
-        ]} declaredPanel/>;
-    }
-
     /** The statuses to state in words (no changing numbers); each has a stable id. */
     private statuses(model: TaylorModel, view: View): { id: StatusKind; text: string }[] {
         const result: { id: StatusKind; text: string }[] = [];
@@ -536,32 +525,10 @@ export class TaylorGraph extends BaseFunctionGraph<TaylorModel> {
         return result;
     }
 
-    protected renderReadout(): React.ReactNode {
+    protected override renderReadout(): React.ReactNode {
         const model = this.model;
-        const language: NumberLanguage = currentLanguage();
         const view = this.viewOf(model);
-        const number = (value: number) => formatNumber(value, language, PRECISE);
-        const hidden = t("taylor_hidden");
-        const shown = model.boundVisible;
-        const rows = [
-            {id: "center", label: t("taylor_center_label"), value: number(model.center)},
-            {id: "degree", label: t("taylor_degree_label"), value: String(model.degree)},
-            {id: "x", label: t("taylor_x_label"), value: number(model.x)},
-            {id: "polynomial", label: t("taylor_readout_polynomial"), value: number(view.polynomial)},
-            {id: "function", label: t("taylor_readout_function"), value: number(view.value)},
-            {id: "signed-error", label: t("taylor_readout_signed_error"), value: this.small(view.signedError)},
-            {id: "absolute-error", label: t("taylor_readout_absolute_error"), value: this.small(view.absoluteError)},
-            {
-                id: "bound", label: t("taylor_readout_bound"),
-                value: !shown ? hidden : view.bound.kind === "bound" ? this.small(view.bound.value) : t("taylor_bound_unavailable"),
-            },
-            {id: "bound-hypothesis", label: t("taylor_readout_hypothesis"), value: shown ? this.hypothesisText(model.example) : hidden},
-            {id: "convergence", label: t("taylor_readout_series"), value: this.seriesText(model, view)},
-        ];
-        return <>
-            <FunctionReadout title={t("function_readouts")} rows={rows} note={t("taylor_note")} declaredPanel/>
-            <FunctionStatus className="taylor-status" lines={this.statuses(model, view)} dataAttribute="taylor-status"/>
-        </>;
+        return <FunctionStatus className="taylor-status" lines={this.statuses(model, view)} dataAttribute="taylor-status"/>;
     }
 }
 

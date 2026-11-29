@@ -4,6 +4,7 @@ import {getLessonForDemonstration} from '../runtime/lessonCatalog';
 import type {LessonAction} from '../model';
 import type {AnimationScheduler} from '../runtime/animation';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../graphs/base/realGraphTestHarness';
+import {noteIds, noteText, showing} from '../../graphs/compgeo/declaredText';
 import {HullTraceGraph} from '../../graphs/compgeo/HullTraceGraph';
 import {hullPredicateTotals} from '../../graphs/compgeo/hullTraceRun';
 import {orientValue} from '../../compgeo/predicates';
@@ -18,7 +19,7 @@ beforeEach(() => {
 
 const lesson = () => getLessonForDemonstration('convex-hull')!;
 const sceneOf = (stepId: string): LessonAction[] => lesson().steps.find(step => step.id === stepId)!.scene!.actions as LessonAction[];
-const part = (name: string) => document.querySelector(`[data-hull-trace="${name}"]`)?.textContent;
+const part = (name: string) => noteText(name);
 const STEPS = ['hull-slow-intro', 'hull-slow-predict', 'hull-slow-reveal', 'hull-monotone-chain', 'hull-gift-wrapping', 'hull-counts', 'hull-explore'];
 const NEXT: LessonAction = {kind: 'animation', animationId: 'algorithm-trace', command: 'next-step'};
 const PLAY: LessonAction = {kind: 'animation', animationId: 'algorithm-trace', command: 'play'};
@@ -32,7 +33,7 @@ function mountHull() {
         cancel: handle => { callbacks.delete(handle); },
     };
     const graph = new HullTraceGraph({}, scheduler);
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(showing(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     return {
@@ -82,7 +83,7 @@ test('slow test: 504 tests and the 5-vertex hull; gift wrapping: 35; the counts 
         expect(h.graph.run().length).toBe(HULL_TRACE_STEPS.wrapEnd + 1);
         expect(h.graph.run().view(h.graph.step).hull).toEqual([5, 2, 1, 3, 4]);
         expect(part('count')).toContain('35');
-        const rows = [...document.querySelectorAll('[data-hull-trace="totals"] li')].map(li => li.textContent?.split(': ').pop());
+        const rows = noteIds().filter(id => id.startsWith('total-')).map(id => noteText(id)?.split(': ').pop());
         expect(rows).toEqual(['23', '504', '35']);
     } finally {
         h.mounted.view.unmount();

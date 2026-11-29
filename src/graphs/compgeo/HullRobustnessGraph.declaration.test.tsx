@@ -3,7 +3,6 @@ import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest';
 import {HullRobustnessGraph, type HullRobustnessIds} from './HullRobustnessGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {normalise} from '../base/declare/declarationRender';
 import {renderMessage, setLanguage} from '../../localization';
 import {runAs} from '../base/writes/writeSource';
 import {KETTNER_SIZE} from './hullRobustnessReadout';
@@ -31,14 +30,11 @@ const KETTNER_STATES: readonly {name: string; apply(graph: HullRobustnessGraph):
     {name: 'another cell', apply: graph => learner(() => graph.selectKettnerCell(3, 4))},
 ];
 
-const panelNotes = (container: HTMLElement) => [...container.querySelectorAll('[data-readout-note]')]
-    .map(element => normalise(element.textContent ?? '')).filter(text => text !== '');
-const declaredNotes = (declaration: GraphDeclaration<HullRobustnessIds>) => declaration.notes!.map(note => normalise(renderMessage(note.text)));
 
 describe('hull robustness declaration, chain view', () => {
-    test.each(CHAIN_STATES)('$name: consistent, marks follow the points, notes equal the panel', ({apply}) => {
+    test.each(CHAIN_STATES)('$name: consistent, marks follow the points', ({apply}) => {
         const graph = new HullRobustnessGraph();
-        const {view} = mountGraph(graph);
+        mountGraph(graph);
         act(() => apply(graph));
         const declaration = declare(graph);
 
@@ -48,7 +44,6 @@ describe('hull robustness declaration, chain view', () => {
         expect(declaration.marks!.must).toEqual(graph.model.points.map(p => ({kind: 'point', x: p.x * unit, y: p.y * unit})));
         expect(declaration.legend!.map(entry => entry.id)).toEqual(['points', 'trace', 'hull']);
         for (const entry of declaration.legend!) expect(graph.drawnObject(entry.object), entry.id).toBeDefined();
-        expect(declaredNotes(declaration)).toEqual(panelNotes(view.container));
     });
 
     test('the rule and the duplicates are choice pucks; the algorithm is not offered', () => {
@@ -98,9 +93,9 @@ describe('hull robustness declaration, chain view', () => {
 describe('hull robustness declaration, Kettner view', () => {
     const kettner = (graph: HullRobustnessGraph) => learner(() => graph.setRobustnessMode('kettner'));
 
-    test.each(KETTNER_STATES)('$name: the map stays in view, the panel is a two-segment puck, notes equal the panel', ({apply}) => {
+    test.each(KETTNER_STATES)('$name: the map stays in view, the panel is a two-segment puck', ({apply}) => {
         const graph = new HullRobustnessGraph();
-        const {view} = mountGraph(graph);
+        mountGraph(graph);
         act(() => { kettner(graph); apply(graph); });
         const declaration = declare(graph);
 
@@ -108,7 +103,6 @@ describe('hull robustness declaration, Kettner view', () => {
         expect(declaration.marks!.must).toEqual([{kind: 'box', left: 0, top: KETTNER_SIZE, right: KETTNER_SIZE, bottom: 0}]);
         expect(declaration.legend).toBeUndefined();
         expect(declaration.actions!.map(candidate => candidate.id)).toEqual(['inexact', 'exact']);
-        expect(declaredNotes(declaration)).toEqual(panelNotes(view.container));
         expect(declaration.notes!.map(note => note.id)).toEqual(['cell-title', 'cell-exact', 'cell-naive-sign', 'cell-naive-value', 'cell-verdict', 'counts-text']);
     });
 

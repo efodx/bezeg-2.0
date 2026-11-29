@@ -19,6 +19,7 @@ import type {LeastSquaresGraph} from '../../graphs/functions/LeastSquaresGraph';
 import {DEFAULT_LEAST_SQUARES_MODEL, leastSquaresView, normalEquations} from '../../analysis/leastSquaresModel';
 import type {LeastSquaresView} from '../../analysis/leastSquaresModel';
 import {runAs} from '../../graphs/base/writes/writeSource';
+import {readout, trackGraph} from './lessonReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -41,7 +42,7 @@ const FOUR: readonly [number, number][] = POINTS.map(p => [p[0], p[1]] as [numbe
 
 function mount() {
     const graph = createGraph('interp-lagrange');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     return {
@@ -184,7 +185,7 @@ const hermiteInput = (graph: HermiteGraph) => graph.state;
 
 function mountHermite() {
     const graph = createGraph('interp-hermite');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     return {
@@ -403,7 +404,7 @@ const rungeStepIds = ['runge-predict', 'runge-raise-degree', 'runge-error-curve'
 
 function mountRunge() {
     const graph = createGraph('interp-runge');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     return {
@@ -417,7 +418,7 @@ function mountRunge() {
 }
 
 /** What the graph readout shows for the grid maximum and its place, as text with the minus sign replaced. */
-const readoutText = (id: string) => (document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? '').replace('−', '-');
+const readoutText = (id: string) => (readout(id) ?? '').replace('−', '-');
 /** The kernel's grid maximum as the Slovenian readout prints it (four significant figures). */
 const gridMaxText = (functionId: 'runge' | 'abs' | 'sine', degree: number, rule: 'equispaced' | 'chebyshev') =>
     formatSignificant(rungeData(functionId, degree, rule).gridMax, 'sl', 4);
@@ -585,7 +586,7 @@ const lsqStepIds = ['lsq-predict', 'lsq-manual', 'lsq-outlier', 'lsq-normal', 'l
 
 function mountLsq() {
     const graph = createGraph('interp-least-squares');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     return {
@@ -601,7 +602,7 @@ function mountLsq() {
 type LsqHarness = ReturnType<typeof mountLsq>;
 
 /** What the graph's own readout rows say, with the minus sign replaced. */
-const lsqReadout = (id: string) => (document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? '').replace(/−/g, '-');
+const lsqReadout = (id: string) => (readout(id) ?? '').replace(/−/g, '-');
 /** The kernel's view of the graph's current model. */
 const lsqView = (h: LsqHarness) => leastSquaresView(h.graph.state.model);
 const fitOfView = (view: LeastSquaresView) => {

@@ -9,6 +9,7 @@ import {act, cleanup, fireEvent, render, screen} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {GraphHost} from '../../graphs/base/GraphHost';
 import {chooseOnPuck, installBoardShims, openTools, REAL_GRAPH_TEST_TIMEOUT, typePuck, waitForPucks} from '../../graphs/base/realGraphTestHarness';
+import {declaredReading} from '../../graphs/base/declare/declaredReading.testutil';
 import {RecursionCobwebGraph} from '../../graphs/recursion/RecursionCobwebGraph';
 import {setLanguage, t} from '../../localization';
 import {sceneActions} from '../runtime/lessonCatalog';
@@ -86,13 +87,15 @@ function expectedRows(current: CobwebState, language: Language): Record<string, 
 
 // ---- the graph -------------------------------------------------------------------------------------------------------------------------
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
-const status = () => document.querySelector('[data-recursion-status]')?.textContent ?? '';
+let mounted: RecursionCobwebGraph | undefined;
+const readout = (id: string) => declaredReading(mounted!).valueWithUnit(id) ?? null;
+const status = () => declaredReading(mounted!).status();
 /** A readout without its "(computed)" suffix. */
 const shown = (id: string) => stripped(readout(id)).replace(/\((izračunano|computed)\)$/, '');
 
 function mountCobweb() {
     const graph = new RecursionCobwebGraph();
+    mounted = graph;
     render(React.createElement(MemoryRouter, null, React.createElement(GraphHost, {create: () => graph})));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();

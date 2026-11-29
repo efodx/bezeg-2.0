@@ -17,6 +17,7 @@ import {sl} from '../../localization/sl';
 import {setLanguage, t, type Language} from '../../localization';
 import type {GuidedLessonStep, LocalizedText} from './guidedLessons';
 import {rosetteLesson} from './isometriesRosetteGuidedLessons';
+import {readout, readoutLabel, status, trackGraph} from './lessonReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -85,7 +86,7 @@ const groupText = (n: number, mirrors: boolean) => t(mirrors ? 'isometry_graph_g
 function mount(language: Language) {
     setLanguage(language);
     const graph = new IsometryGraph();
-    render(React.createElement(MemoryRouter, null, React.createElement(GraphHost, {create: () => graph})));
+    render(React.createElement(MemoryRouter, null, React.createElement(GraphHost, {create: () => trackGraph(graph)})));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     return {graph, capabilities, checkpoint};
@@ -97,9 +98,6 @@ const runScene = (m: ReturnType<typeof mount>, id: string) => act(() => {
         for (const action of sceneActions(stepOf(id).scene!)) m.capabilities.apply(action);
     }
 });
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
-const readoutLabel = (id: string) => document.querySelector(`[data-readout="${id}"] dt`)?.textContent ?? null;
-const status = () => document.querySelector('[data-isometry-status]')?.textContent ?? null;
 const stateOf = (graph: IsometryGraph) => JSON.parse(JSON.stringify(graph.state)) as Record<string, unknown>;
 /** The rows and the status that the reference model predicts for a rosette. */
 const expectedView = (language: Language, n: number, mirrors: boolean, point: P) => ({

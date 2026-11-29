@@ -5,6 +5,7 @@ import {MeanValueGraph} from './MeanValueGraph';
 import {GraphHost} from '../base/GraphHost';
 import {setLanguage} from '../../localization';
 import {installBoardShims, openTools, puckControl, waitForPucks} from '../base/realGraphTestHarness';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // The cards hold formulas; jsdom never loads MathJax, so the layout would wait for it forever and the pucks stay hidden.
 vi.mock('../../mathjax/loadMathJax', () => ({typesetMath: () => Promise.resolve(), loadMathJax: () => Promise.resolve({})}));
@@ -28,11 +29,15 @@ class ObservedMeanValueGraph extends MeanValueGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const statusIds = () => [...document.querySelectorAll('[data-mean-value-status]')].map(element => element.getAttribute('data-mean-value-status'));
 
 test('a real board shows the secant, the tangent and the slopes: a, b and c and the matching points are pucks, the example select stays in Orodja', async () => {
     const graph = new ObservedMeanValueGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     await waitForPucks('show-matches');
     await openTools();

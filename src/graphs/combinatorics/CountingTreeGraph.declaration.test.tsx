@@ -10,16 +10,11 @@ vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
 beforeEach(() => setLanguage('sl'));
 
-class ObservedGraph extends CountingTreeGraph {
-    statusLine() { return document.querySelector('[data-combinatorics-status]')?.textContent ?? ''; }
-    panelRows() { return [...document.querySelectorAll('[data-readout]')].map(row => [row.getAttribute('data-readout'), row.textContent ?? '']); }
-}
-
 const plain = (text: string): string => text.replace(/[  ]/g, ' ');
 const FRESH = {view: 'choices', n: 6, k: 3, ordered: true, repetition: false, counts: [1, 4, 4, 2], t: 50};
 
 function setup(state: Record<string, unknown>) {
-    const graph = new ObservedGraph();
+    const graph = new CountingTreeGraph();
     const {view} = mountGraph(graph);
     act(() => runAs('learner', () => graph.setState({...FRESH, ...state} as never)));
     return {graph, view, declaration: () => graph.getDeclaration() as GraphDeclaration<CountingTreeIds>};
@@ -63,15 +58,11 @@ describe('Counting tree declaration', () => {
             expect(current.legend ?? []).toEqual([]);
             const declared = current.readouts![0].rows;
             expect(declared.map(entry => entry.id)).toEqual(rows);
-            // the panel shows the declared rows' values
-            expect(graph.panelRows().map(([id]) => id)).toEqual(rows);
             const shown = declared.find(entry => entry.id === row)!;
             const text = 'kind' in shown.value && shown.value.kind === 'formatted' ? shown.value.text : renderMessage(shown.value as never);
             expect(plain(text)).toBe(value);
-            expect(plain(graph.panelRows().find(([id]) => id === row)![1] ?? '').endsWith(value)).toBe(true);
             expect(current.notes!.map(entry => entry.id)).toEqual(['status']);
             const note = renderMessage(current.notes!.find(entry => entry.id === 'status')!.text);
-            expect(note).toBe(graph.statusLine());
             expect(plain(note)).toContain(status);
             expect(current.marks!.must.length).toBeGreaterThan(0);
             view.unmount();

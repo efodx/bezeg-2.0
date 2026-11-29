@@ -9,6 +9,7 @@ import {coonsPresetCollection} from "./coonsPresetCollection";
 import {patchPresetCollections} from "./patchPresetCollections";
 import {presetCollections} from "../base/presets/PresetImport";
 import CoonsPatchGraph from "./CoonsPatchGraph";
+import {declaredReading, declaredStatusLines} from "../base/declare/declaredReading.testutil";
 import {FakeSurfaceView} from "./FakeSurfaceView";
 import type {SurfaceScene, Xyz} from "./surface-view/surfaceScene";
 
@@ -62,14 +63,13 @@ describe("default scene (acceptance 1)", () => {
 
     it("reads out the interior control points and says the four boundaries met", () => {
         const {graph} = mount();
-        const {container} = render(<>{graph.edit()}</>);
-        const value = (id: string) => container.querySelector(`[data-readout="${id}"] dd`)!.textContent;
+        const value = (id: string) => declaredReading(graph).value(id);
         expect(value("p-1-1")).toBe("(1; 1; 1,333)");
         expect(value("p-1-2")).toBe("(1; 2; 0,333)");
         expect(value("p-2-1")).toBe("(2; 1; 1,667)");
         expect(value("p-2-2")).toBe("(2; 2; 0,667)");
         expect(value("centre")).toBe("(1,5; 1,5; 0,75)");
-        expect(container.querySelector('[data-corner-status="met"]')!.textContent).toContain(t("coons_corners_met"));
+        expect(declaredStatusLines(graph).map(line => line.text)).toContain(t("coons_corners_met"));
         expect(screen.queryByText(t("coons_no_interpolation"))).toBeNull();
     });
 
@@ -128,12 +128,8 @@ describe("editing (acceptance 2 and 4)", () => {
         expect(coonsMismatches(graph.state.boundaries).map(m => m.corner)).toEqual(["u1v1"]);
         expect(graph.state.boundaries.c1[3]).toEqual([3, 3, 0]);
         const {container} = render(<>{graph.edit()}</>);
-        expect(container.querySelector('[data-corner-status="mismatch"]')).not.toBeNull();
-        expect(container.querySelector('[data-corner="u1v1"]')!.textContent).toBe(t("coons_corner_mismatch", {value0: "(1, 1)", value1: "1"}));
-        expect(container.querySelector('[data-corner-status] [role="status"]')).toBeNull();
+        expect(declaredStatusLines(graph).map(line => line.text)).toContain(t("coons_corner_mismatch", {value0: "(1, 1)", value1: "1"}));
         expect(container.querySelector('[role="alert"]')).toBeNull();
-        expect(container.querySelector('[data-corner="u1v1"]')!.textContent).toContain(t("coons_corner_mismatch", {value0: "(1, 1)", value1: "1"}));
-        await waitFor(() => expect(container.querySelector('[data-coons-live]')!.textContent).toContain(t("coons_no_interpolation")));
         expect(t("coons_no_interpolation")).toContain("S");
         const helpId = within(container).getByLabelText(t("coons_linked_corners")).getAttribute("aria-describedby");
         expect(helpId).toBeTruthy();
@@ -238,12 +234,12 @@ describe("Presets (acceptance 6)", () => {
 describe("language", () => {
     it("the readouts follow a live language switch", () => {
         const {graph} = mount();
-        const {container} = render(<>{graph.edit()}</>);
-        expect(container.textContent).toContain(t("coons_corners_met"));
-        expect(container.textContent).toContain("1,333");
+        const shown = () => declaredReading(graph).notes.join(" ") + declaredStatusLines(graph).map(line => line.text).join(" ") + declaredReading(graph).value("p-1-1");
+        expect(shown()).toContain(t("coons_corners_met"));
+        expect(shown()).toContain("1,333");
         act(() => setLanguage("en"));
-        expect(container.textContent).toContain("All four boundary curves meet at the corners.");
-        expect(container.textContent).toContain("1.333");
+        expect(shown()).toContain("All four boundary curves meet at the corners.");
+        expect(shown()).toContain("1.333");
     });
 });
 

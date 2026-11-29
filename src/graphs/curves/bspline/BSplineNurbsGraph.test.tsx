@@ -93,7 +93,7 @@ describe('L5 acceptance 1: the radial error', () => {
 
     test('the inspector shows the readout, and it follows the example', () => {
         const {graph, view} = mount();
-        const readout = () => document.querySelector('[data-nurbs-readout="radial-error"]')!.textContent!;
+        const readout = () => renderMessage(graph.getDeclaration()!.notes!.find(note => note.id === 'error')!.text);
         expect(readout()).toMatch(/(·10⁻¹[⁶⁷⁸⁹]|: 0)$/);
         act(() => graph.selectExample('unit'));
         expect(readout()).toMatch(/·10⁻[¹²]$/);
@@ -143,7 +143,7 @@ describe('L5 acceptance 2: the point and the angle', () => {
         expect(Math.abs(y2 - S)).toBeLessThan(1e-12);
         expect(Math.abs(angleDegrees([x2, y2]) - 45)).toBeLessThan(1e-12);
         // The inspector shows the default t = 1/16, then 1/8 after the slider moves; the board marker agrees.
-        const point = () => document.querySelector('[data-nurbs-readout="point"]')!.textContent!;
+        const point = () => renderMessage(graph.getDeclaration()!.notes!.find(note => note.id === 'point')!.text);
         expect(point()).toContain('21,598°');
         act(() => runAs('learner', () => graph.setT(0.125)));
         expect(point()).toContain('45°');
@@ -399,7 +399,7 @@ describe('lesson scenes and refused data', () => {
 describe('dragging and language', () => {
     test('a control-point drag updates the state points and the radial-error readout', () => {
         const {graph, view} = mount();
-        const readout = () => document.querySelector('[data-nurbs-readout="radial-error"]')!.textContent!;
+        const readout = () => renderMessage(graph.getDeclaration()!.notes!.find(note => note.id === 'error')!.text);
         const before = readout();
         const moved = graph.sceneOf().curve.getJxgPoints()[2];
         act(() => { moved.setPosition(JXG.COORDS_BY_USER, [1.5, 0.3]); (moved as unknown as {triggerEventHandlers(names: string[], args: unknown[]): void}).triggerEventHandlers(['drag'], []); });

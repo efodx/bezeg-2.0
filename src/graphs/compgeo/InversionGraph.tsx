@@ -27,7 +27,7 @@ import {
     buildInversionView, edgeMarker, InversionInputs, InversionPlace, InversionPlaceId, inversionPlaces, InversionView, matchesExample, outsidePlaces,
 } from "./inversionView";
 import {inversionNotes, inversionTexts, type InversionNoteId} from "./inversionText";
-import {INVERSION_RADIUS_KEY, INVERSION_THETA_KEY, InversionControls, InversionFields, InversionReadouts} from "./InversionPanel";
+import {INVERSION_RADIUS_KEY, INVERSION_THETA_KEY, InversionControls, InversionFields, InversionLiveStatus} from "./InversionPanel";
 
 /**
  * Inversion graph (spec triangle-geometry-lessons T5, task triangle-geometry/08 F2a): a `PointSetGraph` limited to one vertex,
@@ -814,7 +814,7 @@ export class InversionGraph extends PointSetGraph<InversionOverlayId> {
         };
         return <>
             <InversionControls {...props}/>
-            <div data-declared-panel=""><InversionReadouts {...props}/></div>
+            <InversionLiveStatus {...props}/>
             {super.workspaceEdit()}
         </>;
     }

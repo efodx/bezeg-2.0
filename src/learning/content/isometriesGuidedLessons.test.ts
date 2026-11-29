@@ -16,6 +16,7 @@ import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../grap
 import {createGraph} from '../../graphs/base/createTestGraph';
 import {IsometryGraph} from '../../graphs/isometry/IsometryGraph';
 import {setLanguage} from '../../localization';
+import {readout, trackGraph} from './lessonReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -107,12 +108,11 @@ const halfAngle = (a: Mirror, b: Mirror) => {
     return Math.atan2(ax * by - ay * bx, ax * bx + ay * by);
 };
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
 
 function mount() {
     const graph = createGraph('isometries');
     if (!(graph instanceof IsometryGraph)) throw new Error('isometries must be the isometry graph.');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     return {

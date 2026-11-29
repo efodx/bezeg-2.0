@@ -96,15 +96,14 @@ describe('the card presenter on a declared graph', () => {
         expect(layer.parentElement).toBe(container.parentElement);
     });
 
-    test('Orodja holds the marked readout and legend panels; there is no inspector aside or tabs', async () => {
+    test('Orodja holds no old readout or legend panel; there is no inspector aside or tabs', async () => {
         await mountTaylor();
         await openTools();
         expect(document.querySelector('#workspace-inspector')).toBeNull();
         expect(document.querySelector('.inspector-tabs')).toBeNull();
-        // The stylesheet hides marked panels under [data-declared] (tools.css); jsdom loads no CSS.
-        const panels = [...document.querySelectorAll('.tools-body [data-declared-panel]')];
-        expect(panels.length).toBeGreaterThan(0);
-        for (const panel of panels) expect(panel.closest('[data-declared]'), 'declared panel is inside the hiding scope').not.toBeNull();
+        // The readout and legend panels are gone from converted graphs: the Odčitki and Legenda cards show the declaration.
+        expect(document.querySelectorAll('.tools-body [data-declared-panel]').length).toBe(0);
+        expect(document.querySelector('.tools-body .function-readout, .tools-body .function-legend')).toBeNull();
     });
 
     test('a declared graph shows Orodja and Odčitki', async () => {
@@ -282,24 +281,16 @@ describe('Presentation', () => {
     });
 });
 
-describe('the old panels of other declared pilots', () => {
+describe('no old panels on other declared pilots', () => {
     test.each([
         ['CrossRatio', () => new CrossRatioGraph()],
         ['NotablePoints', () => new NotablePointsGraph()],
-    ])('%s marks its old panel for hiding and shows a card', async (_name, make) => {
+    ])('%s keeps no old panel in Orodja and shows a card', async (_name, make) => {
         mountGraph(make());
         await waitUntil(() => shown('tools') !== null);
         await openTools();
-        expect(document.querySelectorAll('.tools-body [data-declared-panel]').length).toBeGreaterThan(0);
-        expect(document.querySelector('.board-cards-layer [data-card-id]:not([data-card-id="tools"]) [data-declared-panel]')).toBeNull();
-        for (const panel of document.querySelectorAll('.tools-body [data-declared-panel]')) expect(panel.closest('[data-declared]')).not.toBeNull();
+        expect(document.querySelectorAll('[data-declared-panel]').length).toBe(0);
         expect(document.querySelector('.inspector-tabs')).toBeNull();
-    });
-
-    test('the Taylor readout and legend panels carry the marker', async () => {
-        await mountTaylor();
-        await openTools();
-        expect(document.querySelectorAll('.tools-body .function-readout[data-declared-panel], .tools-body .function-legend[data-declared-panel]').length).toBeGreaterThan(0);
     });
 });
 

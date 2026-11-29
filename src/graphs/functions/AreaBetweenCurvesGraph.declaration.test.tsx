@@ -3,8 +3,7 @@ import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest';
 import {AreaBetweenCurvesGraph} from './AreaBetweenCurvesGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {formatNumber} from '../../analysis/format';
-import {renderMessage, setLanguage} from '../../localization';
+import {setLanguage} from '../../localization';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -19,9 +18,9 @@ const states: {name: string; writes: Record<string, number | string>; notes: str
 
 describe('Area between curves declares through BaseFunctionGraph', () => {
     for (const {name, writes, notes} of states) {
-        test(`${name}: consistent, rows equal the inspector, legend and pucks follow the scene`, () => {
+        test(`${name}: consistent, legend and pucks follow the scene`, () => {
             const graph = new AreaBetweenCurvesGraph();
-            const {view} = mountGraph(graph);
+            mountGraph(graph);
             act(() => { for (const [key, value] of Object.entries(writes)) graph.parameters!.write(key, value, 'lesson'); });
             const declaration = graph.getDeclaration() as GraphDeclaration;
             expect(checkDeclaration(declaration)).toEqual([]);
@@ -33,12 +32,6 @@ describe('Area between curves declares through BaseFunctionGraph', () => {
             expect(declaration.notes?.map(note => note.id)).toEqual(notes);
             const rows = (declaration.readouts ?? []).flatMap(group => [...group.rows]);
             expect(rows.map(row => row.id)).toEqual(['a', 'b', 'int-f', 'int-g', 'signed', 'unsigned', 'shaded']);
-            for (const row of rows) {
-                const shown = view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent;
-                const value = row.value;
-                const expected = 'kind' in value && value.kind === 'number' ? formatNumber(value.value, 'sl', value.maxDecimals) : renderMessage(value as never);
-                expect(shown, row.id).toBe(expected);
-            }
             expect(declaration.marks?.must.map(mark => mark.kind)).toEqual(['point', 'point', 'point', 'point']);
             expect(graph.getDeclaration()?.marks).toBe(declaration.marks);
         });

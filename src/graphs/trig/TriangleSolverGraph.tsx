@@ -13,8 +13,7 @@ import {formatNumber, NumberLanguage} from "../../analysis/format";
 import {ChoiceSelect} from "../../inputs/ChoiceSelect";
 import {PointListInput} from "../../inputs/PointListInput";
 import Slider from "../../inputs/Slider";
-import {ReadoutHeading, ReadoutList, ReadoutListRow} from "../base/controls/ReadoutParts";
-import {LiveReadout, SettledReadout} from "../base/controls/LiveReadout";
+import {SettledReadout} from "../base/controls/LiveReadout";
 import type {LessonAction} from "../../learning/model";
 import type {LessonActionRegistry} from "../base/lesson/LessonActionRegistry";
 import {GraphPalette} from "../styles/GraphPalette";
@@ -838,13 +837,6 @@ export class TriangleSolverGraph extends BaseGraph<TriangleSolverGraphState, Tri
         return this.state.mode === "solve" ? this.solveRows(language) : this.geometryRows(language);
     }
 
-    /** The panel's text of the declared rows. */
-    private listRows(rows: readonly TriangleSolverRow[]): ReadoutListRow[] {
-        return rows.map(({id, name, value}): ReadoutListRow => ({
-            id, label: renderMessage(name), value: "kind" in value && value.kind === "formatted" ? value.text : renderMessage(value as Message),
-        }));
-    }
-
     // ---- Declaration ------------------------------------------------------------------------------------------------------
 
     /** What the view director keeps visible: the drawn triangle with the bars (sides), the circumcircle (circle) or everything the solution draws (solve). */
@@ -1085,12 +1077,6 @@ export class TriangleSolverGraph extends BaseGraph<TriangleSolverGraphState, Tri
     protected override workspaceEdit(): React.ReactNode {
         return <>
             {this.getGraphCommandsArea()}
-            <div className="inspector-group" data-declared-panel="">
-                <ReadoutHeading>{t("triangle_solver_readout_title")}</ReadoutHeading>
-                <p data-triangle-status="" data-readout-note="">{this.statusText()}</p>
-                <ReadoutList label={t("triangle_solver_readout_title")} rows={this.listRows(this.readoutRows())}/>
-                <LiveReadout readout={this.status}/>
-            </div>
         </>;
     }
 }

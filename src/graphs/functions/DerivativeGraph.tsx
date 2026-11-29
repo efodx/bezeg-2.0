@@ -237,10 +237,6 @@ export class DerivativeGraph extends BaseFunctionGraph<DerivativeModel> {
             must: [{x: x0, y: entry.value(x0)}, {x: x0 + h, y: entry.value(x0 + h)}],
         };
     }
-
-    protected renderReadout(): React.ReactNode {
-        return this.renderDeclaredReadout();
-    }
 }
 
 export default DerivativeGraph;

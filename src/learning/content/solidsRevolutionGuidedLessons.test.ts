@@ -16,6 +16,7 @@ import {setLanguage, t} from '../../localization';
 import {frustumSum, kgonFactor, revolve} from '../../solids/revolve';
 import {meshVolume} from '../../solids/volume';
 import {DISC_RANGE} from '../../solids/solidsModel';
+import {readout, readoutLabel, trackGraph} from './lessonReading.testutil';
 
 beforeAll(installBoardShims);
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
@@ -86,13 +87,11 @@ const shownBeforeAnswer = (id: string, language: Language) => {
 
 // ---- the graph ----------------------------------------------------------------------------------------------------------------------------
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
-const readoutLabel = (id: string) => document.querySelector(`[data-readout="${id}"] dt`)?.textContent ?? null;
 
 function mountSolids() {
     const graph = createGraph('solids');
     if (!(graph instanceof SolidsGraph)) throw new Error('solids must be the solids graph.');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     const free = JSON.stringify(graph.state);

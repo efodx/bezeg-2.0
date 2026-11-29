@@ -5,6 +5,7 @@ import {GraphHost} from '../base/GraphHost';
 import {installBoardShims, puckControl, REAL_GRAPH_TEST_TIMEOUT, typePuck, waitForPucks} from '../base/realGraphTestHarness';
 import type {LessonAction} from '../../learning/model';
 import {setLanguage, t} from '../../localization';
+import {renderDeclaration} from '../base/declare/declarationRender';
 import {enterNumber} from '../../inputs/testEntry';
 import {LatticePathGraph} from './LatticePathGraph';
 
@@ -16,8 +17,10 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+let current: LatticePathGraph | undefined;
 const mount = (): LatticePathGraph => {
     const graph = new LatticePathGraph();
+    current = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     return graph;
 };
@@ -30,8 +33,8 @@ const field = (label: string) => (screen.queryAllByRole('spinbutton', {name: nam
 const type = (label: string, value: string) => act(() => { enterNumber(field(label), value); });
 const choose = (label: string, value: string) => act(() => { fireEvent.change(field(label), {target: {value}}); });
 const flip = (key: 'show-counts' | 'split') => act(() => { fireEvent.click(puckControl(key)); });
-const readouts = () => [...document.querySelectorAll('[data-readout]')].map(node => `${node.getAttribute('data-readout')}=${node.querySelector('dd')?.textContent}`);
-const status = () => document.querySelector('[data-combinatorics-status]')?.textContent;
+const readouts = () => renderDeclaration(current!.getDeclaration()).rows.map(row => `${row.id}=${row.value}`);
+const status = () => renderDeclaration(current!.getDeclaration()).notes[0];
 const stateOf = (graph: LatticePathGraph) => JSON.parse(JSON.stringify(graph.state)) as Record<string, unknown>;
 
 /** The state, the readouts and the status line after running `edit` on a fresh graph and then unmounting it. */

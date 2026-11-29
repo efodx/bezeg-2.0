@@ -3,6 +3,7 @@ import {getLessonForDemonstration} from '../../learning/runtime/lessonCatalog';
 import {LessonAction, UnsupportedLessonActionError} from '../../learning/model';
 import {onLanguageChange, setLanguage} from '../../localization';
 import {refusalTexts} from './refusalTexts.testutil';
+import {declaredRows} from '../base/declare/declaredReading.testutil';
 
 function fakeBoard() {
     const board: any = {
@@ -144,7 +145,7 @@ test('names and targets the graph does not own are unsupported', () => {
 
 test('readouts show a, f(0), f(1) and the classification, and never contain Infinity or NaN', () => {
     const graph = makeGraph();
-    const rows = () => graph.renderReadout().props.rows as { id: string; value: string }[];
+    const rows = () => declaredRows(graph);
     const byId = () => Object.fromEntries(rows().map(row => [row.id, row.value]));
     expect(byId()).toEqual({a: '2', f0: '1', f1: '2', behavior: 'narašča (a > 1)'});
     apply(graph, parameter('a', 0.5));

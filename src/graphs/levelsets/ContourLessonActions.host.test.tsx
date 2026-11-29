@@ -8,6 +8,7 @@ import type {SurfaceScene, SurfaceView} from '../patches/surface-view/surfaceSce
 import {setLanguage, t} from '../../localization';
 import {enterNumber} from '../../inputs/testEntry';
 import ContourMapGraph from './ContourMapGraph';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 beforeAll(installBoardShims);
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
@@ -34,6 +35,7 @@ class TestGraph extends ContourMapGraph {
 
 const mount = (): TestGraph => {
     const graph = new TestGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     return graph;
 };
@@ -58,8 +60,11 @@ const type = (label: string, value: string) => act(() => { enterNumber(screen.ge
 const typeLevel = (value: string) => typePuck('contour-level', value);
 const typeCount = (value: string) => typePuck('contour-count', value);
 const toggleNumeric = () => act(() => { fireEvent.click(puckControl('numeric')); });
-const readouts = () => [...document.querySelectorAll('[data-readout]')].map(node => `${node.getAttribute('data-readout')}=${node.querySelector('dd')?.textContent}`);
-const status = () => document.querySelector('[data-contour-status]')?.textContent;
+/** The graph under test: readouts and status are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readouts = () => reading().ids.map(id => `${id}=${reading().value(id)}`);
+const status = () => reading().status();
 const stateOf = (graph: TestGraph) => JSON.parse(JSON.stringify(graph.state)) as Record<string, unknown>;
 
 /** The state, the readouts and the status line after running `edit` on a fresh graph and then unmounting it. */

@@ -8,6 +8,7 @@ import {UnsupportedLessonActionError} from '../model';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../graphs/base/realGraphTestHarness';
 import {createGraph} from '../../graphs/base/createTestGraph';
 import {OrientationGraph} from '../../graphs/compgeo/OrientationGraph';
+import {noteIds, noteText, showing} from '../../graphs/compgeo/declaredText';
 import {PolygonAreaGraph} from '../../graphs/compgeo/PolygonAreaGraph';
 import {orientationReadout} from '../../graphs/compgeo/orientationReadout';
 import {areaReadout} from '../../graphs/compgeo/areaReadout';
@@ -23,7 +24,7 @@ const sceneOf = (id: DemonstrationId, stepId: string): LessonAction[] =>
 
 /** Runs the scene of each step in order, in one synchronous act, the way a lesson session applies them, and collects `read` after each. */
 function walk<T>(id: 'orientation' | 'polygon-area', stepIds: readonly string[], read: (graph: OrientationGraph & PolygonAreaGraph) => T): T[] {
-    const mounted = mountGraph(createGraph(id));
+    const mounted = mountGraph(showing(createGraph(id)));
     try {
         const capabilities = mounted.graph.getLessonCapabilities();
         const checkpoint = capabilities.captureState();
@@ -102,11 +103,14 @@ describe('A1 orientation: every quoted value is the scene readout', () => {
     });
 
     test('the status text is correct after a scene change and Back', () => {
-        const mounted = mountGraph(createGraph('orientation'));
+        const orientationGraph = createGraph('orientation');
+        if (!(orientationGraph instanceof OrientationGraph)) throw new Error('orientation must be the orientation graph.');
+        const mounted = mountGraph(showing(orientationGraph));
         try {
             const capabilities = mounted.graph.getLessonCapabilities();
             const checkpoint = capabilities.captureState();
-            const status = () => document.querySelector('[data-orientation-readout]')?.textContent;
+            const status = () => noteText(noteIds()[0]);
+            const turn = () => { const kernel = orientationReadout(orientationGraph.model.points); return kernel.kind === 'turn' ? kernel.turn : 'missing'; };
             const run = (stepId: string) => act(() => {
                 capabilities.restoreState(checkpoint);
                 for (const action of sceneOf('orientation', stepId)) capabilities.apply(action);
@@ -114,10 +118,10 @@ describe('A1 orientation: every quoted value is the scene readout', () => {
             run('orientation-reveal');
             const reveal = status();
             expect(reveal).toContain('+8');
-            expect(document.querySelector('[data-orientation-readout]')?.getAttribute('data-orientation-readout')).toBe('left');
+            expect(turn()).toBe('left');
             run('orientation-flip');
             expect(status()).toContain('−8');
-            expect(document.querySelector('[data-orientation-readout]')?.getAttribute('data-orientation-readout')).toBe('right');
+            expect(turn()).toBe('right');
             run('orientation-reveal');
             expect(status()).toBe(reveal);
         } finally {
@@ -176,7 +180,7 @@ describe('point-set scene actions are strict', () => {
         ({kind: 'point-set', operation: 'set-overlay', overlay, visible});
 
     function outcome(id: 'orientation' | 'polygon-area', action: LessonAction): {error?: unknown; points: string; overlays: string} {
-        const mounted = mountGraph(createGraph(id));
+        const mounted = mountGraph(showing(createGraph(id)));
         try {
             const graph = mounted.graph as unknown as OrientationGraph;
             const before = JSON.stringify(graph.model.points);
@@ -237,10 +241,23 @@ describe('point-set scene actions are strict', () => {
     });
 });
 
+/** The machine value the readout states (from the kernel; empty while the declaration hides it): the doubled signed area, or the orientation value in board units. */
+function machineValue(id: 'orientation' | 'polygon-area', graph: unknown): string {
+    if (noteIds()[0] === 'hidden') return '';
+    const shown = graph as OrientationGraph & PolygonAreaGraph;
+    if (id === 'orientation') {
+        const kernel = orientationReadout(shown.model.points);
+        return kernel.kind === 'turn' ? String(Number(kernel.value) * 2 ** (2 * shown.model.gridStepExponent)) : '';
+    }
+    const kernel = areaReadout(shown.model);
+    const scaled = (value: bigint, exponent = 0) => exponent === 0 ? String(value) : String(Number(value) * 2 ** exponent);
+    return kernel.kind === 'simple' ? scaled(kernel.doubledSigned, kernel.areaExponent) : kernel.kind === 'signed-sum' ? scaled(kernel.doubledSum, kernel.areaExponent) : '';
+}
+
 describe('predict steps hide the values and reveal steps show them', () => {
-    /** Applies each step's scene in its own act so React commits the readout, then reads the DOM attribute. */
-    function perStep(id: 'orientation' | 'polygon-area', stepIds: readonly string[], selector: string, attribute: string) {
-        const mounted = mountGraph(createGraph(id));
+    /** Applies each step's scene in its own act so React commits the readout, then reads the declared readout. */
+    function perStep(id: 'orientation' | 'polygon-area', stepIds: readonly string[]) {
+        const mounted = mountGraph(showing(createGraph(id)));
         try {
             const capabilities = mounted.graph.getLessonCapabilities();
             const checkpoint = capabilities.captureState();
@@ -249,7 +266,7 @@ describe('predict steps hide the values and reveal steps show them', () => {
                     capabilities.restoreState(checkpoint);
                     for (const action of sceneOf(id, stepId)) capabilities.apply(action);
                 });
-                return [(mounted.graph as unknown as OrientationGraph).overlayShown('values'), document.querySelector(selector)?.getAttribute(attribute)] as const;
+                return [(mounted.graph as unknown as OrientationGraph).overlayShown('values'), machineValue(id, mounted.graph)] as const;
             });
         } finally {
             mounted.view.unmount();
@@ -258,13 +275,13 @@ describe('predict steps hide the values and reveal steps show them', () => {
 
     test('A1: values are off only in the predict step, and the readout then carries no value', () => {
         const steps = ['orientation-line', 'orientation-predict', 'orientation-reveal', 'orientation-flip', 'orientation-area-step', 'orientation-explore'];
-        expect(perStep('orientation', steps, '[data-orientation-readout]', 'data-orientation-value'))
+        expect(perStep('orientation', steps))
             .toEqual([[true, ''], [false, ''], [true, '8'], [true, '-8'], [true, '8'], [true, '0']]);
     });
 
     test('A2: values are off in the fan and predict steps, and the readout then carries no area', () => {
         const steps = ['area-fan', 'area-predict', 'area-shoelace-step', 'area-reverse', 'area-pick-step', 'area-self-intersecting', 'area-explore'];
-        expect(perStep('polygon-area', steps, '[data-area-readout]', 'data-area-doubled'))
+        expect(perStep('polygon-area', steps))
             .toEqual([[false, ''], [false, ''], [true, '42'], [true, '-42'], [true, '36'], [true, '0'], [true, '42']]);
     });
 });

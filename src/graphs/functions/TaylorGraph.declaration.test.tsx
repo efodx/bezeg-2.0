@@ -2,13 +2,13 @@ import {act} from '@testing-library/react';
 import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest';
 import {TaylorGraph, type TaylorIds} from './TaylorGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
-import {checkDeclaration, type FormattedValue, type GraphDeclaration, type ReadoutRow} from '../base/declare/graphDeclaration';
-import {formatNumber} from '../../analysis/format';
+import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
 import {taylorAbsoluteError, taylorExample, type TaylorExampleId} from '../../analysis/taylor';
 import type {TaylorModel} from '../../analysis/taylorModel';
-import {renderMessage, setLanguage, type Message, type MessageNumber} from '../../localization';
+import {setLanguage} from '../../localization';
 import {GraphPalette} from '../styles/GraphPalette';
 import {currentWrite} from '../base/writes/writeSource';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -19,16 +19,16 @@ type Write = [key: TaylorIds['param'], value: unknown];
 /** Mounts a real graph on a real (jsdom) board and applies lesson writes, one per step, through the arbiter. */
 function setup(...writes: Write[]) {
     const graph = new TaylorGraph();
+    readGraph = graph;
     const {view} = mountGraph(graph);
     for (const [key, value] of writes) act(() => { graph.parameters!.write(key, value, 'lesson'); });
     return {graph, view, declaration: () => graph.getDeclaration() as GraphDeclaration<TaylorIds>};
 }
 
-const text = (value: MessageNumber | Message | FormattedValue): string =>
-    !('kind' in value) ? renderMessage(value) : value.kind === 'formatted' ? value.text : formatNumber(value.value, 'sl', value.maxDecimals);
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const rowsOf = (declaration: GraphDeclaration<TaylorIds>): ReadoutRow<TaylorIds>[] => (declaration.readouts ?? []).flatMap(group => [...group.rows]);
-
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const states: {name: string; writes: Write[]}[] = [
     {name: 'default', writes: []},
     {name: 'sine', writes: [['taylor-example', 'sine']]},
@@ -50,7 +50,6 @@ describe('Taylor declaration', () => {
                 for (const parameter of current.parameters ?? []) expect(graph.parameters!.keys()).toContain(parameter.key);
 
                 // the legend resolves to drawn objects whose visibility matches the board
-                const rows = rowsOf(current);
                 const model = (graph as unknown as {model: TaylorModel}).model;
                 const absoluteError = taylorAbsoluteError(taylorExample(model.example as TaylorExampleId), model.center, model.degree, model.x);
                 const expectedVisible: Record<TaylorIds['legend'], boolean> = {
@@ -64,11 +63,6 @@ describe('Taylor declaration', () => {
                 }
                 expect(graph.drawnObject('function')!.color).toBe(GraphPalette.primaryCurve);
                 expect(graph.drawnObject('bound')!.color).toBe(GraphPalette.constructionAccent);
-
-                // every readout row shows what the inspector shows
-                for (const row of rows) expect(text(row.value), row.id).toBe(readout(row.id === 'hypothesis' ? 'bound-hypothesis' : row.id));
-                const notes = Object.fromEntries((current.notes ?? []).map(note => [note.id, renderMessage(note.text)]));
-                expect(notes.series).toBe(readout('convergence'));
 
                 // the flat function's center is fixed: no center parameter
                 expect((current.parameters ?? []).some(parameter => parameter.key === 'taylor-center')).toBe(model.example !== 'flat');
@@ -86,6 +80,7 @@ describe('Taylor declaration', () => {
             }
         }
         const graph = new Probe();
+        readGraph = graph;
         mountGraph(graph);
         const declaration = () => graph.getDeclaration() as GraphDeclaration<TaylorIds>;
         expect(declaration().actions![0].pressed).toBe(false);

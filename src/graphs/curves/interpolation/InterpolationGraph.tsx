@@ -14,8 +14,6 @@ import type {ActionDeclaration, GraphDeclaration, LegendEntry, ParameterDeclarat
 import type {ParameterBinding} from "../../base/writes/parameterArbiter";
 import {PuckOwned} from "../../base/controls/PuckOwnership";
 import {runAs} from "../../base/writes/writeSource";
-import {LiveReadout} from "../../base/controls/LiveReadout";
-import {useStatusReadout} from "../../base/controls/useStatusReadout";
 import {BasisPlot} from "./BasisPlot";
 import {basisPlotData} from "./interpolationBasis";
 import {INTERPOLATION_POINTS_MAX, INTERPOLATION_POINTS_MIN, Point2} from "../../../analysis/interpolation";
@@ -24,7 +22,7 @@ import {constructOrSweep, type SceneDeclaration} from "../../base/OwnedScene";
 import type {LessonActionRegistry} from "../../base/lesson/LessonActionRegistry";
 import {
     DEFAULT_INTERPOLATION_PRESET, INTERPOLATION_COORDINATE_LIMIT, interpolationRejection, InterpolationPresetData,
-    isParameterRule, ParameterRule, readoutAt, readoutLines, readoutSentences,
+    isParameterRule, ParameterRule, readoutAt, readoutSentences,
 } from "./interpolationModel";
 import {interpolationPresetCollection} from "./interpolationPresetCollection";
 import {InterpolationScene} from "./InterpolationScene";
@@ -39,15 +37,6 @@ export interface InterpolationGraphState extends BaseGraphState {
     t: number;
     /** Why the last edit was refused (the state keeps the previous, valid data); empty when the last edit was accepted. */
     notice: '' | 'coincident';
-}
-
-/** The visible readout lines (no live role) and the graph's one live region; a slider drag publishes after the quiet period. */
-function InterpolationReadout({lines}: {lines: readonly string[]}) {
-    const readout = useStatusReadout(lines.join("\n"), true);
-    return <div data-declared-panel="">
-        <div className="inspector-help">{lines.map((line, i) => <p key={i} data-readout-note="">{line}</p>)}</div>
-        <LiveReadout readout={readout}/>
-    </div>;
 }
 
 /**
@@ -421,7 +410,6 @@ export class InterpolationGraph extends BaseGraph<InterpolationGraphState, Inter
     override getGraphCommands(): JSX.Element[] {
         if (!this.state.initialized) return [];
         const {points, parameterRule, showHull, showBezier, showBasis, t: position} = this.state;
-        const lines = readoutLines(points, parameterRule, position, showBezier, currentLanguage());
         return super.getGraphCommands().concat(
             <div key="hull"><OnOffSwitch checked={showHull} label={t("interp_show_hull")} onChange={checked => this.setShowHull(checked)}/></div>,
             <div key="bezier"><OnOffSwitch checked={showBezier} label={t("interp_show_bezier")} onChange={checked => this.setShowBezier(checked)}/></div>,
@@ -438,7 +426,6 @@ export class InterpolationGraph extends BaseGraph<InterpolationGraphState, Inter
             ...(showBasis ? [<div key="basis-plot"><BasisPlot data={basisPlotData(points, parameterRule, position)} fontSize={this.displaySettings.fontSize}/></div>] : []),
             <PuckOwned key="position" param="interp-s"><div><Slider min={0} max={1} step={0.01} value={position} customText={t("interp_slider_position")}
                                         help={t("interp_slider_help")} onChange={value => this.setPosition(value)}/></div></PuckOwned>,
-            <InterpolationReadout key="readout" lines={lines}/>,
             <RefusalNotice key="notice" channel={this.refusals}/>,
         );
     }

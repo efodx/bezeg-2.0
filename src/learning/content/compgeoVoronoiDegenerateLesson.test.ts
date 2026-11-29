@@ -4,6 +4,7 @@ import {getLessonForDemonstration} from '../runtime/lessonCatalog';
 import type {GuidedLesson} from './guidedLessons';
 import type {LessonAction, LocalizedText} from '../model';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../graphs/base/realGraphTestHarness';
+import {noteIds, noteText, showing} from '../../graphs/compgeo/declaredText';
 import {DegenerateSitesGraph} from '../../graphs/compgeo/DegenerateSitesGraph';
 import {incircleValue} from '../../compgeo/predicates';
 import {voronoiFromDelaunay} from '../../compgeo/voronoi';
@@ -26,7 +27,7 @@ const stepText = (s: GuidedLesson['steps'][number], language: 'sl' | 'en') => [
     s.title, s.purpose, s.explanation, s.observationPrompt, ...s.expectedObservations, s.scene!.expectedState,
 ].map((t: LocalizedText) => t[language]).join('\n');
 const pt = ([x, y]: Pair) => ({x, y});
-const four = (name: string) => document.querySelector(`[data-fourpoint="${name}"]`)?.textContent ?? '';
+const four = (name: string) => name === 'diagonals' ? noteIds().filter(id => id.startsWith('diagonal-')).map(id => noteText(id) ?? '').join(' ') : noteText(name === 'vertices' ? 'four-vertices' : name) ?? '';
 const kernelDegrees = (points: readonly Pair[]) => {
     const out = voronoiFromDelaunay(points.map(pt));
     if (!out.ok) throw new Error('refused');
@@ -35,7 +36,7 @@ const kernelDegrees = (points: readonly Pair[]) => {
 const detOf = (p: readonly Pair[]) => incircleValue(pt(p[0]), pt(p[1]), pt(p[2]), pt(p[3])).toString();
 
 function withGraph(body: (h: {graph: DegenerateSitesGraph; run: (id: string) => void; restore: () => void; apply: (...a: LessonAction[]) => void}) => void) {
-    const graph = new DegenerateSitesGraph();
+    const graph = showing(new DegenerateSitesGraph());
     const mounted = mountGraph(graph);
     try {
         const capabilities = graph.getLessonCapabilities();
@@ -95,9 +96,9 @@ test('step 2 shows no vertex count before the prediction: no readout, no four-po
         for (const id of ['deg-near', 'deg-predict']) {
             run(id);
             expect(graph.mode, id).toBe('sites');
-            expect(document.querySelector('[data-voronoi="readout"]'), id).toBeNull();
-            expect(document.querySelector('[data-voronoi="four-point"]'), id).toBeNull();
-            expect(document.querySelector('[data-voronoi="vertices"]'), id).toBeNull();
+            expect(noteText('vertices'), id).toBeUndefined();
+            expect(noteText('incircle'), id).toBeUndefined();
+            expect(noteIds().filter(note => note.startsWith('vertex-')), id).toEqual([]);
         }
     });
     for (const language of ['sl', 'en'] as const) {
@@ -114,10 +115,10 @@ test('step 5 shows four lines, no vertices and the collinear message (no triangu
         withGraph(({run, graph}) => {
             run('deg-collinear');
             expect(graph.mode).toBe('sites');
-            expect(document.querySelector('[data-readout="lines"]')?.textContent).toMatch(/\b4\b/);
-            expect(document.querySelector('[data-readout="vertices"]')?.textContent).toMatch(/\b0\b/);
-            expect(document.querySelector('[data-voronoi="vertices"]')).toBeNull();
-            const message = document.querySelector('[data-voronoi="collinear"]')?.textContent ?? '';
+            expect(noteText('lines')).toMatch(/\b4\b/);
+            expect(noteText('vertices')).toMatch(/\b0\b/);
+            expect(noteIds().filter(note => note.startsWith('vertex-'))).toEqual([]);
+            const message = noteText('collinear') ?? '';
             for (const fragment of expected[language]) expect(message, `${language} ${fragment}`).toContain(fragment);
         });
         const text = stepText(gstep('deg-collinear'), language);
@@ -165,7 +166,7 @@ test('Back and a scene change restore the scene: restoreState undoes set-mode an
         run('deg-on');
         apply({kind: 'point-set', operation: 'set-mode', mode: 'sites'} as LessonAction);
         expect(graph.mode).toBe('sites');
-        expect(document.querySelector('[data-voronoi="four-point"]')).toBeNull();
+        expect(noteText('incircle')).toBeUndefined();
     });
 });
 

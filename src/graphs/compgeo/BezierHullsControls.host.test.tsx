@@ -5,6 +5,7 @@ import {BezierHullsGraph} from './BezierHullsGraph';
 import {BEZIER_HULLS_PRESET_KEY} from './bezierHullsPresetCollection';
 import {CURVE_PAIR_CROSSING} from './CurvePairGraph';
 import {GraphHost} from '../base/GraphHost';
+import {noteIds, noteText, showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {expectUnavailableKeepsFocus} from '../base/unavailableFocusBehaviour';
 import {PointSetModel} from '../../compgeo/pointSetModel';
@@ -17,14 +18,14 @@ beforeEach(() => {
     setLanguage('sl');
 });
 
-const mount = (graph: BezierHullsGraph) => render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
+const mount = (graph: BezierHullsGraph) => render(<MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>);
 const model = (points: Array<[number, number]>, gridStepExponent = 0): PointSetModel =>
     ({mode: 'points', closed: false, gridStepExponent, points: points.map(([x, y]) => ({x, y}))});
 /** The offset pair in half grid steps: the run ends after depth 1 with no pair left. */
 const OFFSET = model([[0, 0], [4, 8], [8, 0], [0, 9], [4, 1], [8, 9]], -1);
 const load = (graph: BezierHullsGraph, next: PointSetModel) => act(() => { graph.loadModel(next); });
 const click = (action: string) => act(() => { fireEvent.click(document.querySelector(`button[data-action="${action}"]`)!); });
-const lines = () => [...document.querySelectorAll('[data-bezier-hulls="readout"] p')].map(p => p.textContent);
+const lines = () => noteIds().map(id => noteText(id));
 const live = () => document.querySelector('[data-bezier-hulls-live]')!;
 /** A saved graph state with fields beyond the base type, like a file that was read. */
 const saveState = (fields: object) => ({initialized: true, ...fields});
@@ -34,7 +35,6 @@ test('the readout is a status region outside the board with one line per item, a
     const graph = new BezierHullsGraph();
     mount(graph);
     expect(live().getAttribute('role')).toBe('status');
-    expect(document.querySelector('[data-bezier-hulls="readout"]')!.closest('.jxgbox, [data-board]')).toBeNull();
     expect(lines()).toEqual(['Korak 1 od 9', 'Globina subdivizije: 0 od 4', 'Ostane parov odsekov: 1 od 1', 'Preizkušenih parov: 1, zavrženih: 0']);
     click('next-step');
     expect(lines()).toEqual(['Korak 2 od 9', 'Globina subdivizije: 1 od 4', 'Pari odsekov za preizkus: 4. Odločitve še ni: ovojnice so šele na vrsti.']);
@@ -55,7 +55,7 @@ test('the empty end says the curves do not meet, certified with a safety margin;
         'Globina subdivizije: 1 od 4', 'Ostane parov odsekov: 0 od 4', 'Preizkušenih parov: 4, zavrženih: 4',
         'Noben par ne ostane: krivulji se ne sekata. Ločenost ovojnic je potrjena z varnostno rezervo.',
     ]);
-    expect(document.querySelector('[data-bezier-hulls="remaining"]')).toBeNull();
+    expect(noteText('remaining')).toBeUndefined();
     act(() => { setLanguage('en'); });
     expect(lines().at(-1)).toMatch(/do not meet.*safety margin/);
     expect(lines().join(' ')).not.toMatch(/exact/i);

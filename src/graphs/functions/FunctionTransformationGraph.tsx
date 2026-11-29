@@ -1,6 +1,5 @@
 import React from "react";
 import BaseFunctionGraph, {BoundingBox, cleanNumber, DomainError, FunctionLessonActions} from "./BaseFunctionGraph";
-import {FunctionLegend, FunctionReadout} from "./FunctionReadout";
 import {PuckOwned} from "../base/controls/PuckOwnership";
 import Slider from "../../inputs/Slider";
 import {ChoiceSelect} from "../../inputs/ChoiceSelect";
@@ -15,7 +14,7 @@ import {
     TRANSFORM_BASE_IDS, TRANSFORM_U_MAX, TRANSFORM_U_MIN, TRANSFORM_U_STEP, TransformBaseId, TransformParameter, trackedPointOf,
     transformBaseFunction, transformedFunctionOf,
 } from "../../analysis/functionTransformationModel";
-import {functionTransformationEditMessage, shiftedArgument, transformRuleParts, transformRuleText} from "./functionTransformationMessages";
+import {functionTransformationEditMessage, shiftedArgument, transformRuleParts} from "./functionTransformationMessages";
 import {GraphPalette} from "../styles/GraphPalette";
 import {functionPresetCollections} from "./functionPresetCollections";
 import {bindMovablePointCursor} from "../base/bindMovablePointCursor";
@@ -348,25 +347,9 @@ export class FunctionTransformationGraph extends BaseFunctionGraph<FunctionTrans
         </>;
     }
 
-    protected override renderLegend(): React.ReactNode {
-        return <FunctionLegend items={[
-            {id: "curve", color: GraphPalette.primaryCurve, label: t("function_transformation_legend_curve"), kind: "line"},
-            {id: "ghost", color: GraphPalette.referenceCurve, label: t("function_transformation_legend_ghost"), kind: "dashed-line"},
-            {id: "point", color: GraphPalette.constructionAccent, label: t("function_transformation_legend_point"), kind: "dot"},
-        ]} declaredPanel/>;
-    }
-
-    protected renderReadout(): React.ReactNode {
+    protected override renderReadout(): React.ReactNode {
         const model = this.model;
-        const point = trackedPointOf(model);
-        const undefinedText = t("function_transformation_point_undefined");
-        const rows = [
-            {id: "rule", label: t("function_transformation_readout_rule"), value: transformRuleText(model, currentLanguage())},
-            {id: "base-point", label: t("function_transformation_readout_base_point"), value: point ? this.pointText(point.base.x, point.base.y) : undefinedText},
-            {id: "image-point", label: t("function_transformation_readout_image_point"), value: point ? this.pointText(point.image.x, point.image.y) : undefinedText},
-        ];
         return <>
-            <FunctionReadout title={t("function_readouts")} rows={rows} note={t("function_transformation_note")} declaredPanel/>
             <div className="inspector-group">
                 <h3>{t("function_transformation_steps_title")}</h3>
                 <ol data-transform-steps>

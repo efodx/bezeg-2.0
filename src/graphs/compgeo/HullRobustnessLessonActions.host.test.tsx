@@ -7,6 +7,7 @@ import {DegenerateSitesGraph} from './DegenerateSitesGraph';
 import {VoronoiGraph} from './VoronoiGraph';
 import {PointSetGraph} from './PointSetGraph';
 import {GraphHost} from '../base/GraphHost';
+import {noteText, showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {kettnerSignMap} from '../../compgeo/inexactOrientation';
 import {HULL_TRACE_STEP_INTERVAL_MS} from './HullTraceGraph';
@@ -55,13 +56,13 @@ const setPanel = (panel: unknown) => ps('set-panel', {panel});
 const selectCell = (i: unknown, j: unknown) => ps('select-cell', {i, j});
 const trace = (command: string): LessonAction => ({kind: 'animation', animationId: 'algorithm-trace', command}) as LessonAction;
 const apply = (graph: Observed, action: LessonAction) => act(() => { graph.run1(action); });
-const part = (name: string) => document.querySelector(`[data-hull-robustness="${name}"]`)?.textContent;
+const part = (name: string) => noteText(name);
 
 function setup() {
     cleanup();
     const frames = manualScheduler();
     const graph = new Observed({}, frames.scheduler);
-    render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
+    render(<MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>);
     return {graph, frames};
 }
 /** Plays one full tick so that the graph is running, past step 0. */

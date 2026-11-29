@@ -9,6 +9,7 @@ import {refusalTexts} from './refusalTexts.testutil';
 import {GraphPalette} from '../styles/GraphPalette';
 import {COMPACT_BOARD_WIDTH, DomainError} from './BaseFunctionGraph';
 import {buttonActions, playbackButton} from "./playbackElementTree";
+import {declaredRows} from '../base/declare/declaredReading.testutil';
 
 // The export itself is not under test: only that it pauses the iteration before it captures the board.
 vi.mock('../base/export/FigureCapture', () => ({downloadSVG: vi.fn(() => Promise.resolve()), downloadPNG: vi.fn(() => Promise.resolve())}));
@@ -130,7 +131,7 @@ const controls = (graph: any) => {
     };
 };
 const rows = (graph: any): Record<string, string> =>
-    Object.fromEntries((graph.renderReadout().props.children[0].props.rows as { id: string; value: string }[]).map(row => [row.id, row.value]));
+    Object.fromEntries(declaredRows(graph).map(row => [row.id, row.value]));
 
 beforeEach(() => setLanguage('sl'));
 

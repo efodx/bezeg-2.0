@@ -10,6 +10,7 @@ import {solidsCavalieriLesson, solidsPyramidConeLesson} from './solidsVolumesGui
 import type {LessonAction} from '../model';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../graphs/base/realGraphTestHarness';
 import {createGraph} from '../../graphs/base/createTestGraph';
+import {declaredReading, declaredRows, declaredNotes} from '../../graphs/base/declare/declaredReading.testutil';
 import SolidsGraph from '../../graphs/solids/SolidsGraph';
 import {setLanguage, t} from '../../localization';
 import {cone, cube, faceNormal, prism, pyramid, realCoords, vertexCount, type Solid} from '../../solids/solid';
@@ -80,12 +81,16 @@ const shownBeforeAnswer = (id: string, language: Language) => {
 
 // ---- the graph ----------------------------------------------------------------------------------------------------------------------------
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
-const pageText = () => document.body.textContent ?? '';
+/** The graph the helpers below read; the readouts and notes come from its declaration (the Odčitki card), not from the DOM. */
+let shown: SolidsGraph | undefined;
+const readout = (id: string) => (shown ? declaredReading(shown).valueWithUnit(id) : undefined) ?? null;
+/** The page: the mounted graph's DOM plus what its declaration shows (row labels and values, notes). */
+const pageText = () => [document.body.textContent ?? '', ...(shown ? declaredRows(shown).map(row => `${row.label} ${row.value}`) : []), ...(shown ? declaredNotes(shown) ?? [] : [])].join(' ');
 
 function mountSolids() {
     const graph = createGraph('solids');
     if (!(graph instanceof SolidsGraph)) throw new Error('solids must be the solids graph.');
+    shown = graph;
     const mounted = mountGraph(graph);
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
@@ -500,8 +505,8 @@ type Mounted4 = ReturnType<typeof mountSolids4>;
 const setAxis = (axis: 'x' | 'y'): LessonAction => ({kind: 'solids', operation: 'set-axis', axis});
 const setPyramids = (pyramids: boolean): LessonAction => ({kind: 'solids', operation: 'set-pyramids', pyramids});
 const stateSpec4 = (m: Mounted4): Spec4 => ({mode: m.graph.state.mode as Spec4['mode'], solid: m.graph.state.solid as Spec4['solid'], pyramids: m.graph.state.pyramids, axis: m.graph.state.axis, discs: m.graph.state.discs});
-const readoutIds = () => [...document.querySelectorAll('[data-readout]')].map(node => node.getAttribute('data-readout')!).sort();
-const readoutLabel = (id: string) => document.querySelector(`[data-readout="${id}"] dt`)?.textContent ?? null;
+const readoutIds = () => (shown ? declaredReading(shown).ids : []).slice().sort();
+const readoutLabel = (id: string) => (shown ? declaredRows(shown).find(row => row.id === id)?.label : undefined) ?? null;
 
 function checkRows4(what: string, s: Spec4) {
     const expected = rows4(s);

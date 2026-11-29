@@ -6,6 +6,8 @@ import {GraphHost} from '../base/GraphHost';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {PointSetModel} from '../../compgeo/pointSetModel';
 import {setLanguage} from '../../localization';
+import {noteIds, noteText, shownGraph, showing} from './declaredText';
+import {areaReadout} from './areaReadout';
 
 beforeAll(installBoardShims);
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
@@ -22,16 +24,26 @@ type Shown = {elType: string; name?: string; plaintext?: string; X?: () => numbe
 const all = (graph: Observed) => graph.liveBoard().objectsList as Shown[];
 const named = (graph: Observed, prefix: string) => all(graph).filter(o => (o.name ?? '').startsWith(prefix));
 const mount = (graph: Observed, strict = false) => {
-    const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
+    const tree = <MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>;
     return render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
 };
 const load = (graph: Observed, next: PointSetModel) => act(() => { graph.loadModel(next); });
+/** A board value as plain digits: the grid-unit integer times 2^exponent. */
+const scaledText = (value: bigint, exponent = 0): string => exponent === 0 ? String(value) : String(Number(value) * 2 ** exponent);
+/** The readout: the sentences of the declaration's notes joined, and what they say as machine values (from the kernel). */
 const readout = () => {
-    const element = document.querySelector('[data-area-readout]');
-    if (!element) throw new Error('no readout');
-    return element as HTMLElement;
+    const hidden = noteIds()[0] === 'hidden';
+    const kernel = areaReadout(shownGraph<Observed>().model);
+    return {
+        textContent: noteIds().map(id => noteText(id)).join(' '),
+        dataset: {
+            areaReadout: hidden ? '' : kernel.kind,
+            areaDoubled: hidden ? '' : kernel.kind === 'simple' ? scaledText(kernel.doubledSigned, kernel.areaExponent)
+                : kernel.kind === 'signed-sum' ? scaledText(kernel.doubledSum, kernel.areaExponent) : '',
+        },
+    };
 };
-const text = () => readout().textContent ?? '';
+const text = () => readout().textContent;
 const reverse = () => act(() => { screen.getByRole('button', {name: /Obrni vrstni red|Reverse order/}).click(); });
 const CROSSED: PointSetModel = {
     mode: 'polygon', closed: true, gridStepExponent: 0, points: [{x: 0, y: 0}, {x: 6, y: 0}, {x: 0, y: 6}, {x: 3, y: 6}],
@@ -41,9 +53,8 @@ test('the default is the hull pentagon: doubled area 42, area 21, B = 8, I = 18 
     const graph = new Observed();
     mount(graph);
     expect(graph.model).toEqual(HULL_PENTAGON_MODEL);
-    // The sentence is plain text in the readout; the shared hidden live region announces it once.
-    expect(readout().querySelectorAll('[role="status"]')).toHaveLength(0);
-    expect(readout().querySelector('[data-area-live]')!.textContent).toBe('Ploščina: 21');
+    // The sentence is the declaration's note; the shared hidden live region announces it once.
+    expect(document.querySelector('[data-readout-live]')!.textContent).toBe('Ploščina: 21.');
     expect(readout().dataset.areaDoubled).toBe('42');
     expect(text()).toContain('+42');
     expect(text()).toContain('Ploščina: 21');

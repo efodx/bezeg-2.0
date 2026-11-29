@@ -13,7 +13,7 @@ import {
     InscribedExampleId, inscribedExample, isInscribedExampleId, normaliseDegrees, resolveGliderT,
 } from "../../compgeo/inscribedAngleModel";
 import {INSCRIBED_ANGLE_OVERLAY_IDS, INSCRIBED_ANGLE_VERTEX_COUNT, inscribedAngleCollection} from "./inscribedAnglePresetCollection";
-import {INSCRIBED_T_KEY, InscribedAngleControls, InscribedAngleReadouts} from "./InscribedAnglePanel";
+import {INSCRIBED_T_KEY, InscribedAngleControls, InscribedAngleLiveStatus} from "./InscribedAnglePanel";
 import {inscribedNotes, type InscribedNoteId, inscribedTexts} from "./inscribedAngleText";
 import type {GraphDeclaration, LegendEntry, ParameterDeclaration, ViewMarks} from "../base/declare/graphDeclaration";
 import type {ParameterBinding} from "../base/writes/parameterArbiter";
@@ -503,7 +503,7 @@ export class InscribedAngleGraph extends PointSetGraph<InscribedOverlayId> {
         return <>
             <InscribedAngleControls analysis={this.analysis()} exampleId={this.exampleId}
                                     onExample={id => this.loadExample(id)} onT={(value, direction) => this.setT(value, direction)}/>
-            <div data-declared-panel=""><InscribedAngleReadouts analysis={this.analysis()}/></div>
+            <InscribedAngleLiveStatus analysis={this.analysis()}/>
             {super.workspaceEdit()}
         </>;
     }

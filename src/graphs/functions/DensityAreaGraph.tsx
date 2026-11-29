@@ -248,10 +248,9 @@ export class DensityAreaGraph extends BaseFunctionGraph<DensityAreaModel> {
         };
     }
 
-    protected renderReadout(): React.ReactNode {
+    protected override renderReadout(): React.ReactNode {
         const status = this.functionPanel().status ?? [];
         return <>
-            {this.renderDeclaredReadout()}
             <FunctionStatus dataAttribute="prob-density" lines={status.map(line => ({id: line.id, text: renderMessage(line.text)}))}/>
         </>;
     }

@@ -9,7 +9,8 @@ import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../grap
 import {createGraph} from '../../graphs/base/createTestGraph';
 import type {BSplineNurbsState} from '../../graphs/curves/bspline/BSplineNurbsGraph';
 import {angleDegrees} from '../../graphs/curves/bspline/bsplineNurbsModel';
-import {setLanguage} from '../../localization';
+import {renderMessage, setLanguage} from '../../localization';
+import type {GraphDeclaration} from '../../graphs/base/declare/graphDeclaration';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -33,6 +34,7 @@ const near = (a: readonly number[], b: readonly number[], tolerance = 1e-12) => 
     a.forEach((x, k) => expect(Math.abs(x - b[k]), `${a} vs ${b}`).toBeLessThan(tolerance));
 };
 
+type Declared = {getDeclaration(): GraphDeclaration | undefined};
 type NurbsGraph = {state: BSplineNurbsState; radialError(): number; markerPoint(): readonly [number, number] | undefined};
 
 function mount() {
@@ -53,10 +55,11 @@ function mount() {
             capabilities.restoreState(checkpoint);
             for (const action of actionsOf(step)) capabilities.apply(action);
         }),
-        readout: (name: string) => m_readout(mounted.view.container, name),
+        readout: (name: string) => m_readout(graph, name),
     };
 }
-const m_readout = (container: HTMLElement, name: string) => container.querySelector(`[data-nurbs-readout="${name}"]`)?.textContent ?? '';
+const NOTE_IDS: Readonly<Record<string, string>> = {'radial-error': 'error', point: 'point'};
+const m_readout = (graph: Declared, name: string) => { const note = graph.getDeclaration()?.notes?.find(line => String(line.id) === NOTE_IDS[name]); return note ? renderMessage(note.text) : ''; };
 
 const circleAction = (operation: 'reset'): LessonAction => ({kind: 'nurbs-circle', operation});
 const setT = (value: number): LessonAction => ({kind: 'nurbs-circle', operation: 'set-t', value});

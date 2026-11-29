@@ -8,7 +8,7 @@ import type {PresetCollection} from "../base/presets/PresetCollection";
 import type {LessonActionRegistry} from "../base/lesson/LessonActionRegistry";
 import BaseSurfaceGraph, {type SurfaceGraphOptions, type SurfaceGraphState} from "./BaseSurfaceGraph";
 import {
-    type CoonsPanelActions, CoonsDisplayPanel, CoonsEditPanel, CoonsReadoutPanel, type CoonsSelection, CORNER_COORDINATES, triple,
+    type CoonsPanelActions, CoonsDisplayPanel, CoonsEditPanel, type CoonsSelection, CORNER_COORDINATES, triple,
 } from "./CoonsPatchPanels";
 import {subscriptDigits} from "./TensorPatchPanels";
 import {
@@ -327,12 +327,8 @@ export default class CoonsPatchGraph extends BaseSurfaceGraph<CoonsGraphState, C
     }
 
     protected override workspaceEdit(): React.ReactNode {
-        const {boundaries} = this.state;
         return <>{this.unavailableNotice()}
             <CoonsEditPanel state={this.state} selection={this.selection()} actions={this.panelActions}/>
-            <div data-declared-panel=""><CoonsReadoutPanel readouts={{
-                interior: coonsInteriorPoints(boundaries), centre: coonsSurfacePoint(boundaries, "s", 0.5, 0.5), mismatches: coonsMismatches(boundaries),
-            }}/></div>
         </>;
     }
 

@@ -5,6 +5,7 @@ import {BENTLEY_OTTMANN_STEP_INTERVAL_MS, BentleyOttmannGraph} from './BentleyOt
 import {HullTraceGraph} from './HullTraceGraph';
 import {PointSetGraph} from './PointSetGraph';
 import {GraphHost} from '../base/GraphHost';
+import {noteIds, noteText, showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {AnimationScheduler} from '../../learning/runtime/animation';
 import {LessonAction, LessonAnimationCommand, UnsupportedLessonActionError} from '../../learning/model';
@@ -48,7 +49,7 @@ const trace = (command: LessonAnimationCommand): LessonAction => ({kind: 'animat
 const traceStep = (step: number | 'end'): PointSetAction => ({kind: 'point-set', operation: 'set-trace-step', step});
 const setPoints = (mode: 'intervals' | 'segments', points: readonly (readonly [number, number])[]): PointSetAction => ({kind: 'point-set', operation: 'set-points', mode, points});
 const apply = (graph: Observed, action: LessonAction) => act(() => { graph.run1(action); });
-const part = (name: string) => document.querySelector(`[data-bentley-ottmann="${name}"]`)?.textContent;
+const part = (name: string) => noteText(name);
 const status = () => ['step', 'tests', 'summary', 'crossings'].map(part);
 const click = (action: string) => act(() => {
     fireEvent.click(document.querySelector(`button[data-action="${action}"]`) as HTMLButtonElement);
@@ -58,7 +59,7 @@ function setup() {
     cleanup();
     const frames = manualScheduler();
     const graph = new Observed({}, frames.scheduler);
-    render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
+    render(<MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>);
     return {graph, frames};
 }
 const playOneTick = (graph: Observed, frames: ReturnType<typeof manualScheduler>) => {
@@ -249,7 +250,7 @@ test('the default example shows the 13 events, the five crossings with their exa
     act(() => { for (const action of sceneActions(scene)) graph.getLessonCapabilities().apply(action); });
     const run = graph.run();
     expect([run.eventCount, run.pairTotal, run.points.length]).toEqual([13, 6, 5]);
-    const crossings = [...document.querySelectorAll('[data-bentley-ottmann="crossing"]')].map(item => item.textContent);
+    const crossings = noteIds().filter(id => id.startsWith('crossing-')).map(id => noteText(id));
     expect(crossings).toEqual([
         's2, s3 v točki (33/20 = 1,65; 29/10 = 2,9)',
         's1, s4 v točki (87/20 = 4,35; 29/10 = 2,9)',
@@ -265,7 +266,7 @@ test('the degenerate example reports the point (2,2) once with all four segments
     expect(scene.basedOn === 'demonstration-default' ? scene.view : undefined).toEqual([-1, 5, 5, -1]);
     act(() => { for (const action of sceneActions(scene)) graph.getLessonCapabilities().apply(action); });
     expect(graph.run().length).toBe(25);
-    const crossings = [...document.querySelectorAll('[data-bentley-ottmann="crossing"]')].map(item => item.textContent);
+    const crossings = noteIds().filter(id => id.startsWith('crossing-')).map(id => noteText(id));
     expect(crossings).toEqual(['s1, s2, s3, s4 v točki (2; 2)']);
     apply(graph, traceStep('end'));
     expect(readouts()[2]).toBe('Obdelanih dogodkov: 9; presečišč: 1; preizkusov sosednjih daljic: 3; vseh parov: 6.');

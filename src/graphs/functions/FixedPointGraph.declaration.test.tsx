@@ -26,9 +26,9 @@ const states: {name: string; example: string; x0?: number; steps: number; bound:
 
 describe('FixedPoint declares through IterativeFunctionGraph', () => {
     for (const {name, example, x0, steps, bound, range, status} of states) {
-        test(`${name}: consistent, rows equal the inspector, legend and pucks follow the scene`, () => {
+        test(`${name}: consistent, legend and pucks follow the scene`, () => {
             const graph = new FixedPointGraph();
-            const {view} = mountGraph(graph);
+            mountGraph(graph);
             act(() => {
                 runAs('learner', () => (graph as unknown as Setters).setExample(example));
                 if (x0 !== undefined) graph.parameters!.write('fixed-point-x0', x0, 'lesson');
@@ -48,15 +48,7 @@ describe('FixedPoint declares through IterativeFunctionGraph', () => {
             expect(declaration.formula?.tex).toMatch(/^T\(x\)=/);
             const rows = (declaration.readouts ?? []).flatMap(group => [...group.rows]);
             expect(rows).toHaveLength(9);
-            for (const row of rows) {
-                const text = view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent;
-                const value = row.value;
-                const expected = 'kind' in value && value.kind === 'number' ? formatNumber(value.value, 'sl', value.maxDecimals)
-                    : 'kind' in value && value.kind === 'formatted' ? value.text : renderMessage(value as never);
-                expect(text, row.id).toBe(expected);
-            }
             expect(declaration.status?.map(line => line.id)).toEqual(status);
-            expect([...view.container.querySelectorAll('[data-fixed-point-status]')].map(element => element.getAttribute('data-fixed-point-status'))).toEqual(status);
             // marks keep the interval square (4 corners), both ends of every cobweb leg and the x_k label in sight
             expect(declaration.marks?.must.length).toBeGreaterThanOrEqual(4 + 2 * steps + 1);
             expect(graph.getDeclaration()?.marks).toBe(declaration.marks);

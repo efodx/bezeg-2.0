@@ -4,9 +4,10 @@ import {FourierSeriesGraph} from './FourierSeriesGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
 import {formatNumber} from '../../analysis/format';
-import {renderMessage, setLanguage} from '../../localization';
+import {setLanguage} from '../../localization';
 import type {LessonAction} from '../../learning/model';
 import {fourierGibbsPeak, fourierPartialSum, fourierTarget, type FourierSeriesModel} from '../../analysis/fourierSeriesModel';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -44,16 +45,9 @@ describe('Fourier series declares its panel, puck and legend', () => {
             expect(declaration.parameters?.map(entry => entry.key)).toEqual(['fourier-n']);
             const rows = (declaration.readouts ?? []).flatMap(group => [...group.rows]);
             expect(rows.map(row => row.id)).toEqual(ROWS);
-            for (const row of rows) {
-                const shown = view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent;
-                const value = row.value;
-                const expected = 'kind' in value && value.kind === 'number' ? formatNumber(value.value, 'sl', value.maxDecimals)
-                    : 'kind' in value && value.kind === 'formatted' ? value.text : renderMessage(value as never);
-                expect(shown, row.id).toBe(expected);
-            }
             // The values come from the kernel, not from the declaration under test.
             const model = (graph as unknown as {model: FourierSeriesModel}).model;
-            const text = (id: string) => view.container.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+            const text = (id: string) => declaredReading(graph).value(id);
             expect(text('n')).toBe(String(model.n));
             expect(text('sum')).toBe(formatNumber(fourierPartialSum(model.example, model.n, model.x), 'sl', 5));
             expect(text('target')).toBe(formatNumber(fourierTarget(model.example, model.x), 'sl', 4));

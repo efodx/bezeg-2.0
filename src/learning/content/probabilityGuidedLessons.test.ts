@@ -22,7 +22,9 @@ import {SummaryStatisticsGraph} from '../../graphs/functions/SummaryStatisticsGr
 import {CorrelationGraph} from '../../graphs/functions/CorrelationGraph';
 import {correlation} from '../../analysis/correlation';
 import {CORRELATION_EXAMPLES} from '../../analysis/correlationModel';
+import {trackGraph, readout as declaredReadout} from './lessonReading.testutil';
 
+const readout = (id: string) => (declaredReadout(id) ?? '').replace(/−/g, '-');
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
 beforeEach(() => {
@@ -41,7 +43,7 @@ const STEP_IDS = ['density-total', 'density-bounds', 'density-one-sigma', 'densi
 
 function mount() {
     const graph = createGraph('prob-density');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     return {
@@ -56,7 +58,6 @@ function mount() {
 }
 type Harness = ReturnType<typeof mount>;
 
-const readout = (id: string) => (document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? '').replace(/−/g, '-');
 const model = (h: Harness) => (h.graph.state as Readonly<FunctionGraphState<DensityAreaModel>>).model;
 const param = (name: 'density-mu' | 'density-sigma' | 'density-a' | 'density-b', value: number): LessonAction => ({kind: 'function-parameter', name, value});
 
@@ -183,7 +184,7 @@ class ObservedBinomialNormalGraph extends BinomialNormalGraph {
 
 function mountBn() {
     const graph = new ObservedBinomialNormalGraph();
-    const view = render(React.createElement(MemoryRouter, null, React.createElement(GraphHost, {create: () => graph})));
+    const view = render(React.createElement(MemoryRouter, null, React.createElement(GraphHost, {create: () => trackGraph(graph)})));
     expect(graph.state.initialized).toBe(true);
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
@@ -393,7 +394,7 @@ class ObservedCltGraph extends CltGraph {
 
 function mountClt() {
     const graph = new ObservedCltGraph();
-    const view = render(React.createElement(MemoryRouter, null, React.createElement(GraphHost, {create: () => graph})));
+    const view = render(React.createElement(MemoryRouter, null, React.createElement(GraphHost, {create: () => trackGraph(graph)})));
     expect(graph.state.initialized).toBe(true);
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
@@ -571,7 +572,7 @@ class ObservedSummaryGraph extends SummaryStatisticsGraph {
 
 function mountSummary() {
     const graph = new ObservedSummaryGraph();
-    const view = render(React.createElement(MemoryRouter, null, React.createElement(GraphHost, {create: () => graph})));
+    const view = render(React.createElement(MemoryRouter, null, React.createElement(GraphHost, {create: () => trackGraph(graph)})));
     expect(graph.state.initialized).toBe(true);
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
@@ -691,7 +692,7 @@ class ObservedCorrelationGraph extends CorrelationGraph {
 
 function mountCorrelation() {
     const graph = new ObservedCorrelationGraph();
-    const view = render(React.createElement(MemoryRouter, null, React.createElement(GraphHost, {create: () => graph})));
+    const view = render(React.createElement(MemoryRouter, null, React.createElement(GraphHost, {create: () => trackGraph(graph)})));
     expect(graph.state.initialized).toBe(true);
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();

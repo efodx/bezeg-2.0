@@ -17,6 +17,7 @@ import {createGraph} from '../../graphs/base/createTestGraph';
 import {DescentGraph} from '../../graphs/mechanics/DescentGraph';
 import {beadParameter, DEFAULT_DESCENT_STATE, deriveDescent} from '../../mechanics/trackModel';
 import {setLanguage, t} from '../../localization';
+import {readout, readoutIds, trackGraph} from './lessonReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -106,12 +107,11 @@ const decimalsIn = (text: string) => [...prose(text).matchAll(/(?<![0-9.])[0-9]+
 
 // ---- the graph -----------------------------------------------------------------------------------------------------------------------
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
 
 function mountDescent() {
     const graph = createGraph('mechanics-descent');
     if (!(graph instanceof DescentGraph)) throw new Error('mechanics-descent must be the descent graph.');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     const scene = (lesson: GuidedLesson, stepId: string, ...extra: LessonAction[]) => act(() => {
@@ -487,14 +487,14 @@ test('restoring the checkpoint on leaving a lesson returns the free state', () =
     const m = mountDescent();
     try {
         const free = JSON.stringify({state: m.graph.state, time: m.graph.time});
-        const freeReadouts = [...document.querySelectorAll('[data-readout]')].map(node => node.textContent);
+        const freeReadouts = readoutIds().map(id => `${id}=${readout(id)}`);
         for (const [lesson, scenes] of [[mechanicalCurvesRaceLesson, MC1], [mechanicalCurvesTrackLesson, MC2]] as const) {
             for (const id of Object.keys(scenes)) m.scene(lesson, id);
             m.learner(mode('race'), time(0.3));
             expect(JSON.stringify({state: m.graph.state, time: m.graph.time})).not.toBe(free);
             act(() => { m.capabilities.restoreState(m.checkpoint); });
             expect(JSON.stringify({state: m.graph.state, time: m.graph.time})).toBe(free);
-            expect([...document.querySelectorAll('[data-readout]')].map(node => node.textContent)).toEqual(freeReadouts);
+            expect(readoutIds().map(id => `${id}=${readout(id)}`)).toEqual(freeReadouts);
         }
     } finally {
         m.mounted.view.unmount();

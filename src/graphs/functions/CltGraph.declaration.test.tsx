@@ -7,6 +7,7 @@ import {formatNumber} from '../../analysis/format';
 import {renderMessage, setLanguage} from '../../localization';
 import type {LessonAction} from '../../learning/model';
 import {CLT_N_MAX, cltView, fitCltView, type CltModel} from '../../analysis/cltModel';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -48,16 +49,10 @@ describe('Central limit theorem declares its panel, the copies puck, the CDF swi
             expect(declaration.actions?.find(entry => entry.id === 'cdf')?.pressed).toBe(model.cdf);
             const rows = (declaration.readouts ?? []).flatMap(group => [...group.rows]);
             expect(rows.map(row => row.id)).toEqual(ROWS);
-            for (const row of rows) {
-                const shown = view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent;
-                const value = row.value;
-                const expected = 'kind' in value && value.kind === 'formatted' ? value.text : renderMessage(value as never);
-                expect(shown, row.id).toBe(expected);
-            }
             // The values come from the kernel, not from the declaration under test.
             const result = cltView(model);
             if (!result.ok) throw new Error('view failed');
-            const text = (id: string) => view.container.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+            const text = (id: string) => declaredReading(graph).value(id);
             expect(text('n')).toBe(String(model.n));
             expect(text('mean')).toBe(formatNumber(result.view.mean, 'sl', 4));
             expect(text('sum-variance')).toBe(formatNumber(result.view.sumVariance, 'sl', 4));

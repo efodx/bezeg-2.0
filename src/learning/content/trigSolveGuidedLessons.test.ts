@@ -15,6 +15,7 @@ import {enterNumber} from '../../inputs/testEntry';
 import {setLanguage} from '../../localization';
 import {sl} from '../../localization/sl';
 import {en} from '../../localization/en';
+import {readout, readoutIds, readoutLabel, status as declaredStatus, trackGraph} from './lessonReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -43,21 +44,21 @@ const catalogText = (key: keyof typeof sl, language: Language, ...values: string
 
 // ---- the graph ----------------------------------------------------------------------------------------------------------------------------
 
-const statusText = () => document.querySelector('[data-triangle-status]')?.textContent ?? '';
+const statusText = () => declaredStatus();
 const numbersOf = (text: string | null, language: Language): number[] => {
     const normal = (text ?? '').replace(/−/g, '-').replace(language === 'sl' ? /(\d),(\d)/g : /$^/g, '$1.$2');
     return [...normal.matchAll(/-?\d+(?:\.\d+)?/g)].map(match => Number(match[0]));
 };
 /** The solver rows currently rendered (solutions and height), as id -> text. */
-const solverRows = () => Object.fromEntries([...document.querySelectorAll('[data-readout]')]
-    .map(node => [node.getAttribute('data-readout') ?? '', node.querySelector('dd')?.textContent ?? ''] as const)
+const solverRows = () => Object.fromEntries(readoutIds()
+    .map(id => [id, readout(id) ?? ''] as const)
     .filter(([id]) => id.startsWith('solved-') || id === 'height'));
 const snapshot = () => JSON.stringify({status: statusText(), rows: solverRows()});
 
 function mountTriangle() {
     const graph = createGraph('triangle-solver');
     if (!(graph instanceof TriangleSolverGraph)) throw new Error('triangle-solver must be the triangle solver graph.');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     const free = JSON.stringify(graph.state);
@@ -203,7 +204,7 @@ describe('every control and readout a prompt names exists in the graph strings a
                 await waitForPucks('triangle-data');
                 expect(numberField(fieldLabel('side', 'a', language))).toBeTruthy();
                 for (const key of ['sss', 'sas', 'asa', 'ssa'] as const) expect(dataOption(language, key).value.length).toBeGreaterThan(0);
-                const height = document.querySelector('[data-readout="height"]')?.textContent ?? '';
+                const height = `${readoutLabel('height') ?? ''}${readout('height') ?? ''}`;
                 expect(height.startsWith(catalog[language].triangle_solver_readout_height.split(' ').slice(0, 2).join(' '))).toBe(true);
                 m.scene('tr5-asa');
                 await choose(language, 'asa');

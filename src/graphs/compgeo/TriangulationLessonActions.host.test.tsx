@@ -7,6 +7,7 @@ import {EarClippingGraph} from './EarClippingGraph';
 import {HullTraceGraph} from './HullTraceGraph';
 import {PointSetGraph} from './PointSetGraph';
 import {GraphHost} from '../base/GraphHost';
+import {showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {LessonAction, UnsupportedLessonActionError} from '../../learning/model';
 import {setLanguage} from '../../localization';
@@ -41,7 +42,7 @@ const DART: [number, number][] = [[0, 0], [4, 0], [1, 1], [0, 4]];
 function setup() {
     cleanup();
     const graph = new Observed();
-    render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
+    render(<MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>);
     return graph;
 }
 const counts = (graph: Observed) => graph.readout()?.counts;
@@ -138,7 +139,7 @@ test('set-points, set-triangulation and flip-edge run in one synchronous sequenc
 test('the Delaunay graph accepts select-edge', () => {
     cleanup();
     const graph = new ObservedDelaunay();
-    render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
+    render(<MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>);
     act(() => { graph.run1(setPoints(SQUARE)); graph.run1(setTriangulation([[0, 1, 2], [0, 2, 3]])); });
     act(() => { graph.run1(selectEdge([0, 2])); });
     expect(graph.selectedEdge()).toMatchObject({a: 0, b: 2});

@@ -1,7 +1,6 @@
 import {CONTROL_ROW_FILL} from "../../inputs/controlRow";
 import React from "react";
 import BaseFunctionGraph, {BoundingBox, DomainError, LabelPlacement} from "../functions/BaseFunctionGraph";
-import {FunctionLegend, FunctionReadout} from "../functions/FunctionReadout";
 import {FunctionStatus} from "../functions/FunctionStatus";
 import {NumberGrid, type NumberGridCell} from "../../inputs/NumberGrid";
 import {PointListInput} from "../../inputs/PointListInput";
@@ -34,13 +33,13 @@ import {
 } from "../../linear/linearMapModel";
 import {ELEMENT_COUNT, ELEMENT_STEP_DEGREES, MapElement} from "../../linear/composition2";
 import {CompositionView, compositionViewBox, deriveComposition, isExactMatrix} from "./compositionScene";
-import {COMPOSITION_COLORS, CompositionBoardContext, createCompositionCurves, createCompositionPoints} from "./compositionBoard";
+import {CompositionBoardContext, createCompositionCurves, createCompositionPoints} from "./compositionBoard";
 import {PuckOwned} from "../base/controls/PuckOwnership";
 import Slider from "../../inputs/Slider";
 import {
     companionOfDrag, deriveIteration, deriveTraceDet, estimatesDominant, iterateAt, IterationView, SETTLED_ANGLE_DEGREES, TRACE_DET_DRAG_LIMIT, TRACE_DET_VIEW, TraceDetView,
 } from "./iterationScene";
-import {createIterationCurves, createIterationPoints, ITERATION_COLORS, IterationBoardContext, legendKindFor, TRACE_DET_DRAWING} from "./iterationBoard";
+import {createIterationCurves, createIterationPoints, IterationBoardContext, legendKindFor, TRACE_DET_DRAWING} from "./iterationBoard";
 import {
     apply, det, IDENTITY, isLinearMapExampleId, MATRIX_ENTRY_STEP, type Mat2, orientationSign, unitSquareImage, type Vec2,
 } from "../../linear/matrix2";
@@ -50,10 +49,10 @@ import {
 } from "./linearMapScene";
 import {EIGEN_PARALLEL_TOLERANCE} from "../../linear/eigen2";
 import {angleOfPoint, deriveEigen, eigenViewBox, EigenView, eigenSnapAngle, normalizeTestAngle, unitVector} from "./eigenScene";
-import {createEigenCurves, createEigenPoints, EIGEN_COLORS, EigenBoardContext} from "./eigenBoard";
+import {createEigenCurves, createEigenPoints, EigenBoardContext} from "./eigenBoard";
 import {deriveEllipse, ellipseViewBox, EllipseView} from "./ellipseScene";
 import {compositionLabelRequests, eigenLabelRequests, ellipseLabelRequests, placeLabels} from "./labelLayout";
-import {createEllipseObjects, ELLIPSE_COLORS, EllipseBoardContext} from "./ellipseBoard";
+import {createEllipseObjects, EllipseBoardContext} from "./ellipseBoard";
 import {linearMapPresetCollection} from "./linearMapPresetCollection";
 import type {Preset} from "../base/presets/Presets";
 import {bindMovablePointCursor} from "../base/bindMovablePointCursor";
@@ -1155,73 +1154,6 @@ export class LinearMapGraph extends BaseFunctionGraph<LinearMapState> {
         return t("linear_map_comp_angle_value", {value0: this.num(this.angleDegrees(kind, k), 1), value1: String(k)});
     }
 
-    protected override renderLegend(): React.ReactNode {
-        const mode = this.model.mode;
-        const colors = ITERATION_COLORS;
-        if (mode === "tracedet") {
-            return <FunctionLegend items={[
-                {id: "parabola", color: colors.parabola, label: t("linear_map_legend_parabola"), kind: legendKindFor(TRACE_DET_DRAWING.parabola)},
-                {id: "triangle", color: colors.triangle, label: t("linear_map_legend_triangle"), kind: legendKindFor(TRACE_DET_DRAWING.triangle)},
-                {id: "flow", color: colors.flow, label: t("linear_map_legend_flow"), kind: legendKindFor(TRACE_DET_DRAWING.flow)},
-                {id: "point", color: colors.handle, label: t("linear_map_legend_point"), kind: "dot"},
-            ]} declaredPanel/>;
-        }
-        if (mode === "composition") {
-            return <FunctionLegend items={[
-                {id: "source-grid", color: LINEAR_MAP_COLORS.sourceGrid, label: t("linear_map_legend_source_grid"), kind: "line"},
-                {id: "grid-a", color: COMPOSITION_COLORS.gridA, label: t("linear_map_legend_comp_grid_a"), kind: "dashed-line"},
-                {id: "grid-image", color: COMPOSITION_COLORS.gridImage, label: t("linear_map_legend_comp_grid_image"), kind: "line"},
-                {id: "curve", color: COMPOSITION_COLORS.source, label: t("linear_map_legend_comp_curve"), kind: "line"},
-                {id: "curve-image", color: COMPOSITION_COLORS.image, label: t("linear_map_legend_comp_curve_image"), kind: "line"},
-                {id: "translation", color: COMPOSITION_COLORS.translation, label: t("linear_map_legend_comp_translation"), kind: "line"},
-                {id: "pivot", color: COMPOSITION_COLORS.pivot, label: t("linear_map_legend_comp_pivot"), kind: "dot"},
-            ]} declaredPanel/>;
-        }
-        if (mode === "eigen") {
-            return <FunctionLegend items={[
-                {id: "source-grid", color: LINEAR_MAP_COLORS.sourceGrid, label: t("linear_map_legend_source_grid"), kind: "line"},
-                {id: "image-grid", color: LINEAR_MAP_COLORS.imageGrid, label: t("linear_map_legend_image_grid"), kind: "line"},
-                {id: "circle", color: EIGEN_COLORS.circle, label: t("linear_map_legend_eigen_circle"), kind: "line"},
-                {id: "v", color: EIGEN_COLORS.vector, label: t("linear_map_legend_eigen_v"), kind: "line"},
-                {id: "av", color: EIGEN_COLORS.image, label: t("linear_map_legend_eigen_av"), kind: "line"},
-                {id: "lines", color: EIGEN_COLORS.line, label: t("linear_map_legend_eigen_lines"), kind: "line"},
-            ]} declaredPanel/>;
-        }
-        if (mode === "ellipse") {
-            const conic = this.model.conicVisible === true;
-            return <FunctionLegend items={[
-                {id: "source-grid", color: LINEAR_MAP_COLORS.sourceGrid, label: t("linear_map_legend_source_grid"), kind: "line"},
-                {id: "image-grid", color: LINEAR_MAP_COLORS.imageGrid, label: t("linear_map_legend_image_grid"), kind: "line"},
-                {id: "circle", color: ELLIPSE_COLORS.circle, label: t("linear_map_legend_eigen_circle"), kind: "line"},
-                conic
-                    ? {id: "conic", color: ELLIPSE_COLORS.conic, label: t("linear_map_legend_ellipse_conic"), kind: "line"}
-                    : {id: "image", color: ELLIPSE_COLORS.image, label: t("linear_map_legend_ellipse_image"), kind: "line"},
-                conic
-                    ? {id: "conic-axes", color: ELLIPSE_COLORS.conic, label: t("linear_map_legend_ellipse_conic_axes"), kind: "line"}
-                    : {id: "axes", color: ELLIPSE_COLORS.image, label: t("linear_map_legend_ellipse_axes"), kind: "line"},
-                ...(conic ? [] : [{id: "directions", color: ELLIPSE_COLORS.direction, label: t("linear_map_legend_ellipse_directions"), kind: "line" as const}]),
-                {id: "lines", color: ELLIPSE_COLORS.line, label: t("linear_map_legend_eigen_lines"), kind: "dashed-line"},
-            ]} declaredPanel/>;
-        }
-        if (mode === "iterate") {
-            return <FunctionLegend items={[
-                {id: "source-grid", color: LINEAR_MAP_COLORS.sourceGrid, label: t("linear_map_legend_source_grid"), kind: "line"},
-                {id: "image-grid", color: LINEAR_MAP_COLORS.imageGrid, label: t("linear_map_legend_image_grid"), kind: "line"},
-                {id: "iterates", color: colors.orbit, label: t("linear_map_legend_iterates"), kind: "dot"},
-                {id: "unit", color: colors.unit, label: t("linear_map_legend_unit"), kind: "line"},
-                {id: "dominant", color: colors.dominant, label: t("linear_map_legend_dominant"), kind: "line"},
-                {id: "other", color: colors.other, label: t("linear_map_legend_other"), kind: "dashed-line"},
-            ]} declaredPanel/>;
-        }
-        return <FunctionLegend items={[
-            {id: "source-grid", color: LINEAR_MAP_COLORS.sourceGrid, label: t("linear_map_legend_source_grid"), kind: "line"},
-            {id: "image-grid", color: LINEAR_MAP_COLORS.imageGrid, label: t("linear_map_legend_image_grid"), kind: "line"},
-            {id: "square", color: LINEAR_MAP_COLORS.square, label: t("linear_map_legend_square"), kind: "line"},
-            {id: "curve", color: LINEAR_MAP_COLORS.sourceCurve, label: t("linear_map_legend_curve"), kind: "line"},
-            {id: "curve-image", color: LINEAR_MAP_COLORS.imageCurve, label: t("linear_map_legend_curve_image"), kind: "line"},
-        ]} declaredPanel/>;
-    }
-
     /** The statuses to state in words; each has a stable id for tests and assistive technology. Zero never says positive or negative. */
     private statuses(model: LinearMapState, view: View): { id: StatusKind; text: Message }[] {
         const result: { id: StatusKind; text: Message }[] = [];
@@ -1696,13 +1628,10 @@ export class LinearMapGraph extends BaseFunctionGraph<LinearMapState> {
         return value.kind === "formatted" ? value.text : formatNumber(value.value, this.language(), value.maxDecimals);
     }
 
-    protected renderReadout(): React.ReactNode {
+    protected override renderReadout(): React.ReactNode {
         const model = this.model;
         const view = this.viewOf(model);
-        const notes = this.notes(model).map(note => renderMessage(note.text));
-        const rows = this.readoutRows(model, view).map(row => ({id: row.id, label: row.name ? renderMessage(row.name) : "", value: this.valueText(row.value)}));
         return <>
-            <FunctionReadout title={t("function_readouts")} rows={rows} note={notes} declaredPanel/>
             <FunctionStatus className="demo-status" dataAttribute="linear-map-status" lines={this.statuses(model, view).map(({id, text}) => ({id, text: renderMessage(text)}))} muted={this.isPlaying()}/>
         </>;
     }

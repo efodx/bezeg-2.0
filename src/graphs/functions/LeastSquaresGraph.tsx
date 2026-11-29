@@ -388,10 +388,9 @@ export class LeastSquaresGraph extends BaseFunctionGraph<LeastSquaresModel> {
         };
     }
 
-    protected renderReadout(): React.ReactNode {
+    protected override renderReadout(): React.ReactNode {
         const lines = this.functionPanel().status ?? [];
         return <>
-            {this.renderDeclaredReadout()}
             <FunctionStatus dataAttribute="lsq" lines={lines.map(line => ({id: line.id, text: renderMessage(line.text)}))}/>
         </>;
     }

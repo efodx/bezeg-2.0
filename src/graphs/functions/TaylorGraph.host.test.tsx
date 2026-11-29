@@ -3,10 +3,11 @@ import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {TaylorGraph} from './TaylorGraph';
 import {GraphHost} from '../base/GraphHost';
-import {setLanguage} from '../../localization';
+import {renderMessage, setLanguage} from '../../localization';
 import {UntaggedWriteError} from '../base/writes/parameterArbiter';
 import {runAs} from '../base/writes/writeSource';
 import {installBoardShims, puckControl, typePuck, waitForPucks} from '../base/realGraphTestHarness';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // The degree, the centre and x are pucks on the board (task 05): the strip appears once the board has laid out.
 vi.mock('../../mathjax/loadMathJax', () => ({typesetMath: () => Promise.resolve(), loadMathJax: () => Promise.resolve({})}));
@@ -42,13 +43,17 @@ class ObservedTaylorGraph extends TaylorGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const statusIds = () => [...document.querySelectorAll('[data-taylor-status]')].map(element => element.getAttribute('data-taylor-status'));
 // JSXGraph creates and drops axis tick labels as the view changes; they are not the graph's objects.
 const boardObjects = (graph: ObservedTaylorGraph) => graph.liveBoard().objectsList.filter(object => !String((object as {id?: string}).id).includes('_ticks_')).length;
 
 test('a real board shows f and T_n: the fields, the degree buttons, the example and the Show error bound button change the model and the readout', async () => {
     const graph = new ObservedTaylorGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     await waitForPucks('taylor-degree');
     await waitFor(() => expect(document.querySelector('#board-card-tools [data-card-body]')).not.toBeNull());
@@ -98,7 +103,7 @@ test('a real board shows f and T_n: the fields, the degree buttons, the example 
     expect(graph.modelNow()).toMatchObject({boundVisible: true});
     expect(toggle().getAttribute('aria-checked')).toBe('true');
     expect(readout('bound')).toBe('0,0005393');
-    expect(readout('bound-hypothesis')).toMatch(/max\(e\^c, e\^x\)/);
+    expect(readout('hypothesis')).toMatch(/max\(e\^c, e\^x\)/);
     expect(statusIds()).toEqual(['revealed']);
     expect(boardObjects(graph)).toBe(baseline);
 
@@ -133,7 +138,7 @@ test('a real board shows f and T_n: the fields, the degree buttons, the example 
     expect(statusIds()).toEqual(['hidden', 'inside-convergence']);
     typePuck('taylor-x', '-1.5');
     expect(statusIds()).toEqual(['hidden', 'outside-convergence']);
-    expect(readout('convergence')).toMatch(/zunaj/);
+    expect(renderMessage(readGraph!.getDeclaration()!.notes!.find(note => note.id === 'series')!.text)).toMatch(/zunaj/);
     expect(document.body.textContent).not.toMatch(/NaN|Infinity/);
     expect(boardObjects(graph)).toBe(baseline);
 
@@ -141,11 +146,12 @@ test('a real board shows f and T_n: the fields, the degree buttons, the example 
     act(() => { setLanguage('en'); });
     expect(puckControl('show-error').getAttribute('aria-label')).toBe('Show error bound');
     expect(puckControl('taylor-degree').getAttribute('aria-label')).toBe('Degree n');
-    expect(readout('convergence')).toMatch(/x is outside/);
+    expect(renderMessage(readGraph!.getDeclaration()!.notes!.find(note => note.id === 'series')!.text)).toMatch(/x is outside/);
 });
 
 test('parameter writes are source-tagged: a seeded untagged write throws, a tagged one applies, and the arbiter decides between sources', async () => {
     const graph = new ObservedTaylorGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     await waitForPucks('taylor-center');
     const parameters = graph.parameters!;

@@ -10,6 +10,7 @@ import {LessonAction} from '../../learning/model';
 import {DEFAULT_FOURIER_SERIES_MODEL, fourierGibbsPeak, fourierSampleSpacing, fourierZoomWindow} from '../../analysis/fourierSeriesModel';
 import {enterNumber} from '../../inputs/testEntry';
 import {runAs} from '../base/writes/writeSource';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // jsdom has no canvas, no matchMedia and no layout: the shared harness gives the board a size, so its view can be read.
 // The cards hold formulas; jsdom never loads MathJax, so the layout would wait for it forever and the pucks stay hidden.
@@ -48,7 +49,10 @@ class ObservedFourierGraph extends FourierSeriesGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const statusIds = () => [...document.querySelectorAll('[data-fourier-status]')].map(element => element.getAttribute('data-fourier-status'));
 const field = (name: RegExp | string) => screen.getByRole('spinbutton', {name}) as HTMLInputElement;
 const select = () => screen.getByLabelText(/^Primer vala$|^Wave$/) as HTMLSelectElement;
@@ -61,6 +65,7 @@ const setN = (graph: ObservedFourierGraph, value: number) => act(() => { graph.p
 
 const mount = () => {
     const graph = new ObservedFourierGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     expect(graph.state.initialized).toBe(true);
     return graph;
@@ -184,13 +189,13 @@ test('both languages: labels, readouts and board texts follow a live language sw
     expect(update).toHaveBeenCalled();
     expect(readout('x')).toBe('1.5');
     expect(readout('peak-value')).toBe('1.1813');
-    expect(document.querySelector('[data-readout="terms"] dt')?.textContent).toBe('Terms of the series Sₙ');
+    expect(declaredReading(readGraph!).name('terms')).toBe('Terms of the series Sₙ');
     expect(readout('terms')).toContain('4/π');
     expect(select().value).toBe('square');
     expect(screen.getAllByText(/Gibbs/).length).toBeGreaterThan(0);
     act(() => { setLanguage('sl'); });
     expect(readout('x')).toBe('1,5');
-    expect(document.querySelector('[data-readout="terms"] dt')?.textContent).toBe('Členi vrste Sₙ');
+    expect(declaredReading(readGraph!).name('terms')).toBe('Členi vrste Sₙ');
     expect(document.body.textContent).not.toMatch(/NaN|Infinity|undefined/);
 });
 

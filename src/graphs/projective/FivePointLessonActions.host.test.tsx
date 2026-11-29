@@ -6,6 +6,7 @@ import {PolePolarGraph} from './PolePolarGraph';
 import {PascalGraph} from './PascalGraph';
 import {CrossRatioGraph} from './CrossRatioGraph';
 import {FIVE_POINT_EXAMPLE_IDS, FIVE_POINT_NUMERATOR_LIMIT, FivePointExampleId, FivePointModel} from './fivePointModel';
+import {declaredLines} from './projectiveReading.testutil';
 import {GraphHost} from '../base/GraphHost';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import type {LessonAction} from '../../learning/model';
@@ -28,7 +29,7 @@ const mountGraph = <G extends AnyProjectiveGraph>(graph: G): G => {
 const mount = (): FivePointGraph => mountGraph(new FivePointGraph());
 const apply = (graph: AnyProjectiveGraph, action: LessonAction) => act(() => { graph.getLessonCapabilities().apply(action); });
 const click = (button: HTMLElement) => act(() => { button.click(); });
-const shown = () => [...document.querySelectorAll('[data-projective-line]')].map(node => `${node.getAttribute('data-projective-line')}=${node.textContent}`);
+const shown = (graph: FivePointGraph) => declaredLines(graph);
 
 interface Result {model: FivePointModel; extrapolating: boolean; stale: string | null; text: string[]}
 /** The model, the extrapolation flag, the stale flag and the text after running `edit` on a fresh graph, with the graph unmounted again. */
@@ -37,7 +38,7 @@ function after(edit: (graph: FivePointGraph) => void): Result {
     edit(graph);
     const result = {
         model: graph.model, extrapolating: graph.extrapolating,
-        stale: document.querySelector('[data-projective-status]')?.getAttribute('data-projective-stale') ?? null, text: shown(),
+        stale: String(graph.shown()?.stale === true), text: shown(graph),
     };
     cleanup();
     return result;

@@ -85,15 +85,6 @@ export function PascalControls(props: PascalControlsProps) {
     const exampleOptions = PASCAL_EXAMPLE_IDS.filter(id => id !== "custom" || model.example === "custom").map(id => ({value: id, text: t(EXAMPLE_LABELS[id])}));
     return <div className="function-inspector pointset-inspector">
         <div className="inspector-group">
-            <div data-declared-panel="">
-                <div data-projective-status={text.kind}>
-                    <p data-readout-note className="inspector-help" data-projective-line="status">{text.status}</p>
-                </div>
-                <p data-readout-note className="inspector-help" data-projective-line="hexagon">{text.hexagon}</p>
-                {text.determinant && <p data-readout-note className="inspector-help" data-projective-line="determinant">{text.determinant}</p>}
-                {text.points.map((line, i) => <p key={i} data-readout-note className="inspector-help" data-projective-line={`point-${i + 1}`}>{line}</p>)}
-                {text.line && <p data-readout-note className="inspector-help" data-projective-line="line">{text.line}</p>}
-            </div>
             <LiveReadout readout={liveReadout} dataAttribute="projective-live"/>
         </div>
         <div className="inspector-group">

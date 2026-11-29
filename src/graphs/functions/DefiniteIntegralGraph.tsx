@@ -295,10 +295,6 @@ export class DefiniteIntegralGraph extends BaseFunctionGraph<RiemannModel> {
             must: [{x: a, y: 0}, {x: b, y: 0}],
         };
     }
-
-    protected renderReadout(): React.ReactNode {
-        return this.renderDeclaredReadout();
-    }
 }
 
 export default DefiniteIntegralGraph;

@@ -7,6 +7,7 @@ import {PolePolarGraph} from './PolePolarGraph';
 import {PascalGraph} from './PascalGraph';
 import {CrossRatioGraph} from './CrossRatioGraph';
 import {DEFAULT_THREE_VIEWS_MODEL, THREE_VIEWS_ANGLE_STEPS, THREE_VIEWS_LIMIT, ThreeViewsModel} from './threeViewsModel';
+import {declaredLines} from './projectiveReading.testutil';
 import {GraphHost} from '../base/GraphHost';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import type {LessonAction} from '../../learning/model';
@@ -27,16 +28,16 @@ const mountGraph = <G extends AnyProjectiveGraph>(graph: G): G => {
 };
 const mount = (): ThreeViewsGraph => mountGraph(new ThreeViewsGraph());
 const apply = (graph: AnyProjectiveGraph, action: LessonAction) => act(() => { graph.getLessonCapabilities().apply(action); });
-const shown = () => [...document.querySelectorAll('[data-projective-line]')].map(node => `${node.getAttribute('data-projective-line')}=${node.textContent}`);
+const shown = (graph: ThreeViewsGraph) => declaredLines(graph);
 
 interface Result {model: ThreeViewsModel; contact: string | null; type: string | null; text: string[]}
 /** The model, the status attributes and the text after running `edit` on a fresh graph, with the graph unmounted again. */
 function after(edit: (graph: ThreeViewsGraph) => void): Result {
     const graph = mount();
     edit(graph);
-    const status = document.querySelector('[data-projective-status]');
+    const scene = graph.scene();
     const result = {
-        model: graph.model, contact: status?.getAttribute('data-projective-contact') ?? null, type: status?.getAttribute('data-projective-status') ?? null, text: shown(),
+        model: graph.model, contact: scene.contact, type: scene.type, text: shown(graph),
     };
     cleanup();
     return result;

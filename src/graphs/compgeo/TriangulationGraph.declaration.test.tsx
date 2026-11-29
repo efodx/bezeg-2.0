@@ -3,7 +3,6 @@ import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest';
 import {TriangulationGraph, type TriangulationIds} from './TriangulationGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {normalise} from '../base/declare/declarationRender';
 import {renderMessage, setLanguage} from '../../localization';
 import {runAs} from '../base/writes/writeSource';
 
@@ -23,9 +22,9 @@ const STATES: readonly {name: string; apply(graph: TriangulationGraph): void; no
 ];
 
 describe('point-set triangulation declaration', () => {
-    test.each(STATES)('$name: consistent, marks follow the points, the notes equal the panel', ({apply, notes}) => {
+    test.each(STATES)('$name: consistent, marks follow the points', ({apply, notes}) => {
         const graph = new TriangulationGraph();
-        const {view} = mountGraph(graph);
+        mountGraph(graph);
         act(() => runAs('learner', () => apply(graph)));
         const declaration = declare(graph);
 
@@ -36,12 +35,6 @@ describe('point-set triangulation declaration', () => {
         for (const entry of declaration.legend!) expect(graph.drawnObject(entry.object), entry.id).toBeDefined();
 
         expect(declaration.notes!.map(candidate => candidate.id)).toEqual(notes);
-        // The old panel is kept in the DOM (hidden by the declared presenter): every sentence and row it shows is a declared note.
-        const panel = [...view.container.querySelectorAll('[data-readout-note], [data-readout]:not([data-readout-live])')]
-            .filter(element => !element.closest('[data-readout-live]'))
-            .map(element => normalise(element.textContent ?? '')).filter(text => text !== '');
-        const texts = declaration.notes!.map(note => normalise(renderMessage(note.text)));
-        expect([...texts].sort()).toEqual([...panel].sort());
     });
 
     test('the counts sentence names the formula values', () => {

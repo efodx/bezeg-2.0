@@ -9,6 +9,7 @@ import {functionPresetCollections} from './functionPresetCollections';
 import {GraphPalette} from '../styles/GraphPalette';
 import {SERIES_TERMS_MAX, seriesView} from '../../analysis/geometricSeriesModel';
 import {runAs} from '../base/writes/writeSource';
+import {declaredReading, declaredStatusLines} from '../base/declare/declaredReading.testutil';
 
 // jsdom has no canvas and no matchMedia; JSXGraph touches both while creating a board.
 beforeAll(() => {
@@ -61,8 +62,11 @@ interface BoardObject {
     point2?: { Y(): number };
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const statusIds = () => [...document.querySelectorAll('[data-series-status]')].map(element => element.getAttribute('data-series-status'));
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
+const statusIds = () => declaredStatusLines(readGraph!).map(line => line.id);
 const boardObjects = (graph: ObservedSeriesGraph) => graph.liveBoard().objectsList.length;
 const play = () => act(() => { fireEvent.click(screen.getByRole('button', {name: 'Predvajaj'})); });
 const nextButton = () => screen.getByRole('button', {name: 'Naslednji korak'}) as HTMLButtonElement;
@@ -73,6 +77,7 @@ const visibleLimitLines = (graph: ObservedSeriesGraph) => graph.objects().filter
 
 function mountGraph(scheduler?: AnimationScheduler, strict = false) {
     const graph = new ObservedSeriesGraph(scheduler);
+    readGraph = graph;
     const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
     const view = render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
     return {graph, view};
@@ -108,7 +113,7 @@ test('playback runs at the step interval, stops at the term cap with the cap tex
     expect(graph.playing()).toBe(false);
     expect(graph.modelNow().terms).toBe(SERIES_TERMS_MAX);
     expect(statusIds()).toEqual(['convergent', 'complete']);
-    expect(document.body.textContent).toContain('Prikazanih je vseh 50 členov');
+    expect(declaredStatusLines(readGraph!).map(line => line.text).join(' ')).toContain('Prikazanih je vseh 50 členov');
     expect(frames.callbacks.size).toBe(0);
     expect((screen.getByRole('button', {name: 'Predvajaj'}) as HTMLButtonElement).getAttribute('aria-disabled')).toBe('true');
 });
@@ -230,7 +235,7 @@ test('the example select loads each example and shows the illustration note', ()
     expect(readout('limit')).toBe('1');
     act(() => { fireEvent.change(select, {target: {value: 'alternating'}}); });
     expect(readout('limit')).toBe('0,6667');
-    expect(document.body.textContent).toContain('Končna slika konvergenco le ponazori');
+    expect(declaredReading(readGraph!).notes.join(' ') + declaredStatusLines(readGraph!).map(line => line.text).join(' ')).toContain('Končna slika konvergenco le ponazori');
 });
 
 test('disposal: unmount clears the owned objects and the timer; StrictMode remount keeps playback working', () => {
@@ -255,11 +260,11 @@ test('disposal: unmount clears the owned objects and the timer; StrictMode remou
 test('a live language switch re-evaluates the readouts and statuses; the board draws no text', () => {
     const {graph} = mountGraph();
     expect(graph.objects().filter(object => object.elType === 'text' && /limit|Sₙ|a = /.test(String(object.plaintext)))).toHaveLength(0);
-    const status = () => document.querySelector('[data-series-status="convergent"]')!.textContent;
+    const status = () => declaredStatusLines(readGraph!).find(line => line.id === 'convergent')?.text;
     expect(status()).toContain('približujejo limiti');
     act(() => { setLanguage('en'); });
     expect(status()).toContain('approach the limit');
-    expect(document.querySelector('[data-readout="sum"] dt')!.textContent).toBe('Partial sum Sₙ');
+    expect(declaredReading(readGraph!).name('sum')).toBe('Partial sum Sₙ');
     act(() => { setLanguage('sl'); });
 });
 
@@ -334,7 +339,7 @@ test('a genuinely accepted tolerance of 1e-18 reports first term 19 and the same
     act(() => { graph.editTolerance(1e-18); });
     expect(graph.modelNow().tolerance).toBe(1e-18);
     expect(statusIds()).toEqual(['convergent', 'tolerance']);
-    const text = document.querySelector('[data-series-status="tolerance"]')!.textContent!;
+    const text = declaredStatusLines(readGraph!).find(line => line.id === 'tolerance')!.text;
     expect(text).toContain('19');
     expect(text).not.toContain('17');
 });

@@ -5,7 +5,7 @@ import type {GeometryElement} from 'jsxgraph';
 import ArcLengthParametrizationGraph, {ARC_Q_POINTS, ARC_TRAVERSAL_MS} from './ArcLengthParametrizationGraph';
 import {ARC_PIECES_DEFAULT} from './arcLengthModel';
 import {arcLengthTableOfBezier, equalArcParameters, parameterAtArcLength} from '../../../bezeg/impl/kernels/arc-length';
-import {setLanguage} from '../../../localization';
+import {renderMessage, setLanguage} from '../../../localization';
 import {runAs} from '../../base/writes/writeSource';
 import {puckControl} from '../../base/realGraphTestHarness';
 import {GraphHost} from '../../base/GraphHost';
@@ -68,8 +68,11 @@ class Probe extends ArcLengthParametrizationGraph {
 
 const learner = (work: () => void) => runAs('learner', work);
 
+/** The graph mounted last: its details lines are the declaration's notes after the mover line (what the Odčitki card shows). */
+let current: Probe | undefined;
 function mount() {
     const graph = new Probe();
+    current = graph;
     const view = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     return {graph, view};
 }
@@ -338,7 +341,7 @@ describe('ownership', () => {
 describe('the board caption and the details list', () => {
     const cuspScene: CurveCollectionPresetData = [['JSXBezierCurve', {points: [[0, 0], [1, 2], [0, 1], [1, 1]], state: {showingJxgPoints: true,
         showingControlPolygon: false, showingConvexHull: false, showingDecasteljauScheme: false, subdivisionT: 0.5, decasteljauT: 0.5, extrapolationT: 1.2}}]];
-    const details = () => Array.from(document.querySelectorAll('[data-testid="arc-details"] li')).map(li => li.textContent ?? '');
+    const details = () => (current!.getDeclaration()?.notes ?? []).slice(1).map(note => renderMessage(note.text));
     const rangeSlider = () => puckControl('arc-mover-position');
     const sliderValue = () => Number(rangeSlider().getAttribute('aria-valuenow'));
 

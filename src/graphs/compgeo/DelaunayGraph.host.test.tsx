@@ -7,6 +7,7 @@ import {DELAUNAY_STEP_INTERVAL_MS, DelaunayGraph} from './DelaunayGraph';
 import {DELAUNAY_EXAMPLES, DELAUNAY_PRESET_KEY, DELAUNAY_QUAD} from './delaunayPresetCollection';
 import {TRIANGULATION_DELAUNAY, TRIANGULATION_T0} from './triangulationPresetCollection';
 import {GraphHost} from '../base/GraphHost';
+import {noteIds, noteText, showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {PointSetModel} from '../../compgeo/pointSetModel';
 import {AnimationScheduler} from '../../learning/runtime/animation';
@@ -70,9 +71,9 @@ const named = (graph: Observed, name: string) => objects(graph).filter(o => o.na
 const circles = (graph: Observed) => named(graph, 'delaunay-circumcircle');
 const illegalLabels = (graph: Observed) => named(graph, 'delaunay-illegal-label').map(o => o.plaintext);
 
-const mount = (graph: Observed) => render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
-const part = (name: string) => document.querySelector(`[data-delaunay="${name}"]`)?.textContent;
-const readout = (name: string) => document.querySelector(`[data-readout="${name}"]`)?.textContent;
+const mount = (graph: Observed) => render(<MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>);
+const part = (name: string) => noteText(name);
+const readout = (name: string) => noteText(name);
 const button = (action: string) => document.querySelector(`button[data-action="${action}"]`) as HTMLButtonElement;
 const click = (action: string) => act(() => { fireEvent.click(button(action)); });
 const exampleSelect = () => screen.getByLabelText(/^(Primeri|Examples)$/) as HTMLSelectElement;
@@ -398,7 +399,7 @@ test('a scene change and unmount pause playback', async () => {
 const triangleButton = (corners: string) =>
     [...document.querySelectorAll('button[data-triangle]')].find(b => b.textContent?.replace(/^\S+ /, '') === corners) as HTMLButtonElement;
 const pick = (corners: string) => act(() => { fireEvent.click(triangleButton(corners)); });
-const neighbourTexts = () => [...document.querySelectorAll('[data-neighbour]')].map(n => n.textContent);
+const neighbourTexts = () => noteIds().filter(id => id.startsWith('neighbour-')).map(id => noteText(id));
 const selectedCircles = (graph: Observed) => named(graph, 'delaunay-selected-circle');
 const live = () => document.querySelector('[data-delaunay-live]')?.textContent ?? '';
 
@@ -577,7 +578,7 @@ test('a triangle is selected and cleared with the native buttons alone: focusabl
     expect(graph.selectedTriangle()).toBe(1);
     expect(target.getAttribute('aria-pressed')).toBe('true');
     expect(selectedCircles(graph)).toHaveLength(1);
-    expect(document.querySelector('[data-delaunay="selected-triangle"]')).not.toBeNull();
+    expect(noteText('selected-triangle')).toBeDefined();
     const clear = button('clear-triangle');
     expect(clear.tabIndex).toBeGreaterThanOrEqual(0);
     act(() => { clear.focus(); fireEvent.click(clear); });
@@ -601,7 +602,7 @@ test('an edit, a step and a manual flip clear the selection', () => {
     act(() => { graph.flipSelected(); });
     expect(graph.selectedTriangle()).toBeUndefined();
     expect(selectedCircles(graph)).toHaveLength(0);
-    expect(document.querySelector('[data-delaunay="selected-triangle"]')).toBeNull();
+    expect(noteText('selected-triangle')).toBeUndefined();
 });
 
 test('a live language switch re-renders the selection text, and unmount releases the selection objects', () => {
@@ -650,6 +651,6 @@ test('Delaunay keeps exactly one live readout region: the trace one, which also 
     expect(marks()).toEqual(['delaunay']);
     load(graph, {mode: 'polygon', closed: true, gridStepExponent: 0, points: [{x: 0, y: 0}, {x: 4, y: 0}, {x: 2, y: 3}]});
     expect(marks()).toEqual(['delaunay']);
-    // The inherited panel still shows its readout list and event text, only without a second live region.
-    expect(document.querySelector('[data-triangulation="readout"]')).not.toBeNull();
+    // The declaration still carries the inherited readout sentences, only without a second live region.
+    expect(noteText('triangles')).toBeDefined();
 });

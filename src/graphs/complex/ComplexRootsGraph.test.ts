@@ -5,6 +5,7 @@ import {DEFAULT_COMPLEX_ROOTS_MODEL} from '../../analysis/complexRootsModel';
 import {onLanguageChange, renderMessage, setLanguage} from '../../localization';
 import {DomainError} from '../functions/BaseFunctionGraph';
 import {revealButton} from "../functions/revealElementTree";
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 const BOX = [-3.4, 3.4, 3.4, -3.4];
 
@@ -101,8 +102,10 @@ const controls = (graph: any) => {
         showRoots: button('toggle-complex-roots'), showPolygon: button('toggle-complex-polygon'), showTest: button('toggle-complex-test'),
     };
 };
-const rows = (graph: any): Record<string, string> =>
-    Object.fromEntries((graph.renderReadout().props.children[0].props.rows as { id: string; value: string }[]).map(row => [row.id, row.value]));
+const rows = (graph: any): Record<string, string> => {
+    const reading = declaredReading(graph);
+    return Object.fromEntries(reading.ids.map(id => [id, reading.value(id)!]));
+};
 const statusIds = (graph: any) => graph.statuses(graph.model, graph.viewOf(graph.model)).map((status: { id: string }) => status.id);
 const set = (graph: any, patch: object) => graph.commitModel({...graph.model, ...patch});
 const everyText = (graph: any) => JSON.stringify([

@@ -6,7 +6,7 @@ import {ResetExampleButton} from "../../inputs/ResetExampleButton";
 import {PointListInput} from "../../inputs/PointListInput";
 import {UnavailableButton} from "../../inputs/UnavailableButton";
 import {LiveReadout} from "../base/controls/LiveReadout";
-import {ReadoutHeading, ReadoutList} from "../base/controls/ReadoutParts";
+import {ReadoutHeading} from "../base/controls/ReadoutParts";
 import {PlaybackButtons, playbackBlocks} from "../base/controls/PlaybackButtons";
 import {ExampleSelect} from "./ExampleSelect";
 import {useStatusReadout} from "../base/controls/useStatusReadout";
@@ -101,7 +101,6 @@ function DegenerateModes(props: VoronoiControlsProps) {
         {status.modeSwitch && <>
             <ChoiceSelect label={t("deg_mode_group")} value={status.mode} onChange={mode => actions.setMode(mode === "four-point" ? "four-point" : "sites")}
                           options={[{value: "sites", text: t("deg_mode_sites")}, {value: "four-point", text: t("deg_mode_four")}]}/>
-            {status.modeRefused && <div data-declared-panel=""><p data-readout-note className="inspector-help" role="alert" data-voronoi="mode-refused">{t("deg_mode_needs_four", {value0: status.counts.sites})}</p></div>}
         </>}
     </div>;
 }
@@ -111,7 +110,6 @@ export function VoronoiTriangles(props: VoronoiControlsProps) {
     const t = useT();
     const {status, actions} = props;
     const selectedVertex = status.selectedVertex;
-    const vertexText = vertexTextOf(selectedVertex);
     if (!status.overlayShown || status.triangles.length === 0) return null;
     return <div className="inspector-group">
         <div className={CONTROL_ROW_FILL} role="group" aria-label={t("vor_triangles_label")} data-voronoi="triangles">
@@ -123,7 +121,6 @@ export function VoronoiTriangles(props: VoronoiControlsProps) {
             <button type="button" data-action="clear-triangle" aria-disabled={selectedVertex === undefined}
                     onClick={() => { if (selectedVertex) actions.selectTriangle(undefined); }}>{t("del_tri_clear")}</button>
         </div>
-        {vertexText && <div data-declared-panel=""><p data-readout-note className="inspector-help" data-voronoi="selected-vertex">{vertexText}</p></div>}
     </div>;
 }
 
@@ -138,7 +135,6 @@ export function VoronoiControls(props: VoronoiControlsProps) {
         const note = notes.find(candidate => candidate.id === id);
         return note ? renderMessage(note.text) : undefined;
     };
-    const refusalText = text("refusal");
     const queryText = text("query-nearest");
     const selectedVertex = status.selectedVertex;
     const vertexText = vertexTextOf(selectedVertex);
@@ -161,20 +157,6 @@ export function VoronoiControls(props: VoronoiControlsProps) {
         ...fourAnnouncement, collinearAnnouncement].filter(Boolean).join(" "), true);
     return <>
         <DegenerateModes status={status} actions={actions}/>
-        <div className="inspector-group" data-voronoi-status="" data-declared-panel="">
-            {refusalText && <p data-readout-note className="inspector-help" role="alert" data-voronoi="refusal">{refusalText}</p>}
-            {status.collinear && !refusal && <p data-readout-note className="inspector-help" data-voronoi="collinear">{text("collinear")}</p>}
-            {status.mode === "four-point" && <p data-readout-note className="inspector-help" data-voronoi="four-fixed">{t("deg_four_fixed")}</p>}
-            {status.mode === "four-point" && status.counts.sites !== 4 && <p data-readout-note className="inspector-help" role="alert" data-voronoi="wrong-count">{t("deg_wrong_count", {value0: status.counts.sites})}</p>}
-            {four && <div data-voronoi="four-point" role="group" aria-label={t("deg_readout_label")}>
-                <p data-readout-note className="inspector-help" data-fourpoint="incircle">{four.incircle}</p>
-                <p data-readout-note className="inspector-help" data-fourpoint="vertices">{four.vertices}</p>
-                {four.diagonals.length > 0 && <ul aria-label={t("deg_diagonals_label")} data-fourpoint="diagonals">
-                    {four.diagonals.map(d => <li data-readout-note key={d.key}>{d.text}</li>)}
-                </ul>}
-                {four.verdict && <p data-readout-note className="inspector-help" data-fourpoint="verdict">{four.verdict}</p>}
-            </div>}
-        </div>
         {!refusal && <div className="inspector-group">
             <ReadoutHeading>{t("vor_construct_group")}</ReadoutHeading>
             <div className={CONTROL_ROW_FILL} role="group" aria-label={t("vor_sites_label")} data-voronoi="sites">
@@ -191,18 +173,6 @@ export function VoronoiControls(props: VoronoiControlsProps) {
                 <UnavailableButton data-action="construct-back" reason={backUnavailable ? t("playback_block_at_start") : undefined}
                                    onPress={() => actions.constructBack()}>{t("back")}</UnavailableButton>
             </PlaybackButtons>
-            <div data-declared-panel=""><p data-readout-note className="inspector-help" data-voronoi="construction">{stepText}</p></div>
-        </div>}
-        {/* The diagram's counts and vertices follow the cell construction, so the site choice that starts the first task leads the panel. */}
-        {!refusal && status.diagramShown && <div className="inspector-group" data-voronoi-diagram="" data-declared-panel="">
-            <ReadoutList label={t("vor_readout_label")} hooks={{"data-voronoi": "readout"}}
-                         rows={(["sites", "vertices", "edges", "rays", "lines", "bounded", "unbounded"] as const)
-                             .filter(id => text(id) !== undefined).map(id => ({id, value: text(id)}))}/>
-            {status.vertices.length > 0 && <ul aria-label={t("vor_vertices_label")} data-voronoi="vertices">
-                {status.vertices.map((vertex, index) => (
-                    <li data-readout-note key={index} data-vertex={index}>{text(`vertex-${index}`)}</li>
-                ))}
-            </ul>}
         </div>}
         <div className="inspector-group">
             {/* A single-point list: no add or remove. Values are quarters of a grid unit, so the field grid keeps them exact. */}
@@ -214,10 +184,6 @@ export function VoronoiControls(props: VoronoiControlsProps) {
                 <button type="button" data-action="query-right" onClick={() => actions.moveQuery(1, 0)}>{t("vor_query_right")}</button>
                 <button type="button" data-action="query-up" onClick={() => actions.moveQuery(0, 1)}>{t("vor_query_up")}</button>
                 <button type="button" data-action="query-down" onClick={() => actions.moveQuery(0, -1)}>{t("vor_query_down")}</button>
-            </div>
-            <div data-declared-panel="">
-                <p data-readout-note className="inspector-help" data-voronoi="query-at">{text("query-at")}</p>
-                {queryText && <p data-readout-note className="inspector-help" data-voronoi="query-nearest">{queryText}</p>}
             </div>
         </div>
         <div className="inspector-group">

@@ -10,6 +10,7 @@ import {enterNumber} from '../../inputs/testEntry';
 import {DEFAULT_LINEAR_MAP_STATE, type LinearMapState} from '../../linear/linearMapModel';
 import {LINEAR_MAP_EXAMPLES, type Mat2} from '../../linear/matrix2';
 import {setLanguage, t} from '../../localization';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 vi.mock('../../mathjax/loadMathJax', () => ({typesetMath: () => Promise.resolve(), loadMathJax: () => Promise.resolve({})}));
 
@@ -25,11 +26,13 @@ class ObservedGraph extends LinearMapGraph {
 
 function mountGraph() {
     const graph = new ObservedGraph();
+    readGraph = graph;
     const view = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     return {graph, view};
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+let readGraph: LinearMapGraph | undefined;
+const readout = (id: string) => declaredReading(readGraph!).valueWithUnit(id);
 const selectMode = (mode: string) => act(() => { fireEvent.change(screen.getByLabelText(t('linear_map_mode_label')), {target: {value: mode}}); });
 const pickSource = (name: 'A' | 'B', value: string) =>
     act(() => { fireEvent.change(screen.getByLabelText(t('linear_map_comp_source_label', {value0: name})), {target: {value}}); });

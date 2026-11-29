@@ -1,3 +1,4 @@
+import {declaredReading} from '../../base/declare/declaredReading.testutil';
 import {mkdirSync, writeFileSync} from 'node:fs';
 import React from 'react';
 import {act, fireEvent, render, screen} from '@testing-library/react';
@@ -45,8 +46,10 @@ function mountGraph(strict = false) {
     return {graph, view};
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const labelOf = (id: string) => document.querySelector(`[data-readout="${id}"] dt`)?.textContent;
+/** What the Odčitki card shows for the graph mounted last, read from its declaration. */
+const reading = () => declaredReading(current);
+const readout = (id: string) => reading().valueWithUnit(id);
+const labelOf = (id: string) => reading().name(id);
 const press = (label: string) => act(() => { fireEvent.click(screen.getByRole('button', {name: label})); });
 const learner = <T,>(work: () => T): T => { let result!: T; act(() => { result = runAs('learner', work); }); return result; };
 /** The graph mounted last: the motion list, the switches in Orodja and the typed fields are driven as the learner's edits of it. */
@@ -60,8 +63,7 @@ const enter = (label: string, value: string): boolean => {
     const name = (Object.keys(FIELD_LABELS) as NumericField[]).find(candidate => t(FIELD_LABELS[candidate]) === label)!;
     return learner(() => current.editNumber(name, Number(value.replace(',', '.'))));
 };
-const status = () => document.querySelector('[data-kinematics-status]')!.textContent!;
-const live = () => document.querySelector('[data-readout-live]')!.textContent!;
+const status = () => reading().notes.join(' ');
 const noBadText = () => expect(document.body.textContent).not.toMatch(/NaN|Infinity|undefined/);
 
 type Probe = {id: string; elType: string; plaintext?: string; evalVisProp(name: string): unknown};
@@ -129,11 +131,11 @@ describe('mount and the drawing', () => {
         for (const motion of MOTION_IDS) {
             choose(motion);
             go(graph, graph.derived().tEnd / 3);
-            const rows = Array.from(document.querySelectorAll('[data-readout]'));
-            expect(rows.length, motion).toBeGreaterThan(8);
-            for (const row of rows) {
-                expect(row.querySelector('dt')?.textContent?.length, `${motion} ${row.getAttribute('data-readout')}`).toBeGreaterThan(0);
-                expect(row.querySelector('dd')?.textContent?.length, `${motion} ${row.getAttribute('data-readout')}`).toBeGreaterThan(0);
+            const ids = reading().ids;
+            expect(ids.length, motion).toBeGreaterThan(8);
+            for (const id of ids) {
+                expect(labelOf(id)?.length, `${motion} ${id}`).toBeGreaterThan(0);
+                expect(readout(id)?.length, `${motion} ${id}`).toBeGreaterThan(0);
             }
             noBadText();
         }
@@ -288,18 +290,6 @@ describe('playback', () => {
         expect(document.body.textContent).toContain(t('playback_block_reduced_motion_time'));
         go(graph, 1.5);
         expect(graph.time).toBe(1.5);
-    });
-
-    test('while it plays the live region is silent and the visible readout moves; on pause the live region says the state once', () => {
-        const {graph} = mountGraph();
-        go(graph, 1);
-        press(t('play'));
-        graph.clock.tick(0);
-        graph.clock.tick(100);
-        expect(live()).toBe('');
-        expect(readout('time')).toBe('1,1 s');
-        press(t('pause'));
-        expect(live()).toContain(t('kinematics_graph_status_time', {value0: '1,1'}));
     });
 
     test('every edit pauses the playback first', () => {
@@ -477,7 +467,6 @@ describe('language', () => {
         expect(document.querySelector(`[aria-label="${t('kinematics_graph_board_label')}"]`)).not.toBeNull();
         expect(screen.getByLabelText(t('kinematics_graph_motion_label'))).toBeTruthy();
         expect(legendTexts(graph)).toContain(t('kinematics_legend_point'));
-        expect(status()).toMatch(/^Time 1 s\./);
         expect(readout('time')).toBe('1 s');
         noBadText();
     });
@@ -618,10 +607,9 @@ describe('review repairs', () => {
         expect(legendTexts(graph)).toEqual(expect.arrayContaining([t('kinematics_legend_acceleration'), t('kinematics_legend_tangential'), t('kinematics_legend_normal')]));
         expect(noteTexts(graph)).toContain(t('kinematics_graph_sign_hint'));
         expect(t('kinematics_graph_sign_hint')).toContain('negativno: tir zavija desno');
-        expect(document.querySelector('[data-kinematics-sign]')?.textContent).toBe(t('kinematics_graph_sign_hint'));
         act(() => setLanguage('en'));
         expect(noteTexts(graph)).toContain(t('kinematics_graph_sign_hint'));
-        expect(document.querySelector('[data-kinematics-sign]')?.textContent).toContain('negative: the path turns right');
+        expect(t('kinematics_graph_sign_hint')).toContain('negative: the path turns right');
     });
 
     test('leaving the circular motion with b above 0 names the b reset in the notice; with b at 0 it does not', () => {

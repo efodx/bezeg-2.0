@@ -24,6 +24,7 @@ import {BinomialNormalGraph} from './BinomialNormalGraph';
 import type {LessonAction} from '../../learning/model';
 import type {Preset} from '../base/presets/Presets';
 import type {Mock} from 'vitest';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 const calls = vi.hoisted(() => ({bars: 0, shaded: 0, poisson: 0, view: 0}));
 
@@ -84,6 +85,8 @@ class ObservedBinomialGraph extends BinomialNormalGraph {
     // undeclared inspector path (Orodja sliders and switches, a drag with no write source), so the fixture withdraws the declaration.
     protected override declaration() { return undefined; }
     protected override parameterBindings() { return {}; }
+    /** What the graph declares in production: the readouts are read from it, as the Odčitki card shows them. */
+    readDeclaration() { return super.declaration(); }
     liveBoard() { return this.board; }
     draggable() { return [this.pointK] as unknown as BoardObject[]; }
 }
@@ -102,13 +105,17 @@ const lessonParameter = (name: string, value: unknown) => ({kind: 'function-para
 const lessonChoice = (name: string, value: unknown) => ({kind: 'function-choice', name, value}) as LessonAction;
 const apply = (graph: Observed, ...actions: LessonAction[]) => act(() => { for (const action of actions) graph.getLessonCapabilities().apply(action); });
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const enter = (input: HTMLInputElement, value: number) => act(() => {
     fireEvent.change(input, {target: {value: String(value)}});
     fireEvent.keyDown(input, {key: 'Enter'});
 });
 
 function mount<G extends Observed>(graph: G) {
+    readGraph = graph instanceof ObservedBinomialGraph ? {getDeclaration: () => graph.readDeclaration()} : graph;
     const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
     const view = render(tree);
     return {graph, view, tree};

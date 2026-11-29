@@ -20,6 +20,7 @@ import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../grap
 import {createGraph} from '../../graphs/base/createTestGraph';
 import {KinematicsGraph} from '../../graphs/curves/kinematics/KinematicsGraph';
 import {setLanguage} from '../../localization';
+import {readout, trackGraph} from './lessonReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -83,12 +84,11 @@ const hasNumber = (text: string, value: string) => new RegExp(`(?<![0-9.,])${esc
 
 // ---- the graph -----------------------------------------------------------------------------------------------------------------------
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
 
 function mountKinematics() {
     const graph = createGraph('curve-kinematics');
     if (!(graph instanceof KinematicsGraph)) throw new Error('curve-kinematics must be the kinematics graph.');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     const scene = (lesson: GuidedLesson, stepId: string, ...extra: LessonAction[]) => act(() => {

@@ -10,6 +10,8 @@ import {projectiveInspectorBehaviour} from './projectiveInspectorBehaviour';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {setLanguage} from '../../localization';
 import {chooseOption, typeNumber} from './controlsTest';
+import {polePolarMessages} from './polePolarText';
+import {declaredLine} from './projectiveReading.testutil';
 
 beforeAll(installBoardShims);
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
@@ -29,11 +31,13 @@ const pointP = (graph: Observed) => named(graph, 'point', 'P')[0] as unknown as 
 const boardTexts = (graph: Observed) => objects(graph).filter(o => o.elType === 'text').map(o => o.plaintext ?? '');
 const container = (graph: Observed) => graph.liveBoard().containerObj as HTMLElement;
 const mount = (graph: Observed, strict = false) => {
+    readGraph = graph;
     const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
     return render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
 };
-const line = (name: string) => document.querySelector(`[data-projective-line="${name}"]`)?.textContent ?? '';
-const region = () => document.querySelector('[data-projective-status]')?.getAttribute('data-projective-status');
+let readGraph: Observed | undefined;
+const line = (name: string) => declaredLine(readGraph!, name);
+const region = () => polePolarMessages(readGraph!.scene(), 'sl').region;
 type Triggerable = {triggerEventHandlers(names: string[], args: unknown[]): void};
 const trigger = (target: object, name: string, args: unknown[]): void => {
     if (!('triggerEventHandlers' in target) || typeof target.triggerEventHandlers !== 'function') throw new Error('Not a JSXGraph element.');
@@ -70,11 +74,11 @@ test('the regions: on shows one marker and no second tangency line; inside has n
     act(() => { graph.loadExample('on'); });
     expect(region()).toBe('on');
     expect(line('tangency-1')).toContain('(4, 9/5)');
-    expect(document.querySelector('[data-projective-line="tangency-2"]')).toBeNull();
-    expect(document.querySelector('[data-projective-line="tangent-1"]')).toBeNull();
+    expect(line('tangency-2')).toBe('');
+    expect(line('tangent-1')).toBe('');
     act(() => { graph.loadExample('inside'); });
     expect(region()).toBe('inside');
-    expect(document.querySelector('[data-projective-line="tangency-1"]')).toBeNull();
+    expect(line('tangency-1')).toBe('');
     expect(line('status')).toContain('znotraj');
 });
 
@@ -235,8 +239,6 @@ projectiveInspectorBehaviour('pole and polar', () => {
     return graph;
 }, {
     container,
-    inStatus: ['status', 'polar'],
-    absent: ['tangent-1', 'tangency-1', 'centre'],
     notYet: /Točka P = \(6\/5, 21\/5\)/,
     steps: [{select: graph => graph.select(true), key: 'ArrowRight', text: /Točka P = \(6\/5, 21\/5\)/}],
     selectLabel: 'Izberi: P',

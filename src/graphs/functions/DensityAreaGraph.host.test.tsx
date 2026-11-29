@@ -13,6 +13,7 @@ import {normalPdf} from '../../analysis/distributions';
 import {GraphPalette} from '../styles/GraphPalette';
 import {functionPresetCollections} from './functionPresetCollections';
 import {runAs} from '../base/writes/writeSource';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // jsdom has no canvas, no matchMedia and no layout: the shared harness gives the board a size, so its view can be read.
 beforeAll(installBoardShims);
@@ -44,7 +45,10 @@ class ObservedDensityAreaGraph extends DensityAreaGraph {
     callSetBound(which: 'a' | 'b', value: unknown) { runAs('learner', () => this.setBound(which, value)); }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 // The ends, mu and sigma are pucks on the board (task 08): the host tests write through the arbiter as a learner.
 type Key = 'density-mu' | 'density-sigma' | 'density-a' | 'density-b';
 const write = (graph: ObservedDensityAreaGraph, key: Key, value: number) => act(() => { graph.parameters!.write(key, value, 'learner'); });
@@ -52,6 +56,7 @@ const exampleSelect = () => screen.getByLabelText(/^Primer$|^Example$/) as HTMLS
 const status = () => document.querySelector('[data-prob-density="status"]')?.textContent;
 const mount = () => {
     const graph = new ObservedDensityAreaGraph();
+    readGraph = graph;
     const view = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     expect(graph.state.initialized).toBe(true);
     return {graph, ...view};

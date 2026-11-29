@@ -6,6 +6,7 @@ import {HULL_TRACE_SAMPLE_1, HULL_TRACE_STEP_INTERVAL_MS, HullTraceGraph} from '
 import {HULL_ALGORITHMS, HullAlgorithm} from './hullTraceRun';
 import {PointSetGraph} from './PointSetGraph';
 import {GraphHost} from '../base/GraphHost';
+import {noteText, showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {AnimationScheduler} from '../../learning/runtime/animation';
 import {LessonAction, LessonAnimationCommand, UnsupportedLessonActionError} from '../../learning/model';
@@ -45,7 +46,7 @@ class Observed extends HullTraceGraph {
 const trace = (command: LessonAnimationCommand): LessonAction => ({kind: 'animation', animationId: 'algorithm-trace', command});
 const setAlgorithm = (algorithm: HullAlgorithm): LessonAction => ({kind: 'point-set', operation: 'set-algorithm', algorithm});
 const apply = (graph: Observed, action: LessonAction) => act(() => { graph.run1(action); });
-const part = (name: string) => document.querySelector(`[data-hull-trace="${name}"]`)?.textContent;
+const part = (name: string) => noteText(name);
 const status = () => ['step', 'note', 'detail', 'count'].map(part);
 const click = (action: string) => act(() => {
     fireEvent.click(document.querySelector(`button[data-action="${action}"]`) as HTMLButtonElement);
@@ -55,7 +56,7 @@ function setup() {
     cleanup();
     const frames = manualScheduler();
     const graph = new Observed({}, frames.scheduler);
-    render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
+    render(<MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>);
     return {graph, frames};
 }
 const toEnd = (graph: Observed) => { stepWhile(() => graph.step < graph.run().length - 1, () => apply(graph, trace('next-step'))); };

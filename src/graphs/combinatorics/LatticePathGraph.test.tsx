@@ -5,6 +5,7 @@ import {expectHandleHitZones} from '../base/handleHitZoneBehaviour';
 import {GraphHost} from '../base/GraphHost';
 import {installBoardShims, puckControl, typePuck, waitForPucks} from '../base/realGraphTestHarness';
 import {runAs} from '../base/writes/writeSource';
+import {renderDeclaration} from '../base/declare/declarationRender';
 import {setLanguage, t} from '../../localization';
 import {enterNumber} from '../../inputs/testEntry';
 import {expectTypedRefusals} from '../base/typedRefusalBehaviour';
@@ -23,6 +24,7 @@ class ObservedGraph extends LatticePathGraph {
 
 function mountGraph(strict = false) {
     const graph = new ObservedGraph();
+    current = graph;
     const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
     const view = render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
     return {graph, view};
@@ -50,8 +52,11 @@ const finite = (values: number[]) => values.filter(Number.isFinite);
 const digits = (text: string | null | undefined) => (text ?? '').replace(/\s/g, '');
 /** The typed field of a control: a slider's exact field is named "<label>, vrednost" and shares the label with its range input. */
 const field = (label: string) => (screen.queryAllByRole('spinbutton', {name: name => name === label || name.startsWith(`${label}, `)})[0] ?? screen.getByLabelText(label)) as HTMLInputElement;
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const status = () => document.querySelector('[data-combinatorics-status]')!.textContent!;
+/** The graph under test, so the readouts and the status are read from its declaration (what the Odčitki card shows). */
+let current: LatticePathGraph | undefined;
+const declared = () => renderDeclaration(current!.getDeclaration());
+const readout = (id: string) => declared().rows.find(row => row.id === id)?.value;
+const status = () => declared().notes[0];
 /** The target's two fields are one point row named T. */
 const lattice = (key: 'a' | 'b' | 'route' | 'n' | 'c') => key === 'a' || key === 'b' ? `T, ${key}` : t(`combinatorics_lattice_${key}_label`);
 const choose = (label: string, value: string) => act(() => { fireEvent.change(field(label), {target: {value}}); });
@@ -244,7 +249,7 @@ describe('triangle view', () => {
         const {graph} = mountGraph();
         chooseView('triangle');
         set(graph, {a: 0, b: 5});
-        expect(readout('parent-left')).toBe('–');
+        expect(readout('parent-left')).toBe('-');
         expect(readout('parent-right')).toBe('1');
         expect(curves(graph)[1].polylines).toBe(1);
         expect(status()).toContain('rob');
@@ -286,9 +291,9 @@ describe('expansion view', () => {
         chooseView('expansion');
         set(graph, {n: 3, c: -3});
         const separator = t('combinatorics_list_separator');
-        expect(readout('coefficients')).toBe(['1', '−9', '27', '−27'].join(separator));
-        expect(readout('coefficient-sum')).toBe('(−2)³ = −8');
-        expect(readout('binomial')).toBe('(x − 3)³');
+        expect(readout('coefficients')).toBe(['1', '-9', '27', '-27'].join(separator));
+        expect(readout('coefficient-sum')).toBe('(-2)³ = -8');
+        expect(readout('binomial')).toBe('(x - 3)³');
         const bars = curves(graph)[1];
         expect(bars.polylines).toBe(4);
         // bar j = 1 holds -9 of the largest 27: it ends 7 * 9 / 27 below the line
@@ -298,7 +303,7 @@ describe('expansion view', () => {
         expect(tops[2]).toBeCloseTo(BAR_BASE + 7, 9);
         expect(tops[3]).toBeCloseTo(BAR_BASE - 7, 9);
         expect(shownCaptions(graph)).toEqual(expect.arrayContaining(['−9', '27', '−27']));
-        expect(status()).toContain('−8');
+        expect(status()).toContain('-8');
     });
 
     test('strings of a and b: n = 4 gives groups 1, 4, 6, 4, 1 and 16 strings; n = 6 names the limit instead', () => {

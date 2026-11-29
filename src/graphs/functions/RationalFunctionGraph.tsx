@@ -585,10 +585,6 @@ export class RationalFunctionGraph extends BaseFunctionGraph<RationalFunctionMod
             must: [...model.numerator, ...model.denominator].map(zero => ({x: zero.z, y: 0})).concat(analysis.holes.map(hole => ({x: hole.x, y: hole.y}))),
         };
     }
-
-    protected renderReadout(): React.ReactNode {
-        return this.renderDeclaredReadout();
-    }
 }
 
 export default RationalFunctionGraph;

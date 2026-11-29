@@ -17,6 +17,7 @@ import {GrowthGraph} from '../../graphs/recursion/GrowthGraph';
 import {setLanguage} from '../../localization';
 import {arithmetic, geometric, geometricLimit, partialSum} from '../../recursion/sequences';
 import {compound, conformalRate, eApprox, relative, simple} from '../../recursion/interest';
+import {readout, trackGraph} from './lessonReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -60,12 +61,11 @@ const decimalsIn = (text: string) => [...prose(text).matchAll(/(?<![0-9.])[0-9]+
 
 // ---- the graph -------------------------------------------------------------------------------------------------------------------------
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
 
 function mountGrowth() {
     const graph = createGraph('recursion-growth');
     if (!(graph instanceof GrowthGraph)) throw new Error('recursion-growth must be the growth graph.');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     const free = JSON.stringify(graph.state);

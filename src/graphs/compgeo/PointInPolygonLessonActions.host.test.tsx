@@ -7,6 +7,7 @@ import {HullTraceGraph} from './HullTraceGraph';
 import {PointSetGraph} from './PointSetGraph';
 import {VoronoiGraph} from './VoronoiGraph';
 import {GraphHost} from '../base/GraphHost';
+import {noteIds, noteText, showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {LessonAction, UnsupportedLessonActionError} from '../../learning/model';
 import {sceneActions} from '../../learning/runtime/lessonCatalog';
@@ -33,8 +34,7 @@ const polygon = (name: 'notched' | 'pentagram'): PointSetAction => ({kind: 'poin
 const queryPoint = (point: readonly [number, number] | null): PointSetAction => ({kind: 'point-set', operation: 'set-query-point', point});
 const overlay = (name: (typeof POINT_SET_OVERLAY_NAMES)[number], visible: boolean): PointSetAction => ({kind: 'point-set', operation: 'set-overlay', overlay: name, visible});
 const apply = (graph: Observed, ...actions: LessonAction[]) => act(() => { for (const a of actions) graph.run1(a); });
-const live = () => document.querySelector('[data-pip-readout] [data-pip-live]')!.textContent;
-const readout = () => document.querySelector('[data-pip-readout]') as HTMLElement;
+const live = () => noteText(noteIds()[0]);
 const named = (graph: Observed, prefix: string) => graph.objects().filter(o => (o.name ?? '').startsWith(prefix));
 const qOnBoard = (graph: Observed) => {
     const found = graph.objects().filter(o => o.name === 'q' && o.elType === 'point');
@@ -45,7 +45,7 @@ const malformed = (fields: object) => ({kind: 'point-set', ...fields}) as unknow
 function setup() {
     cleanup();
     const graph = new Observed();
-    render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
+    render(<MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>);
     return graph;
 }
 
@@ -59,7 +59,7 @@ test('one synchronous sequence: pentagram, then a query point, then values off, 
     expect(qOnBoard(graph)).toEqual([0, 9]);
     expect(graph.overlayShown('values')).toBe(false);
     expect(live()).toBe('Rezultat je skrit; prikaz se vklopi v stikalu prekrivanj.');
-    expect(readout().dataset.pipCrossings).toBe('');
+    expect(noteIds()[0]).toBe('hidden');
     expect(named(graph, 'ray-line')).toHaveLength(1);
     apply(graph, overlay('values', true));
     expect(live()).toBe('Točka q je znotraj večkotnika.');

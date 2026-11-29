@@ -40,17 +40,7 @@ export function orientationText(readout: OrientationReadout, translate: typeof t
 function OrientationStatus({points, exponent, valuesShown}: {points: PointSetModel["points"]; exponent: number; valuesShown: boolean}) {
     useLanguage();
     const [note] = orientationNotes(points, exponent, valuesShown);
-    const text = renderMessage(note.text);
-    if (!valuesShown) return <>
-        <p data-readout-note data-declared-panel="" className="inspector-help pointset-status" data-orientation-readout="" data-orientation-value="">{text}</p>
-        <StatusLive text={text}/>
-    </>;
-    const readout = orientationReadout(points);
-    return <>
-        <p data-readout-note data-declared-panel="" className="inspector-help pointset-status" data-orientation-readout={readout.kind === "turn" ? readout.turn : "missing"}
-           data-orientation-value={readout.kind === "turn" ? readout.value * 4 ** exponent : ""}>{text}</p>
-        <StatusLive text={text}/>
-    </>;
+    return <StatusLive text={renderMessage(note.text)}/>;
 }
 
 /** The ids of this graph's declaration (frames name them): the one readout sentence, the turn overlay, its switches. */

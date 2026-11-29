@@ -1,13 +1,11 @@
 import {useState} from "react";
 import {Button} from "react-bootstrap";
 import {CountSetter} from "../../inputs/CountSetter";
-import {formatNumber} from "../../analysis/format";
 import {ChoiceSelect} from "../../inputs/ChoiceSelect";
 import Slider from "../../inputs/Slider";
-import {currentLanguage, useT} from "../../localization";
+import {useT} from "../../localization";
 import {ReadoutHelp} from "../base/controls/ReadoutParts";
 import {PuckOwned} from "../base/controls/PuckOwnership";
-import {FunctionReadout} from "../functions/FunctionReadout";
 import {PatchPointChooser} from "./PatchPointChooser";
 import {PatchPointEditor} from "./PatchPointEditor";
 import {subscriptDigits} from "./TensorPatchPanels";
@@ -172,29 +170,3 @@ export const STATE_KEYS = {
     "no-c0": "patch_join_state_none", vanish: "patch_join_state_vanish", c1: "patch_join_state_c1",
     g1: "patch_join_state_g1", "c0-no-ratio": "patch_join_state_c0", "c0-planes": "patch_join_state_c0_planes", c0: "patch_join_state_c0",
 } as const satisfies Record<JoinReportCase, "patch_join_state_none" | "patch_join_state_vanish" | "patch_join_state_c1" | "patch_join_state_g1" | "patch_join_state_c0" | "patch_join_state_c0_planes">;
-
-/** The measured join of the displayed patches, stated honestly: C1 is equal derivatives, G1 only agreeing tangent planes. */
-export function JoinReportPanel({report}: {report: JoinReport}) {
-    const t = useT();
-    const language = currentLanguage();
-    const kind = joinReportCase(report);
-    const number = (value: number) => formatNumber(value, language, 3);
-    const rows = [
-        {id: "state", label: t("patch_join_report_state"), value: t(STATE_KEYS[kind])},
-        {id: "position-gap", label: t("patch_join_report_position_gap"), value: number(report.positionGap)},
-        {id: "derivative-gap", label: t("patch_join_report_derivative_gap"), value: number(report.derivativeGap)},
-        {id: "normal-angle", label: t("patch_join_report_normal_angle"),
-            value: report.maxNormalAngle === undefined ? t("patch_join_report_undefined") : `${number(report.maxNormalAngle * 180 / Math.PI)}°`},
-        {id: "alpha-star", label: t("patch_join_report_alpha_star"), value: report.alphaStar === undefined ? t("patch_join_report_undefined") : number(report.alphaStar)},
-    ];
-    const note = kind === "no-c0" ? t("patch_join_report_no_c0", {value0: number(report.positionGap)})
-        : kind === "vanish" ? t("patch_join_report_vanish")
-        : kind === "c1" ? t("patch_join_report_c1", {value0: number(report.derivativeGap)})
-        : kind === "g1" ? t("patch_join_report_g1", {value0: number(report.alphaStar ?? 0)})
-        : kind === "c0-no-ratio" ? t("patch_join_report_c0_no_ratio")
-        : kind === "c0-planes" ? t("patch_join_report_c0_planes") : t("patch_join_report_c0");
-    return <>
-        <FunctionReadout title={t("patch_join_report_heading")} rows={rows} note={note}/>
-        <p className="inspector-help patch-join-legend">{t("patch_join_legend")}</p>
-    </>;
-}

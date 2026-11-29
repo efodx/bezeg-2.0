@@ -9,6 +9,7 @@ import {
 } from './monotoneTriangulationPresetCollection';
 import {MONOTONE_PARTITION_PRESET_KEY} from './monotonePartitionPresetCollection';
 import {GraphHost} from '../base/GraphHost';
+import {noteText, showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {AnimationScheduler} from '../../learning/runtime/animation';
 import {PointSetModel} from '../../compgeo/pointSetModel';
@@ -74,10 +75,10 @@ const drawn = (graph: Observed) => traceObjects(graph).map(o => [o.name, o.elTyp
 const chainLabels = (graph: Observed) => objectsNamed(graph, 'monotonetri-chain-label').map(o => o.plaintext);
 
 const mount = (graph: Observed, strict = false) => {
-    const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
+    const tree = <MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>;
     return render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
 };
-const part = (name: string) => document.querySelector(`[data-monotone-triangulation="${name}"]`)?.textContent;
+const part = (name: string) => noteText(name);
 const panel = () => ['step', 'phase', 'note', 'vertex', 'reason', 'piece', 'test', 'diagonals', 'triangles', 'already-monotone',
     'comparison-monotone', 'comparison-ear'].map(part);
 const button = (action: string) => document.querySelector(`button[data-action="${action}"]`) as HTMLButtonElement;
@@ -148,7 +149,7 @@ test('example 1 to the end: the stack at each step equals the kernel stacks, 4 t
     expect(part('phase')).toBe('Faza: triangulacija kosa 2 od 2');
     expect(part('note')).toBe('Končano: večkotnik je razdeljen na trikotnike, njihovo število je 4.');
     expect(part('triangles')).toBe('Trikotnikov: 4 = n − 2 pri n = 6.');
-    expect(part('diagonals')).toBe('Diagonale doslej (3): v2–v5, v2–v6, v3–v5');
+    expect(part('triangle-diagonals')).toBe('Diagonale doslej (3): v2–v5, v2–v6, v3–v5');
     expect(objectsNamed(graph, 'monotonetri-triangle')).toHaveLength(4);
     expect(objectsNamed(graph, 'monotonetri-diagonal')).toHaveLength(3);
     expect(part('comparison-monotone')).toBe('Monotona metoda (razdelitev in triangulacija): 11 izračunov predikatov.');
@@ -294,7 +295,6 @@ test('the three examples load and refusals are task 16\'s', () => {
     chooseExample('example-1');
     expect(graph.model).toEqual(MONOTONE_TRIANGULATION_EXAMPLE_1);
     load(graph, polygon([0, 0], [4, 4], [4, 0], [0, 4]));
-    expect(document.querySelector('[data-monotone-triangulation="refusal"]')?.getAttribute('role')).toBe('alert');
     expect(part('refusal')).toBe('Razdelitev je zavrnjena: roba e1 in e3 se sekata ali dotikata. Premakni oglišče, da bo večkotnik enostaven.');
     expect([graph.run().length, graph.step, traceObjects(graph).length]).toEqual([0, 0, 0]);
     expect(button('next-step').getAttribute('aria-disabled')).toBe('true');
@@ -334,7 +334,7 @@ test('a language switch re-renders the panel, the side lists and the board label
     expect(part('step')).toBe('Step 36 of 44');
     expect(part('phase')).toBe('Phase: triangulation of piece 2 of 2');
     expect(part('test')).toBe('Current test: vertex v2 and vertex v4, the diagonal is outside.');
-    expect(part('vertex')).toBe('v2 — left chain');
+    expect(part('chain-vertex')).toBe('v2 — left chain');
     expect(button('next-step').textContent).toBe('Next step');
     expect(exampleTexts()).toContain('Example 3: already monotone');
     expect(document.querySelector('[data-monotone-triangulation-list="status"] p')?.textContent).toBe('Stack (from bottom to top)');

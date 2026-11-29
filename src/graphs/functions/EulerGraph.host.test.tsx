@@ -6,6 +6,7 @@ import {GraphHost} from '../base/GraphHost';
 import {setLanguage} from '../../localization';
 import {enterNumber} from '../../inputs/testEntry';
 import {installBoardShims, puckControl, typePuck, waitForPucks} from '../base/realGraphTestHarness';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // The cards hold formulas; jsdom never loads MathJax, so the layout would wait for it forever and the pucks stay hidden.
 vi.mock('../../mathjax/loadMathJax', () => ({typesetMath: () => Promise.resolve(), loadMathJax: () => Promise.resolve({})}));
@@ -62,7 +63,10 @@ class ObservedEulerGraph extends EulerGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const statusIds = () => [...document.querySelectorAll('[data-euler-status]')].map(element => element.getAttribute('data-euler-status'));
 const boardObjects = (graph: ObservedEulerGraph) => graph.liveBoard().objectsList.length;
 /** jsdom gives the board no width, so its view is stubbed to the example's view and the board is redrawn. */
@@ -73,6 +77,7 @@ const giveView = (graph: ObservedEulerGraph, box: [number, number, number, numbe
 };
 const mount = () => {
     const graph = new ObservedEulerGraph();
+    readGraph = graph;
     const view = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     giveView(graph);
     return {graph, view};
@@ -325,6 +330,7 @@ test('Preset import and Reset restore the controls and the board objects; unmoun
 
 test('StrictMode does not duplicate board objects or the field curve', () => {
     const graph = new ObservedEulerGraph();
+    readGraph = graph;
     const view = render(<React.StrictMode><MemoryRouter><GraphHost create={() => graph}/></MemoryRouter></React.StrictMode>);
     giveView(graph);
     const baseline = boardObjects(graph);

@@ -5,6 +5,7 @@ import {DarbouxGraph} from './DarbouxGraph';
 import {GraphHost} from '../base/GraphHost';
 import {setLanguage} from '../../localization';
 import {installBoardShims, openTools, puckControl, waitForPucks} from '../base/realGraphTestHarness';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // The cards hold formulas; jsdom never loads MathJax, so the layout would wait for it forever and the pucks stay hidden.
 vi.mock('../../mathjax/loadMathJax', () => ({typesetMath: () => Promise.resolve(), loadMathJax: () => Promise.resolve({})}));
@@ -28,12 +29,16 @@ class ObservedDarbouxGraph extends DarbouxGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const statusIds = () => [...document.querySelectorAll('[data-darboux-status]')].map(element => element.getAttribute('data-darboux-status'));
 const boardObjects = (graph: ObservedDarbouxGraph) => graph.liveBoard().objectsList.length;
 
 test('a real board shows the sums: a, b, n and the two sum switches are pucks, Refine stays in Orodja and is disabled with a reason at the limit', async () => {
     const graph = new ObservedDarbouxGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     await waitForPucks('show-upper-sum');
     await openTools();
@@ -106,6 +111,7 @@ test('a real board shows the sums: a, b, n and the two sum switches are pucks, R
 
 test('a live language switch re-evaluates the numbers the readout shows; the board keeps only the formula', () => {
     const graph = new ObservedDarbouxGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     const texts = () => graph.liveBoard().objectsList.filter((object: any) => object.elType === 'text').map((text: any) => String(text.plaintext)).join('|');
     expect(texts()).not.toMatch(/integral|poln/);

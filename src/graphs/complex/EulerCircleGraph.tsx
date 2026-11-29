@@ -18,8 +18,8 @@ import {formatArgument} from "../../analysis/complexFormat";
 import Slider from "../../inputs/Slider";
 import {CountSetter} from "../../inputs/CountSetter";
 import {BooleanField} from "../../inputs/BooleanField";
-import {ReadoutHeading, ReadoutList, ReadoutListRow} from "../base/controls/ReadoutParts";
-import {LiveReadout, SettledReadout} from "../base/controls/LiveReadout";
+import {ReadoutListRow} from "../base/controls/ReadoutParts";
+import {SettledReadout} from "../base/controls/LiveReadout";
 import {PlaybackButtons, playbackBlocks} from "../base/controls/PlaybackButtons";
 import {prefersReducedMotion, ReducedMotion} from "../base/controls/reducedMotion";
 import {keepOpeningView} from "./openingView";
@@ -878,12 +878,6 @@ export class EulerCircleGraph extends BaseGraph<EulerCircleGraphState, EulerCirc
                                      onReset={() => this.resetRun()} {...blocks} playBlock={blocks.playBlock ?? (!playing && this.reducedMotion() ? "reduced-motion" : undefined)}
                                      reducedMotionReason={t("playback_block_reduced_motion_next_step")}/>}
                 </ReducedMotion>
-            </div>
-            <div className="inspector-group" data-declared-panel="">
-                <ReadoutHeading>{t("euler_circle_graph_readout_title")}</ReadoutHeading>
-                <p data-euler-status="" data-readout-note="">{this.statusText()}</p>
-                <ReadoutList label={t("euler_circle_graph_readout_title")} rows={this.readoutRows()}/>
-                <LiveReadout readout={this.status} muted={playing}/>
             </div>
         </>;
     }

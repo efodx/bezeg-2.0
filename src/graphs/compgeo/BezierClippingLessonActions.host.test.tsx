@@ -7,6 +7,7 @@ import {HullRobustnessGraph} from './HullRobustnessGraph';
 import {HullTraceGraph} from './HullTraceGraph';
 import {PointSetGraph} from './PointSetGraph';
 import {GraphHost} from '../base/GraphHost';
+import {showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {sceneActions} from '../../learning/runtime/lessonCatalog';
 import {LessonAction, UnsupportedLessonActionError} from '../../learning/model';
@@ -37,7 +38,7 @@ const OFFSET = [[0, 0], [2, 4], [4, 0], [0, 4.5], [2, 0.5], [4, 4.5]] as const;
 function setup() {
     cleanup();
     const graph = new Observed();
-    render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
+    render(<MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>);
     return graph;
 }
 const drawn = (graph: Observed, pattern: RegExp) =>

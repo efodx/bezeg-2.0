@@ -9,6 +9,7 @@ import {runAs} from '../base/writes/writeSource';
 import {FakeSurfaceView} from '../patches/FakeSurfaceView';
 import SolidsGraph from './SolidsGraph';
 import {SOLIDS_PYRAMIDS_ACTION} from './solidsDeclaration';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 beforeAll(installBoardShims);
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
@@ -36,13 +37,13 @@ const setCursor = (cursor: number): LessonAction => ({kind: 'solids', operation:
 const setPyramids = (pyramids: boolean): LessonAction => ({kind: 'solids', operation: 'set-pyramids', pyramids});
 const setAxis = (axis: string): LessonAction => ({kind: 'solids', operation: 'set-axis', axis} as unknown as LessonAction);
 const stateOf =(graph: SolidsGraph) => JSON.parse(JSON.stringify(graph.state)) as Record<string, unknown>;
-const readouts = () => [...document.querySelectorAll('[data-readout]')].map(node => `${node.getAttribute('data-readout')}=${node.querySelector('dd')?.textContent}`);
+const readouts = (graph: SolidsGraph) => declaredReading(graph).ids.map(id => `${id}=${declaredReading(graph).valueWithUnit(id)}`);
 
 /** The state and the readouts after running `edit` on a fresh graph and then unmounting it. */
 function after(edit: (graph: SolidsGraph) => void) {
     const graph = mount();
     edit(graph);
-    const result = {state: stateOf(graph), readouts: readouts()};
+    const result = {state: stateOf(graph), readouts: readouts(graph)};
     cleanup();
     return result;
 }
@@ -145,7 +146,7 @@ test('a stack and volume scene runs synchronously; the checkpoint restores the f
         capabilities.apply(setDiscs(10));
     });
     expect(graph.state).toEqual(expect.objectContaining({mode: 'volume', solid: 'square-prism', shear: 6, cursor: 30, discs: 10}));
-    const here = {state: stateOf(graph), readouts: readouts()};
+    const here = {state: stateOf(graph), readouts: readouts(graph)};
     cleanup();
     expect(after(graph => act(() => runAs('learner', () => {
         graph.setMode('stack');
@@ -176,7 +177,7 @@ test('set-pyramids equals the Tri piramide puck, is refused off the cube in volu
     await waitForPucks(SOLIDS_PYRAMIDS_ACTION);
     expect(document.querySelector(`[data-puck-key="${SOLIDS_PYRAMIDS_ACTION}"]`)?.textContent).toContain(t('solids_decl_pyramids_name'));
     act(() => { fireEvent.click(puckControl(SOLIDS_PYRAMIDS_ACTION)); });
-    expect(viaAction).toEqual({state: stateOf(viaPuck), readouts: readouts()});
+    expect(viaAction).toEqual({state: stateOf(viaPuck), readouts: readouts(viaPuck)});
     cleanup();
     expect(viaAction.state).toEqual(expect.objectContaining({mode: 'volume', solid: 'cube', pyramids: true}));
     expect(viaAction.readouts).toContain('pyramid-0=0,33333');
@@ -238,8 +239,8 @@ test('a scene runs its actions in one synchronous sequence, each reading what th
         capabilities.apply(setCamera('front'));
     });
     expect(graph.state).toEqual(expect.objectContaining({solid: 'square-pyramid', mode: 'section', normal: [0, 0, 1], offset: 0}));
-    expect(readouts()).toContain('sides=4');
-    const here = {state: stateOf(graph), readouts: readouts()};
+    expect(readouts(graph)).toContain('sides=4');
+    const here = {state: stateOf(graph), readouts: readouts(graph)};
     cleanup();
     const viaControl = after(graph => act(() => runAs('learner', () => {
         graph.setSolid('square-pyramid');
@@ -258,7 +259,7 @@ test('restoring the checkpoint after the actions returns the free state', () => 
     const graph = mount();
     const capabilities = graph.getLessonCapabilities();
     const free = stateOf(graph);
-    const freeReadouts = readouts();
+    const freeReadouts = readouts(graph);
     const checkpoint = capabilities.captureState();
     apply(graph, setSolid('square-pyramid'));
     apply(graph, setPlane([2, 3, 4], 16));
@@ -266,7 +267,7 @@ test('restoring the checkpoint after the actions returns the free state', () => 
     expect(stateOf(graph)).not.toEqual(free);
     act(() => { capabilities.restoreState(checkpoint); });
     expect(stateOf(graph)).toEqual(free);
-    expect(readouts()).toEqual(freeReadouts);
+    expect(readouts(graph)).toEqual(freeReadouts);
 });
 
 test('the graph supports its actions; invalid scene data is a lesson-content error and changes nothing', () => {
@@ -279,7 +280,7 @@ test('the graph supports its actions; invalid scene data is a lesson-content err
     expect(graph.supportsLessonAction({kind: 'waves', operation: 'set-time', t: 1})).toBe(false);
     apply(graph, setPlane([2, 3, 4], 16));
     const before = stateOf(graph);
-    const beforeReadouts = readouts();
+    const beforeReadouts = readouts(graph);
     const unknown = (action: object) => action as unknown as LessonAction;
     const bad: LessonAction[] = [
         setSolid('torus'), setSolid(JSON.parse('null')), setSolid(JSON.parse('3')),
@@ -299,7 +300,7 @@ test('the graph supports its actions; invalid scene data is a lesson-content err
         const label = JSON.stringify(action);
         expect(() => apply(graph, action), label).toThrow(/^solids[ :]/);
         expect(stateOf(graph), label).toEqual(before);
-        expect(readouts(), label).toEqual(beforeReadouts);
+        expect(readouts(graph), label).toEqual(beforeReadouts);
     }
     expect(() => apply(graph, setPlane([5, 0, 1]))).toThrow(/solids set-plane: normal\[0\] out-of-range\./);
     expect(() => apply(graph, setPlane([0, 0, 0]))).toThrow(/solids set-plane: normal zero-normal\./);

@@ -27,7 +27,7 @@ describe('subdivision curves declare their workspace', () => {
     for (const {name, edit, legend, notes} of states) {
         test(`${name}: consistent, notes equal the panel, legend and pucks follow the scene`, () => {
             const graph = new SubdivisionCurveGraph();
-            const {view} = mountGraph(graph);
+            mountGraph(graph);
             act(() => { runAs('learner', () => edit(graph as unknown as Edits)); });
             const declaration = graph.getDeclaration() as GraphDeclaration;
             expect(checkDeclaration(declaration)).toEqual([]);
@@ -43,9 +43,6 @@ describe('subdivision curves declare their workspace', () => {
                 expect(drawn!.visible, entry.id).toBe(true);
             }
             expect(declaration.notes?.map(note => note.id)).toEqual(notes);
-            for (const note of declaration.notes ?? []) {
-                expect(view.container.querySelector(`[data-subdivision-status="${note.id}"]`)?.textContent, note.id).toBe(renderMessage(note.text));
-            }
             const marks = declaration.marks!;
             expect(marks.must).toEqual(graph.state.points.map(([x, y]) => ({kind: 'point', x, y})));
             const lines = (marks.nice ?? []).flatMap(mark => mark.kind === 'polyline' ? [mark.points] : []);

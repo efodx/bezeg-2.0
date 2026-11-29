@@ -3,7 +3,6 @@ import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest';
 import {OrientationGraph, type OrientationIds} from './OrientationGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {normalise} from '../base/declare/declarationRender';
 import {renderMessage, setLanguage} from '../../localization';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
@@ -26,9 +25,9 @@ const STATES: readonly {name: string; apply(graph: OrientationGraph): void; poin
 ];
 
 describe('orientation declaration', () => {
-    test.each(STATES)('$name: consistent, marks follow the points, the note equals the panel', ({apply, points, note}) => {
+    test.each(STATES)('$name: consistent, marks follow the points', ({apply, points, note}) => {
         const graph = new OrientationGraph();
-        const {view} = mountGraph(graph);
+        mountGraph(graph);
         act(() => apply(graph));
         const declaration = declare(graph);
 
@@ -42,8 +41,6 @@ describe('orientation declaration', () => {
         for (const entry of declaration.legend!) expect(graph.drawnObject(entry.object), entry.id).toBeDefined();
 
         expect(declaration.notes!.map(candidate => candidate.id)).toEqual([note]);
-        const panel = [...view.container.querySelectorAll('[data-readout-note]')].map(element => normalise(element.textContent ?? ''));
-        expect(declaration.notes!.map(candidate => normalise(renderMessage(candidate.text)))).toEqual(panel);
     });
 
     test('the sentence names the turn and the value', () => {

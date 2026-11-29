@@ -18,8 +18,8 @@ import {formatNumber, formatSignificant} from "../../analysis/format";
 import {COMPLEX_POWER_MAX} from "../../analysis/complexPower";
 import {PointListInput} from "../../inputs/PointListInput";
 import {CountSetter} from "../../inputs/CountSetter";
-import {ReadoutHeading, ReadoutList, ReadoutListRow} from "../base/controls/ReadoutParts";
-import {LiveReadout, SettledReadout} from "../base/controls/LiveReadout";
+import {ReadoutListRow} from "../base/controls/ReadoutParts";
+import {SettledReadout} from "../base/controls/LiveReadout";
 import {PlaybackButtons, playbackBlocks} from "../base/controls/PlaybackButtons";
 import {prefersReducedMotion, ReducedMotion} from "../base/controls/reducedMotion";
 import {GraphPalette} from "../styles/GraphPalette";
@@ -749,12 +749,6 @@ export class ComplexPowerGraph extends BaseGraph<ComplexPowerGraphState, Complex
                                      reducedMotionReason={t("playback_block_reduced_motion_next_step")}/>}
                 </ReducedMotion>
                 <p data-step-counter="">{t("step_counter", {value0: n, value1: N_RANGE.max})}</p>
-            </div>
-            <div className="inspector-group" data-declared-panel="">
-                <ReadoutHeading>{t("complex_power_graph_readout_title")}</ReadoutHeading>
-                <p data-complex-power-status="" data-readout-note="">{this.statusText()}</p>
-                <ReadoutList label={t("complex_power_graph_readout_title")} rows={this.readoutRows()}/>
-                <LiveReadout readout={this.status} muted={playing}/>
             </div>
         </>;
     }

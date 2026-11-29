@@ -8,6 +8,7 @@ import {trackedPointOf, type FunctionTransformationModel} from '../../analysis/f
 import {renderMessage, setLanguage, type Message, type MessageNumber} from '../../localization';
 import {GraphPalette} from '../styles/GraphPalette';
 import {currentWrite} from '../base/writes/writeSource';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -18,6 +19,7 @@ type Write = [key: TransformationIds['param'], value: unknown];
 /** Mounts a real graph on a real (jsdom) board and applies lesson writes through the arbiter. */
 function setup(...writes: Write[]) {
     const graph = new FunctionTransformationGraph();
+    readGraph = graph;
     mountGraph(graph);
     for (const [key, value] of writes) act(() => { graph.parameters!.write(key, value, 'lesson'); });
     return {graph, declaration: () => graph.getDeclaration() as GraphDeclaration<TransformationIds>};
@@ -25,7 +27,10 @@ function setup(...writes: Write[]) {
 
 const text = (value: MessageNumber | Message | {kind: 'formatted'; text: string}): string =>
     !('kind' in value) ? renderMessage(value) : value.kind === 'formatted' ? value.text : formatNumber(value.value, 'sl', value.maxDecimals);
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const rowsOf = (declaration: GraphDeclaration<TransformationIds>): ReadoutRow<TransformationIds>[] => (declaration.readouts ?? []).flatMap(group => [...group.rows]);
 const PANEL_ROWS: Record<string, string> = {rule: 'rule', 'base-point': 'base-point', 'image-point': 'image-point'};
 
@@ -83,6 +88,7 @@ describe('function transformation declaration', () => {
             }
         }
         const graph = new Probe();
+        readGraph = graph;
         mountGraph(graph);
         const declaration = () => graph.getDeclaration() as GraphDeclaration<TransformationIds>;
         expect(declaration().actions![0].pressed).toBe(true);

@@ -8,6 +8,7 @@ import {CATALOGUE_IDS} from '../../levelsets/functions2';
 import ContourMapGraph from './ContourMapGraph';
 import {CONTOUR_PRESET_KEY} from './contourPresetCollection';
 import {runAs} from '../base/writes/writeSource';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 beforeAll(installBoardShims);
 afterEach(() => localStorage.clear());
@@ -15,6 +16,7 @@ afterEach(() => localStorage.clear());
 const KEY = `bezeg-2.0:preset-${CONTOUR_PRESET_KEY}`;
 const mount = () => {
     const graph = new ContourMapGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     return graph;
 };
@@ -25,7 +27,10 @@ const settle = async (start: () => Promise<void>) => {
     await act(async () => { await pending; });
 };
 const refusal = (graph: ContourMapGraph) => graph['presetNoticeValue'];
-const functionReadout = () => document.querySelector('[data-readout="function"] dd')?.textContent;
+/** The graph under test: readouts and status are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const functionReadout = () => reading().valueWithUnit('function');
 /** Changes the function and the level count away from the default. */
 const reshape = (graph: ContourMapGraph) => {
     const fn = CATALOGUE_IDS.find(id => id !== graph.state.fn)!;

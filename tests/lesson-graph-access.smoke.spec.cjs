@@ -7,7 +7,7 @@ h.failOnRuntimeErrors();
 // read from DOM text, whitespace-normalised the way rendered text was, instead of innerText.
 const domText = element => element.textContent.replace(/\s+/g, ' ').trim();
 const BASE = '/bezeg-2.0';
-const readout = (page, id) => page.locator(`[data-readout="${id}"] dd`).evaluate(domText);
+const readout = async (page, id) => (await h.readoutRow(page, id)).locator('dd').evaluate(domText);
 const boundStatuses = page => page.locator('[data-taylor-status]').evaluateAll(elements => elements.map(element => element.getAttribute('data-taylor-status')));
 
 async function boardSnapshot(page) {

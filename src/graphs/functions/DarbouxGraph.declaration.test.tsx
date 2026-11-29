@@ -24,9 +24,9 @@ const states: {name: string; writes: Writes; lower: boolean; upper: boolean; sta
 
 describe('Darboux declares through BaseFunctionGraph', () => {
     for (const {name, writes, lower, upper, example, status} of states) {
-        test(`${name}: consistent, rows equal the inspector, legend and pucks follow the scene`, () => {
+        test(`${name}: consistent, legend and pucks follow the scene`, () => {
             const graph = new DarbouxGraph();
-            const {view} = mountGraph(graph);
+            mountGraph(graph);
             act(() => {
                 if (example) runAs('learner', () => (graph as unknown as {setExample(value: string): void}).setExample(example));
                 for (const [key, value] of Object.entries(writes)) graph.parameters!.write(key, value, 'lesson');
@@ -46,13 +46,6 @@ describe('Darboux declares through BaseFunctionGraph', () => {
             expect(graph.drawnObject('upper')?.visible).toBe(upper);
             const rows = (declaration.readouts ?? []).flatMap(group => [...group.rows]);
             expect(rows.map(row => row.id)).toEqual(['a', 'b', 'n', 'lower', 'upper', 'integral', 'gap']);
-            for (const row of rows) {
-                const text = view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent;
-                const value = row.value;
-                const expected = 'kind' in value && value.kind === 'number' ? formatNumber(value.value, 'sl', value.maxDecimals)
-                    : 'kind' in value && value.kind === 'formatted' ? value.text : renderMessage(value as never);
-                expect(text, row.id).toBe(expected);
-            }
             expect(declaration.status?.map(line => line.id)).toContain(status);
             expect(declaration.marks?.must.length).toBeGreaterThanOrEqual(4);
             expect(graph.getDeclaration()?.marks).toBe(declaration.marks);

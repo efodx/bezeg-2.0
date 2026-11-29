@@ -53,7 +53,6 @@ describe('arc-length parametrization declaration', () => {
             const lines = graph.arcOverlay()!.readoutLines();
             expect((current.notes ?? []).map(note => renderMessage(note.text))).toEqual(lines);
             expect((current.notes ?? []).some(note => note.id === 'exact')).toBe(Boolean(ph));
-            expect([...document.querySelectorAll('[data-testid="arc-details"] li')].map(li => li.textContent)).toEqual(lines.slice(1));
 
             // three board pucks, each bound and following the state
             const parameters = current.parameters ?? [];

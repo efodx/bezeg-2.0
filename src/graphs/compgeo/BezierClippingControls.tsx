@@ -9,7 +9,7 @@ import {PlaybackButtons, playbackBlocks} from "../base/controls/PlaybackButtons"
 import {ChoiceSelect} from "../../inputs/ChoiceSelect";
 import {LiveReadout} from "../base/controls/LiveReadout";
 import {useStatusReadout} from "../base/controls/useStatusReadout";
-import {StepCounter, stepCounterText} from "../base/controls/StepCounter";
+import {stepCounterText} from "../base/controls/StepCounter";
 import {ReadoutScrollTable} from "../base/controls/ReadoutParts";
 import "./BezierClippingControls.css";
 
@@ -87,12 +87,6 @@ export function BezierClippingControls(props: BezierClippingControlsProps) {
                              onNext={() => actions.nextStep()} onPlayPause={() => actions.playPause()} onReset={() => actions.reset()}
                              {...playbackBlocks({atStart: step === 0, atEnd, playing, stepsWhilePlaying: true})}/>
             <p className="inspector-help">{t("bezierclipping_playback_note")}</p>
-        </div>
-        <div className="inspector-group" data-bezier-clipping="readout" data-declared-panel="">
-            <StepCounter step={step} length={length} hooks={{"data-bezier-clipping": "step", "data-readout-note": ""}}/>
-            <p data-readout-note className="inspector-help" data-bezier-clipping="status" data-status={readout.status}>{status}</p>
-            <p data-readout-note className="inspector-help" data-bezier-clipping="clips">{count}</p>
-            {widest !== null && <p data-readout-note className="inspector-help" data-bezier-clipping="widest">{widest}</p>}
         </div>
         <div className="inspector-group" data-bezier-clipping="tolerance">
             <ChoiceSelect label={t("bezierclipping_tolerance_label")} value={String(props.toleranceExponent)}

@@ -15,6 +15,7 @@ import ContourMapGraph, {DRAWN_STYLE, STEP_MS} from './ContourMapGraph';
 import {ContourSurfacePanel} from './ContourPanels';
 import {enterNumber} from '../../inputs/testEntry';
 import {runAs} from '../base/writes/writeSource';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 /** A write as the learner (the source the Orodja controls and drags carry). */
 const learn = (work: () => void) => act(() => { runAs('learner', work); });
@@ -57,12 +58,16 @@ class ObservedGraph extends ContourMapGraph {
 
 function mountGraph() {
     const graph = new ObservedGraph();
+    readGraph = graph;
     const view = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     return {graph, view};
 }
 
-const statusText = () => document.querySelector('[data-contour-status]')?.textContent ?? '';
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: readouts and status are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const statusText = () => reading().status();
+const readout = (id: string) => reading().valueWithUnit(id);
 
 describe('ContourMapGraph', () => {
     it('mounts, owns one surface view and disposes it on unmount', () => {
@@ -391,6 +396,7 @@ describe('the surface panel when the view cannot start', () => {
     it('reports the failure in the console and shows the note while the contours stay', async () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
         const graph = new ThrowingGraph();
+        readGraph = graph;
         const view = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
         // The note is set from a microtask: the react-hooks lint rule forbids setting state synchronously in the effect.
         await act(async () => { await Promise.resolve(); });
@@ -415,6 +421,7 @@ describe('the surface panel failures', () => {
     it('a rejected asynchronous attach shows the note', async () => {
         const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
         const graph = new RejectingGraph();
+        readGraph = graph;
         render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
         expect(screen.queryByRole('alert')).toBeNull();
         await act(async () => { graph.view.reject(new Error('late failure')); await Promise.resolve(); });
@@ -427,6 +434,7 @@ describe('the surface panel failures', () => {
         vi.spyOn(console, 'warn').mockImplementation(() => {});
         const error = vi.spyOn(console, 'error').mockImplementation(() => {});
         const graph = new RejectingGraph();
+        readGraph = graph;
         const view = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
         view.unmount();
         expect(graph.view.disposed).toBe(true);
@@ -438,7 +446,9 @@ describe('the surface panel failures', () => {
     it('the note does not stay when another graph is shown', async () => {
         vi.spyOn(console, 'warn').mockImplementation(() => {});
         const failing = new RejectingGraph();
+        readGraph = failing;
         const working = new ObservedGraph();
+        readGraph = working;
         const view = render(<ContourSurfacePanel graph={failing}/>);
         await act(async () => { failing.view.reject(new Error('x')); await Promise.resolve(); });
         expect(screen.getByRole('alert')).toBeTruthy();

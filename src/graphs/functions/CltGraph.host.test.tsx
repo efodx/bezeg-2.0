@@ -13,6 +13,7 @@ import {LessonAction, LessonAnimationCommand} from '../../learning/model';
 import {DomainError} from './BaseFunctionGraph';
 import {runAs} from '../base/writes/writeSource';
 import {functionPresetCollections} from './functionPresetCollections';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // jsdom has no canvas, no matchMedia and no layout: the shared harness gives the board a size, so its view can be read.
 beforeAll(installBoardShims);
@@ -56,7 +57,10 @@ class ObservedCltGraph extends CltGraph {
     callSetHeight(index: unknown, value: unknown) { this.setHeight(index, value); }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const status = (id: string) => (id === 'refused'
     ? document.querySelector('.number-input-hint')?.textContent || undefined
     : document.querySelector(`[data-prob-clt-status="${id}"]`)?.textContent);
@@ -80,6 +84,7 @@ const writeN = (value: number, source: 'learner' | 'lesson' = 'learner') => { le
 const mount = () => {
     const frames = manualScheduler();
     const graph = new ObservedCltGraph(frames.scheduler);
+    readGraph = graph;
     const view = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     expect(graph.state.initialized).toBe(true);
     current = graph;
@@ -414,6 +419,7 @@ describe('lifecycle', () => {
     test('StrictMode mounts, unmounts and mounts again: playback works on the remounted board', () => {
         const frames = manualScheduler();
         const graph = new ObservedCltGraph(frames.scheduler);
+        readGraph = graph;
         render(<React.StrictMode><MemoryRouter><GraphHost create={() => graph}/></MemoryRouter></React.StrictMode>);
         expect(graph.state.initialized).toBe(true);
         const baseline = graph.ownedObjects();

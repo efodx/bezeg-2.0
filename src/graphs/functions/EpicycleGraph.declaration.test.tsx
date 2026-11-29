@@ -31,7 +31,7 @@ describe('Epicycles declares the workspace', () => {
     for (const {name, apply, rows, notes, legend, status, hidden = []} of states) {
         test(`${name}: consistent, pucks bound, rows and status follow the model, legend follows the scene`, () => {
             const graph = new EpicycleGraph();
-            const {view} = mountGraph(graph);
+            mountGraph(graph);
             act(() => { runAs('lesson', () => apply(graph)); });
             const declaration = graph.getDeclaration() as GraphDeclaration;
             expect(checkDeclaration(declaration)).toEqual([]);
@@ -46,8 +46,6 @@ describe('Epicycles declares the workspace', () => {
             expect(declaration.notes?.map(note => note.id)).toEqual(notes);
             const status$ = declaration.notes!.find(note => note.id === 'status')!;
             expect(normalise(renderMessage(status$.text))).toMatch(status);
-            // The panel's sentence is the declared one.
-            expect(view.container.querySelector('[data-epicycle-status]')?.textContent).toBe(normalise(renderMessage(status$.text)));
             expect(declaration.marks?.must).toHaveLength(1);
             expect(graph.getDeclaration()?.marks).toBe(declaration.marks);
         });

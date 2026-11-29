@@ -236,10 +236,6 @@ export class ArcLengthGraph extends BaseFunctionGraph<ArcLengthModel> {
             must: [{x: a, y: arcValue(a)}, {x: b, y: arcValue(b)}],
         };
     }
-
-    protected renderReadout(): React.ReactNode {
-        return this.renderDeclaredReadout();
-    }
 }
 
 export default ArcLengthGraph;

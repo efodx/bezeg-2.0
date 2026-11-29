@@ -25,9 +25,9 @@ const states: {name: string; example: string; writes: [string, number][]; reveal
 
 describe('MeanValue declares through BaseFunctionGraph', () => {
     for (const {name, example, writes, revealed, legend, status} of states) {
-        test(`${name}: consistent, rows equal the inspector, legend and pucks follow the scene`, () => {
+        test(`${name}: consistent, legend and pucks follow the scene`, () => {
             const graph = new MeanValueGraph();
-            const {view} = mountGraph(graph);
+            mountGraph(graph);
             act(() => {
                 runAs('learner', () => (graph as unknown as Setters).setExample(example));
                 for (const [key, value] of writes) graph.parameters!.write(key, value, 'lesson');
@@ -45,13 +45,6 @@ describe('MeanValue declares through BaseFunctionGraph', () => {
             expect(declaration.formula?.tex).toMatch(/^f\(x\)=/);
             const rows = (declaration.readouts ?? []).flatMap(group => [...group.rows]);
             expect(rows).toHaveLength(10);
-            for (const row of rows) {
-                const text = view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent;
-                const value = row.value;
-                const expected = 'kind' in value && value.kind === 'number' ? formatNumber(value.value, 'sl', value.maxDecimals)
-                    : 'kind' in value && value.kind === 'formatted' ? value.text : renderMessage(value as never);
-                expect(text, row.id).toBe(expected);
-            }
             expect(declaration.status?.map(line => line.id)).toEqual(status);
             // marks keep a, b and c with their labels below the axis and their points on the graph in sight
             expect(declaration.marks?.must.length).toBeGreaterThanOrEqual(3 * 2 + 3);

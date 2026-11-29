@@ -7,7 +7,7 @@ import {formatNumber} from "../../analysis/format";
 import {currentLanguage, message} from "../../localization";
 import {polylineStyle} from "./surface-view/jsxStyles";
 import {buildJoinScene, joinArrows, joinPointId, parseJoinPointId} from "./TensorJoinScene";
-import {JoinBDegreeControls, JoinBPointControls, JoinCapstonePanel, JoinModeControls, joinReportCase, JoinReportPanel, JoinScenesControls, STATE_KEYS} from "./TensorJoinPanels";
+import {JoinBDegreeControls, JoinBPointControls, JoinCapstonePanel, JoinModeControls, joinReportCase, JoinScenesControls, STATE_KEYS} from "./TensorJoinPanels";
 import {TensorPatchDisplayPanel, TensorPatchEditPanel} from "./TensorPatchPanels";
 import TensorPatchGraph, {MAX_PATCH_DEGREE, MIN_PATCH_DEGREE, netWithDegree, type PatchDirection, TensorPatchGraphState, type TensorPatchIds} from "./TensorPatchGraph";
 import {isJoinCapstone, PatchCollectionPresetData, PatchStateDto, Point3Dto, TensorPatchDto, tensorPatchToDto} from "./patchDto";
@@ -468,7 +468,6 @@ export default class TensorJoinGraph extends TensorPatchGraph {
             <JoinModeControls mode={this.mode()} alpha={this.alpha()} joinV={this.state.joinV ?? DEFAULT_JOIN_V} report={this.joinReport()}
                               onMode={mode => this.setJoinContinuity(mode)} onAlpha={alpha => this.setJoinAlpha(alpha)} onJoinV={v => this.setJoinV(v)}
                               puckKeys={{mode: JOIN_MODE_KEY, alpha: JOIN_ALPHA_KEY}}/>
-            <div data-declared-panel=""><JoinReportPanel report={this.joinReport()}/></div>
             <JoinScenesControls scenes={joinStartingScenes} current={this.joinSceneIndex()} onUse={index => this.useJoinScene(index)}/>
             <JoinBDegreeControls mode={this.mode()} mB={netB.length - 1} nB={netB[0].length - 1} onDegree={(direction, degree) => this.setBDegree(direction, degree)}/>
             <TensorPatchEditPanel state={this.state} selection={this.selection()} actions={this.panelActions} startingPatches={this.startingPatches()}/>

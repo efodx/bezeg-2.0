@@ -34,9 +34,9 @@ const states: {name: string; run: (graph: Observed) => void; knPucks: boolean; l
 
 describe('Linear function declares through BaseFunctionGraph', () => {
     for (const {name, run, knPucks, legend} of states) {
-        test(`${name}: consistent, rows equal the inspector, legend and pucks follow the scene`, () => {
+        test(`${name}: consistent, legend and pucks follow the scene`, () => {
             const graph = new Observed();
-            const {view} = mountGraph(graph);
+            mountGraph(graph);
             act(() => run(graph));
             const declaration = graph.getDeclaration() as GraphDeclaration;
             expect(checkDeclaration(declaration)).toEqual([]);
@@ -47,7 +47,6 @@ describe('Linear function declares through BaseFunctionGraph', () => {
             for (const entry of declaration.legend ?? []) expect(graph.drawnObject(entry.object), entry.id).toMatchObject({visible: true});
             const rows = rowsOf(declaration);
             expect(rows.map(row => row.id)).toEqual(['equation', 'k', 'n', 'dx', 'dy']);
-            for (const row of rows) expect(view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent, row.id).toBe(shown(row.value));
             expect(graph.getDeclaration()?.marks).toBe(declaration.marks);
         });
     }

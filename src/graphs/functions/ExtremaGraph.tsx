@@ -543,9 +543,8 @@ export class ExtremaGraph extends BaseFunctionGraph<ExtremaModel> {
         };
     }
 
-    protected renderReadout(): React.ReactNode {
+    protected override renderReadout(): React.ReactNode {
         return <>
-            {this.renderDeclaredReadout()}
             <FunctionStatus className="extrema-status" dataAttribute="extrema-status" lines={(this.functionPanel().status ?? []).map(line => ({id: line.id, text: renderMessage(line.text)}))}/>
         </>;
     }

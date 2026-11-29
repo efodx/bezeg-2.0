@@ -3,7 +3,6 @@ import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest';
 import {ThreeViewsGraph, type ThreeViewsIds} from './ThreeViewsGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {normalise} from '../base/declare/declarationRender';
 import {renderMessage, setLanguage} from '../../localization';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
@@ -32,9 +31,9 @@ describe('three-views declaration', () => {
         expect((graph.parameters?.keys() ?? []).filter(key => key !== 'view')).toEqual([]);
     });
 
-    test.each(STATES)('$name: consistent, drawn and equal to the panel', ({apply, directions, points, notes}) => {
+    test.each(STATES)('$name: consistent and drawn', ({apply, directions, points, notes}) => {
         const graph = new ThreeViewsGraph();
-        const {view} = mountGraph(graph);
+        mountGraph(graph);
         act(() => apply(graph));
         const declaration = graph.getDeclaration() as GraphDeclaration<ThreeViewsIds>;
 
@@ -49,10 +48,6 @@ describe('three-views declaration', () => {
             expect(object!.visible, entry.id).toBe(visible[entry.id]);
         }
 
-        // the notes are the sentences of the panel, in its order
-        const panel = [...view.container.querySelectorAll('[data-readout-note]')].map(element => normalise(element.textContent ?? ''));
-        expect(declaration.notes!.map(note => normalise(renderMessage(note.text)))).toEqual(panel);
-        expect(panel.length).toBe(notes);
         expect(declaration.notes!.length).toBe(notes);
         expect(declaration.status).toBeUndefined();
 

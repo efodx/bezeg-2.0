@@ -18,7 +18,7 @@ import {PresetCollection} from "../base/presets/PresetCollection";
 import {GraphPalette} from "../styles/GraphPalette";
 import {pointLabelMath} from "../styles/pointLabelMath";
 import {formatSigned} from "./orientationReadout";
-import {PointInPolygonReadout, pointInPolygonReadout, rayMarkers} from "./pointInPolygonReadout";
+import {rayMarkers} from "./pointInPolygonReadout";
 import {POINT_IN_POLYGON_OVERLAY_IDS, pointInPolygonPresetCollection} from "./pointInPolygonPresetCollection";
 
 /**
@@ -103,22 +103,9 @@ export type PointInPolygonIds = {
 
 function PointInPolygonStatus({model, query, valuesShown}: {model: PointSetModel; query: GridPoint; valuesShown: boolean}) {
     useLanguage();
-    // One concise line is live (where q is, or why that is unknown); the other rows are plain text, read on demand.
-    const [first, ...rest] = pointInPolygonNotes(model, query, valuesShown);
-    const live = renderMessage(first.text);
-    if (!valuesShown) {
-        return <><div className="inspector-help pointset-status" data-declared-panel="" data-pip-readout="" data-pip-location="" data-pip-crossings="" data-pip-winding="">
-            <p data-readout-note className="mb-1" data-pip-live="">{live}</p>
-        </div><StatusLive text={live}/></>;
-    }
-    const readout: PointInPolygonReadout = pointInPolygonReadout(model, query);
-    return <><div className="inspector-help pointset-status" data-declared-panel="" data-pip-readout={readout.kind}
-                data-pip-location={readout.kind === "located" ? readout.location : readout.kind === "boundary" ? "boundary" : ""}
-                data-pip-crossings={readout.kind === "located" ? String(readout.crossings) : ""}
-                data-pip-winding={readout.kind === "located" ? String(readout.winding) : ""}>
-        <p data-readout-note className="mb-1" data-pip-live="">{live}</p>
-        {rest.map(note => <p data-readout-note key={note.id} className="mb-1">{renderMessage(note.text)}</p>)}
-    </div><StatusLive text={live}/></>;
+    // One concise line is live (where q is, or why that is unknown); the declaration's notes show the rows.
+    const [first] = pointInPolygonNotes(model, query, valuesShown);
+    return <StatusLive text={renderMessage(first.text)}/>;
 }
 
 interface QueryControlsProps {

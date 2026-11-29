@@ -5,6 +5,7 @@ import {
 import {getLessonForDemonstration} from '../runtime/lessonCatalog';
 import {type LessonAction, UnsupportedLessonActionError} from '../model';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../graphs/base/realGraphTestHarness';
+import {noteText, showing} from '../../graphs/compgeo/declaredText';
 import {TriangulationGraph} from '../../graphs/compgeo/TriangulationGraph';
 import {EarClippingGraph} from '../../graphs/compgeo/EarClippingGraph';
 import {HullTraceGraph, HULL_TRACE_SAMPLE_1} from '../../graphs/compgeo/HullTraceGraph';
@@ -25,14 +26,14 @@ const lesson = () => getLessonForDemonstration('point-set-triangulation')!;
 const stepOf = (stepId: string) => lesson().steps.find(step => step.id === stepId)!;
 const sceneOf = (stepId: string): LessonAction[] => stepOf(stepId).scene!.actions as LessonAction[];
 const STEPS = ['tri-points', 'tri-predict', 'tri-t0', 'tri-flip', 'tri-add', 'tri-delaunay', 'tri-nine'];
-const dom = (name: string) => document.querySelector(`[data-triangulation="readout"] [data-readout="${name}"]`)?.textContent;
+const dom = (name: string) => noteText(name);
 const sortedTriples = (list: readonly (readonly number[])[]) => list.map(tri => [...tri].sort((a, b) => a - b).join(',')).sort();
 const grid = (list: readonly (readonly number[])[]) => list.map(([x, y]) => ({x, y}));
 
 /** A mounted triangulation graph; `scene` applies a step the way a lesson session does, in one synchronous act. */
 function mountTri() {
     const graph = new TriangulationGraph();
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(showing(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     return {

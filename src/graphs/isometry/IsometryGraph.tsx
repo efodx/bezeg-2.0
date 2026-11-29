@@ -19,8 +19,8 @@ import {CountSetter} from "../../inputs/CountSetter";
 import {PointListInput} from "../../inputs/PointListInput";
 import {BooleanField} from "../../inputs/BooleanField";
 import {CheckboxGroup} from "../../inputs/CheckboxGroup";
-import {ReadoutHeading, ReadoutList, ReadoutListRow} from "../base/controls/ReadoutParts";
-import {LiveReadout, SettledReadout} from "../base/controls/LiveReadout";
+import {ReadoutListRow} from "../base/controls/ReadoutParts";
+import {SettledReadout} from "../base/controls/LiveReadout";
 import {GraphPalette} from "../styles/GraphPalette";
 import {pointLabelMath} from "../styles/pointLabelMath";
 import {Line} from "../../compgeo/circle";
@@ -1497,13 +1497,6 @@ export class IsometryGraph extends BaseGraph<IsometryGraphState, IsometryState> 
     protected override workspaceEdit(): React.ReactNode {
         return <>
             {this.getGraphCommandsArea()}
-            <div className="inspector-group" data-declared-panel="">
-                <ReadoutHeading>{t("isometry_graph_readout_title")}</ReadoutHeading>
-                <p data-isometry-status="" data-readout-note="">{this.statusText()}</p>
-                <ReadoutList label={t("isometry_graph_readout_title")} rows={this.readoutRows()}/>
-                <p className="form-text">{t("isometry_graph_approx_note")}</p>
-                <LiveReadout readout={this.status}/>
-            </div>
         </>;
     }
 }

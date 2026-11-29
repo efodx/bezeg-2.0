@@ -10,6 +10,7 @@ import {DomainError} from './BaseFunctionGraph';
 import {commitPresetImport, preflightPresetImport} from '../base/presets/PresetImport';
 import {DEFAULT_RUNGE_MODEL} from '../../analysis/rungeInterpolationModel';
 import {RUNGE_TABLE} from '../../analysis/interpolation';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // jsdom has no canvas, no matchMedia and no layout: the shared harness gives the board a size, so its view can be read.
 beforeAll(installBoardShims);
@@ -35,7 +36,10 @@ class ObservedRungeGraph extends RungeInterpolationGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const errorSwitch = () => screen.getByLabelText(/^Pokaži krivuljo napake|^Show the error curve/) as HTMLInputElement;
 const semicircleSwitch = () => screen.getByLabelText(/^Pokaži polkrog$|^Show the semicircle$/) as HTMLInputElement;
 const box = (graph: ObservedRungeGraph) => graph.liveBoard().getBoundingBox();
@@ -43,6 +47,7 @@ const box = (graph: ObservedRungeGraph) => graph.liveBoard().getBoundingBox();
 /** The degree, the node rule and the function are pucks on the board: the strip is laid out before a test reaches for them. */
 const mount = async () => {
     const graph = new ObservedRungeGraph();
+    readGraph = graph;
     const view = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     expect(graph.state.initialized).toBe(true);
     await waitForPucks('runge-degree');
@@ -95,9 +100,9 @@ test('the spec table is reproduced through the readout to four significant figur
     expect(readout('grid-max-at')).toMatch(/0,940/);
     expect(readout('grid')).toBe('20001');
     // "grid maximum", never "supremum" as the claimed value
-    expect(document.querySelector('[data-readout="grid-max"] dt')?.textContent).toBe('Največja napaka na mreži');
+    expect(declaredReading(readGraph!).name('grid-max')).toBe('Največja napaka na mreži');
     act(() => { setLanguage('en'); });
-    expect(document.querySelector('[data-readout="grid-max"] dt')?.textContent).toBe('Grid maximum of the error');
+    expect(declaredReading(readGraph!).name('grid-max')).toBe('Grid maximum of the error');
 });
 
 test('the drawn p interpolates the nodes and the semicircle appears only for Chebyshev nodes', async () => {

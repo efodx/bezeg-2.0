@@ -310,10 +310,6 @@ export class LinearFunctionGraph extends BaseFunctionGraph<LinearModel> {
                 ...(this.triangleLeg() ? [triangle.corner] : [])],
         };
     }
-
-    protected renderReadout(): React.ReactNode {
-        return this.renderDeclaredReadout();
-    }
 }
 
 export default LinearFunctionGraph;

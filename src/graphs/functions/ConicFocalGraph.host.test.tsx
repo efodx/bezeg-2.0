@@ -8,6 +8,7 @@ import {functionPresetCollections} from './functionPresetCollections';
 import {CONIC_EXAMPLE_MODELS, conicFocalView} from '../../analysis/conicFocalModel';
 import {GraphPalette} from '../styles/GraphPalette';
 import {runAs} from '../base/writes/writeSource';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // jsdom has no canvas and no matchMedia; JSXGraph touches both while creating a board.
 beforeAll(() => {
@@ -52,13 +53,17 @@ class ObservedConicGraph extends ConicFocalGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const statusIds = () => [...document.querySelectorAll('[data-conic-status]')].map(element => element.getAttribute('data-conic-status'));
 const chooseExample = (id: string) => act(() => { fireEvent.change(screen.getByLabelText('Primer stožnice'), {target: {value: id}}); });
 const num = (id: string) => Number((readout(id) ?? '').replace(',', '.'));
 
 function mountGraph(strict = false) {
     const graph = new ObservedConicGraph();
+    readGraph = graph;
     const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
     const view = render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
     return {graph, view};

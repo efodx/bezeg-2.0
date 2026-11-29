@@ -6,6 +6,7 @@ import {installBoardShims, puckControl, REAL_GRAPH_TEST_TIMEOUT, typePuck, waitF
 import type {LessonAction} from '../../learning/model';
 import {setLanguage} from '../../localization';
 import {UnitCircleGraph} from './UnitCircleGraph';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 beforeAll(installBoardShims);
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
@@ -25,14 +26,14 @@ const apply = (graph: UnitCircleGraph, action: LessonAction) => act(() => { grap
 const setAngle = (which: 'first' | 'second', degrees: number): LessonAction => ({kind: 'trig', operation: 'set-angle', which, degrees});
 const setOverlay = (overlay: 'cosine' | 'symmetries' | 'addition', on: boolean): LessonAction => ({kind: 'trig', operation: 'set-overlay', overlay, on});
 const toggle = (id: string) => act(() => { fireEvent.click(puckControl(id)); });
-const readouts = () => [...document.querySelectorAll('[data-readout]')].map(node => `${node.getAttribute('data-readout')}=${node.querySelector('dd')?.textContent}`);
+const readouts = (graph: UnitCircleGraph) => { const reading = declaredReading(graph); return reading.ids.map(id => `${id}=${reading.valueWithUnit(id)}`); };
 const stateOf = (graph: UnitCircleGraph) => ({angle: graph.state.angle, secondAngle: graph.state.secondAngle, cosine: graph.state.showCosine, symmetries: graph.state.showSymmetries, addition: graph.state.showAddition});
 
 /** The state and the readouts after running `edit` on a fresh graph and then unmounting it. */
 async function after(edit: (graph: UnitCircleGraph) => void | Promise<void>) {
     const graph = await mount();
     await edit(graph);
-    const result = {state: stateOf(graph), readouts: readouts()};
+    const result = {state: stateOf(graph), readouts: readouts(graph)};
     cleanup();
     return result;
 }
@@ -76,7 +77,7 @@ test('a scene runs its actions in one synchronous sequence: each action reads th
         capabilities.apply(setOverlay('symmetries', true));
     });
     expect(stateOf(graph)).toEqual({angle: 120, secondAngle: 90, cosine: false, symmetries: true, addition: true});
-    expect(readouts()).toContain('sum-angle=105°');
+    expect(readouts(graph)).toContain('sum-angle=105°');
 });
 
 test('the graph supports both operations; invalid scene data is a lesson-content error and changes nothing', async () => {

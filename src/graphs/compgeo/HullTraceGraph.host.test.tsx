@@ -5,6 +5,7 @@ import {HULL_TRACE_SAMPLE_1, HULL_TRACE_SLOW_STEP_INTERVAL_MS, HULL_TRACE_STEP_I
 import {HULL_TRACE_PRESET_KEY} from './hullTracePresetCollection';
 import {HULL_ALGORITHMS, HullAlgorithm} from './hullTraceRun';
 import {GraphHost} from '../base/GraphHost';
+import {noteIds, noteText, showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {AnimationScheduler} from '../../learning/runtime/animation';
 import {PointSetModel} from '../../compgeo/pointSetModel';
@@ -49,10 +50,10 @@ const countOf = (graph: Observed, elType: string) => sceneObjects(graph).filter(
 const drawnCurves = (graph: Observed) => sceneObjects(graph).filter(o => o.elType === 'curve').map(o => [o.dataX, o.dataY]);
 
 const mount = (graph: Observed, strict = false) => {
-    const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
+    const tree = <MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>;
     return render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
 };
-const part = (name: string) => document.querySelector(`[data-hull-trace="${name}"]`)?.textContent;
+const part = (name: string) => noteText(name);
 const status = () => ['step', 'note', 'detail', 'count'].map(part);
 const button = (action: string) => document.querySelector(`button[data-action="${action}"]`) as HTMLButtonElement;
 const click = (action: string) => act(() => { fireEvent.click(button(action)); });
@@ -260,7 +261,7 @@ test('sample 1: the first pop of the monotone chain shows value -2 at (2, 0); th
         expect(countOf(graph, 'polygon')).toBe(1);
         expect(part('note')).toBe('Konec: konveksna ovojnica je izrisana.');
     }
-    const rows = [...document.querySelectorAll('[data-hull-trace="totals"] li')].map(li => li.textContent);
+    const rows = noteIds().filter(id => id.startsWith('total-')).map(id => noteText(id));
     expect(rows).toEqual([
         'Monotona veriga (Andrew): 23',
         'Počasen preizkus robov (učni algoritem): 504',

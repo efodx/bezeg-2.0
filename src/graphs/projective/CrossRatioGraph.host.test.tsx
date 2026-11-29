@@ -7,7 +7,8 @@ import {GraphHost} from '../base/GraphHost';
 import {selectedPointKeyBehaviour} from '../base/selectedPointKeyBehaviour';
 import {projectiveInspectorBehaviour} from './projectiveInspectorBehaviour';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
-import {setLanguage} from '../../localization';
+import {renderMessage, setLanguage} from '../../localization';
+import type {GraphDeclaration} from '../base/declare/graphDeclaration';
 import {chooseOption, typeNumber} from './controlsTest';
 
 beforeAll(installBoardShims);
@@ -27,11 +28,20 @@ const handles = (graph: Observed) => ['A', 'B', 'C', 'D', 'O', 'M', 'N'].map(nam
 const coordinates = (graph: Observed) => handles(graph).map(p => [p.X!(), p.Y!()]);
 const boardTexts = (graph: Observed) => objects(graph).filter(o => o.elType === 'text').map(o => o.plaintext ?? '');
 const container = (graph: Observed) => graph.liveBoard().containerObj as HTMLElement;
+let readGraph: Observed | undefined;
 const mount = (graph: Observed, strict = false) => {
+    readGraph = graph;
     const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
     return render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
 };
-const line = (name: string) => document.querySelector(`[data-projective-line="${name}"]`)?.textContent ?? '';
+const declared = () => readGraph!.getDeclaration() as GraphDeclaration;
+/** The declared sentence of that id (a note, or the status line), as the Odčitki card shows it. */
+const line = (name: string) => {
+    const note = declared().notes?.find(entry => entry.id === name) ?? declared().status?.find(entry => entry.id === name);
+    return note ? renderMessage(note.text) : '';
+};
+/** The kind of the projection the status states: undefined (warning), ideal (an image at infinity, the limit sentence) or ok. */
+const statusKind = () => declared().status?.[0]?.tone === 'warning' ? 'undefined' : declared().notes?.some(entry => entry.id === 'limit') ? 'ideal' : 'ok';
 type Triggerable = {triggerEventHandlers(names: string[], args: unknown[]): void};
 const trigger = (target: object, name: string, args: unknown[]): void => {
     if (!('triggerEventHandlers' in target) || typeof target.triggerEventHandlers !== 'function') throw new Error('Not a JSXGraph element.');
@@ -47,7 +57,7 @@ test('the default scene draws the handles at the grid positions and reads 9/8 as
     expect(line('original-ratio')).toContain('1,125');
     expect(line('image-ratio')).toContain('9/8');
     expect(line('images')).toContain('B′ = (8/11, 15/11)');
-    expect(document.querySelector('[data-projective-status]')?.getAttribute('data-projective-status')).toBe('ok');
+    expect(statusKind()).toBe('ok');
     expect(boardTexts(graph).some(text => text.includes('9/8'))).toBe(true);
 });
 
@@ -64,7 +74,7 @@ test('an image at infinity is marked in the text and the readout names the limit
     const graph = new Observed();
     mount(graph);
     act(() => { graph.loadExample('infinity'); });
-    expect(document.querySelector('[data-projective-status]')?.getAttribute('data-projective-status')).toBe('ideal');
+    expect(statusKind()).toBe('ideal');
     expect(line('limit')).toContain('33/20');
     expect(line('images')).toContain('D′: točka v neskončnosti');
     expect(boardTexts(graph).some(text => text.includes('33/20'))).toBe(true);
@@ -80,9 +90,9 @@ test('a centre on a line states that the projection is undefined and shows no ra
     const graph = new Observed();
     mount(graph);
     act(() => { graph.moveHandleTo(4, 2, 0); });
-    expect(document.querySelector('[data-projective-status]')?.getAttribute('data-projective-status')).toBe('undefined');
+    expect(statusKind()).toBe('undefined');
     expect(line('status')).toContain('ni določena');
-    expect(document.querySelector('[data-projective-line="original-ratio"]')).toBeNull();
+    expect(line('original-ratio')).toBe('');
     expect(boardTexts(graph).join(' ')).not.toMatch(/NaN|Infinity/);
 });
 
@@ -189,8 +199,6 @@ projectiveInspectorBehaviour('cross ratio', () => {
     return graph;
 }, {
     container,
-    inStatus: [],
-    absent: ['originals', 'images'],
     notYet: /C: x/,
     steps: [
         {select: graph => graph.select(2), key: 'ArrowRight', text: /C: x = 4/},
@@ -218,7 +226,7 @@ test('the on-board ratio text is hidden on a narrow board (the status region car
     board.canvasWidth = 390;
     act(() => { board.update(); });
     expect(ratioTexts().some(o => o.visPropCalc?.visible)).toBe(false);
-    expect(document.body.textContent).toContain('9/8');
+    expect(line('original-ratio')).toContain('9/8');
 });
 
 type LabelOf = {label?: {plaintext?: string; visProp: {usemathjax?: boolean; parse?: boolean}}};

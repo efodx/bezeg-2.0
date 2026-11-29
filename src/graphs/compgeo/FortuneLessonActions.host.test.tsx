@@ -3,6 +3,7 @@ import {act, cleanup, render} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {FORTUNE_STEP_INTERVAL_MS, FortuneGraph} from './FortuneGraph';
 import {GraphHost} from '../base/GraphHost';
+import {noteText, shownGraph, showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {AnimationScheduler} from '../../learning/runtime/animation';
 import {LessonAction, LessonAnimationCommand} from '../../learning/model';
@@ -10,7 +11,8 @@ import {sceneActions} from '../../learning/runtime/lessonCatalog';
 import {compgeoGuidedLessons, FORTUNE_SITES, FORTUNE_TRACE_STEPS, FORTUNE_VIEW} from '../../learning/content/compgeoGuidedLessons';
 import {Rational} from '../../compgeo/rational';
 import {dualEdges, type VoronoiDiagram, voronoiFromDelaunay} from '../../compgeo/voronoi';
-import {setLanguage} from '../../localization';
+import {currentLanguage, renderMessage, setLanguage} from '../../localization';
+import {fortuneHeightMessage} from './fortuneNotes';
 
 vi.mock('../../mathjax/loadMathJax', () => ({typesetMath: () => Promise.resolve(), loadMathJax: () => Promise.resolve()}));
 
@@ -64,17 +66,25 @@ type PointSetAction = Extract<LessonAction, {kind: 'point-set'}>;
 const trace = (command: LessonAnimationCommand): LessonAction => ({kind: 'animation', animationId: 'algorithm-trace', command});
 const traceStep = (step: number | 'end'): PointSetAction => ({kind: 'point-set', operation: 'set-trace-step', step});
 const apply = (graph: Observed, action: LessonAction) => act(() => { graph.run1(action); });
-const part = (name: string) => document.querySelector(`[data-fortune="${name}"]`)?.textContent ?? undefined;
+const part = (name: string) => name === 'height' ? renderMessage(fortuneHeightMessage(shownGraph<Observed>().run().view(shownGraph<Observed>().step)!, currentLanguage())) : noteText(name);
 const READOUTS = ['step', 'note', 'height', 'beach', 'vertices'] as const;
 const readouts = () => READOUTS.map(part);
-const queueText = () => [...document.querySelectorAll('[data-fortune="queue"] li')].map(li => li.textContent ?? '');
+const listOf = (id: string): string[] => { const text = noteText(id); return text?.includes(': ') ? text.slice(text.indexOf(': ') + 2).split('; ') : []; };
+const queueText = () => listOf('queue');
+const cancelledText = () => listOf('cancelled');
+/** The old queue list marked the next event and the cancelled ones inline; the declared notes carry them as a queue note and a cancelled note. */
+const CANCELLED = / \((preklican, lažni alarm|cancelled, false alarm)\)$/;
+const plain = (entries: readonly string[]) => ({
+    live: entries.filter(entry => !CANCELLED.test(entry)).map(entry => entry.replace('▸ ', '').replace(/(naslednji dogodek|next event)$/, '')),
+    cancelled: entries.filter(entry => CANCELLED.test(entry)).map(entry => entry.replace(CANCELLED, '')),
+});
 
 /** A mounted graph on a manual scheduler; the previous one is unmounted first (one board per document). */
 function setup() {
     cleanup();
     const frames = manualScheduler();
     const graph = new Observed({}, frames.scheduler);
-    render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
+    render(<MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>);
     return {graph, frames};
 }
 const playOneTick = (graph: Observed, frames: ReturnType<typeof manualScheduler>) => {
@@ -205,11 +215,11 @@ test('the seven scenes run in one synchronous sequence, show the readouts the te
         expect(sitesOf(graph), stepId).toEqual(FORTUNE_SITES);
         expect(readouts(), stepId).toEqual(EXPECTED[stepId].shown);
         if (stepId === 'fortune-false-alarm') {
-            expect(document.querySelectorAll('[data-fortune="note"]'), stepId).toHaveLength(2);
-            expect([...document.querySelectorAll('[data-fortune="note"]')].map(note => note.textContent)[1],
+            expect(noteText('alarm-0'), stepId).toBeTruthy();
+            expect(noteText('alarm-0'),
                 stepId).toBe('Lažni alarm: krožni dogodek (B, A, C) je preklican, ker krog ni več prazen.');
         }
-        expect(queueText(), stepId).toEqual(EXPECTED[stepId].queue);
+        expect([queueText(), cancelledText()], stepId).toEqual([plain(EXPECTED[stepId].queue).live, plain(EXPECTED[stepId].queue).cancelled]);
         expect([graph.isPlaying, frames.callbacks.size], stepId).toEqual([false, 0]);
     }
 });
@@ -440,10 +450,10 @@ test('the seven scenes in English, after a live language switch, show the Englis
         expect(sitesOf(graph), stepId).toEqual(FORTUNE_SITES);
         expect(readouts(), stepId).toEqual(EXPECTED_EN[stepId].shown);
         if (stepId === 'fortune-false-alarm') {
-            expect([...document.querySelectorAll('[data-fortune="note"]')].map(note => note.textContent)[1],
+            expect(noteText('alarm-0'),
                 stepId).toBe('False alarm: circle event (B, A, C) is cancelled because the circle is no longer empty.');
         }
-        expect(queueText(), stepId).toEqual(EXPECTED_EN[stepId].queue);
+        expect([queueText(), cancelledText()], stepId).toEqual([plain(EXPECTED_EN[stepId].queue).live, plain(EXPECTED_EN[stepId].queue).cancelled]);
         expect([graph.isPlaying, frames.callbacks.size], stepId).toEqual([false, 0]);
     }
     // switching back keeps the same state and gives the Slovenian text of the last scene

@@ -1,3 +1,4 @@
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 import {act} from '@testing-library/react';
 import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest';
 import {ComplexRootsGraph, type ComplexRootsIds} from './ComplexRootsGraph';
@@ -21,7 +22,7 @@ function setup(example: string, change: (graph: Roots) => void = () => undefined
 }
 
 /** The text of one readout row of the inspector (label then value), which the declared rows must equal. */
-const rowText = (container: HTMLElement, id: string) => container.querySelector(`[data-readout="${id}"]`)?.textContent ?? 'missing';
+const rowText = (graph: ComplexRootsGraph, id: string) => { const reading = declaredReading(graph); return reading.has(id) ? `${reading.name(id)}${reading.value(id)}` : 'missing'; };
 
 const states: {name: string; example: string; change?: (g: Roots) => void; legend: string[]; status: string[]; row: string; value: string}[] = [
     {name: 'default, roots hidden', example: 'two-i', legend: ['w'], status: ['predict'], row: 'roots', value: 'Koreni enačbe z^n = wskrito'},
@@ -54,7 +55,7 @@ describe('Roots declaration', () => {
             expect(visible.sort()).toEqual([...legend].sort());
             expect((current.legend ?? []).map(entry => entry.id).sort()).toEqual([...legend].sort());
             expect((current.status ?? []).map(line => line.id)).toEqual(status);
-            expect(rowText(view.container, row)).toBe(value);
+            expect(rowText(graph, row)).toBe(value);
             expect(current.marks!.must!.length).toBeGreaterThan(0);
             view.unmount();
         });

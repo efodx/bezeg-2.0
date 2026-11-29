@@ -5,6 +5,7 @@ import {act, fireEvent, render, screen} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {DEFAULT_NOTABLE_MODEL, NotablePointsGraph} from './NotablePointsGraph';
 import {GraphHost} from '../base/GraphHost';
+import {allNotes, noteIds, noteText, showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {PointSetModel} from '../../compgeo/pointSetModel';
 import {setLanguage} from '../../localization';
@@ -42,7 +43,7 @@ type Shown = {elType: string; name?: string; plaintext?: string; X?: () => numbe
 const all = (graph: Observed) => graph.liveBoard().objectsList as Shown[];
 const named = (graph: Observed, prefix: string) => all(graph).filter(o => (o.name ?? '').startsWith(prefix));
 const mount = (graph: Observed, strict = false) => {
-    const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
+    const tree = <MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>;
     return render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
 };
 type Triggerable = {triggerEventHandlers(names: string[], args: unknown[]): void};
@@ -55,8 +56,13 @@ const load = (graph: Observed, next: PointSetModel) => act(() => { graph.loadMod
 const showAllCentres = (graph: Observed) => act(() => {
     for (const id of ['triangle', 'centroid', 'circumcentre', 'incentre', 'orthocentre'] as const) graph.setOverlay(id, true);
 });
-const text = (selector: string) => (document.querySelector(selector)?.textContent ?? '');
-const centreRow = (id: string) => document.querySelector(`[data-notable-centre="${id}"]`) as HTMLElement | null;
+const NOTE_OF: Record<string, string> = {R: 'circumradius', r: 'inradius', degenerate: 'degenerate-why'};
+/** The text of the note the old panel part was named after ('' when the declaration has no such note now). */
+const text = (selector: string) => {
+    const name = /data-notable-(?:readout|state)="([A-Za-z-]+)"/.exec(selector)?.[1] ?? /data-notable-([a-z-]+)/.exec(selector)?.[1] ?? '';
+    return name === 'too-far' ? noteIds().filter(id => id.startsWith('too-far-')).map(id => noteText(id)).join(' ') : (noteText(NOTE_OF[name] ?? name) ?? '');
+};
+const centreRow = (id: string) => ({textContent: noteText(id)});
 async function settle(start: () => Promise<void>): Promise<void> {
     let pending: Promise<void> = Promise.resolve();
     act(() => { pending = start(); });
@@ -83,7 +89,6 @@ test('the default scene is the checked acute triangle with exact O and H, chip, 
     expect(graph.model.points).toEqual(DEFAULT_NOTABLE_MODEL.points);
     expect(graph.pointLimit).toBe(3);
     expect(text('[data-notable-chip]')).toBe('Vrsta trikotnika: ostrokotni');
-    expect(document.querySelector('[data-notable-chip]')?.getAttribute('role')).toBeNull();
     showAllCentres(graph);
     expect(centreRow('centroid')?.textContent).toBe('G = (3, 5/3), znotraj trikotnika');
     expect(centreRow('circumcentre')?.textContent).toContain('O = (7/2, 3/2)');
@@ -92,7 +97,7 @@ test('the default scene is the checked acute triangle with exact O and H, chip, 
     expect(text('[data-notable-readout="area"]')).toBe('Ploščina S = 35/2');
     expect(text('[data-notable-readout="R"]')).toBe('Polmer očrtane krožnice R = 3,80789');
     expect(text('[data-notable-readout="r"]')).toBe('Polmer včrtane krožnice r = 1,79891');
-    const list = [...document.querySelectorAll('[data-notable-coordinates] li')].map(li => li.textContent);
+    const list = noteIds().filter(id => id.startsWith('vertex-')).map(id => noteText(id));
     expect(list).toEqual(['A (P1) = (0, 0)', 'B (P2) = (7, 0)', 'C (P3) = (2, 5)']);
     expect(graph.exampleId).toBe('default');
     noNaN(graph);
@@ -157,7 +162,6 @@ test('a collinear or coincident triple is degenerate: no circle, altitude or bis
         load(graph, next);
         expect(text('[data-notable-chip]')).toBe('Vrsta trikotnika: izrojen');
         expect(text('[data-notable-degenerate]')).toContain('kolinearne ali sovpadajo');
-        expect(document.querySelector('.notable-panel')?.getAttribute('data-notable-state')).toBe('degenerate');
         for (const id of ['circumcentre', 'incentre', 'orthocentre']) expect(centreRow(id)?.textContent).toContain('ni določena');
         expect(centreRow('centroid')?.textContent).toMatch(/^G = \(/);
         expect(named(graph, 'circumcentre-')).toHaveLength(0);
@@ -184,8 +188,7 @@ test('a distant circumcentre is reported "outside the view", Fit frames it, and 
     const o = named(graph, 'O')[0];
     expect(o).toBeDefined();
     expect(Math.hypot(o.X!(), o.Y!())).toBeGreaterThan(500);
-    expect(centreRow('circumcentre')?.dataset.outsideView).toBe('true');
-    expect(centreRow('circumcentre')?.textContent).toContain('zunaj pogleda');
+    expect(graph.outsideView().has('circumcentre')).toBe(true);
     expect(named(graph, 'notable-chip')[0].plaintext).toContain('O: zunaj pogleda');
     const before = graph.liveBoard().getBoundingBox();
     expect(before[2]).toBeLessThan(o.X!() + 1e-9 + 1000);
@@ -196,7 +199,7 @@ test('a distant circumcentre is reported "outside the view", Fit frames it, and 
     expect(o.X!()).toBeLessThanOrEqual(after[2]);
     expect(o.Y!()).toBeLessThanOrEqual(after[1]);
     expect(o.Y!()).toBeGreaterThanOrEqual(after[3]);
-    expect(centreRow('circumcentre')?.dataset.outsideView).toBe('false');
+    expect(graph.outsideView().has('circumcentre')).toBe(false);
     expect(named(graph, 'notable-chip')[0].plaintext).not.toContain('zunaj pogleda');
     expectFiniteBoard(graph);
 
@@ -204,12 +207,11 @@ test('a distant circumcentre is reported "outside the view", Fit frames it, and 
     expect(named(graph, 'O')).toHaveLength(0);
     expect(named(graph, 'circumcentre-circle')).toHaveLength(0);
     expect(named(graph, 'circumcentre-bisector-')).toHaveLength(3);
-    expect(centreRow('circumcentre')?.textContent).toMatch(/^O = \(.*\/.*\), zunaj trikotnika; zunaj pogleda$|^O = \(.*\), zunaj trikotnika; zunaj pogleda$/);
+    expect(centreRow('circumcentre')?.textContent).toMatch(/^O = (.*), zunaj trikotnika$/);
     expect(text('[data-notable-too-far]')).toContain('predaleč');
     expectFiniteBoard(graph);
     noNaN(graph);
     act(() => { setLanguage('en'); });
-    expect(centreRow('circumcentre')?.textContent).toContain('outside the view');
     expect(text('[data-notable-too-far]')).toContain('too far away');
 });
 
@@ -230,7 +232,6 @@ test('vertices move by the board, the numeric fields and arrow keys; the example
     expect(text('[data-notable-chip]')).toBe('Vrsta trikotnika: topokotni');
     act(() => { expect(graph.addPointAt({x: 9, y: 9})).toBe(false); });
     load(graph, tri([0, 0], [4, 0]));
-    expect(document.querySelector('.notable-panel')).toBeNull();
     expect(text('[data-notable-state="missing"]')).toContain('manjka jih: 1');
     expect(named(graph, 'centroid-')).toHaveLength(0);
     noNaN(graph);
@@ -354,7 +355,7 @@ function seen(graph: Observed) {
     const objects = all(graph).filter(o => !['label', 'ticks', 'axis'].includes(o.elType)).map(o => ({
         type: o.elType, name: o.name ?? '', coords: o.coords?.usrCoords, radius: o.Radius ? o.Radius() : undefined, text: o.plaintext,
     }));
-    return {objects, box: graph.liveBoard().getBoundingBox(), panel: document.querySelector('.notable-panel')?.textContent};
+    return {objects, box: graph.liveBoard().getBoundingBox(), panel: allNotes()};
 }
 
 test.each([[-2, 4], [-8, 256]])('a triangle on a grid of 2^%i is drawn and worded exactly like the same triangle on the unit grid', (exponent, factor) => {

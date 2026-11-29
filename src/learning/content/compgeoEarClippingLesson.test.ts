@@ -4,6 +4,7 @@ import {getLessonForDemonstration, sceneActions} from '../runtime/lessonCatalog'
 import type {LessonAction} from '../model';
 import type {AnimationScheduler} from '../runtime/animation';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../graphs/base/realGraphTestHarness';
+import {noteText, showing} from '../../graphs/compgeo/declaredText';
 import {EarClippingGraph} from '../../graphs/compgeo/EarClippingGraph';
 import {EAR_CLIPPING_EXAMPLE_1, EAR_CLIPPING_EXAMPLE_2} from '../../graphs/compgeo/earClippingPresetCollection';
 import {orientValue} from '../../compgeo/predicates';
@@ -19,8 +20,8 @@ beforeEach(() => {
 const lesson = () => getLessonForDemonstration('ear-clipping')!;
 const stepOf = (stepId: string) => lesson().steps.find(step => step.id === stepId)!;
 const sceneOf = (stepId: string): LessonAction[] => stepOf(stepId).scene!.actions as LessonAction[];
-const part = (name: string) => document.querySelector(`[data-ear-clipping="${name}"]`)?.textContent;
-const result = (name: string) => document.querySelector(`[data-ear-clipping="result"] [data-result="${name}"]`)?.textContent;
+const part = (name: string) => noteText(name);
+const result = (name: string) => noteText(`result-${name}`);
 const STEPS = ['earclip-polygon', 'earclip-predict', 'earclip-first-ear', 'earclip-triangulation', 'earclip-colouring', 'earclip-guards', 'earclip-comb'];
 const NEXT: LessonAction = {kind: 'animation', animationId: 'algorithm-trace', command: 'next-step'};
 const PLAY: LessonAction = {kind: 'animation', animationId: 'algorithm-trace', command: 'play'};
@@ -35,7 +36,7 @@ function mountEar() {
         cancel: handle => { callbacks.delete(handle); },
     };
     const graph = new EarClippingGraph({}, scheduler);
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(showing(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     return {

@@ -15,6 +15,7 @@ import {DomainError} from './BaseFunctionGraph';
 import {GraphPalette} from '../styles/GraphPalette';
 import {runAs} from '../base/writes/writeSource';
 import type {LessonAction} from '../../learning/model';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // jsdom has no canvas, no matchMedia and no layout: the shared harness gives the board a size, so its view can be read.
 beforeAll(installBoardShims);
@@ -62,8 +63,11 @@ class ObservedCorrelationGraph extends CorrelationGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const readoutLabel = (id: string) => document.querySelector(`[data-readout="${id}"] dt`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
+const readoutLabel = (id: string) => reading().name(id);
 const status = (id: string) => (id === 'refused'
     ? document.querySelector('[data-refusal-notice]')?.textContent
     : document.querySelector(`[data-prob-correlation-status="${id}"]`)?.textContent) || undefined;
@@ -81,6 +85,7 @@ const plusButton = () => act(() => { fireEvent.click(screen.getByRole('button', 
 const minusButton = () => act(() => { fireEvent.click(screen.getByRole('button', {name: /^Zmanjšaj število$|^Decrease/})); });
 const mount = () => {
     const graph = new ObservedCorrelationGraph();
+    readGraph = graph;
     const view = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     expect(graph.state.initialized).toBe(true);
     current = graph;

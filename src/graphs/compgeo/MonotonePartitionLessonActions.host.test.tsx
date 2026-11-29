@@ -3,6 +3,7 @@ import {act, cleanup, render} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {MONOTONE_PARTITION_STEP_INTERVAL_MS, MonotonePartitionGraph} from './MonotonePartitionGraph';
 import {GraphHost} from '../base/GraphHost';
+import {noteText, showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {AnimationScheduler} from '../../learning/runtime/animation';
 import {LessonAction, LessonAnimationCommand} from '../../learning/model';
@@ -46,7 +47,7 @@ const trace = (command: LessonAnimationCommand): LessonAction => ({kind: 'animat
 const traceStep = (step: number | 'end'): PointSetAction => ({kind: 'point-set', operation: 'set-trace-step', step});
 const setPolygon = (points: readonly (readonly [number, number])[]): PointSetAction => ({kind: 'point-set', operation: 'set-points', mode: 'polygon', closed: true, points});
 const apply = (graph: Observed, action: LessonAction) => act(() => { graph.run1(action); });
-const part = (name: string) => document.querySelector(`[data-monotone-partition="${name}"]`)?.textContent ?? undefined;
+const part = (name: string) => noteText(name);
 const READOUTS = ['step', 'vertex', 'diagonals', 'summary', 'type-counts', 'balance'] as const;
 const readouts = () => READOUTS.map(part);
 const statusTexts = () => [...document.querySelectorAll('[data-monotone-partition-list="status"] [data-status-entry]')].map(entry => (entry as HTMLElement).title);
@@ -56,7 +57,7 @@ function setup() {
     cleanup();
     const frames = manualScheduler();
     const graph = new Observed({}, frames.scheduler);
-    render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
+    render(<MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>);
     return {graph, frames};
 }
 const playOneTick = (graph: Observed, frames: ReturnType<typeof manualScheduler>) => {
@@ -251,7 +252,7 @@ test('three collinear consecutive vertices are refused with a message and no tra
     const {graph} = setup();
     apply(graph, setPolygon([[0, 0], [2, 0], [4, 0], [4, 4]]));
     expect(graph.run().length).toBe(0);
-    expect(document.querySelector('[data-monotone-partition="refusal"]')).not.toBeNull();
+    expect(noteText('refusal')).toBeTruthy();
 });
 
 const QUOTED: Record<string, {readonly step: number; readonly total: number; readonly diagonals?: number; readonly pieces?: number}> = {

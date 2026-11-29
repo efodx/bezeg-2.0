@@ -3,9 +3,8 @@ import {ChoiceSelect} from "../../inputs/ChoiceSelect";
 import {useLanguage, useT} from "../../localization";
 import {EULER_EXAMPLES, EulerAnalysis, EulerExampleId} from "../../compgeo/eulerLineModel";
 import {LiveReadout} from "../base/controls/LiveReadout";
-import {ReadoutHeading} from "../base/controls/ReadoutParts";
 import {useStatusReadout} from "../base/controls/useStatusReadout";
-import {EulerPlaceId, eulerChip, eulerTexts, eulerVertexTexts} from "./eulerLineText";
+import {EulerPlaceId, eulerChip, eulerTexts} from "./eulerLineText";
 
 export interface EulerLinePanelProps {
     analysis: EulerAnalysis;
@@ -13,55 +12,18 @@ export interface EulerLinePanelProps {
 }
 
 /**
- * The readouts of the Euler line graph: the line state in words, H, G, O, N as exact fractions, the
- * distances, the exact collinearity decision, the count of distinct nine points, the vertex list for non-pointer use and
- * the Show all control. State is words, never colour alone. The status paragraph keeps its element mounted (live region).
+ * The one announcement of the Euler line graph: the state sentence the chip shows (decision 63), in a live region. The
+ * readouts themselves are the declaration's (Odčitki card).
  */
 export function EulerLinePanel(props: EulerLinePanelProps) {
     const t = useT();
     const {language} = useLanguage();
     const {analysis} = props;
     const texts = analysis.kind === "missing" || analysis.kind === "degenerate" ? undefined : eulerTexts(analysis, t, language, props.outsideView);
-    // The one announcement of the graph: the state sentence the chip shows (decision 63).
     const stateText = analysis.kind === "missing" ? t("notable_missing", {value0: 3 - analysis.have})
         : analysis.kind === "degenerate" ? eulerChip(analysis, t) : texts?.chip ?? "";
     const liveReadout = useStatusReadout(stateText, true);
-    if (analysis.kind === "missing") {
-        return <div className="inspector-group" data-euler-state="missing">
-            <p data-readout-note className="inspector-help pointset-status">{stateText}</p>
-            <LiveReadout readout={liveReadout} dataAttribute="euler-live"/>
-        </div>;
-    }
-    if (analysis.kind === "degenerate") {
-        return <div className="inspector-group euler-panel" data-euler-state="degenerate">
-            <p data-readout-note className="inspector-help pointset-status" data-euler-chip>{stateText}</p>
-            <p data-readout-note className="inspector-help" data-euler-degenerate>{t("euler_degenerate_why")}</p>
-            <ReadoutHeading>{t("notable_coordinates_heading")}</ReadoutHeading>
-            <ul className="pointset-list" data-euler-coordinates>
-                {eulerVertexTexts(analysis.vertices, t).map((text, i) => <li data-readout-note key={i}>{text}</li>)}
-            </ul>
-            <LiveReadout readout={liveReadout} dataAttribute="euler-live"/>
-        </div>;
-    }
-    if (!texts) return null;
-    return <div className="inspector-group euler-panel" data-euler-state={analysis.line === undefined ? "equilateral" : "line"}>
-        <p data-readout-note className="inspector-help pointset-status" data-euler-chip>{texts.chip}</p>
-        {texts.equilateralNote && <p data-readout-note className="inspector-help" data-euler-equilateral>{texts.equilateralNote}</p>}
-        <ReadoutHeading>{t("notable_readouts_heading")}</ReadoutHeading>
-        <ul className="pointset-list euler-readouts">
-            {texts.rows.map(row => <li data-readout-note key={row.id} data-euler-point={row.id} data-outside-view={row.outsideView}>{row.text}</li>)}
-            <li data-readout-note data-euler-readout="r2-quarter">{texts.r2Quarter}</li>
-            {texts.distances.map((text, i) => <li data-readout-note key={i} data-euler-readout={["hg", "go", "ho", "half-r"][i]}>{text}</li>)}
-        </ul>
-        <p data-readout-note className="inspector-help" data-euler-relation>{texts.relation}</p>
-        <p data-readout-note className="inspector-help" data-euler-distinct>{texts.distinct}</p>
-        {texts.tooFar.map(note => <p data-readout-note key={note} className="inspector-help" data-euler-too-far>{note}</p>)}
-        <ReadoutHeading>{t("notable_coordinates_heading")}</ReadoutHeading>
-        <ul className="pointset-list" data-euler-coordinates>
-            {texts.vertices.map((text, i) => <li data-readout-note key={i}>{text}</li>)}
-        </ul>
-        <LiveReadout readout={liveReadout} dataAttribute="euler-live"/>
-    </div>;
+    return <LiveReadout readout={liveReadout} dataAttribute="euler-live"/>;
 }
 
 /** The example chooser, placed by the graph after the point rows. */

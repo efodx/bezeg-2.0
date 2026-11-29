@@ -5,6 +5,7 @@ import {
 import {getLessonForDemonstration} from '../runtime/lessonCatalog';
 import type {LessonAction} from '../model';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../graphs/base/realGraphTestHarness';
+import {noteIds, noteText, showing} from '../../graphs/compgeo/declaredText';
 import {DelaunayGraph} from '../../graphs/compgeo/DelaunayGraph';
 import {circumcircle, quadValue, edgeQuad, runDelaunay} from '../../graphs/compgeo/delaunayRun';
 import {incircleValue} from '../../compgeo/predicates';
@@ -27,8 +28,9 @@ const stepOf = (stepId: string) => lesson().steps.find(step => step.id === stepI
 const sceneOf = (stepId: string): LessonAction[] => stepOf(stepId).scene!.actions as LessonAction[];
 const STEPS = ['del-quad', 'del-predict', 'del-circle', 'del-flip', 'del-seven', 'del-flips', 'del-square'];
 const grid = (list: readonly (readonly number[])[]) => list.map(([x, y]) => ({x, y}));
-const dom = (name: string) => document.querySelector(`[data-delaunay="readout"] [data-readout="${name}"]`)?.textContent;
-const panel = (name: string) => document.querySelector(`[data-delaunay="${name}"]`)?.textContent;
+const dom = (name: string) => noteText(name);
+/** The sentences the old panel's block showed: the neighbours block is its per-edge notes joined. */
+const panel = (name: string) => name === 'neighbours' ? noteIds().filter(id => id.startsWith('neighbour-')).map(id => noteText(id)).join(' ') || undefined : noteText(name);
 const trace = (command: 'next-step' | 'play' | 'pause' | 'reset'): LessonAction => ({kind: 'animation', animationId: 'algorithm-trace', command});
 
 function tri(points: readonly (readonly number[])[], triangles: readonly (readonly [number, number, number])[]): Triangulation {
@@ -52,7 +54,7 @@ function manualScheduler() {
 function mountDel() {
     const frames = manualScheduler();
     const graph = new DelaunayGraph({}, frames.scheduler);
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(showing(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     return {

@@ -5,7 +5,6 @@ import {bezierHullsNotes} from "./bezierHullsNotes";
 import {PlaybackButtons, playbackBlocks} from "../base/controls/PlaybackButtons";
 import {LiveReadout} from "../base/controls/LiveReadout";
 import {useStatusReadout} from "../base/controls/useStatusReadout";
-import {StepCounter} from "../base/controls/StepCounter";
 
 export interface BezierHullsControlActions {
     nextStep(): void;
@@ -32,7 +31,6 @@ export function BezierHullsControls(props: BezierHullsControlsProps) {
     const {state, step, length, playing, actions} = props;
     const atEnd = step >= length - 1;
     const notes = bezierHullsNotes(state, step, length);
-    const [, ...lines] = notes;
     const liveReadout = useStatusReadout(notes.map(note => renderMessage(note.text)).join("\n"), true);
     return <>
         <div className="inspector-group">
@@ -40,10 +38,6 @@ export function BezierHullsControls(props: BezierHullsControlsProps) {
                              onNext={() => actions.nextStep()} onPlayPause={() => actions.playPause()} onReset={() => actions.reset()}
                              {...playbackBlocks({atStart: step === 0, atEnd, playing, stepsWhilePlaying: true})}/>
             <p className="inspector-help">{t("bezierhulls_playback_note")}</p>
-        </div>
-        <div className="inspector-group" data-bezier-hulls="readout" data-declared-panel="">
-            <StepCounter step={step} length={length} hooks={{"data-bezier-hulls": "step", "data-readout-note": ""}}/>
-            {lines.map(line => <p data-readout-note key={line.id} className="inspector-help" data-bezier-hulls={line.id}>{renderMessage(line.text)}</p>)}
         </div>
         {/* Silent while Play runs (a tick each interval would flood a screen reader); announces the readout once on Pause or at the end. */}
         <LiveReadout readout={liveReadout} muted={playing} dataAttribute="bezier-hulls-live"/>

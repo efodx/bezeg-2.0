@@ -1,3 +1,4 @@
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 import React from 'react';
 import {act, cleanup, fireEvent, render, screen} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
@@ -32,6 +33,7 @@ class ClockedGraph extends LogisticMapGraph {
 
 const mount = async (): Promise<ClockedGraph> => {
     const graph = new ClockedGraph();
+    current = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     await waitForPucks('logistic-r');
     await openTools(); // the playback buttons sit in the Orodja card
@@ -45,8 +47,10 @@ const R_KEY = 'logistic-r';
 const X_KEY = 'logistic-x0';
 const type = (key: string, value: string) => typePuck(key, value);
 const press = (label: string) => act(() => { fireEvent.click(screen.getByRole('button', {name: label})); });
-const readouts = () => [...document.querySelectorAll('[data-readout]')].map(node => `${node.getAttribute('data-readout')}=${node.querySelector('dd')?.textContent}`);
-const status = () => document.querySelector('[data-logistic-status]')?.textContent;
+/** The graph mounted last: its readouts and status are read from its declaration, what the Odčitki card shows. */
+let current: ClockedGraph | undefined;
+const readouts = () => { const reading = declaredReading(current!); return reading.ids.map(id => `${id}=${reading.value(id)}`); };
+const status = () => declaredReading(current!).notes.join(' ');
 const stateOf = (graph: LogisticMapGraph) => JSON.parse(JSON.stringify(graph.state)) as Record<string, unknown>;
 
 /** The state, the readouts and the status after running `edit` on a fresh graph and then unmounting it. */

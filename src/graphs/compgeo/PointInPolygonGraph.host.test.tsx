@@ -10,6 +10,8 @@ import {selectedPointKeyBehaviour} from '../base/selectedPointKeyBehaviour';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {GRID_COORD_LIMIT, GridPoint} from '../../compgeo/grid';
 import {setLanguage} from '../../localization';
+import {noteIds, noteText, shownGraph, showing} from './declaredText';
+import {pointInPolygonReadout} from './pointInPolygonReadout';
 
 beforeAll(installBoardShims);
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
@@ -38,16 +40,26 @@ const queryObject = (graph: Observed): Shown => {
     return found[0];
 };
 const mount = (graph: Observed, strict = false) => {
-    const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
+    const tree = <MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>;
     return render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
 };
+/** The readout: the sentences of the declaration's notes joined, and what they say as machine values (from the kernel). */
 const readout = () => {
-    const element = document.querySelector('[data-pip-readout]');
-    if (!element) throw new Error('no readout');
-    return element as HTMLElement;
+    const graph = shownGraph<Observed>();
+    const hidden = noteIds()[0] === 'hidden';
+    const kernel = pointInPolygonReadout(graph.model, graph.query);
+    return {
+        textContent: noteIds().map(id => noteText(id)).join(' '),
+        dataset: {
+            pipReadout: hidden ? '' : kernel.kind,
+            pipLocation: hidden ? '' : kernel.kind === 'located' ? kernel.location : kernel.kind === 'boundary' ? 'boundary' : '',
+            pipCrossings: hidden || kernel.kind !== 'located' ? '' : String(kernel.crossings),
+            pipWinding: hidden || kernel.kind !== 'located' ? '' : String(kernel.winding),
+        } as Record<string, string>,
+    };
 };
-const text = () => readout().textContent ?? '';
-const live = () => readout().querySelector('[data-pip-live]')!.textContent;
+const text = () => readout().textContent;
+const live = () => noteText(noteIds()[0]);
 const place = (graph: Observed, q: GridPoint) => act(() => { expect(graph.setQuery(q)).toBe(true); });
 const box = (graph: Observed) => graph.liveBoard().containerObj as HTMLElement;
 const key = (graph: Observed, name: string) => act(() => { fireEvent.keyDown(box(graph), {key: name}); });
@@ -59,7 +71,6 @@ test('the default is the notched pentagon with q = (3,1): inside, one crossing, 
     mount(graph);
     expect(graph.model).toEqual(NOTCHED_MODEL);
     expect(graph.query).toEqual(NOTCHED_QUERY);
-    expect(readout().querySelectorAll('[role="status"]')).toHaveLength(0);
     expect(live()).toBe('Točka q je znotraj večkotnika.');
     expect(readout().dataset.pipLocation).toBe('inside');
     expect(counts()).toEqual(['1', '1']);
@@ -280,19 +291,16 @@ test('adding and removing vertices does not move q; the numeric fields move it',
     expect([...group.querySelectorAll('button')].map(b => b.getAttribute('aria-label'))).toEqual(['Izberi: q']);
 });
 
-test('values off: the same readout element holds one neutral sentence with empty data, the board overlays stay; on restores', () => {
+test('values off: the readout holds one neutral sentence with empty data, the board overlays stay; on restores', () => {
     const graph = new Observed();
     mount(graph);
-    const element = readout();
     act(() => { graph.setOverlay('values', false); });
-    expect(readout()).toBe(element);
     expect(text()).toBe('Rezultat je skrit; prikaz se vklopi v stikalu prekrivanj.');
     expect(['pipReadout', 'pipLocation', 'pipCrossings', 'pipWinding'].map(k => readout().dataset[k])).toEqual(['', '', '', '']);
     expect(named(graph, 'ray-crossing')).toHaveLength(1);
     place(graph, {x: 3, y: 3});
     expect(text()).not.toContain('zunaj');
     act(() => { graph.setOverlay('values', true); });
-    expect(readout()).toBe(element);
     expect(live()).toBe('Točka q je zunaj večkotnika.');
     expect(readout().dataset.pipCrossings).toBe('2');
 });

@@ -14,6 +14,8 @@ import {PascalGraph} from '../../graphs/projective/PascalGraph';
 import {PASCAL_ORDERS, PascalConicId} from '../../graphs/projective/pascalModel';
 import {DIRECTION_TABLE} from '../../projective/conicPencil';
 import {setLanguage} from '../../localization';
+import {declaredLine} from '../../graphs/projective/projectiveReading.testutil';
+import {pascalMessages} from '../../graphs/projective/pascalText';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -154,10 +156,12 @@ const SCENES: Record<string, Expected> = {
 /** The Pascal points of a scene computed from the hand-written handle points with our own fractions. */
 const pascalPoints = (e: Expected): V3[] => pascalOf(e.handles, e.order);
 
+let shownGraph: PascalGraph | undefined;
 function mount() {
     const graph = createGraph('projective-pascal');
     if (!(graph instanceof PascalGraph)) throw new Error('projective-pascal must be the Pascal graph.');
     const mounted = mountGraph(graph);
+    shownGraph = graph;
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     return {
@@ -170,8 +174,7 @@ function mount() {
     };
 }
 
-const line = (name: string) => document.querySelector(`[data-projective-line="${name}"]`)?.textContent ?? null;
-const status = () => document.querySelector('[data-projective-status]')?.getAttribute('data-projective-status');
+const line = (name: string) => declaredLine(shownGraph!, name) || null;
 
 test('K2 has seven ordered steps, each with a scene of its own that uses Pascal operations', () => {
     expect(lesson.steps.map(step => step.order)).toEqual([1, 2, 3, 4, 5, 6, 7]);
@@ -251,7 +254,7 @@ test('K2: every scene lands in the stated state, in one synchronous sequence fro
             });
             expect(line('hexagon'), id).toContain(e.hexagon);
             // The exact status: collinear, and the Pascal points are the ones we recomputed.
-            expect([id, status()]).toEqual([id, 'collinear']);
+            expect([id, pascalMessages(shownGraph!.scene()).kind]).toEqual([id, 'collinear']);
             expect([id, scene.result.status === 'ok' && scene.result.collinear]).toEqual([id, true]);
             expect(line('status'), id).toContain('natančno kolinearna');
             expect(line('determinant'), id).toContain('0');

@@ -9,6 +9,7 @@ import {enterNumber} from '../../inputs/testEntry';
 import {appStorage} from '../../storage/appStorage';
 import {GraphPalette} from '../styles/GraphPalette';
 import {runAs} from '../base/writes/writeSource';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 import {
     BAR_ROW_AB, BAR_ROW_C, BAR_X, HANDLE_TOUCH_RADIUS, HIT_SLACK, measureDrawn, RAY_OVERSHOOT, sideNamePlace, TriangleSolverGraph, VERTEX_BIG_STEP, VERTEX_STEP,
     VERTEX_X_MAX, VERTEX_X_MIN, VERTEX_Y_MAX, VERTEX_Y_MIN,
@@ -31,6 +32,7 @@ function mountGraph(strict = false) {
     const graph = new ObservedTriangleSolverGraph();
     const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
     const view = render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
+    mounted = graph;
     return {graph, view};
 }
 
@@ -38,8 +40,11 @@ type Observed = ObservedTriangleSolverGraph;
 type EventedPoint = JXG.Point & {eventHandlers: Record<string, unknown[]>; triggerEventHandlers(names: string[], args: unknown[]): void};
 type Shown = {elType: string; evalVisProp(name: string): unknown; visProp: Record<string, unknown>};
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const status = () => document.querySelector('[data-triangle-status]')!.textContent;
+let mounted: TriangleSolverGraph | undefined;
+/** The Odčitki card's content, from the declaration of the graph mounted last. */
+const reading = () => declaredReading(mounted!);
+const readout = (id: string) => reading().valueWithUnit(id);
+const status = () => reading().status();
 /** A slider's exact field is named "<label>, vrednost"; a point row field is found by its own label. */
 const field = (label: string) => (screen.queryByRole('spinbutton', {name: `${label}, vrednost`}) ?? screen.getByLabelText(label)) as HTMLInputElement;
 /** Board objects without the point and tick labels, which the board creates and drops itself when the view changes. */
@@ -78,7 +83,6 @@ test('mounts the sides mode: the exact cosine-rule numbers, the correction term,
     expect(readout('correction')).toBe('12');
     expect(readout('identity')).toBe('49 = 41 + 20 − (12)');
     expect(status()).toBe('Trikotnik je ostrokoten, kot pri C je oster: c² = 49, a² + b² = 61, popravek 2·CA·CB = 12.');
-    expect(document.querySelector('[data-readout-live]')!.textContent).toContain('Trikotnik je ostrokoten');
     expect(shownCircles(graph)).toHaveLength(0);
     // the correction 2·CA·CB is on the graph beside the bars, which stay in their rows
     expect(texts(graph)).toContain('popravek 2·CA·CB = 12');
@@ -291,7 +295,6 @@ test('the status, labels and readouts follow a language switch', () => {
     const {graph} = mountGraph();
     act(() => { setLanguage('en'); });
     expect(status()).toBe('The triangle is acute; the angle at C is acute: c² = 49, a² + b² = 61, correction 2·CA·CB = 12.');
-    expect(document.querySelector('[data-readout-live]')!.textContent).toContain('The triangle is acute');
     expect(screen.getByLabelText('A, x')).toBeInTheDocument();
     expect(readout('side-a')).toBe('√41 ≈ 6.40312');
     expect(texts(graph)).toContain('correction 2·CA·CB = 12');

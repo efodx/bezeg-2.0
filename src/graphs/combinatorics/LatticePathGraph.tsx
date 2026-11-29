@@ -12,8 +12,8 @@ import Slider from "../../inputs/Slider";
 import {PointListInput} from "../../inputs/PointListInput";
 import {CountSetter} from "../../inputs/CountSetter";
 import {BooleanField} from "../../inputs/BooleanField";
-import {ReadoutHeading, ReadoutList, ReadoutListRow, ReadoutScrollTable} from "../base/controls/ReadoutParts";
-import {LiveReadout, SettledReadout} from "../base/controls/LiveReadout";
+import {ReadoutHeading, ReadoutScrollTable} from "../base/controls/ReadoutParts";
+import {SettledReadout} from "../base/controls/LiveReadout";
 import {GraphSession} from "../base/GraphSession";
 import type {LessonAction} from "../../learning/model";
 import type {LessonActionRegistry} from "../base/lesson/LessonActionRegistry";
@@ -956,13 +956,6 @@ export class LatticePathGraph extends BaseGraph<LatticePathGraphState, LatticeSt
         }
     }
 
-    /** The panel's text of the rows. */
-    private readoutRows(): ReadoutListRow[] {
-        return this.rowSpecs().map(({id, name, value}): ReadoutListRow => ({
-            id, label: name ? renderMessage(name) : id, value: "kind" in value && value.kind === "formatted" ? value.text : renderMessage(value as Message),
-        }));
-    }
-
     // ---- Declaration ----------------------------------------------------------------------------------------------------
 
     /**
@@ -1176,12 +1169,6 @@ export class LatticePathGraph extends BaseGraph<LatticePathGraphState, LatticeSt
     protected override workspaceEdit(): React.ReactNode {
         return <>
             {this.getGraphCommandsArea()}
-            <div className="inspector-group" data-declared-panel="">
-                <ReadoutHeading>{t("combinatorics_readout_title")}</ReadoutHeading>
-                <p data-combinatorics-status="" data-readout-note="">{this.statusText()}</p>
-                <ReadoutList label={t("combinatorics_readout_title")} rows={this.readoutRows()}/>
-                <LiveReadout readout={this.status}/>
-            </div>
             {this.routeList()}
             {this.stringsTable()}
         </>;

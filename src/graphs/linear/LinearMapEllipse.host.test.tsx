@@ -12,6 +12,7 @@ import {LINEAR_MAP_EXAMPLES, type Mat2} from '../../linear/matrix2';
 import {en} from '../../localization/en';
 import {sl} from '../../localization/sl';
 import {setLanguage, t} from '../../localization';
+import {declaredReading, declaredStatusLines} from '../base/declare/declaredReading.testutil';
 
 beforeAll(installBoardShims);
 beforeEach(() => setLanguage('sl'));
@@ -25,13 +26,15 @@ class ObservedGraph extends LinearMapGraph {
 
 function mountGraph() {
     const graph = new ObservedGraph();
+    readGraph = graph;
     const view = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     return {graph, view};
 }
 
 type Evented = JXG.Point & {triggerEventHandlers(names: string[], args: unknown[]): void};
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const statusIds = () => [...document.querySelectorAll('[data-linear-map-status]')].map(element => element.getAttribute('data-linear-map-status'));
+let readGraph: LinearMapGraph | undefined;
+const readout = (id: string) => declaredReading(readGraph!).valueWithUnit(id);
+const statusIds = () => declaredStatusLines(readGraph!).map(line => line.id);
 const selectMode = (mode: string) => act(() => { fireEvent.change(screen.getByLabelText(t('linear_map_mode_label')), {target: {value: mode}}); });
 const selectExample = (id: string) => act(() => { fireEvent.change(screen.getByLabelText(t('linear_map_example_label')), {target: {value: id}}); });
 const matrix = (graph: ObservedGraph, m: Mat2) => act(() => {
@@ -79,7 +82,7 @@ describe('the ellipse mode is selectable', () => {
         const options = [...(screen.getByLabelText(t('linear_map_mode_label')) as HTMLSelectElement).options].map(option => option.value);
         expect(options).toContain('ellipse');
         expect(options).toContain('composition');
-        expect(document.querySelector('[data-readout="sigma1"]')).toBeNull();
+        expect(declaredReading(graph).has('sigma1')).toBe(false);
         selectMode('ellipse');
         expect(graph.modelNow().mode).toBe('ellipse');
         await waitForPucks('toggle-conic');
@@ -296,6 +299,6 @@ describe('Presets and languages', () => {
         setLanguage('en');
         const {graph} = mountGraph();
         matrix(graph, LINEAR_MAP_EXAMPLES['non-symmetric']);
-        expect(document.querySelector('[data-linear-map-status="ellipse-nonsymmetric"]')?.textContent).toBe(en.linear_map_status_ellipse_nonsymmetric);
+        expect(declaredStatusLines(graph).find(line => line.id === 'ellipse-nonsymmetric')?.text).toBe(en.linear_map_status_ellipse_nonsymmetric);
     });
 });

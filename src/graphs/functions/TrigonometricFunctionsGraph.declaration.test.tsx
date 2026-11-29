@@ -28,9 +28,9 @@ const shown = (value: unknown) => {
 
 describe('Trigonometric functions declares through BaseFunctionGraph', () => {
     for (const {name, writes, fn, reference} of states) {
-        test(`${name}: consistent, rows equal the inspector, legend and pucks follow the scene`, () => {
+        test(`${name}: consistent, legend and pucks follow the scene`, () => {
             const graph = new TrigonometricFunctionsGraph();
-            const {view} = mountGraph(graph);
+            mountGraph(graph);
             act(() => {
                 (graph as unknown as {applyLessonAction(action: LessonAction): void}).applyLessonAction({kind: 'function-choice', name: 'trig-function', value: fn});
                 for (const [key, value] of Object.entries(writes)) graph.parameters!.write(key, value, 'lesson');
@@ -46,9 +46,6 @@ describe('Trigonometric functions declares through BaseFunctionGraph', () => {
             for (const entry of declaration.legend ?? []) expect(graph.drawnObject(entry.object), entry.id).toMatchObject({visible: true});
             const rows = (declaration.readouts ?? []).flatMap(group => [...group.rows]);
             expect(rows.map(row => row.id)).toEqual(['equation', 'A', 'omega', 'phase-value', 'B', 'phi', 'amplitude', 'period', 'shift', 'range']);
-            for (const row of rows) {
-                expect(view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent, row.id).toBe(shown(row.value));
-            }
             expect(graph.getDeclaration()?.marks).toBe(declaration.marks);
         });
     }

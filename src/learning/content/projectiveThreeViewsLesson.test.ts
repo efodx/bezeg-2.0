@@ -8,6 +8,7 @@ import {createGraph} from '../../graphs/base/createTestGraph';
 import {ThreeViewsGraph} from '../../graphs/projective/ThreeViewsGraph';
 import {THREE_VIEWS_ANGLE_STEPS, THREE_VIEWS_LIMIT} from '../../graphs/projective/threeViewsModel';
 import {setLanguage} from '../../localization';
+import {declaredLine} from '../../graphs/projective/projectiveReading.testutil';
 
 beforeAll(installBoardShims);
 
@@ -104,10 +105,12 @@ const SCENES: Record<string, Expected> = {
     'three-views-explore': {k: -15, angle: null},
 };
 
+let shownGraph: ThreeViewsGraph | undefined;
 function mount() {
     const graph = createGraph('projective-three-views');
     if (!(graph instanceof ThreeViewsGraph)) throw new Error('projective-three-views must be the three-views graph.');
     const mounted = mountGraph(graph);
+    shownGraph = graph;
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     return {
@@ -119,8 +122,7 @@ function mount() {
         }),
     };
 }
-const line = (name: string) => document.querySelector(`[data-projective-line="${name}"]`)?.textContent ?? null;
-const statusNode = () => document.querySelector('[data-projective-status]');
+const line = (name: string) => declaredLine(shownGraph!, name) || null;
 
 /** A number as the graph prints it (the decimal comma in Slovenian, a true minus sign) or as the lesson writes it in TeX (`{,}` and `-`). */
 const shown = (value: number, language: Language, digits: number): string => {
@@ -199,8 +201,8 @@ test('K5: every scene, applied in one synchronous sequence out of order and twic
                 expect([model.c, model.pointOn], `${id} ${language} model`).toEqual([e.k, e.angle !== null]);
                 if (e.angle !== null) expect(model.angle, `${id} ${language} angle`).toBe(e.angle);
                 const {type, discriminant} = classification(e.k);
-                expect(statusNode()?.getAttribute('data-projective-status'), `${id} ${language} type`).toBe(type);
-                expect(statusNode()?.getAttribute('data-projective-contact'), `${id} ${language} contact`).toBe(contactOf(e.k));
+                expect(m.graph.scene().type, `${id} ${language} type`).toBe(type);
+                expect(m.graph.scene().contact, `${id} ${language} contact`).toBe(contactOf(e.k));
                 expect(line('equation'), `${id} ${language} equation`).toContain(equation(e.k, false));
                 expect(line('discriminant'), `${id} ${language} discriminant`).toContain(`B² − 4AC = ${shown(discriminant, language, 0)}`);
                 expect(line('determinant'), `${id} ${language} determinant`).toContain('−1');

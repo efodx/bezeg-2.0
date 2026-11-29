@@ -5,6 +5,7 @@ import {QuadratureGraph} from './QuadratureGraph';
 import {GraphHost} from '../base/GraphHost';
 import {setLanguage} from '../../localization';
 import {chooseOnPuck, installBoardShims, puckControl, typePuck, waitForPucks} from '../base/realGraphTestHarness';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // The cards hold formulas; jsdom never loads MathJax, so the layout would wait for it forever and the pucks stay hidden.
 vi.mock('../../mathjax/loadMathJax', () => ({typesetMath: () => Promise.resolve(), loadMathJax: () => Promise.resolve({})}));
@@ -38,11 +39,15 @@ class ObservedQuadratureGraph extends QuadratureGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const statusIds = () => [...document.querySelectorAll('[data-quadrature-status]')].map(element => element.getAttribute('data-quadrature-status'));
 const boardObjects = (graph: ObservedQuadratureGraph) => graph.liveBoard().objectsList.length;
 const mount = () => {
     const graph = new ObservedQuadratureGraph();
+    readGraph = graph;
     const view = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     return {graph, view};
 };
@@ -120,7 +125,7 @@ test('the function switch keeps the rule and n, and a live language switch updat
     expect(graph.modelNow()).toMatchObject({rule: 'simpson', fn: 'square', n: 2});
     expect(readout('exact')).toBe('10,3354');
     const texts = () => graph.liveBoard().objectsList.filter((object: any) => object.elType === 'text').map((text: any) => String(text.plaintext)).join('|');
-    const readoutName = () => document.querySelector('[data-readout="approximation"] dt')?.textContent;
+    const readoutName = () => declaredReading(readGraph!).name('approximation');
     expect(texts()).not.toContain('približek'); // the board keeps no caption: n, the approximation and the error are readout rows
     expect(readout('n')).toBe('2');
     expect(readoutName()).toBe('Približek');
@@ -161,6 +166,7 @@ test('Preset import and Reset restore the controls and the board objects; unmoun
 
 test('StrictMode does not duplicate board objects', () => {
     const graph = new ObservedQuadratureGraph();
+    readGraph = graph;
     const view = render(<React.StrictMode><MemoryRouter><GraphHost create={() => graph}/></MemoryRouter></React.StrictMode>);
     const baseline = boardObjects(graph);
     setRule(graph, 'simpson');

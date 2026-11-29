@@ -4,6 +4,7 @@ import {convexityChapter} from './convexityChapter';
 import {getLessonForDemonstration} from '../runtime/lessonCatalog';
 import type {LessonAction, LessonPoint} from '../model';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../graphs/base/realGraphTestHarness';
+import {noteText, showing} from '../../graphs/compgeo/declaredText';
 import {BezierHullsGraph} from '../../graphs/compgeo/BezierHullsGraph';
 import {curvePieces} from '../../compgeo/curvePairSubdivision';
 import {hullsSeparated} from '../../compgeo/hullSeparation';
@@ -30,7 +31,7 @@ const chapterSection = () => convexityChapter.sections.find(s => s.id === 'bezie
 const nextStep = (): LessonAction => ({kind: 'animation', animationId: 'algorithm-trace', command: 'next-step'});
 const setPoints = (points: readonly LessonPoint[]): LessonAction => ({kind: 'point-set', operation: 'set-points', mode: 'points', points});
 const numbers = (name: string): number[] | null => {
-    const text = document.querySelector(`[data-bezier-hulls="${name}"]`)?.textContent;
+    const text = noteText(name);
     return text === undefined || text === null ? null : (text.match(/\d+/g) ?? []).map(Number);
 };
 /** The readout as numbers per line: null where the line is absent at the shown step. */
@@ -41,7 +42,7 @@ const readout = () => ({
 
 function mountLesson() {
     const graph = new BezierHullsGraph();
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(showing(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     const applyAll = (actions: readonly LessonAction[]) => act(() => { for (const action of actions) capabilities.apply(action); });
@@ -93,7 +94,7 @@ const TESTS_LINE: Record<Language, (tested: number, discarded: number) => string
     sl: (tested, discarded) => `Preizkušenih parov: ${tested}, zavrženih: ${discarded}`,
     en: (tested, discarded) => `Pairs tested: ${tested}, discarded: ${discarded}`,
 };
-const lineText = (name: string) => document.querySelector(`[data-bezier-hulls="${name}"]`)?.textContent ?? null;
+const lineText = (name: string) => noteText(name) ?? null;
 
 /** The text fields of a step in which the readout numbers are quoted. */
 const quotedFields = (stepId: string, language: Language) => {

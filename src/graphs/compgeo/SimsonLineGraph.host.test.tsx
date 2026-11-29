@@ -4,10 +4,11 @@ import {act, fireEvent, render, screen} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {DEFAULT_SIMSON_MODEL, SimsonLineGraph} from './SimsonLineGraph';
 import {GraphHost} from '../base/GraphHost';
+import {allNotes, noteIds, noteText, showing} from './declaredText';
 import {installBoardShims, puckControl, REAL_GRAPH_TEST_TIMEOUT, typePuck, waitForPucks} from '../base/realGraphTestHarness';
 import {PointSetModel} from '../../compgeo/pointSetModel';
 import {SIMSON_OFFSETS} from '../../compgeo/simsonLineModel';
-import {setLanguage} from '../../localization';
+import {message, renderMessage, setLanguage} from '../../localization';
 import {enterNumber} from '../../inputs/testEntry';
 import {runAs} from '../base/writes/writeSource';
 
@@ -42,7 +43,7 @@ const all = (graph: Observed) => graph.liveBoard().objectsList as Shown[];
 const named = (graph: Observed, prefix: string) => all(graph).filter(o => (o.name ?? '').startsWith(prefix));
 const exact = (graph: Observed, name: string) => all(graph).filter(o => o.name === name);
 const mount = (graph: Observed, strict = false) => {
-    const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
+    const tree = <MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>;
     return render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
 };
 type Triggerable = {triggerEventHandlers(names: string[], args: unknown[]): void};
@@ -55,11 +56,17 @@ const load = (graph: Observed, next: PointSetModel) => act(() => { runAs('learne
 const ALL = ['triangle', 'sidelines', 'circumcircle', 'perpendiculars', 'simson', 'pedal'] as const;
 const showAllOverlays = (graph: Observed) => act(() => { runAs('learner', () => { for (const id of ALL) graph.setOverlay(id, true); }); });
 const hideAllOverlays = (graph: Observed) => act(() => { runAs('learner', () => { for (const id of ALL) graph.setOverlay(id, false); }); });
-const text = (selector: string) => (document.querySelector(selector)?.textContent ?? '');
+/** The text of the note the old panel part was named after ('' when the declaration has no such note now). */
+const text = (selector: string) => {
+    const name = /data-simson-(?:readout|point)="([a-z-]+)"/.exec(selector)?.[1] ?? /data-simson-([a-z-]+)/.exec(selector)?.[1] ?? '';
+    return name === 'state' ? allNotes() : (noteText(name === 'degenerate' ? 'degenerate-why' : name) ?? '');
+};
 const field = (selector: string) => document.querySelector(selector) as HTMLInputElement;
 const select = (selector: string) => field(`${selector} select`);
 const puckOf = (key: string) => document.querySelector(`.puck-strip [data-puck-key="${key}"]`);
-const statusOf = () => document.querySelector('[data-simson-state][data-simson-status]')?.getAttribute('data-simson-status');
+const STATUSES = [['collinear-exact', 'simson_status_exact'], ['coincident', 'simson_status_coincident'], ['not-collinear', 'simson_status_not'], ['collinear-within', 'simson_status_collinear']] as const;
+/** The status the old panel announced as an attribute, read from the chip sentence. */
+const statusOf = () => STATUSES.find(([, key]) => (noteText('chip') ?? '').includes(renderMessage(message(key))))?.[0];
 async function settle(start: () => Promise<void>): Promise<void> {
     let pending: Promise<void> = Promise.resolve();
     act(() => { pending = start(); });
@@ -267,7 +274,7 @@ test('the mode control switches in both directions, with P named P or P-prime an
     expect(modeSelect.value).toBe('glider');
     expect(puckOf('simson-t')).not.toBeNull();
     expect(puckOf('simson-epsilon')).not.toBeNull();
-    expect(document.querySelector('[data-simson-readout="power"]')).toBeNull();
+    expect(noteText('power')).toBeUndefined();
     fireEvent.change(modeSelect, {target: {value: 'exact'}});
     expect(graph.settings.mode).toBe('exact');
     expect(text('[data-simson-state]')).toContain('P′ = (2, −2)');
@@ -440,7 +447,7 @@ test('a foot on a side line outside its segment is drawn and reported with no er
     expect(e.X()).toBeCloseTo(-12 / 29, 9);
     expect(e.Y()).toBeCloseTo(-30 / 29, 9);
     expect(exact(graph, 'simson-line')).toHaveLength(1);
-    expect(document.querySelector('[data-simson-too-far]')).toBeNull();
+    expect(noteIds().filter(id => id.startsWith('too-far-'))).toEqual([]);
 });
 
 test('a live Slovenian to English switch updates the panel and the board labels', async () => {
@@ -474,7 +481,7 @@ test('degenerate vertices say why in words, draw no P, feet or line, and put no 
         act(() => { runAs('learner', () => { graph.setMode(mode); }); });
         for (const points of [tri([0, 0], [1, 1], [3, 3]), tri([2, 2], [2, 2], [2, 2])]) {
             load(graph, points);
-            expect(text('[data-simson-state="degenerate"] [data-simson-chip]')).toBe('Simsonova premica ni določena (izrojen trikotnik)');
+            expect(text('[data-simson-chip]')).toBe('Simsonova premica ni določena (izrojen trikotnik)');
             expect(text('[data-simson-degenerate]')).toContain('kolinearna ali sovpadajo');
             for (const name of ['P', 'P′', 'D', 'E', 'F', 'simson-line', 'pedal-triangle', 'circumcircle']) expect(exact(graph, name), name).toHaveLength(0);
             expect(named(graph, 'perpendicular-')).toHaveLength(0);
@@ -493,8 +500,7 @@ test('a point far outside the view is reported as such, and one beyond the cap i
     const graph = new Observed();
     mount(graph);
     act(() => { runAs('learner', () => { graph.setMode('exact'); graph.setPPrime({x: 400, y: -300}); }); });
-    expect(document.querySelector('[data-simson-point="p"]')?.getAttribute('data-outside-view')).toBe('true');
-    expect(text('[data-simson-point="p"]')).toContain('zunaj pogleda');
+    expect(graph.outsideView().has('p')).toBe(true);
     act(() => { runAs('learner', () => { graph.setPPrime({x: 2 ** 25, y: -(2 ** 25)}); }); });
     expectFiniteBoard(graph);
     noNaN(graph);

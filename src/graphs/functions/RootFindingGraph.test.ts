@@ -7,6 +7,7 @@ import {DomainError} from './BaseFunctionGraph';
 import {RootFindingModel} from '../../analysis/rootFindingModel';
 import {LessonAction, UnsupportedLessonActionError} from '../../learning/model';
 import {buttonActions, playbackButton} from "./playbackElementTree";
+import {declaredRows} from '../base/declare/declaredReading.testutil';
 
 // The export itself is not under test: only that it pauses the iteration before it captures the board.
 vi.mock('../base/export/FigureCapture', () => ({downloadSVG: vi.fn(() => Promise.resolve()), downloadPNG: vi.fn(() => Promise.resolve())}));
@@ -101,7 +102,7 @@ const controls = (graph: any) => {
     const button = (action: string) => playbackButton(found, action);
     return {found, actions: buttonActions(found), next: button('next-step'), play: button('play-pause'), reset: button('reset')};
 };
-const rows = (graph: any) => Object.fromEntries((collect(graph.renderReadout()).FunctionReadout[0].props.rows as { id: string; value: string }[]).map(row => [row.id, row.value]));
+const rows = (graph: any) => Object.fromEntries(declaredRows(graph).map(row => [row.id, row.value]));
 const tableRows = (graph: any) => collect(graph.renderReadout()).tr?.filter((row: any) => row.props['data-iterate-row'] !== undefined) ?? [];
 
 beforeEach(() => setLanguage('sl'));

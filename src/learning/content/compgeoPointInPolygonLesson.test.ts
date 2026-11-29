@@ -4,6 +4,8 @@ import {getLessonForDemonstration} from '../runtime/lessonCatalog';
 import type {LessonAction} from '../model';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../graphs/base/realGraphTestHarness';
 import {NOTCHED_MODEL, NOTCHED_QUERY, PENTAGRAM_MODEL, PointInPolygonGraph} from '../../graphs/compgeo/PointInPolygonGraph';
+import {noteIds, noteText, shownGraph, showing} from '../../graphs/compgeo/declaredText';
+import {pointInPolygonReadout} from '../../graphs/compgeo/pointInPolygonReadout';
 import {NOTCHED_PENTAGON, PENTAGRAM_VERTICES, rayCrossings} from '../../compgeo/pointInPolygon';
 import {setLanguage} from '../../localization';
 
@@ -25,13 +27,27 @@ class Observed extends PointInPolygonGraph {
     named(prefix: string) { return this.objects().filter(o => (o.name ?? '').startsWith(prefix)); }
 }
 
-const readoutElement = () => document.querySelector('[data-pip-readout]') as HTMLElement;
+/** The readout under the graph from the declaration: the notes joined, and what they say as machine values (from the kernel). */
+const readoutElement = () => {
+    const graph = shownGraph<Observed>();
+    const hidden = noteIds()[0] === 'hidden';
+    const kernel = pointInPolygonReadout(graph.model, graph.query);
+    return {
+        textContent: noteIds().map(id => noteText(id)).join(' '),
+        dataset: {
+            pipReadout: hidden ? '' : kernel.kind,
+            pipLocation: hidden ? '' : kernel.kind === 'located' ? kernel.location : kernel.kind === 'boundary' ? 'boundary' : '',
+            pipCrossings: hidden || kernel.kind !== 'located' ? '' : String(kernel.crossings),
+            pipWinding: hidden || kernel.kind !== 'located' ? '' : String(kernel.winding),
+        } as Record<string, string>,
+    };
+};
 /** What the readout under the graph shows: its kind, location, crossing count and winding number (empty strings while hidden). */
 const readout = () => ({kind: readoutElement().dataset.pipReadout, location: readoutElement().dataset.pipLocation, crossings: readoutElement().dataset.pipCrossings, winding: readoutElement().dataset.pipWinding});
 
 function mountLesson() {
     const graph = new Observed();
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(showing(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     const applyAll = (actions: readonly LessonAction[]) => act(() => { for (const action of actions) capabilities.apply(action); });

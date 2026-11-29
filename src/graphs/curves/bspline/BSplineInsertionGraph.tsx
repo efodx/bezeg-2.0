@@ -4,12 +4,12 @@ import React from "react";
 import {type Message, message, renderMessage, t} from "../../../localization";
 import {evaluate} from "../../../bezeg/impl/curve/bspline";
 import type {ActionDeclaration, GraphDeclaration, LegendEntry, ReadoutNote, ViewMark, ViewMarks} from "../../base/declare/graphDeclaration";
-import {PuckOwned} from "../../base/controls/PuckOwnership";
 import {runAs} from "../../base/writes/writeSource";
+import {PuckOwned} from "../../base/controls/PuckOwnership";
 import {ChoiceSelect} from "../../../inputs/ChoiceSelect";
 import {ResetExampleButton} from "../../../inputs/ResetExampleButton";
-import {NumberInput} from "../../../inputs/NumberInput";
 import {OnOffSwitch} from "../../../inputs/OnOffSwitch";
+import {NumberInput} from "../../../inputs/NumberInput";
 import BaseGraph, {BaseGraphState} from "../../base/BaseGraph";
 import {constructOrSweep, type SceneDeclaration} from "../../base/OwnedScene";
 import {RefusalChannel, RefusalNotice} from "../../../inputs/RefusalChannel";
@@ -384,10 +384,6 @@ export class BSplineInsertionGraph extends BaseGraph<BSplineInsertionState, BSpl
     override getGraphCommands(): JSX.Element[] {
         if (!this.state.initialized) return [];
         const {points, knots, example, showComb, insertValue} = this.state;
-        const notes = this.readoutNotes();
-        const note = (id: string) => notes.find(candidate => candidate.id === id);
-        const multiplicity = notes.filter(candidate => candidate.id.startsWith('mult-') || candidate.id === 'no-interior');
-        const jumps = notes.filter(candidate => candidate.id.startsWith('jump-'));
         const options: { value: string, text: string }[] = INSERTION_EXAMPLE_IDS.map(id => ({value: id, text: t(id === 'quadratic' ? "bsi_example_quadratic" : "bsi_example_cubic")}));
         if (example === 'custom') options.push({value: 'custom', text: t("bsi_example_custom")});
         return super.getGraphCommands().concat(
@@ -404,22 +400,6 @@ export class BSplineInsertionGraph extends BaseGraph<BSplineInsertionState, BSpl
                                              onChange={value => this.selectExample(value as InsertionExampleId)}/>
                 <ResetExampleButton action="reset" atExample={this.atOrigin()} onReset={() => this.resetToOrigin()}/></div>,
             <div key="points"><BSplinePointList points={points} onEdit={(index, value) => this.editPoint(index, value)}/></div>,
-            // The old panel, rendered from the declared sentences: the board cards show them, so the panel is hidden when declared
-            // (`data-declared-panel`) and stays the tests' reading of the same text.
-            <div key="readout" data-declared-panel="">
-                {note('ghost') ? <div className="inspector-group"><p data-readout-note className="inspector-help" data-insertion-status="ghost">{renderMessage(note('ghost')!.text)}</p></div> : null}
-                <div className="inspector-group" role="group" aria-labelledby="bsi-multiplicity-title">
-                    <h3 id="bsi-multiplicity-title">{t("bsi_multiplicity_title")}</h3>
-                    {multiplicity[0]?.id === 'no-interior'
-                        ? <p className="inspector-help">{renderMessage(multiplicity[0].text)}</p>
-                        : <ul data-insertion-readout="multiplicity">{multiplicity.map(row => <li data-readout-note key={row.id}>{renderMessage(row.text)}</li>)}</ul>}
-                </div>
-                <div className="inspector-group"><p className="inspector-help">{t("bsi_comb_help")}</p>
-                    {showComb && jumps.length ? <div role="group" aria-labelledby="bsi-jumps-title">
-                        <h3 id="bsi-jumps-title">{t("bsi_join_title")}</h3>
-                        <ul data-insertion-readout="jumps">{jumps.map(line => <li data-readout-note key={line.id}>{renderMessage(line.text)}</li>)}</ul>
-                    </div> : null}</div>
-            </div>,
             <PuckOwned key="comb" param="comb"><div className="inspector-group"><OnOffSwitch checked={showComb} label={t("bsi_comb")} onChange={show => this.setShowComb(show)}/></div></PuckOwned>,
             <div key="knots"><KnotEditor knots={knots} onEdit={(index, value) => this.editKnot(index, value)}/></div>,
         );

@@ -20,6 +20,7 @@ import {triangularIndices, triangularNetLength, triangularPointId, triangularRow
 import {defaultTriangularPatchPresets, patchPresetCollections} from "./patchPresetCollections";
 import {CAMERA_PRESETS} from "./surface-view/surfaceMath";
 import type {Xyz} from "./surface-view/surfaceScene";
+import {declaredReading} from "../base/declare/declaredReading.testutil";
 
 beforeAll(installBoardShims);
 beforeEach(() => appStorage.clear());
@@ -77,7 +78,7 @@ function expectAgreement(graph: TriangularPatchGraph, view: FakeSurfaceView) {
     expect(within(screen.getByRole("group", {name: t("patch_triangular_degree"), hidden: true})).getByRole("spinbutton", {hidden: true})).toHaveProperty("value", String(s.n));
     expect(puckValue("u")).toBeCloseTo(s.u, 12);
     expect(puckValue("v")).toBeCloseTo(s.v, 12);
-    const w = document.querySelector('[data-readout="parameter-w"] dd')!.textContent;
+    const w = declaredReading(graph).value("w");
     expect(w).toBe(formatNumber(Math.max(0, 1 - s.u - s.v), currentLanguage(), 2));
     expect(control<HTMLInputElement>("patch_show_control_net").checked).toBe(s.showControlNet);
     expect(control<HTMLInputElement>("patch_show_iso_curves").checked).toBe(s.showIsoCurves);

@@ -5,6 +5,7 @@ import {LessonAction} from '../../learning/model';
 import {DEFAULT_LINEAR_MAP_STATE, LinearMapState} from '../../linear/linearMapModel';
 import {apply, det, IDENTITY, LINEAR_MAP_EXAMPLES, type Mat2, unitSquareImage} from '../../linear/matrix2';
 import {setLanguage, t} from '../../localization';
+import {declaredReading, declaredRows, declaredStatusLines} from '../base/declare/declaredReading.testutil';
 
 const BOX = [-12, 9, 12, -9];
 
@@ -81,11 +82,8 @@ const controls = (graph: any) => {
     const selects = found.ChoiceSelect;
     return {x1, y1, x2, y2, button, selects, notices: (found.p ?? []).filter((p: any) => p.props['data-linear-map-notice']), found};
 };
-const statusIds = (graph: any) => (collect(graph.renderReadout()).FunctionStatus[0].props.lines as {id: string}[]).map(line => line.id);
-const readout = (graph: any, id: string) => {
-    const rows = collect(graph.renderReadout()).FunctionReadout[0].props.rows as {id: string; value: string}[];
-    return rows.find(row => row.id === id)?.value;
-};
+const statusIds = (graph: any) => declaredStatusLines(graph).map(line => line.id);
+const readout = (graph: any, id: string) => declaredReading(graph).valueWithUnit(id);
 const matrixOf = (graph: any): Mat2 => graph.model.matrix;
 const setMatrix = (graph: any, matrix: Mat2) => act(graph, () => graph.commitModel({...graph.model, matrix, exampleId: 'custom'}));
 
@@ -297,7 +295,7 @@ describe('singular and thin matrices', () => {
         // The square lands on the segment from (0,0) to (3, 3/2).
         expect(unitSquareImage(matrixOf(graph)).map(p => p.slice())).toEqual([[0, 0], [1, 0.5], [3, 1.5], [2, 1]]);
         // No inverse anywhere in the readout or the statuses.
-        expect(JSON.stringify(collect(graph.renderReadout()).FunctionReadout[0].props.rows)).not.toMatch(/inverz|inverse/i);
+        expect(JSON.stringify(declaredRows(graph))).not.toMatch(/inverz|inverse/i);
     });
 
     test('the zero matrix collapses to a point, with finite coordinates in both modes', () => {
@@ -459,13 +457,13 @@ describe('language switch', () => {
         act(graph, () => graph.setExample('orientation-reversing'));
         expect(readout(graph, 'orientation')).toBe('obrnjena');
         expect(readout(graph, 'a1')).toBe('(1, 2)');
-        const slRows = JSON.stringify(collect(graph.renderReadout()).FunctionReadout[0].props.rows);
-        const slStatus = JSON.stringify(collect(graph.renderReadout()).FunctionStatus);
+        const slRows = JSON.stringify(declaredRows(graph));
+        const slStatus = JSON.stringify(declaredStatusLines(graph));
         setLanguage('en');
         expect(readout(graph, 'orientation')).toBe('reversed');
-        expect(JSON.stringify(collect(graph.renderReadout()).FunctionReadout[0].props.rows)).not.toBe(slRows);
-        expect(JSON.stringify(collect(graph.renderReadout()).FunctionStatus)).not.toBe(slStatus);
-        expect(JSON.stringify(collect(graph.renderReadout()).FunctionStatus)).toContain('reversed');
+        expect(JSON.stringify(declaredRows(graph))).not.toBe(slRows);
+        expect(JSON.stringify(declaredStatusLines(graph))).not.toBe(slStatus);
+        expect(JSON.stringify(declaredStatusLines(graph))).toContain('reversed');
         const select = controls(graph).selects[0];
         expect(select.props.label).toBe('Example matrix');
         expect(select.props.options.map((option: any) => option.text)).toContain('B: reversed orientation');

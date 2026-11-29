@@ -17,6 +17,7 @@ import {setLanguage, t} from '../../localization';
 import {sceneActions} from '../runtime/lessonCatalog';
 import {levelSetsDescentLesson, levelSetsLagrangeLesson} from './levelSetsOptimizationGuidedLessons';
 import type {GuidedLesson} from './guidedLessons';
+import {readout, readoutIds, readoutLabels, trackGraph} from './lessonReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -69,8 +70,6 @@ const descent = (fn: Fn, start: Pair, H: number, n: number): Pair[] => {
 /** The first step k with f(p_k) < 0,000001, or null within 200 steps. */
 const settledAt = (fn: Fn, start: Pair, H: number): number | null => descent(fn, start, H, 200).findIndex(p => VALUE[fn](...p) < 1e-6) >= 0 ? descent(fn, start, H, 200).findIndex(p => VALUE[fn](...p) < 1e-6) : null;
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
-const readoutIds = () => [...document.querySelectorAll('[data-readout]')].map(node => node.getAttribute('data-readout') ?? '');
 /** The numbers of a readout: true minus, the decimal comma of Slovenian. */
 const nums = (text: string | null, language: Language): number[] =>
     ((language === 'sl' ? (text ?? '').replace(/,/g, '.') : text ?? '').replace(/−/g, '-').match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
@@ -102,7 +101,7 @@ const plain = (graph: TestGraph): OptState => {
 
 function mountContour() {
     const graph = new TestGraph();
-    render(React.createElement(MemoryRouter, null, React.createElement(GraphHost, {create: () => graph})));
+    render(React.createElement(MemoryRouter, null, React.createElement(GraphHost, {create: () => trackGraph(graph)})));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     const free = JSON.stringify(graph.state);
@@ -395,7 +394,7 @@ describe.each(LANGUAGES)('LS3 and LS4 prompt labels in %s', language => {
         setLanguage(language);
         const m = await mountForLearner();
         m.scene(levelSetsDescentLesson, 'ls3-bowl');
-        const descentRows = [...document.querySelectorAll('[data-readout] dt')].map(node => node.textContent ?? '');
+        const descentRows = readoutLabels();
         for (const label of [L.valueF, L.first, L.behaviour, L.end]) expect({label: label(), shown: descentRows.includes(label())}).toEqual({label: label(), shown: true});
         expect({label: L.fn(), control: screen.queryAllByLabelText(L.fn()).length > 0}).toEqual({label: L.fn(), control: true});
         expect(screen.queryByRole('button', {name: t('next_step')})).not.toBeNull();
@@ -404,13 +403,13 @@ describe.each(LANGUAGES)('LS3 and LS4 prompt labels in %s', language => {
         // the pucks show their bare label (a symbol such as H or x is typeset next to it)
         expect({mode: puckText('contour-mode')?.includes(L.mode()), step: puckText('contour-step')?.includes(t('contour_step_name'))}).toEqual({mode: true, step: true});
         m.scene(levelSetsLagrangeLesson, 'ls4-gradients');
-        const lagrangeRows = [...document.querySelectorAll('[data-readout] dt')].map(node => node.textContent ?? '');
+        const lagrangeRows = readoutLabels();
         for (const label of [L.pointC, L.valueF, L.gradF, L.gradG, L.touch, L.tangent]) expect({label: label(), shown: lagrangeRows.includes(label())}).toEqual({label: label(), shown: true});
         expect(puckText('contour-line-x')?.includes(t('contour_line_x_name'))).toBe(true);
         m.scene(levelSetsLagrangeLesson, 'ls4-circle');
         chooseMode('lagrange');
         expect(puckText('contour-circle')?.includes(L.circleAngle())).toBe(true);
-        expect([...document.querySelectorAll('[data-readout] dt')].map(node => node.textContent ?? '')).toContain(L.angles());
+        expect(readoutLabels()).toContain(L.angles());
     });
 });
 

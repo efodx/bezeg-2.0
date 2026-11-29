@@ -8,7 +8,7 @@ import {intervalSweepNotes, type IntervalSweepNoteId} from "./intervalSweepNotes
 import {PlaybackButtons, playbackBlocks} from "../base/controls/PlaybackButtons";
 import {LiveReadout} from "../base/controls/LiveReadout";
 import {useStatusReadout} from "../base/controls/useStatusReadout";
-import {StepCounter, stepCounterText} from "../base/controls/StepCounter";
+import {stepCounterText} from "../base/controls/StepCounter";
 
 export interface IntervalSweepControlActions {
     nextStep(): void;
@@ -60,19 +60,6 @@ export function IntervalSweepControls(props: IntervalSweepControlsProps) {
             <p className="inspector-help" data-interval-sweep="tie-rule">{t("intervalsweep_tie_rule")}</p>
         </div>
         <div className="inspector-group" data-interval-sweep-status="">
-            <div data-declared-panel="">
-            {refusal && <p data-readout-note className="inspector-help" role="alert" data-interval-sweep="refusal">{refusal}</p>}
-            {!refusal && n === 0 && <p data-readout-note className="inspector-help" data-interval-sweep="empty">{text("empty")}</p>}
-            {!refusal && n > 0 && <>
-                <StepCounter step={step} length={run.length} hooks={{"data-interval-sweep": "step", "data-readout-note": ""}}/>
-                {noteLine && <p data-readout-note className="inspector-help" data-interval-sweep="note">{noteLine}</p>}
-                <p data-readout-note className="inspector-help" data-interval-sweep="open">{text("open")}</p>
-                <p data-readout-note className="inspector-help" data-interval-sweep="counts">{text("counts")}</p>
-                <p data-readout-note className="inspector-help" data-interval-sweep="max">{text("max")}</p>
-                <p data-readout-note className="inspector-help" data-interval-sweep="pairs">{text("pairs")}</p>
-                {comparison && <p data-readout-note className="inspector-help" data-interval-sweep="comparison">{comparison}</p>}
-            </>}
-            </div>
             {!refusal && n > 0 && children && <div data-interval-sweep-lists="">{children}</div>}
         </div>
         {/* Silent while Play runs (a tick every 400 ms would flood a screen reader); announces once on Pause or at the end. */}

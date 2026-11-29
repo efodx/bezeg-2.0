@@ -9,6 +9,7 @@ import {act, cleanup, fireEvent, render, screen} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {GraphHost} from '../../graphs/base/GraphHost';
 import {installBoardShims, openTools, REAL_GRAPH_TEST_TIMEOUT, typePuck, waitForPucks} from '../../graphs/base/realGraphTestHarness';
+import {declaredReading, declaredRows} from '../../graphs/base/declare/declaredReading.testutil';
 import {ComplexPowerGraph} from '../../graphs/complex/ComplexPowerGraph';
 import {enterNumber} from '../../inputs/testEntry';
 import {currentLanguage, setLanguage, t} from '../../localization';
@@ -51,9 +52,11 @@ const expected = (s: S): Expected => {
     };
 };
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
-const readoutTexts = () => [...document.querySelectorAll('[data-readout] dd')].map(node => node.textContent ?? '');
-const status = () => document.querySelector('[data-complex-power-status]')?.textContent ?? '';
+/** The graph the helpers below read; readouts and status come from its declaration (the Odčitki card), not from the DOM. */
+let current: ComplexPowerGraph | undefined;
+const readout = (id: string) => (current ? declaredReading(current).valueWithUnit(id) : undefined) ?? null;
+const readoutTexts = () => (current ? declaredRows(current).map(row => row.value) : []);
+const status = () => (current ? declaredReading(current).status() : '');
 const counter = () => document.querySelector('[data-step-counter]')?.textContent ?? '';
 /** The numbers of a readout: true minus, the decimal comma of Slovenian. */
 const nums = (text: string | null, language: Language): number[] =>
@@ -84,6 +87,7 @@ function expectReadouts(label: string, graph: ComplexPowerGraph, s: S, language:
 
 async function mountPower() {
     const graph = new ComplexPowerGraph();
+    current = graph;
     render(React.createElement(MemoryRouter, null, React.createElement(GraphHost, {create: () => graph})));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
@@ -316,7 +320,7 @@ describe.each(LANGUAGES)('M6 prompt labels in %s', language => {
         setLanguage(language);
         const m = await mountPower();
         m.scene('m6-third-power');
-        const dts = [...document.querySelectorAll('[data-readout] dt')].map(node => node.textContent ?? '');
+        const dts = current ? declaredRows(current).map(row => row.label) : [];
         for (const label of [L.re('²'), L.im('²'), L.modulus('²'), L.angle('2'), L.principal('²'), L.unit('²')]) expect({label: label(), shown: dts.includes(label())}).toEqual({label: label(), shown: true});
         expect(screen.queryByRole('spinbutton', {name: L.n()})).not.toBeNull();
         expect(plusButton()).toBeDefined();

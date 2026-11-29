@@ -4,6 +4,7 @@ import {convexityChapter} from './convexityChapter';
 import {getLessonForDemonstration} from '../runtime/lessonCatalog';
 import type {LessonAction} from '../model';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../graphs/base/realGraphTestHarness';
+import {noteText, showing} from '../../graphs/compgeo/declaredText';
 import {HullRobustnessGraph} from '../../graphs/compgeo/HullRobustnessGraph';
 import {kettnerSignMap} from '../../compgeo/inexactOrientation';
 import {setLanguage} from '../../localization';
@@ -21,14 +22,14 @@ const authored = () => compgeoGuidedLessons.find(l => l.demonstrationId === 'hul
 const sceneOf = (stepId: string): LessonAction[] => lesson().steps.find(step => step.id === stepId)!.scene!.actions as LessonAction[];
 const STEPS = ['robust-collinear', 'robust-predict', 'robust-pop-rules', 'robust-duplicates', 'robust-kettner-inexact', 'robust-kettner-exact', 'robust-explore'];
 
-const part = (name: string) => document.querySelector(`[data-hull-robustness="${name}"]`)?.textContent ?? null;
-const traceText = (name: string) => document.querySelector(`[data-hull-trace="${name}"]`)?.textContent ?? null;
+const part = (name: string) => noteText(name) ?? null;
+const traceText = (name: string) => noteText(name) ?? null;
 const ps = (operation: string, fields: object = {}) => ({kind: 'point-set', operation, ...fields}) as unknown as LessonAction;
 const nextStep = (): LessonAction => ({kind: 'animation', animationId: 'algorithm-trace', command: 'next-step'});
 
 function mountLesson() {
     const graph = new HullRobustnessGraph();
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(showing(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     const applyAll = (actions: readonly LessonAction[]) => act(() => { for (const action of actions) capabilities.apply(action); });

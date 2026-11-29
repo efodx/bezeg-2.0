@@ -4,7 +4,6 @@ import {EarClippingGraph, type EarClippingIds} from './EarClippingGraph';
 import {EAR_CLIPPING_EXAMPLE_2} from './earClippingPresetCollection';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {normalise} from '../base/declare/declarationRender';
 import {renderMessage, setLanguage} from '../../localization';
 import {runAs} from '../base/writes/writeSource';
 
@@ -31,9 +30,9 @@ const STATES: readonly {name: string; apply(graph: EarClippingGraph): void}[] = 
 ];
 
 describe('ear clipping declaration', () => {
-    test.each(STATES)('$name: consistent, marks follow the points, notes equal the panel', ({apply}) => {
+    test.each(STATES)('$name: consistent, marks follow the points', ({apply}) => {
         const graph = new EarClippingGraph();
-        const {view} = mountGraph(graph);
+        mountGraph(graph);
         act(() => apply(graph));
         const declaration = declare(graph);
 
@@ -46,10 +45,6 @@ describe('ear clipping declaration', () => {
         expect(declaration.legend!.map(entry => entry.id)).toEqual(['points', 'trace', 'reflex', 'triangulation', 'guards']);
         for (const entry of declaration.legend!) expect(graph.drawnObject(entry.object), entry.id).toBeDefined();
 
-        const panel = [...view.container.querySelectorAll('[data-readout-note]')]
-            .map(element => normalise(element.textContent ?? '')).filter(text => text !== '');
-        const notes = declaration.notes!.map(note => normalise(renderMessage(note.text)));
-        expect(notes).toEqual(panel);
     });
 
     test('the step counter leads, a blocked ear test names its blocker, the result comes at the end', () => {

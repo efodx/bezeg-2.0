@@ -15,6 +15,7 @@ import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../grap
 import {createGraph} from '../../graphs/base/createTestGraph';
 import {LineGeometryGraph} from '../../graphs/lines/LineGeometryGraph';
 import {setLanguage} from '../../localization';
+import {readout, status, trackGraph} from './lessonReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -85,12 +86,11 @@ const L2: Record<string, Expected> = {
         quotes: ['x-2y=-4', 'a_1b_2-a_2b_1=0', 'a_1a_2+b_1b_2=5']},
 };
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
 
 function mount() {
     const graph = createGraph('line-geometry');
     if (!(graph instanceof LineGeometryGraph)) throw new Error('line-geometry must be the line graph.');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     return {
@@ -258,7 +258,6 @@ const distanceMeasures = (s: Scene34) => {
 const tokens = (text: string | null, language: Language): string[] =>
     ((language === 'sl' ? (text ?? '').replace(/(\d),(\d)/g, '$1.$2') : (text ?? '')).replace(/−/g, '-').match(/-?\d+(?:\.\d+)?(?:\/\d+)?/g)) ?? [];
 const asNumber = (token: string) => { const [n, d] = token.split('/'); return Number(n) / (d === undefined ? 1 : Number(d)); };
-const status = () => document.querySelector('[data-line-status]')?.textContent ?? '';
 const decimals = (n: number, digits: number, language: Language) => { const s = String(Number(n.toFixed(digits))); return language === 'sl' ? s.replace('.', ',') : s; };
 /** Lesson text read as prose: the `{,}` of math is read as a decimal point. */
 const prose = (text: string) => text.replace(/\{,\}/g, '.');

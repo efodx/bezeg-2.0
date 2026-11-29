@@ -8,6 +8,7 @@ import {GraphPalette} from '../styles/GraphPalette';
 import {DomainError} from './BaseFunctionGraph';
 import {revealButton} from "./revealElementTree";
 import type {LegendEntry} from "../base/declare/graphDeclaration";
+import {declaredNotes, declaredRows} from '../base/declare/declaredReading.testutil';
 
 const SIN_VIEW = [-1.2, 3.1, 6.7, -3.1];
 
@@ -101,7 +102,7 @@ const controls = (graph: any) => {
     return {found, inputA, inputX, toggle};
 };
 const rows = (graph: any): Record<string, string> =>
-    Object.fromEntries((graph.renderReadout().props.children[0].props.rows as { id: string; value: string }[]).map(row => [row.id, row.value]));
+    Object.fromEntries(declaredRows(graph).map(row => [row.id, row.value]));
 const statusIds = (graph: any) => graph.statuses(graph.model, graph.viewOf(graph.model)).map((status: { id: string }) => status.id);
 const statusTexts = (graph: any, language: 'sl' | 'en' = 'sl') => {
     const previous = currentLanguage();
@@ -296,14 +297,14 @@ test('the readout calls the value the signed integral and never presents the geo
     // the unsigned geometric area of the two arcs is 4; the displayed integral is 0, and 4 appears nowhere
     const shown = [...Object.values(rows(graph)), ...caption(graph), ...statusTexts(graph, 'sl'), ...statusTexts(graph, 'en')];
     expect(shown.some(text => /\b4\b/.test(text))).toBe(false);
-    const labels = (graph.renderReadout().props.children[0].props.rows as { id: string; label: string }[]).find(row => row.id === 'signed-integral')!.label;
+    const labels = declaredRows(graph).find(row => row.id === 'signed-integral')!.label;
     expect(labels).toMatch(/s predznakom/);
     setLanguage('en');
-    expect((graph.renderReadout().props.children[0].props.rows as { id: string; label: string }[]).find(row => row.id === 'signed-integral')!.label).toMatch(/signed/);
-    expect(graph.renderReadout().props.children[0].props.note[0]).toMatch(/signed definite integral, not the geometric area/);
+    expect(declaredRows(graph).find(row => row.id === 'signed-integral')!.label).toMatch(/signed/);
+    expect((declaredNotes(graph) ?? [])[0] ?? '').toMatch(/signed definite integral, not the geometric area/);
     expect(rows(graph)['signed-integral']).toBe('0');
     setLanguage('sl');
-    expect(graph.renderReadout().props.children[0].props.note[0]).toMatch(/s predznakom, ne geometrijska ploščina/);
+    expect((declaredNotes(graph) ?? [])[0] ?? '').toMatch(/s predznakom, ne geometrijska ploščina/);
 });
 
 test('the shaded region follows the view clamp, so e^x at x = 7 never plots a path far above the view', () => {

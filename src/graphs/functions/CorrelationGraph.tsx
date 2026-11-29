@@ -418,10 +418,9 @@ export class CorrelationGraph extends BaseFunctionGraph<CorrelationModel> {
         };
     }
 
-    protected renderReadout(): React.ReactNode {
+    protected override renderReadout(): React.ReactNode {
         const status = this.functionPanel().status ?? [];
         return <>
-            {this.renderDeclaredReadout()}
             <FunctionStatus dataAttribute="prob-correlation-status" lines={status.map(line => ({id: line.id, text: renderMessage(line.text)}))}/>
         </>;
     }

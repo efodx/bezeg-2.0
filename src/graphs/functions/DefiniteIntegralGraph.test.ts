@@ -6,6 +6,7 @@ import {onLanguageChange, renderMessage, setLanguage} from '../../localization';
 import {refusalTexts} from './refusalTexts.testutil';
 import {GraphPalette} from '../styles/GraphPalette';
 import {enterNumber} from '../../inputs/testEntry';
+import {declaredRows} from '../base/declare/declaredReading.testutil';
 
 const BOX = [-1.5, 4.5, 5.5, -1];
 const SIN_BOX = [-0.8, 3.1, 7.1, -3.1];
@@ -78,7 +79,7 @@ const polygons = (list: number[]) => list.reduce<number[][]>((groups, value) => 
 const pointA = (graph: any) => ofType(graph, 'point')[POINT_A];
 const pointB = (graph: any) => ofType(graph, 'point')[POINT_B];
 /** The board keeps no caption: the rule of f is the declared Funkcija row, the sum and the integral are readout rows. */
-const readoutRows = (graph: any) => Object.fromEntries((graph.renderReadout().props.rows as { id: string; value: string }[]).map(row => [row.id, row.value]));
+const readoutRows = (graph: any) => Object.fromEntries(declaredRows(graph).map(row => [row.id, row.value]));
 const valuesText = (graph: any) => `vsota ${readoutRows(graph).sum}, integral ${readoutRows(graph).exact}`;
 
 beforeEach(() => setLanguage('sl'));
@@ -202,7 +203,7 @@ test('a = b draws nothing and reports 0; a > b flips the sign of the sum and the
     expect(valuesText(graph)).toBe('vsota −2,625, integral −2,6667');
     // negative width: the shapes still lie above the axis for x^2 and are drawn
     expect(polygons(curveData(graph, POSITIVE).x)).toHaveLength(4);
-    const rows = Object.fromEntries((graph.renderReadout().props.rows as { id: string; value: string }[]).map(row => [row.id, row.value]));
+    const rows = Object.fromEntries(declaredRows(graph).map(row => [row.id, row.value]));
     expect(rows).toMatchObject({a: '2', b: '0', h: '−0,5', sum: '−2,625'});
 });
 
@@ -267,7 +268,7 @@ test('names, targets and kinds the graph does not own are unsupported', () => {
 
 test('readouts: a, b, n, h, sum, exact integral and difference, in both languages', () => {
     const graph = makeGraph();
-    const byId = () => Object.fromEntries((graph.renderReadout().props.rows as { id: string; value: string }[]).map(row => [row.id, row.value]));
+    const byId = () => Object.fromEntries(declaredRows(graph).map(row => [row.id, row.value]));
     expect(byId()).toEqual({a: '0', b: '2', n: '4', h: '0,5', sum: '1,75', exact: '2,6667', difference: '−0,9167'});
     apply(graph, methodChoice('trapezoid'));
     expect(byId()).toMatchObject({sum: '2,75', difference: '0,0833'});
@@ -560,10 +561,10 @@ test('the n slider shows an integer number field that commits typed whole number
     expect(graph.model.n).toBe(12);
 });
 
-test('Edit order: controls, then the readout (the legend is declared, so Orodja draws none)', () => {
+test('Edit order: controls, then the refusal notice (the readout and the legend are declared, so Orodja draws none)', () => {
     const graph = makeGraph();
     const children = (graph.workspaceEdit() as any).props.children;
-    expect(children.map((child: any) => child?.type?.name ?? (child ? 'controls' : null))).toEqual(['controls', null, 'FunctionReadout', 'RefusalNotice', null]);
+    expect(children.map((child: any) => child?.type?.name ?? (child ? 'controls' : null))).toEqual(['controls', null, null, 'RefusalNotice', null]);
 });
 
 test('the refusals of a lesson action are localized in Slovenian and English', () => {

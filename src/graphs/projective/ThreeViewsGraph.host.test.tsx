@@ -8,6 +8,7 @@ import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestH
 import {setLanguage} from '../../localization';
 import {typeNumber} from './controlsTest';
 import {GraphPalette} from '../styles/GraphPalette';
+import {declaredLine} from './projectiveReading.testutil';
 
 beforeAll(installBoardShims);
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
@@ -30,24 +31,20 @@ const boardTexts = (graph: Observed) => objects(graph).filter(o => o.elType === 
 const curves = (graph: Observed) => objects(graph).filter(o => o.elType === 'curve') as Curve[];
 const container = (graph: Observed) => graph.liveBoard().containerObj as HTMLElement;
 const mount = (graph: Observed, strict = false) => {
+    readGraph = graph;
     const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
     return render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
 };
-const line = (name: string) => document.querySelector(`[data-projective-line="${name}"]`)?.textContent ?? '';
-const status = () => document.querySelector('[data-projective-status]');
+let readGraph: Observed | undefined;
+const line = (name: string) => declaredLine(readGraph!, name);
 const slider = () => screen.getByRole('slider', {name: /Višina premice L|Height of the line L/}) as HTMLInputElement;
 
 test('the default scene draws the circle, L, the image ellipse and the status for c = 2', () => {
     const graph = new Observed();
     mount(graph);
     expect(graph.model).toEqual(DEFAULT_THREE_VIEWS_MODEL);
-    expect(status()?.getAttribute('data-projective-status')).toBe('ellipse');
-    expect(status()?.getAttribute('data-projective-contact')).toBe('misses');
-    // Decision 63: the visible status is plain text; the graph's one live region announces it.
-    expect(status()?.getAttribute('role')).toBeNull();
-    expect(document.querySelector('[data-projective-status]')!.closest('[role="status"]')).toBeNull();
-    expect(document.querySelectorAll('[data-readout-live]')).toHaveLength(1);
-    expect(document.querySelector('[data-projective-live]')?.textContent).toContain('ne seka krožnice');
+    expect(readGraph!.scene().type).toBe('ellipse');
+    expect(readGraph!.scene().contact).toBe('misses');
     expect(line('status')).toContain('ne seka krožnice');
     expect(line('equation')).toContain('X² + 3Y² + 4Y + 1 = 0');
     expect(line('discriminant')).toContain('−12');
@@ -67,8 +64,8 @@ test('c by keyboard on the board: ellipse, parabola, hyperbola; Shift moves a wh
     mount(graph);
     act(() => { fireEvent.keyDown(container(graph), {key: 'ArrowDown', shiftKey: true}); });
     expect(graph.model.c).toBe(10);
-    expect(status()?.getAttribute('data-projective-status')).toBe('parabola');
-    expect(status()?.getAttribute('data-projective-contact')).toBe('touches');
+    expect(readGraph!.scene().type).toBe('parabola');
+    expect(readGraph!.scene().contact).toBe('touches');
     expect(line('status')).toContain('se dotika krožnice');
     expect(line('infinity')).toContain('edino točko');
     expect(line('infinity')).toContain('premice v neskončnosti');
@@ -77,7 +74,7 @@ test('c by keyboard on the board: ellipse, parabola, hyperbola; Shift moves a wh
     expect(visible(graph, 'Q₂')).toBe(false);
     act(() => { fireEvent.keyDown(container(graph), {key: 'ArrowDown'}); });
     expect(graph.model.c).toBe(9);
-    expect(status()?.getAttribute('data-projective-status')).toBe('hyperbola');
+    expect(readGraph!.scene().type).toBe('hyperbola');
     expect(line('status')).toContain('seka krožnico');
     expect(visible(graph, 'Q₂')).toBe(true);
     expect(visible(graph, 'Q₂′')).toBe(true);
@@ -94,7 +91,7 @@ test('the slider commits tenths (its value is c) and the type changes ellipse, p
     const types: string[] = [];
     for (const value of ['20', '11', '10', '9', '0', '-10', '-11']) {
         act(() => { fireEvent.change(slider(), {target: {value: String(Number(value) / 10)}}); });
-        types.push(String(status()?.getAttribute('data-projective-status')));
+        types.push(String(readGraph!.scene().type));
         expect(graph.model.c).toBe(Number(value));
     }
     expect(types).toEqual(['ellipse', 'ellipse', 'parabola', 'hyperbola', 'hyperbola', 'parabola', 'ellipse']);
@@ -187,7 +184,7 @@ test('a Preset import replaces the model and the board; an invalid file is refus
     act(() => { graph.importPresetData({c: -3, pointOn: true, angle: 9}); });
     expect(graph.model).toEqual({c: -3, pointOn: true, angle: 9});
     expect(slider().value).toBe('-0.3');
-    expect(status()?.getAttribute('data-projective-status')).toBe('hyperbola');
+    expect(readGraph!.scene().type).toBe('hyperbola');
     expect(visible(graph, 'P')).toBe(true);
     expect('rejection' in graph.presetCollection().check({c: 26, pointOn: false, angle: 0})).toBe(true);
     expect('rejection' in graph.presetCollection().check({c: 1, pointOn: 'yes', angle: 0})).toBe(true);
@@ -202,7 +199,7 @@ test('the app-level Reset restores the default controls and board; there is no s
     mount(graph);
     expect(screen.queryByRole('button', {name: /Ponastavi/})).toBeNull();
     act(() => { graph.setCTenths(-7); graph.togglePoint(true); graph.placePoint(11); });
-    expect(status()?.getAttribute('data-projective-status')).toBe('hyperbola');
+    expect(readGraph!.scene().type).toBe('hyperbola');
     let pending: Promise<void> = Promise.resolve();
     act(() => { pending = graph.reset(); });
     await act(async () => { await pending; });
@@ -212,7 +209,7 @@ test('the app-level Reset restores the default controls and board; there is no s
     if (fold?.getAttribute('aria-expanded') === 'false') await act(async () => { fold.click(); });
     expect(slider().value).toBe('2');
     expect((screen.getByLabelText(/Točka P na krožnici/) as HTMLInputElement).checked).toBe(false);
-    expect(status()?.getAttribute('data-projective-status')).toBe('ellipse');
+    expect(readGraph!.scene().type).toBe('ellipse');
     expect(visible(graph, 'P')).toBe(false);
     expect(visible(graph, 'Q₁')).toBe(false);
 });

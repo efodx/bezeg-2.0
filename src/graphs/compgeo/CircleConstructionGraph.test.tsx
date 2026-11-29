@@ -3,6 +3,7 @@ import {act, fireEvent, render, screen} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {expectHandleHitZones} from '../base/handleHitZoneBehaviour';
 import {GraphHost} from '../base/GraphHost';
+import {rowName, rowValue, shownGraph, showing} from './declaredText';
 import {installBoardShims} from '../base/realGraphTestHarness';
 import {renderMessage, setLanguage, t} from '../../localization';
 import {runAs} from '../base/writes/writeSource';
@@ -27,13 +28,13 @@ class ObservedGraph extends CircleConstructionGraph {
 
 function mountGraph(strict = false) {
     const graph = new ObservedGraph();
-    const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
+    const tree = <MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>;
     const view = render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
     return {graph, view};
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const statusText = () => document.querySelector('[data-circle-status]')!.textContent;
+const readout = (id: string) => rowValue(id);
+const statusText = () => (shownGraph<ObservedGraph>() as ObservedGraph).statusText();
 const field = (label: string) => screen.getByLabelText(label) as HTMLInputElement;
 // A centre or a point is a row of a point list (field name "<point>, x"); a radius and the ratio are sliders, typed into their exact field.
 const centreName = (n: number) => `O${'₁₂₃'[n - 1]}`;
@@ -448,8 +449,8 @@ describe('review repairs', () => {
         chooseMode('apollonius');
         expect(shownCaptions(graph)).toEqual(expect.arrayContaining(['$$A$$', '$$B$$', '$$P$$', '$$N$$', '$$Z$$']));
         expect(readout('internal')).toBeDefined();
-        expect(document.querySelector('[data-readout="internal"] dt')!.textContent).toMatch(/ N$/);
-        expect(document.querySelector('[data-readout="external"] dt')!.textContent).toMatch(/ Z$/);
+        expect(rowName('internal')).toMatch(/ N$/);
+        expect(rowName('external')).toMatch(/ Z$/);
         act(() => { setLanguage('en'); });
         expect(shownCaptions(graph)).toEqual(expect.arrayContaining(['$$I$$', '$$E$$', 'PA : PB = 2']));
     });

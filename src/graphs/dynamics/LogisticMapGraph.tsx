@@ -16,8 +16,8 @@ import {DomainError} from "../functions/BaseFunctionGraph";
 import type {ActionDeclaration, GraphDeclaration, LegendEntry, ParameterDeclaration, ReadoutRow, ViewMarks} from "../base/declare/graphDeclaration";
 import {formatNumber} from "../../analysis/format";
 import Slider from "../../inputs/Slider";
-import {ReadoutHeading, ReadoutList, ReadoutListRow} from "../base/controls/ReadoutParts";
-import {LiveReadout, SettledReadout} from "../base/controls/LiveReadout";
+import {ReadoutListRow} from "../base/controls/ReadoutParts";
+import {SettledReadout} from "../base/controls/LiveReadout";
 import {PlaybackButtons, playbackBlocks} from "../base/controls/PlaybackButtons";
 import {prefersReducedMotion, ReducedMotion} from "../base/controls/reducedMotion";
 import {GraphPalette} from "../styles/GraphPalette";
@@ -897,12 +897,6 @@ export class LogisticMapGraph extends BaseGraph<LogisticMapGraphState, LogisticS
                 }}
                 </ReducedMotion>
                 <p data-step-counter="">{t("step_counter", {value0: step, value1: STEP_RANGE.max})}</p>
-            </div>
-            <div className="inspector-group" data-declared-panel="">
-                <ReadoutHeading>{t("phase_graph_logistic_readout_title")}</ReadoutHeading>
-                <p data-logistic-status="" data-readout-note="">{this.statusText()}</p>
-                <ReadoutList label={t("phase_graph_logistic_readout_title")} rows={this.readoutRows()}/>
-                <LiveReadout readout={this.status} muted={playing}/>
             </div>
         </>;
     }

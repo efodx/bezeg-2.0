@@ -19,6 +19,7 @@ import SolidsGraph from './SolidsGraph';
 import {SOLIDS_CURSOR_KEY, SOLIDS_DISCS_KEY, SOLIDS_NORMAL_KEYS, SOLIDS_OFFSET_KEY, SOLIDS_SHEAR_KEY} from './solidsDeclaration';
 import {solidsPresetCollection} from './solidsPresetCollection';
 import {drawSolids} from './solidsScene';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 vi.mock('./solidsScene', async importOriginal => {
     const actual = await importOriginal<typeof import('./solidsScene')>();
@@ -32,20 +33,31 @@ class ExposedGraph extends SolidsGraph {
     get isReady() { return this.graphSession?.isReady === true; }
 }
 
+let current: ExposedGraph;
 function mount(view = new FakeSurfaceView()) {
     const graph = new ExposedGraph({viewFactory: () => view, typeset: async () => undefined});
+    current = graph;
     const rendered = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     return {graph, view, rendered};
 }
 
 const fmt = (value: number, digits: number) => formatNumber(value, 'sl', digits);
-const row = (id: string): HTMLElement => {
-    const element = document.querySelector<HTMLElement>(`[data-readout="${id}"]`);
-    if (!element) throw new Error(`no readout row ${id}`);
-    return element;
+const value = (id: string): string => {
+    const text = declaredReading(current).valueWithUnit(id);
+    if (text === undefined) throw new Error(`no readout row ${id}`);
+    return text;
 };
-const value = (id: string): string => row(id).querySelector('dd')!.textContent!;
-const label = (id: string): string => row(id).querySelector('dt')!.textContent!;
+const label = (id: string): string => {
+    const text = declaredReading(current).name(id);
+    if (text === undefined) throw new Error(`no readout row ${id}`);
+    return text;
+};
+/** The message keys of the declared legend, which carries the "Kaj vidiš" captions. */
+const captionKeys = (): string[] => (current.getDeclaration()!.legend ?? []).map(entry => entry.label.key);
+const captionText = (key: string): string | undefined => {
+    const entry = (current.getDeclaration()!.legend ?? []).find(candidate => candidate.label.key === key);
+    return entry ? renderMessage(entry.label) : undefined;
+};
 const slider = (name: string) => screen.getByRole<HTMLInputElement>('slider', {name});
 const field = (name: string) => screen.getByRole<HTMLInputElement>('spinbutton', {name: t('number_field_label', {value0: name})});
 
@@ -263,10 +275,10 @@ describe('the readouts', () => {
         expect(value('area')).toBe('1');
         expect(label('kept-volume')).toBe(t('solids_graph_row_kept_volume'));
         expect(value('kept-volume')).toBe('0,5');
-        document.querySelectorAll('[data-readout]').forEach(el => {
-            expect(el.querySelector('dt')!.textContent!.trim().length).toBeGreaterThan(0);
-            expect(el.querySelector('dd')!.textContent!.trim().length).toBeGreaterThan(0);
-        });
+        for (const id of declaredReading(current).ids) {
+            expect(label(id).trim().length, id).toBeGreaterThan(0);
+            expect(value(id).trim().length, id).toBeGreaterThan(0);
+        }
         expect(document.body.textContent).not.toMatch(/NaN|Infinity|undefined/);
     });
 
@@ -282,9 +294,9 @@ describe('the readouts', () => {
         expect(value('volume-mesh')).toBe(fmt(readouts.meshVolume, 5));
         expect(value('volume-mesh')).not.toBe(value('volume-exact')); // a k-gon sphere is smaller; both are shown
         expect(value('volume-mesh')).toMatch(/^\d{3},\d{5}$/);
-        const rows = Array.from(document.querySelectorAll('[data-readout]')).map(el => el.getAttribute('data-readout'));
+        const rows = declaredReading(current).ids;
         expect(rows.indexOf('volume-exact') - rows.indexOf('volume-mesh')).toBe(1);
-        expect(screen.getByText(t('solids_graph_mesh_note'))).toBeTruthy();
+        expect(declaredReading(current).notes).toContain(t('solids_graph_mesh_note'));
     });
 
     it('writes a true minus for a negative number', () => {
@@ -408,7 +420,7 @@ describe('localization', () => {
 });
 
 describe('review repairs', () => {
-    const notes = () => document.body.textContent ?? '';
+    const notes = () => (document.body.textContent ?? '') + ' ' + declaredReading(current).notes.join(' ');
 
     it('states no direction for the mesh volume of a curved profile and the direction only for the cone', () => {
         const {graph} = mount();
@@ -479,28 +491,28 @@ describe('review repairs', () => {
 
     it('drops the captions of the section edge and the cut points when the plane misses the solid', () => {
         const {graph} = mount();
-        expect(document.querySelector('[data-caption="solids_graph_caption_section"]')).not.toBeNull();
+        expect(captionKeys()).toContain('solids_graph_caption_section');
         learn(() => graph.setState({normal: [0, 0, 1], offset: 40}));
         const readouts = drawSolids(graph.state).readouts;
         if (readouts.mode !== 'section') throw new Error('mode');
         expect(readouts.kind).toBe('empty');
-        expect(document.querySelector('[data-caption="solids_graph_caption_section"]')).toBeNull();
-        expect(document.querySelector('[data-caption="solids_graph_caption_cut"]')).toBeNull();
-        expect(document.querySelector('[data-caption="solids_graph_caption_kept"]')).not.toBeNull();
+        expect(captionKeys()).not.toContain('solids_graph_caption_section');
+        expect(captionKeys()).not.toContain('solids_graph_caption_cut');
+        expect(captionKeys()).toContain('solids_graph_caption_kept');
     });
 
     it('captions the axial triangle for the pyramid in section mode and not for the cube', () => {
-        const axial = () => document.querySelector('[data-caption="solids_graph_caption_axial"]');
+        const axial = () => captionText('solids_graph_caption_axial');
         const {graph} = mount();
         learn(() => graph.setState({mode: 'section', solid: 'cube'}));
-        expect(axial()).toBeNull();
+        expect(axial()).toBeUndefined();
         learn(() => graph.setState({solid: 'square-pyramid'}));
-        expect(axial()?.textContent).toBe(sl.solids_graph_caption_axial);
+        expect(axial()).toBe(sl.solids_graph_caption_axial);
         expect(sl.solids_graph_caption_axial).toContain('osni presek');
         learn(() => graph.setState({normal: [0, 0, 1], offset: 40})); // the plane misses the solid: the triangle is still drawn
-        expect(axial()).not.toBeNull();
+        expect(axial()).toBeDefined();
         learn(() => graph.setState({solid: 'square-prism'}));
-        expect(axial()).toBeNull();
+        expect(axial()).toBeUndefined();
         expect(Object.keys(en).includes('solids_graph_caption_axial')).toBe(true);
     });
 });

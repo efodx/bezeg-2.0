@@ -1,3 +1,4 @@
+import {declaredReading, declaredStatusLines} from '../../graphs/base/declare/declaredReading.testutil';
 import {LinearMapGraph} from '../../graphs/linear/LinearMapGraph';
 import {bezierPoint, FIXTURE_CONTROL_POINTS, imageControlPoints, shoelace} from '../../graphs/linear/linearMapScene';
 import {apply, det, LINEAR_MAP_EXAMPLES, type Mat2, type Vec2, unitSquareImage} from '../../linear/matrix2';
@@ -59,20 +60,9 @@ function makeGraph() {
     return graph;
 }
 
-function collect(node: any, found: Record<string, any[]> = {}) {
-    if (!node || typeof node !== 'object') return found;
-    if (Array.isArray(node)) { node.forEach(child => collect(child, found)); return found; }
-    const name = typeof node.type === 'string' ? node.type : node.type?.name;
-    if (name) (found[name] ??= []).push(node);
-    collect(node.props?.children, found);
-    return found;
-}
-const readout = (graph: any, id: string): string | undefined => {
-    const rows = collect(graph.renderReadout()).FunctionReadout[0].props.rows as {id: string; value: string}[];
-    return rows.find(row => row.id === id)?.value;
-};
-const statusIds = (graph: any): string[] =>
-    (collect(graph.renderReadout()).FunctionStatus[0].props.lines as {id: string}[]).map(line => line.id);
+/** What the Odčitki card shows, read from the graph's declaration. */
+const readout = (graph: any, id: string): string | undefined => declaredReading(graph).valueWithUnit(id);
+const statusIds = (graph: any): string[] => declaredStatusLines(graph).map(line => line.id);
 
 /** Runs the actions of one lesson step in one synchronous tick, as the lesson runtime does. */
 const runStep = (graph: any, lesson: LessonDefinition, stepId: string) => {

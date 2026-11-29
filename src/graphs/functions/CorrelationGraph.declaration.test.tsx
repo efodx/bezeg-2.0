@@ -4,10 +4,11 @@ import {CorrelationGraph} from './CorrelationGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
 import {formatNumber} from '../../analysis/format';
-import {renderMessage, setLanguage} from '../../localization';
+import {setLanguage} from '../../localization';
 import type {LessonAction} from '../../learning/model';
 import {correlationView, fitCorrelationView, type CorrelationModel} from '../../analysis/correlationModel';
 import {GraphPalette} from '../styles/GraphPalette';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -52,16 +53,9 @@ describe('Correlation declares its panel, two switch pucks and legend', () => {
             expect(declaration.actions?.map(entry => entry.pressed)).toEqual([model.residuals, model.xOnY]);
             const rows = (declaration.readouts ?? []).flatMap(group => [...group.rows]);
             expect(rows.map(row => row.id)).toEqual(model.xOnY ? [...ROWS, 'xony'] : ROWS);
-            for (const row of rows) {
-                const shown = view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent;
-                const value = row.value;
-                const expected = 'kind' in value && value.kind === 'number' ? formatNumber(value.value, 'sl', value.maxDecimals)
-                    : 'kind' in value && value.kind === 'formatted' ? value.text : renderMessage(value as never);
-                expect(shown, row.id).toBe(expected);
-            }
             // The values come from the kernel, not from the declaration under test.
             const kernel = correlationView(model).result;
-            const text = (id: string) => view.container.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+            const text = (id: string) => declaredReading(graph).value(id);
             expect(text('n')).toBe(String(kernel.n));
             expect(text('r')).toBe(kernel.r === undefined ? '—' : formatNumber(kernel.r, 'sl', 5));
             expect(text('slope')).toBe(kernel.yOnX === undefined ? '—' : formatNumber(kernel.yOnX.slope, 'sl', 6));

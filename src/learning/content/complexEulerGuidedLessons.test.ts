@@ -14,6 +14,7 @@ import {EulerCircleGraph} from '../../graphs/complex/EulerCircleGraph';
 import {setLanguage, t} from '../../localization';
 import {sceneActions} from '../runtime/lessonCatalog';
 import {complexEulerLesson} from './complexEulerGuidedLessons';
+import {readout, readoutIds, readoutLabels, status, trackGraph} from './lessonReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -44,9 +45,8 @@ const partialSum = (theta: number, degree: number): C => {
 };
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
-const rowOf = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
-const rowIds = () => [...document.querySelectorAll('[data-readout]')].map(node => node.getAttribute('data-readout') ?? '');
-const status = () => document.querySelector('[data-euler-status]')?.textContent ?? '';
+const rowOf = readout;
+const rowIds = () => readoutIds();
 /** The numbers of a readout: true minus, the decimal comma of Slovenian. */
 const nums = (text: string | null, language: Language): number[] =>
     ((language === 'sl' ? (text ?? '').replace(/,/g, '.') : text ?? '').replace(/−/g, '-').match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
@@ -117,7 +117,7 @@ const plain = (graph: EulerCircleGraph): S => {
 
 async function mountEuler() {
     const graph = new EulerCircleGraph();
-    render(React.createElement(MemoryRouter, null, React.createElement(GraphHost, {create: () => graph})));
+    render(React.createElement(MemoryRouter, null, React.createElement(GraphHost, {create: () => trackGraph(graph)})));
     await waitForPucks('euler-angle'); // the pucks sit in a strip on the board once it has laid out
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
@@ -347,7 +347,7 @@ describe.each(LANGUAGES)('M7 prompt labels in %s', language => {
         toggleAcceleration();
         typeDegree(1);
         typeAngle(180);
-        const dts = [...document.querySelectorAll('[data-readout] dt')].map(node => node.textContent ?? '');
+        const dts = readoutLabels();
         for (const key of ['euler_circle_graph_r_time', 'euler_circle_graph_r_period', 'euler_circle_graph_r_acceleration', 'euler_circle_graph_r_speed', 'euler_circle_graph_r_between', 'euler_circle_graph_r_sum_angle'] as const) {
             expect({key, shown: key === 'euler_circle_graph_r_speed' || key === 'euler_circle_graph_r_between' ? 'hidden' : dts.includes(t(key))}).toEqual({key, shown: key === 'euler_circle_graph_r_speed' || key === 'euler_circle_graph_r_between' ? 'hidden' : true});
         }
@@ -359,7 +359,7 @@ describe.each(LANGUAGES)('M7 prompt labels in %s', language => {
             expect({key, label, named: control !== null && (control.getAttribute('aria-label') ?? '').includes(label)}).toEqual({key, label, named: true});
         }
         toggleVelocity();
-        const withVelocity = [...document.querySelectorAll('[data-readout] dt')].map(node => node.textContent ?? '');
+        const withVelocity = readoutLabels();
         for (const key of ['euler_circle_graph_r_velocity', 'euler_circle_graph_r_speed', 'euler_circle_graph_r_between'] as const) expect({key, shown: withVelocity.includes(t(key))}).toEqual({key, shown: true});
     });
 });

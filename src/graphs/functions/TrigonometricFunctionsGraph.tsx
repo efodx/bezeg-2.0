@@ -293,10 +293,6 @@ export class TrigonometricFunctionsGraph extends BaseFunctionGraph<Trigonometric
             must: this.extremes(parameters),
         };
     }
-
-    protected renderReadout(): React.ReactNode {
-        return this.renderDeclaredReadout();
-    }
 }
 
 export default TrigonometricFunctionsGraph;

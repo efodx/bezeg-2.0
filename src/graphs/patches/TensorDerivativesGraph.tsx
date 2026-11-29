@@ -3,7 +3,7 @@ import {currentLanguage, message} from "../../localization";
 import type {ActionDeclaration, GraphDeclaration, LegendEntry, ReadoutRow} from "../base/declare/graphDeclaration";
 import type {PresetCollection} from "../base/presets/PresetCollection";
 import {runAs} from "../base/writes/writeSource";
-import {DerivativesCornerSelect, DerivativesReadout, DerivativesVisibilityControls, REASON_KEYS, vectorText} from "./TensorDerivativesPanels";
+import {DerivativesCornerSelect, DerivativesVisibilityControls, REASON_KEYS, vectorText} from "./TensorDerivativesPanels";
 import {buildDerivativesScene} from "./TensorDerivativesScene";
 import TensorPatchGraph, {TensorPatchGraphState, TensorPatchIds} from "./TensorPatchGraph";
 import {PLANE_STYLE, polylineStyle} from "./surface-view/jsxStyles";
@@ -188,15 +188,13 @@ export default class TensorDerivativesGraph extends TensorPatchGraph {
     // ---- Panels ------------------------------------------------------------------------------------------------
 
     protected override workspaceEdit(): React.ReactNode {
-        const {net, u, v} = this.state;
+        const {u, v} = this.state;
         return <>
             {this.unavailableNotice()}
             <TensorPatchEditPanel state={this.state} selection={this.selection()} actions={this.panelActions} startingPatches={this.startingPatches()} pointFirst
                                   puckKeys={this.puckKeys()}
                                   pointExtra={<>
                                       <DerivativesCornerSelect u={u} v={v} onCorner={(cornerU, cornerV) => this.setParameters(cornerU, cornerV)}/>
-                                      {/* Next to the controls that change it, not after the Bernstein readout; the declared readout replaces it on the board. */}
-                                      <div data-declared-panel=""><DerivativesReadout differentials={tensorDifferentials(patchFromNet(net), u, v)}/></div>
                                   </>}/>
         </>;
     }

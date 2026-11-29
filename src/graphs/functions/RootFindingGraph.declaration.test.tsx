@@ -3,12 +3,12 @@ import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest';
 import {RootFindingGraph} from './RootFindingGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {formatNumber} from '../../analysis/format';
 import {renderMessage, setLanguage} from '../../localization';
 import type {LessonAction} from '../../learning/model';
 import {formatPrecise} from './BisectionGraph';
 import {rootFindingExample} from '../../analysis/rootFinding';
 import {rootFindingHistoryOf, type RootFindingModel} from '../../analysis/rootFindingModel';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -34,7 +34,7 @@ const states: {name: string; actions: LessonAction[]; parameters: string[]}[] = 
 
 describe('Root finding declares its panel, starts, method, legend and playback', () => {
     for (const {name, actions, parameters} of states) {
-        test(`${name}: consistent, bound, rows equal the inspector, legend resolves`, () => {
+        test(`${name}: consistent, bound, legend resolves`, () => {
             const graph = new DrivenRootFindingGraph();
             const {view} = mountGraph(graph);
             act(() => { for (const action of actions) graph.applyLessonAction(action); });
@@ -44,27 +44,18 @@ describe('Root finding declares its panel, starts, method, legend and playback',
             expect(declaration.parameters?.map(parameter => parameter.key).sort()).toEqual([...parameters].sort());
             const rows = (declaration.readouts ?? []).flatMap(group => [...group.rows]);
             expect(rows.map(row => row.id)).toEqual(['step', 'iterate', 'f-iterate', 'error', 'reference']);
-            for (const row of rows) {
-                const shown = view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent;
-                const value = row.value;
-                const expected = 'kind' in value && value.kind === 'number' ? formatNumber(value.value, 'sl', value.maxDecimals)
-                    : 'kind' in value && value.kind === 'formatted' ? value.text : renderMessage(value as never);
-                expect(shown, row.id).toBe(expected);
-            }
             // The values come from the kernel, not from the declaration under test.
             const model = (graph as unknown as {model: RootFindingModel}).model;
             const history = rootFindingHistoryOf(model);
             const last = history.iterates[history.iterates.length - 1];
             const reference = rootFindingExample(model.example).referenceRoot;
-            const text = (id: string) => view.container.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+            const text = (id: string) => declaredReading(graph).value(id);
             expect(text('step')).toBe(String(history.stepsTaken));
             expect(text('iterate')).toBe(formatPrecise(last, 'sl'));
             expect(text('f-iterate')).toBe(formatPrecise(history.example.value(last), 'sl'));
             expect(text('error')).toBe(formatPrecise(Math.abs(last - reference), 'sl'));
             expect(text('reference')).toBe(formatPrecise(reference, 'sl'));
             expect(declaration.status?.map(line => line.id).length).toBe(1);
-            const shownStatus = view.container.querySelector('[data-root-finding-status]')?.textContent ?? '';
-            expect(shownStatus).toContain(renderMessage(declaration.status![0].text));
             expect(declaration.legend?.map(entry => entry.id)).toEqual(['function', 'line', 'iterate', 'start']);
             for (const entry of declaration.legend ?? []) expect(graph.drawnObject(entry.object), entry.id).toBeDefined();
             expect(graph.drawnObject('function')?.visible).toBe(true);

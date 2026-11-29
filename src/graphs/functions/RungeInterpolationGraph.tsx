@@ -378,10 +378,6 @@ export class RungeInterpolationGraph extends BaseFunctionGraph<RungeInterpolatio
                 ...(model.showError && data.gridMax <= GRID_MAX_MARKER_LIMIT ? [{x: data.gridMaxAt, y: data.gridMax}] : [])],
         };
     }
-
-    protected renderReadout(): React.ReactNode {
-        return this.renderDeclaredReadout();
-    }
 }
 
 export default RungeInterpolationGraph;

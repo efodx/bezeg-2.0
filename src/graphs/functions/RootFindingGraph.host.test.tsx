@@ -6,6 +6,7 @@ import {GraphHost} from '../base/GraphHost';
 import {AnimationScheduler} from '../../learning/runtime/animation';
 import {setLanguage} from '../../localization';
 import {chooseOnPuck, installBoardShims, openTools, puckControl, typePuck, waitForPucks} from '../base/realGraphTestHarness';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // The cards hold formulas; jsdom never loads MathJax, so the layout would wait for it forever and the pucks stay hidden.
 vi.mock('../../mathjax/loadMathJax', () => ({typesetMath: () => Promise.resolve(), loadMathJax: () => Promise.resolve({})}));
@@ -58,12 +59,16 @@ class ObservedRootFindingGraph extends RootFindingGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const statusId = () => document.querySelector('[data-root-finding-status]')?.getAttribute('data-root-finding-status');
 
 test('a real board shows the iteration: Next step, Play and Pause, Reset, the method switch and the readouts work through the real controls', async () => {
     const frames = manualScheduler();
     const graph = new ObservedRootFindingGraph(frames.scheduler);
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     await openTools();
     expect(graph.state.initialized).toBe(true);
@@ -111,6 +116,7 @@ test('a real board shows the iteration: Next step, Play and Pause, Reset, the me
 
 test('the label of the second start x1 is drawn only with its point, in the secant method', async () => {
     const graph = new ObservedRootFindingGraph(manualScheduler().scheduler);
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     expect(graph.shown('$$x_1$$')).toEqual({point: false, label: false});
     expect(graph.shown('$$x_0$$')).toEqual({point: true, label: true});
@@ -121,6 +127,7 @@ test('the label of the second start x1 is drawn only with its point, in the seca
 test('unmount leaves no timer and Play stops when the preset is replaced', async () => {
     const frames = manualScheduler();
     const graph = new ObservedRootFindingGraph(frames.scheduler);
+    readGraph = graph;
     const view = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     await openTools();
     act(() => { fireEvent.click(screen.getByRole('button', {name: 'Predvajaj'})); });

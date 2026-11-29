@@ -19,7 +19,7 @@ import {PointSetExtension, PointSetExtraField, PointSetExtras} from "./pointSetP
 import {HullTraceControls} from "./HullTraceControls";
 import {HullAlgorithm, HullRun, parseHullAlgorithm, runHullTrace} from "./hullTraceRun";
 import {
-    ChainChoices, ChainReadout, KettnerControls, RobustnessChoiceActions, RobustnessModeSelect,
+    ChainChoices, KettnerControls, RobustnessChoiceActions, RobustnessModeSelect,
 } from "./HullRobustnessControls";
 import {
     clampKettnerCoordinate, DEFAULT_DUPLICATE_RULE, DEFAULT_KETTNER_CELL, DEFAULT_KETTNER_PANEL, DEFAULT_POP_RULE, DEFAULT_ROBUSTNESS_MODE,
@@ -588,19 +588,16 @@ export class HullRobustnessGraph extends HullTraceGraph {
         super.performAction(id);
     }
 
-    /** Chain view: the playback controls without the algorithm choice, the rule choices, then the readout (the view choice leads `workspaceEdit`). */
+    /** Chain view: the playback controls without the algorithm choice, the rule choices (the view choice leads `workspaceEdit`). */
     protected override hullControls(): React.ReactNode {
         const run = this.run();
         const step = this.step;
         const event = run.event(step);
-        const hull = run.view(step).hull;
         return <>
             <HullTraceControls algorithm="monotone-chain" step={step} length={run.length} playing={this.isPlaying} event={event}
                                points={this.model.points} gridStepExponent={this.model.gridStepExponent} totals={undefined}
                                actions={this.hullActions} fixedAlgorithm collinearKept={this.popRule === "right"}/>
             <ChainChoices pop={this.popRule} duplicates={this.duplicateRule} actions={this.choiceActions}/>
-            <ChainReadout pop={this.popRule} duplicates={this.duplicateRule} hull={hull} points={this.model.points}
-                          gridStepExponent={this.model.gridStepExponent}/>
         </>;
     }
 

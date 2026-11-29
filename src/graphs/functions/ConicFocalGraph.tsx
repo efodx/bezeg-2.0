@@ -408,10 +408,9 @@ export class ConicFocalGraph extends BaseFunctionGraph<ConicFocalModel> {
         };
     }
 
-    protected renderReadout(): React.ReactNode {
+    protected override renderReadout(): React.ReactNode {
         const lines = (this.functionPanel().status ?? []).map(line => ({id: line.id, text: renderMessage(line.text)}));
         return <>
-            {this.renderDeclaredReadout()}
             <FunctionStatus className="demo-status" dataAttribute="conic-status" lines={lines}/>
         </>;
     }

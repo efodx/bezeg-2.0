@@ -21,7 +21,7 @@ import {
     SimsonExampleId, simsonExample, SimsonMode, SIMSON_OFFSETS, SimsonSettings, simsonTFromBoard,
 } from "../../compgeo/simsonLineModel";
 import {SIMSON_LINE_OVERLAY_IDS, SIMSON_POINT_COUNT, simsonLineCollection} from "./simsonLinePresetCollection";
-import {SIMSON_EPSILON_KEY, SIMSON_T_KEY, SimsonLineControls, SimsonLineReadouts} from "./SimsonLinePanel";
+import {SIMSON_EPSILON_KEY, SIMSON_T_KEY, SimsonLineControls, SimsonLineLiveStatus} from "./SimsonLinePanel";
 import {SIMSON_PLACE_IDS, SimsonPlaceId, simsonChip, simsonNotes, type SimsonNoteId} from "./simsonLineText";
 
 /**
@@ -649,7 +649,7 @@ export class SimsonLineGraph extends PointSetGraph<SimsonOverlayId> {
                                 onExample={id => this.loadExample(id)} onMode={mode => this.setMode(mode)} onT={value => this.setT(value)}
                                 onEpsilon={value => { this.setEpsilon(value); }}
                                 onPPrime={point => { this.setPPrime(point); }}/>
-            <div data-declared-panel=""><SimsonLineReadouts analysis={analysis} outsideView={outside}/></div>
+            <SimsonLineLiveStatus analysis={analysis} outsideView={outside}/>
             {super.workspaceEdit()}
         </>;
     }

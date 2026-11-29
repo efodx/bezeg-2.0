@@ -1,3 +1,4 @@
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 import React from 'react';
 import {act, cleanup, fireEvent, render, screen} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
@@ -18,6 +19,7 @@ afterEach(cleanup);
 
 const mount = (): IsometryGraph => {
     const graph = new IsometryGraph();
+    current = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     return graph;
 };
@@ -34,7 +36,9 @@ const typeMirror = (n: number, [px, py, qx, qy]: [number, number, number, number
     type(`P${n}, x`, String(px)); type(`P${n}, y`, String(py));
     type(`Q${n}, x`, String(qx)); type(`Q${n}, y`, String(qy));
 };
-const readouts = () => [...document.querySelectorAll('[data-readout]')].map(node => `${node.getAttribute('data-readout')}=${node.querySelector('dd')?.textContent}`);
+/** The graph mounted last: its readouts are read from its declaration, what the Odčitki card shows. */
+let current: IsometryGraph | undefined;
+const readouts = () => { const reading = declaredReading(current!); return reading.ids.map(id => `${id}=${reading.value(id)}`); };
 /** A bound parameter written as the learner: k, n, the number of mirrors and the period are pucks on the board (task 08). */
 const put = (graph: IsometryGraph, key: string, value: number) => act(() => { graph.parameters!.write(key, value, 'learner'); });
 const stateOf = (graph: IsometryGraph) => JSON.parse(JSON.stringify(graph.state)) as Record<string, unknown>;

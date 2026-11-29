@@ -11,6 +11,7 @@ import {DEFAULT_FUNCTION_TRANSFORMATION_MODEL} from '../../analysis/functionTran
 import {transformRuleText} from './functionTransformationMessages';
 
 import {runAs} from '../base/writes/writeSource';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 vi.mock('../../mathjax/loadMathJax', () => ({typesetMath: () => Promise.resolve(), loadMathJax: () => Promise.resolve({})}));
 
@@ -56,7 +57,10 @@ class ObservedTransformationGraph extends FunctionTransformationGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const steps = () => [...document.querySelectorAll('[data-step]')].map(element => element.getAttribute('data-step'));
 const puckNow = (key: string) => Number(puckControl(key).getAttribute('aria-valuenow'));
 const KEYS: Record<string, string> = {'Navpična raztegnitev a': 'transform-a', 'Vodoravna raztegnitev b': 'transform-b', 'Vodoravni premik c': 'transform-c', 'Navpični premik d': 'transform-d', 'Označena točka u': 'transform-u'};
@@ -70,6 +74,7 @@ const boardObjects = (graph: ObservedTransformationGraph) => graph.liveBoard().o
 
 const mount = () => {
     const graph = new ObservedTransformationGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     expect(graph.state.initialized).toBe(true);
     return graph;

@@ -6,6 +6,7 @@ import {GraphHost} from '../base/GraphHost';
 import {setLanguage} from '../../localization';
 import {enterNumber} from '../../inputs/testEntry';
 import {installBoardShims, openTools, puckControl, waitForPucks} from '../base/realGraphTestHarness';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // The cards hold formulas; jsdom never loads MathJax, so the layout would wait for it forever and the pucks stay hidden.
 vi.mock('../../mathjax/loadMathJax', () => ({typesetMath: () => Promise.resolve(), loadMathJax: () => Promise.resolve({})}));
@@ -29,13 +30,17 @@ class ObservedUniformGraph extends UniformConvergenceGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const statusIds = () => [...document.querySelectorAll('[data-uniform-status]')].map(element => element.getAttribute('data-uniform-status'));
 const boardObjects = (graph: ObservedUniformGraph) => graph.liveBoard().objectsList.length;
 const field = (name: RegExp) => screen.getByRole('spinbutton', {name}) as HTMLInputElement;
 
 test('a real board shows f_n and its limit: x, epsilon, r and the supremum are pucks, the n buttons and the example stay in Orodja', async () => {
     const graph = new ObservedUniformGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     await waitForPucks('show-supremum');
     await openTools();

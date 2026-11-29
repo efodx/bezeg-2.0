@@ -22,9 +22,9 @@ const states: {name: string; writes: Record<string, number | string>}[] = [
 
 describe('Definite integral declares through BaseFunctionGraph', () => {
     for (const {name, writes} of states) {
-        test(`${name}: consistent, rows equal the inspector, legend and pucks follow the scene`, () => {
+        test(`${name}: consistent, legend and pucks follow the scene`, () => {
             const graph = new DefiniteIntegralGraph();
-            const {view} = mountGraph(graph);
+            mountGraph(graph);
             act(() => { for (const [key, value] of Object.entries(writes)) graph.parameters!.write(key, value, 'lesson'); });
             const declaration = graph.getDeclaration() as GraphDeclaration;
             expect(checkDeclaration(declaration)).toEqual([]);
@@ -34,12 +34,6 @@ describe('Definite integral declares through BaseFunctionGraph', () => {
             for (const entry of declaration.legend ?? []) expect(graph.drawnObject(entry.object), entry.id).toMatchObject({visible: true});
             const rows = (declaration.readouts ?? []).flatMap(group => [...group.rows]);
             expect(rows.map(row => row.id)).toEqual(['a', 'b', 'n', 'h', 'sum', 'exact', 'difference']);
-            for (const row of rows) {
-                const shown = view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent;
-                const value = row.value;
-                const expected = 'kind' in value && value.kind === 'number' ? formatNumber(value.value, 'sl', value.maxDecimals) : renderMessage(value as never);
-                expect(shown, row.id).toBe(expected);
-            }
             expect(declaration.marks?.must.map(mark => mark.kind)).toEqual(['point', 'point']);
             expect(graph.getDeclaration()?.marks).toBe(declaration.marks);
         });

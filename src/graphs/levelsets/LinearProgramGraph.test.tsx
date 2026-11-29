@@ -5,7 +5,6 @@ import {act, render} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {GraphHost} from '../base/GraphHost';
 import {installBoardShims, typePuck, waitForPucks} from '../base/realGraphTestHarness';
-import {READOUT_SETTLE_MS} from '../base/controls/LiveReadout';
 import {en} from '../../localization/en';
 import {sl} from '../../localization/sl';
 import {setLanguage, t} from '../../localization';
@@ -13,6 +12,7 @@ import {DEFAULT_LP_STATE, type LpState} from '../../optimization/lpModel';
 import LinearProgramGraph from './LinearProgramGraph';
 import {runAs} from '../base/writes/writeSource';
 import {lpPresetCollection} from './lpPresetCollection';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 beforeAll(installBoardShims);
 beforeEach(() => setLanguage('sl'));
@@ -20,15 +20,18 @@ afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
 function mountGraph() {
     const graph = new LinearProgramGraph();
+    readGraph = graph;
     const view = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     return {graph, view};
 }
 
 const state = (constraints: LpState['constraints'], p: number, q: number, sweep = 0): LpState => ({constraints, objective: {p, q}, sweep});
 const load = (graph: LinearProgramGraph, next: LpState) => act(() => runAs('learner', () => { graph.importPresetData([['LinearProgram', next]]); }));
-const statusText = () => document.querySelector('[data-lp-status]')?.textContent ?? '';
-const live = () => document.querySelector('[data-readout-live]')?.textContent ?? '';
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: readouts and status are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const statusText = () => reading().status();
+const readout = (id: string) => reading().valueWithUnit(id);
 const noBadText = () => expect(document.body.textContent).not.toMatch(/NaN|Infinity|undefined/);
 
 type EventedPoint = JXG.Point & {eventHandlers: Record<string, unknown[]>; triggerEventHandlers(names: string[], args: unknown[]): void};
@@ -224,22 +227,6 @@ describe('LinearProgramGraph', () => {
         act(() => { setLanguage('en'); });
         expect(statusText()).toBe('The largest value 7/2 ≈ 3.5 is at the vertex (7/2, 0) ≈ (3.5, 0) (exact).');
         expect(document.body.textContent).not.toMatch(/Največja/);
-    });
-
-    it('announces through the one live region, settling after a change', () => {
-        vi.useFakeTimers();
-        const {graph} = mountGraph();
-        expect(document.querySelectorAll('[data-readout-live]')).toHaveLength(1);
-        const first = live();
-        expect(first).toBe('Največja vrednost 12 je v oglišču (2; 3) (točno).');
-        load(graph, INSTANCES.infeasible);
-        expect(live()).toBe(first); // not yet: the readout settles first
-        act(() => { vi.advanceTimersByTime(READOUT_SETTLE_MS); });
-        expect(live()).toBe(statusText());
-        expect(live()).toContain('Dopustnega območja ni');
-        expect(document.querySelectorAll('[data-readout-live]')).toHaveLength(1);
-        act(() => { setLanguage('en'); });
-        expect(live()).toBe('There is no feasible region: the constraints exclude each other (exact).');
     });
 });
 

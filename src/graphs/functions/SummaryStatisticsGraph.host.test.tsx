@@ -12,6 +12,7 @@ import {DomainError} from './BaseFunctionGraph';
 import {functionPresetCollections} from './functionPresetCollections';
 import {GraphPalette} from '../styles/GraphPalette';
 import {runAs} from '../base/writes/writeSource';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // jsdom has no canvas, no matchMedia and no layout: the shared harness gives the board a size, so its view can be read.
 beforeAll(installBoardShims);
@@ -51,8 +52,11 @@ class ObservedSummaryGraph extends SummaryStatisticsGraph {
     lesson(action: LessonAction) { act(() => { this.applyLessonAction(action); }); }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const readoutLabel = (id: string) => document.querySelector(`[data-readout="${id}"] dt`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
+const readoutLabel = (id: string) => reading().name(id);
 const status = (id: string) => id === 'refused'
     ? document.querySelector('[data-refusal-notice]')?.textContent || undefined
     : document.querySelector(`[data-prob-summary-status="${id}"]`)?.textContent;
@@ -70,6 +74,7 @@ const flip = (id: 'box-plot' | 'sigma-band') => act(() => { current.performActio
 const pressed = (id: 'box-plot' | 'sigma-band') => current.getDeclaration()!.actions!.find(action => action.id === id)!.pressed;
 const mount = () => {
     const graph = new ObservedSummaryGraph();
+    readGraph = graph;
     const view = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     expect(graph.state.initialized).toBe(true);
     current = graph;

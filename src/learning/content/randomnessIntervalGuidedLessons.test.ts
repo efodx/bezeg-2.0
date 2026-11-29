@@ -19,6 +19,7 @@ import {puckKeyOf, typeControl} from '../../graphs/random/simulationTestPucks';
 import {intervalCoverage, missCountLaw} from '../../random/exact';
 import {SAMPLE_SIZE_MIN} from '../../random/randomModel';
 import {intervalCoverLimit, runIntervals} from '../../random/runners';
+import {readout, readoutLabel, status, notes, trackGraph} from './lessonReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -69,15 +70,11 @@ const stateOfRun = (run: Run) => ({mode: 'interval', seed: run.seed, n: run.n, s
 // ---- the graph ---------------------------------------------------------------------------------------------------------------------------
 
 const stripped = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, '');
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
-const readoutLabel = (id: string) => document.querySelector(`[data-readout="${id}"] dt`)?.textContent ?? null;
-const status = () => document.querySelector('[data-random-status]')?.textContent ?? null;
-const notes = () => [...document.querySelectorAll('[data-random-note]')].map(node => node.textContent);
 
 function mountSimulation() {
     const graph = createGraph('prob-simulation');
     if (!(graph instanceof SimulationGraph)) throw new Error('prob-simulation must be the simulation graph.');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     const free = JSON.stringify(graph.state);
@@ -237,7 +234,7 @@ function nextToEnd(check: (run: Run) => void, base: Run) {
     let shown = base.shown;
     while (shown < base.n) {
         press(t('next_step'));
-        shown = Number(document.querySelector('[data-readout="shown"] dd')?.textContent?.match(/\d+/)?.[0]);
+        shown = Number((readout('shown') ?? '').match(/\d+/)?.[0]);
         stops.push(shown);
         check({...base, shown});
     }

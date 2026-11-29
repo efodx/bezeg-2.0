@@ -15,6 +15,7 @@ import {setLanguage, t} from '../../localization';
 import type {MessageKey} from '../../localization';
 import {sl} from '../../localization/sl';
 import {en} from '../../localization/en';
+import {readout, status, trackGraph} from './lessonReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -44,8 +45,6 @@ const fmt = (value: number, digits: number, language: Language): string => {
     return language === 'sl' ? text.replace('.', ',') : text;
 };
 const stripped = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, '');
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
-const status = () => document.querySelector('[data-recursion-status]')?.textContent ?? '';
 
 // ---- the graph -------------------------------------------------------------------------------------------------------------------------
 
@@ -54,7 +53,7 @@ function mountGrowth() {
     const graph = createGraph('recursion-growth');
     if (!(graph instanceof GrowthGraph)) throw new Error('recursion-growth must be the growth graph.');
     growth = graph;
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     const free = JSON.stringify(graph.state);

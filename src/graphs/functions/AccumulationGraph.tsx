@@ -422,9 +422,8 @@ export class AccumulationGraph extends BaseFunctionGraph<AccumulationModel> {
         };
     }
 
-    protected renderReadout(): React.ReactNode {
+    protected override renderReadout(): React.ReactNode {
         return <>
-            {this.renderDeclaredReadout()}
             <FunctionStatus className="accumulation-status" dataAttribute="accumulation-status" lines={(this.functionPanel().status ?? []).map(line => ({id: line.id, text: renderMessage(line.text)}))}/>
         </>;
     }

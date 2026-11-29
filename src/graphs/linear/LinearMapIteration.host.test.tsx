@@ -18,6 +18,7 @@ import {LINEAR_MAP_EXAMPLES, type Mat2} from '../../linear/matrix2';
 import {en} from '../../localization/en';
 import {sl} from '../../localization/sl';
 import {setLanguage, t} from '../../localization';
+import {declaredReading, declaredStatusLines} from '../base/declare/declaredReading.testutil';
 
 beforeAll(installBoardShims);
 beforeEach(() => setLanguage('sl'));
@@ -50,6 +51,7 @@ class ObservedGraph extends LinearMapGraph {
 
 function mountGraph(strict = false, reduced = false) {
     const graph = new ObservedGraph();
+    readGraph = graph;
     graph.reduced = reduced;
     const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
     const view = render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
@@ -62,8 +64,9 @@ function dragTo(point: JXG.Point, x: number, y: number) {
     act(() => { runAs('learner', () => { (point as Evented).triggerEventHandlers(['drag'], []); }); });
 }
 const field = (label: string) => screen.getByLabelText(label) as HTMLInputElement;
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const statusIds = () => [...document.querySelectorAll('[data-linear-map-status]')].map(element => element.getAttribute('data-linear-map-status'));
+let readGraph: LinearMapGraph | undefined;
+const readout = (id: string) => declaredReading(readGraph!).valueWithUnit(id);
+const statusIds = () => declaredStatusLines(readGraph!).map(line => line.id);
 const press = (label: string) => act(() => { fireEvent.click(screen.getByRole('button', {name: label})); });
 const selectMode = (mode: string) => act(() => { fireEvent.change(screen.getByLabelText(t('linear_map_mode_label')), {target: {value: mode}}); });
 const counter = () => document.querySelector('[data-step-counter]')!.textContent;
@@ -528,9 +531,9 @@ describe('localization', () => {
     test('a live language switch rewrites the iterate readouts, labels and statuses', () => {
         const {graph} = mountGraph();
         iterate(graph, E, [1, -2]);
-        expect(document.querySelector('[data-linear-map-status="other-eigenvector"]')?.textContent).toBe(sl.linear_map_status_other_eigenvector);
+        expect(declaredStatusLines(graph).find(line => line.id === 'other-eigenvector')?.text).toBe(sl.linear_map_status_other_eigenvector);
         act(() => { setLanguage('en'); });
-        expect(document.querySelector('[data-linear-map-status="other-eigenvector"]')?.textContent).toBe(en.linear_map_status_other_eigenvector);
+        expect(declaredStatusLines(graph).find(line => line.id === 'other-eigenvector')?.text).toBe(en.linear_map_status_other_eigenvector);
         expect(screen.getByRole('button', {name: en.next_step})).toBeInTheDocument();
         expect(readout('start')).toBe('(1, −2)');
         act(() => { graph.act({kind: 'linear-map', operation: 'set-start', start: [1.5, 0]}); });
@@ -539,14 +542,14 @@ describe('localization', () => {
 });
 
 describe('review repairs (F2a task 11)', () => {
-    const label = (id: string) => document.querySelector(`[data-readout="${id}"] dt`)?.textContent;
+    const label = (id: string) => declaredReading(readGraph!).name(id);
     const stepTo = (graph: ObservedGraph, count: number) => act(() => { graph.act({kind: 'linear-map', operation: 'step', count}); });
 
     test('a start on the eigenvector of eigenvalue 0 is said to be sent to 0, not to stay on the line', () => {
         const {graph} = mountGraph();
         iterate(graph, [[1, 0], [0, 0]], [0, 1]);
         expect(statusIds()).toEqual(['start-to-zero']);
-        expect(document.querySelector('[data-linear-map-status="start-to-zero"]')?.textContent).toBe(t('linear_map_status_start_to_zero'));
+        expect(declaredStatusLines(graph).find(line => line.id === 'start-to-zero')?.text).toBe(t('linear_map_status_start_to_zero'));
         stepTo(graph, 1);
         expect(readout('iterate')).toBe('(0, 0)');
         expect(statusIds()).toEqual(['start-to-zero', 'zero-iterate']);
@@ -583,12 +586,6 @@ describe('review repairs (F2a task 11)', () => {
     test('the tracedet legend swatches match what the board draws (pale faces, solid or dashed outline)', () => {
         const {graph} = mountGraph();
         selectMode('tracedet');
-        const swatch = (id: string) => document.querySelector(`[data-legend="${id}"] .function-legend-swatch`)!.className;
-        expect(swatch('parabola')).toContain('function-legend-dashed-line');
-        expect(swatch('triangle')).toContain('function-legend-line');
-        expect(swatch('flow')).toContain('function-legend-dashed');
-        expect(swatch('flow')).not.toContain('function-legend-area');
-        expect(swatch('triangle')).not.toContain('function-legend-area');
         // The board's own objects carry the attributes the legend kinds are derived from.
         const visOf = (fillColor: string) => graph.liveBoard().objectsList.map(object => (object as JXG.GeometryElement).visProp as Record<string, unknown>)
             .filter(vis => vis.fillcolor === fillColor)[0];
@@ -606,7 +603,7 @@ describe('review repairs (F2a task 11)', () => {
         for (const id of ['start', 'step', 'norm']) expect(readout(id)).toBeDefined();
         for (const mode of ['tracedet', 'basis', 'determinant']) {
             selectMode(mode);
-            for (const id of ['start', 'step', 'norm']) expect(document.querySelector(`[data-readout="${id}"]`)).toBeNull();
+            for (const id of ['start', 'step', 'norm']) expect(declaredReading(graph).has(id)).toBe(false);
         }
     });
 

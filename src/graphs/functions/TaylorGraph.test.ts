@@ -3,9 +3,10 @@ import {getLessonForDemonstration} from '../../learning/runtime/lessonCatalog';
 import {LessonAction, UnsupportedLessonActionError} from '../../learning/model';
 import {TAYLOR_EXAMPLE_IDS, TAYLOR_EXAMPLES, TaylorExampleId} from '../../analysis/taylor';
 import {TAYLOR_EXAMPLE_MODELS} from '../../analysis/taylorModel';
-import {currentLanguage, onLanguageChange, setLanguage, messageNumber} from '../../localization';
+import {currentLanguage, onLanguageChange, setLanguage, messageNumber, renderMessage, type Message} from '../../localization';
 import {DomainError} from './BaseFunctionGraph';
 import {revealButton} from "./revealElementTree";
+import {declaredRows} from '../base/declare/declaredReading.testutil';
 
 const BOX = [-3.5, 10, 3.5, -4];
 
@@ -96,8 +97,14 @@ const controls = (graph: any) => {
         decrease: {props: {onClick: setter.props.onMinus}}, increase: {props: {onClick: setter.props.onPlus}},
     };
 };
-const rows = (graph: any): Record<string, string> =>
-    Object.fromEntries((graph.renderReadout().props.children[0].props.rows as { id: string; value: string }[]).map(row => [row.id, row.value]));
+/** The rows the Odčitki card shows: the declared rows (`hypothesis` as `bound-hypothesis`) and the series note as `convergence`. */
+const rows = (graph: any): Record<string, string> => {
+    const series = graph.getDeclaration()?.notes?.find((note: any) => note.id === 'series');
+    return {
+        ...Object.fromEntries(declaredRows(graph).map(row => [row.id === 'hypothesis' ? 'bound-hypothesis' : row.id, row.value])),
+        ...(series ? {convergence: renderMessage(series.text)} : {}),
+    };
+};
 const statusIds = (graph: any) => graph.statuses(graph.model, graph.viewOf(graph.model)).map((status: { id: string }) => status.id);
 const statusTexts = (graph: any, language: 'sl' | 'en' = 'sl') => {
     const previous = currentLanguage();
@@ -276,7 +283,7 @@ test('the convergence interval of 1/(1 - x) is a segment on the axis with a text
     expect(convergenceLabel(graph).parents[0]()).toBe(-0.5);
     setLanguage('en');
     expect(convergenceLabel(graph).parents[2]()).toContain('convergence interval: −2 &lt; x &lt; 1');
-    expect(graph.renderLegend().props.items.map((item: any) => item.id)).toContain('convergence');
+    expect(graph.getDeclaration().legend.map((entry: any) => entry.id)).toContain('convergence');
 });
 
 test('the flat function: every T_n is 0, f(1) = e^-1 > 0, the series converges to 0 and the bound says why it is not shown', () => {
@@ -750,14 +757,15 @@ test('the rows follow the language and a language change notifies subscribers', 
 
 test('the legend names f, T_n, the error, the bound band and the convergence interval in words, with the line patterns', () => {
     const graph = makeGraph();
-    const items = graph.renderLegend().props.items as { id: string; label: string; kind: string }[];
+    const legend = () => (graph.getDeclaration().legend as { id: string; label: Message; kind: string }[]).filter(entry => entry.id !== 'center' && entry.id !== 'x');
+    const items = legend().map(entry => ({id: entry.id, label: renderMessage(entry.label), kind: entry.kind}));
     expect(items.map(item => item.id)).toEqual(['function', 'polynomial', 'error', 'bound', 'convergence']);
     expect(items[0].label).toMatch(/polna črta/);
     expect(items[1].label).toMatch(/črtkana črta/);
     expect(items[0].kind).toBe('line');
-    expect(items[1].kind).toBe('dashed-line');
+    expect(items[1].kind).toBe('dashed');
     setLanguage('en');
-    expect(graph.renderLegend().props.items.map((item: any) => item.label)).toEqual([
+    expect(legend().map(entry => renderMessage(entry.label))).toEqual([
         'Graph of the function f: solid line', 'Taylor polynomial Tₙ: dashed line', 'Error between Tₙ(x) and f(x): vertical line at x',
         'Error bound around Tₙ(x): wide translucent line (after the bound is shown)', 'Convergence interval of the series of 1/(1 − x): thick line on the x-axis',
     ]);

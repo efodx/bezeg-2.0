@@ -11,6 +11,7 @@ import type {GuidedLessonStep} from './guidedLessons';
 import type {LessonAction} from '../model';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../graphs/base/realGraphTestHarness';
 import {createGraph} from '../../graphs/base/createTestGraph';
+import {declaredReading, declaredRows} from '../../graphs/base/declare/declaredReading.testutil';
 import {KinematicsGraph} from '../../graphs/curves/kinematics/KinematicsGraph';
 import {setLanguage, t} from '../../localization';
 
@@ -65,8 +66,12 @@ const hasSigned = (text: string, value: string) => hasNumber(text, value) || (va
 
 // ---- the graph -----------------------------------------------------------------------------------------------------------------------
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
-const statusLine = () => document.querySelector('[data-kinematics-status]')?.textContent ?? null;
+/** The graph the helpers below read; readouts and status come from its declaration (the Odčitki card), not from the DOM. */
+let shown: KinematicsGraph | undefined;
+const readout = (id: string) => (shown ? declaredReading(shown).valueWithUnit(id) : undefined) ?? null;
+const statusLine = () => (shown ? declaredReading(shown).status() : null);
+/** Every readout row as one string: label, value and unit. */
+const readoutTexts = () => (shown ? declaredRows(shown).map(row => `${row.id}:${row.label} ${row.value}`) : []);
 
 /** Exposes the board, to check that a drawn circle lies inside it. */
 class ObservedKinematics extends KinematicsGraph {
@@ -76,6 +81,7 @@ class ObservedKinematics extends KinematicsGraph {
 function mountKinematics(observed = false) {
     const graph = observed ? new ObservedKinematics() : createGraph('curve-kinematics');
     if (!(graph instanceof KinematicsGraph)) throw new Error('curve-kinematics must be the kinematics graph.');
+    shown = graph;
     const mounted = mountGraph(graph);
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
@@ -87,7 +93,7 @@ function mountKinematics(observed = false) {
     const snapshot = () => ({
         state: JSON.parse(JSON.stringify(graph.state)) as Record<string, unknown>,
         time: graph.time,
-        readouts: [...document.querySelectorAll('[data-readout]')].map(node => `${node.getAttribute('data-readout')}=${numeric(node.querySelector('dd')?.textContent)}`),
+        readouts: (shown ? declaredRows(shown) : []).map(row => `${row.id}=${numeric(row.value)}`),
         status: statusLine(),
     });
     return {graph, mounted, capabilities, checkpoint, scene, learner, snapshot};
@@ -182,13 +188,13 @@ describe('KN5 scenes on the real graph', () => {
         const m = mountKinematics();
         try {
             const free = JSON.stringify({state: m.graph.state, time: m.graph.time});
-            const freeReadouts = [...document.querySelectorAll('[data-readout]')].map(node => node.textContent);
+            const freeReadouts = readoutTexts();
             for (const id of IDS) m.scene(id);
             m.learner(time(1));
             expect(JSON.stringify({state: m.graph.state, time: m.graph.time})).not.toBe(free);
             act(() => { m.capabilities.restoreState(m.checkpoint); });
             expect(JSON.stringify({state: m.graph.state, time: m.graph.time})).toBe(free);
-            expect([...document.querySelectorAll('[data-readout]')].map(node => node.textContent)).toEqual(freeReadouts);
+            expect(readoutTexts()).toEqual(freeReadouts);
         } finally {
             m.mounted.view.unmount();
         }
@@ -227,7 +233,7 @@ describe('KN5 labels the prompts name', () => {
             m.scene('kn5-along');
             const rows: Record<string, string> = {'a-t': t('kinematics_graph_r_at'), 'a-n': t('kinematics_graph_r_an'), time: t('kinematics_graph_r_time'), speed: t('kinematics_graph_r_speed'),
                 kappa: t('kinematics_graph_r_kappa'), 'kappa-v2': t('kinematics_graph_r_kappa_v2'), acceleration: t('kinematics_graph_r_acceleration')};
-            for (const [id, label] of Object.entries(rows)) expect({id, shown: document.querySelector(`[data-readout="${id}"]`)?.textContent?.includes(label)}).toEqual({id, shown: true});
+            for (const [id, label] of Object.entries(rows)) expect({id, shown: readoutTexts().find(text => text.startsWith(`${id}:`))?.includes(label)}).toEqual({id, shown: true});
         } finally {
             m.mounted.view.unmount();
         }
@@ -306,7 +312,7 @@ describe('KN5 openings and answers', () => {
             m.scene('kn5-along');
             m.learner(time(3.14));
             expect(statusLine()).toContain(t(speedingKey)); // not "stationary": 3,14 is less than pi
-            expect(m.graph.statusText()).toBe(statusLine());
+            expect(m.graph.statusText()).toContain(statusLine()!); // the declared sentence is the one the status line speaks
         } finally {
             m.mounted.view.unmount();
         }

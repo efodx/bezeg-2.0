@@ -4,6 +4,7 @@ import {LessonAction, UnsupportedLessonActionError} from '../../learning/model';
 import {onLanguageChange, renderMessage, setLanguage} from '../../localization';
 import {refusalTexts} from './refusalTexts.testutil';
 import {GraphPalette} from '../styles/GraphPalette';
+import {declaredRows} from '../base/declare/declaredReading.testutil';
 
 const BOX = [-2, 5, 4, -2];
 
@@ -59,7 +60,7 @@ const resolve = (value: any) => typeof value === 'function' ? value() : value;
 const MATCH = GraphPalette.primaryCurve;
 const MISMATCH = GraphPalette.constructionLevels[5];
 /** The status as its readout row carries it (the board writes no caption: status and limits are rows). */
-const statusRow = (graph: any) => (graph.renderReadout().props.rows as { id: string; value: string }[]).find(row => row.id === 'status')!.value;
+const statusRow = (graph: any) => declaredRows(graph).find(row => row.id === 'status')!.value;
 
 beforeEach(() => setLanguage('sl'));
 
@@ -186,7 +187,7 @@ test('names, targets and kinds the graph does not own are unsupported', () => {
 
 test('readouts: f(1), both limits, the jump, the status and the one-sided slopes, in both languages', () => {
     const graph = makeGraph();
-    const rows = () => graph.renderReadout().props.rows as { id: string; value: string }[];
+    const rows = () => declaredRows(graph);
     const byId = () => Object.fromEntries(rows().map(row => [row.id, row.value]));
     expect(byId()).toEqual({
         a: '1', value: '1', 'left-limit': '1', 'right-limit': '2', jump: '1', status: 'skok 1 pri x = 1', 'left-slope': '2', 'right-slope': '−1',
@@ -213,7 +214,7 @@ test('readouts: f(1), both limits, the jump, the status and the one-sided slopes
 test('the status and limits follow the language, and a language change notifies subscribers', () => {
     const graph = makeGraph();
     apply(graph, parameter('a', 1.25));
-    const rowsOf = () => Object.fromEntries((graph.renderReadout().props.rows as { id: string; value: string }[]).map(row => [row.id, row.value]));
+    const rowsOf = () => Object.fromEntries(declaredRows(graph).map(row => [row.id, row.value]));
     expect([rowsOf().status, rowsOf()['left-limit'], rowsOf()['right-limit']]).toEqual(['skok 0,5 pri x = 1', '1,25', '1,75']);
     const listener = vi.fn();
     const unsubscribe = onLanguageChange(listener);

@@ -3,6 +3,7 @@ import {act, fireEvent, render} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {HullRobustnessGraph, HullRobustnessGraphState} from './HullRobustnessGraph';
 import {GraphHost} from '../base/GraphHost';
+import {noteText, showing} from './declaredText';
 import {boardSignature, installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {PointSetModel} from '../../compgeo/pointSetModel';
 import {kettnerSignMap} from '../../compgeo/inexactOrientation';
@@ -34,11 +35,11 @@ const chainPoints = (graph: Observed) => objects(graph).filter(o => o.elType ===
 const chainCurves = (graph: Observed) => objects(graph).filter(o => o.elType === 'curve');
 const kettnerObjects = (graph: Observed) => objects(graph).filter(o => /^kettner-/.test(o.name ?? ''));
 
-const mount = (graph: Observed) => render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
+const mount = (graph: Observed) => render(<MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>);
 /** The label of the inexact map's puck (the panel choice is a board puck, the Orodja group is hidden while it exists). */
 const inexactLabel = (graph: Observed) => renderMessage(graph.getDeclaration()!.actions!.find(action => action.id === 'inexact')!.label);
-const part = (name: string) => document.querySelector(`[data-hull-robustness="${name}"]`)?.textContent;
-const trace = (name: string) => document.querySelector(`[data-hull-trace="${name}"]`)?.textContent;
+const part = (name: string) => noteText(name);
+const trace = (name: string) => noteText(name);
 const button = (action: string) => document.querySelector(`button[data-action="${action}"]`) as HTMLButtonElement;
 const click = (action: string) => act(() => { fireEvent.click(button(action)); });
 const choose = (group: string, nth: number, value: string) => act(() => {
@@ -319,18 +320,16 @@ describe('Kettner mode', () => {
         expect(graph.kettnerCell).toEqual({i: 63, j: 0});
     });
 
-    test('the selected-cell readout is one live status line; the detail lines are not live and no heading is skipped', () => {
+    test('the selected cell is announced by one live status line', () => {
         const graph = new Observed();
         mount(graph);
         setMode('kettner');
-        const live = document.querySelectorAll('[data-hull-robustness="cell"] [role="status"], [data-hull-robustness="cell"][aria-live], [data-hull-robustness="cell"] [aria-live]');
+        const live = document.querySelectorAll('[data-hull-robustness="cell-title"][role="status"]');
         expect(live).toHaveLength(1);
-        expect(live[0].getAttribute('data-hull-robustness')).toBe('cell-title');
         expect(live[0].textContent).toMatch(/i = 41.*j = 48/);
         expect(live[0].textContent).toContain('+');
         expect(live[0].textContent).toContain('−');
         expect(live[0].textContent).toMatch(/nenatanč/i);
-        expect(document.querySelector('[data-hull-robustness="cell"] :is(h1, h2, h3, h4)')).toBeNull();
     });
 
     test('the selection outline differs from the mismatch frame by colour, not only by width', () => {

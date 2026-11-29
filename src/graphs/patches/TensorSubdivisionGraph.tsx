@@ -10,7 +10,7 @@ import {runAs} from "../base/writes/writeSource";
 import {DomainError} from "../functions/BaseFunctionGraph";
 import {polylineStyle} from "./surface-view/jsxStyles";
 import TensorPatchGraph, {TensorPatchGraphState, TensorPatchIds} from "./TensorPatchGraph";
-import {SubdivisionElevateControls, SubdivisionReadout, SubdivisionSplitControls, SubdivisionVisibilityControls, tupleText} from "./TensorSubdivisionPanels";
+import {SubdivisionElevateControls, SubdivisionSplitControls, SubdivisionVisibilityControls, tupleText} from "./TensorSubdivisionPanels";
 import {TensorPatchDisplayPanel, TensorPatchEditPanel} from "./TensorPatchPanels";
 import {PatchCollectionPresetData, PatchStateDto, Point3Dto} from "./patchDto";
 import {defaultPatchPresets, type DerivativesStartingPatch, derivativesStartingPatches, patchPresetCollections} from "./patchPresetCollections";
@@ -304,9 +304,7 @@ export default class TensorSubdivisionGraph extends TensorPatchGraph {
     // ---- Panels ------------------------------------------------------------------------------------------------
 
     protected override workspaceEdit(): React.ReactNode {
-        const {u, v, subdivisionDirection, subdivisionValue, showPieces} = this.state;
-        const correspondence = this.correspondence();
-        const point = patchFromNet(this.state.net).eval(u, v);
+        const {subdivisionDirection, subdivisionValue, showPieces} = this.state;
         return <>
             {this.unavailableNotice()}
             <SubdivisionSplitControls direction={subdivisionDirection ?? DEFAULT_SUBDIVISION_DIRECTION} value={subdivisionValue ?? DEFAULT_SUBDIVISION_VALUE}
@@ -315,7 +313,6 @@ export default class TensorSubdivisionGraph extends TensorPatchGraph {
             <SubdivisionElevateControls canElevateU={this.canElevateIn("u")} canElevateV={this.canElevateIn("v")} onElevate={direction => this.elevate(direction)}/>
             <TensorPatchEditPanel state={this.state} selection={this.selection()} actions={this.panelActions} startingPatches={this.startingPatches()}
                                   puckKeys={this.puckKeys()}
-                                  pointExtra={<div data-declared-panel=""><SubdivisionReadout correspondence={correspondence} point={[point.X(), point.Y(), point.Z?.() ?? 0]}/></div>}
                                   pointLocked={(showPieces ?? true) ? t("patch_pieces_locked") : undefined}/>
         </>;
     }

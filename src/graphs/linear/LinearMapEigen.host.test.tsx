@@ -13,6 +13,7 @@ import {LINEAR_MAP_EXAMPLES, type Mat2} from '../../linear/matrix2';
 import {en} from '../../localization/en';
 import {sl} from '../../localization/sl';
 import {setLanguage, t} from '../../localization';
+import {declaredReading, declaredStatusLines} from '../base/declare/declaredReading.testutil';
 
 beforeAll(installBoardShims);
 beforeEach(() => setLanguage('sl'));
@@ -27,6 +28,7 @@ class ObservedGraph extends LinearMapGraph {
 
 function mountGraph() {
     const graph = new ObservedGraph();
+    readGraph = graph;
     const view = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     return {graph, view};
 }
@@ -36,9 +38,10 @@ function dragTo(point: JXG.Point, x: number, y: number) {
     point.setPosition(JXG.COORDS_BY_USER, [x, y]);
     act(() => { runAs('learner', () => { (point as Evented).triggerEventHandlers(['drag'], []); }); });
 }
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const statusIds = () => [...document.querySelectorAll('[data-linear-map-status]')].map(element => element.getAttribute('data-linear-map-status'));
-const statusText = (id: string) => document.querySelector(`[data-linear-map-status="${id}"]`)?.textContent ?? '';
+let readGraph: LinearMapGraph | undefined;
+const readout = (id: string) => declaredReading(readGraph!).valueWithUnit(id);
+const statusIds = () => declaredStatusLines(readGraph!).map(line => line.id);
+const statusText = (id: string) => declaredStatusLines(readGraph!).find(line => line.id === id)?.text ?? '';
 const selectMode = (mode: string) => act(() => { fireEvent.change(screen.getByLabelText(t('linear_map_mode_label')), {target: {value: mode}}); });
 const selectExample = (id: string) => act(() => { fireEvent.change(screen.getByLabelText(t('linear_map_example_label')), {target: {value: id}}); });
 const E = LINEAR_MAP_EXAMPLES['eigen-default'];

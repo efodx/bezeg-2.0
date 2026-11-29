@@ -1,5 +1,4 @@
-import type {ReactNode} from 'react';
-import {act, render} from '@testing-library/react';
+import {act} from '@testing-library/react';
 import {sceneActions} from '../runtime/lessonCatalog';
 import {coonsGuidedLessons} from './coonsGuidedLessons';
 import type {LessonAction} from '../model';
@@ -10,6 +9,7 @@ import type CoonsPatchGraph from '../../graphs/patches/CoonsPatchGraph';
 import {coonsMismatches, defaultCoonsBoundaries} from '../../graphs/patches/coonsScene';
 import {coonsBicubicNet, coonsBilinearNet, coonsRuledCNet, coonsRuledDNet, type Vec3} from '../../bezeg/impl/kernels/coons';
 import {setLanguage, t} from '../../localization';
+import {readout, trackGraph} from './lessonReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -52,7 +52,7 @@ const close = (a: readonly number[], b: readonly number[], digits = 12) => a.for
 
 function mount() {
     const graph = createGraph('patch-coons');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     const coons = graph as unknown as CoonsPatchGraph;
@@ -66,7 +66,6 @@ function mount() {
         /** The actions of a step only, in one synchronous tick, without restoring first. */
         run: (step: GuidedLessonStep) => act(() => { for (const action of actionsOf(step)) capabilities.apply(action); }),
         reset: () => act(() => capabilities.apply({kind: 'prepared-scene', sceneId: 'reset', source: 'demonstration-default'})),
-        edit: () => (graph as unknown as {workspaceEdit(): ReactNode}).workspaceEdit(),
     };
 }
 
@@ -150,9 +149,7 @@ describe('the numbers the lesson quotes are the kernel values', () => {
             m.scene(stepOf('coons-interior-net'));
             const row1 = m.view.last.polylines.find(line => line.id === 'net-row-1')!.points;
             close(row1[1], [1, 1, 4 / 3]);
-            const { container } = render(<>{m.edit()}</>);
-            const value = (id: string) => container.querySelector(`[data-readout="${id}"] dd`)!.textContent;
-            expect([value('p-1-1'), value('p-1-2'), value('p-2-1'), value('p-2-2')]).toEqual(['(1; 1; 1,333)', '(1; 2; 0,333)', '(2; 1; 1,667)', '(2; 2; 0,667)']);
+            expect([readout('p-1-1'), readout('p-1-2'), readout('p-2-1'), readout('p-2-2')]).toEqual(['(1; 1; 1,333)', '(1; 2; 0,333)', '(2; 1; 1,667)', '(2; 2; 0,667)']);
         } finally {
             m.mounted.view.unmount();
         }
@@ -199,12 +196,10 @@ describe('step 6: a broken corner', () => {
             close(s10, [3, 0, 0.5]);
             expect(Math.hypot(...s10.map((x, k) => x - boundaries.c0[3][k]))).toBeCloseTo(0.5, 12);
             expect(Math.hypot(...s10.map((x, k) => x - boundaries.d1[0][k]))).toBeCloseTo(0.5, 12);
-            // The panel reports the gap and does not claim interpolation.
-            const {container} = render(<>{m.edit()}</>);
-            expect(container.querySelector('[data-corner-status="mismatch"]')).not.toBeNull();
-            expect(container.querySelector('[data-corner="u1v0"]')!.textContent).toBe(t('coons_corner_mismatch', {value0: '(1, 0)', value1: '1'}));
-            expect(container.textContent).toContain(t('coons_no_interpolation'));
-            expect(container.querySelector('[data-corner-status="met"]')).toBeNull();
+            // The declared status reports the gap and does not claim interpolation.
+            expect(readout('corner-u1v0')).toBe(t('coons_corner_mismatch', {value0: '(1, 0)', value1: '1'}));
+            expect(readout('no-interpolation')).toBe(t('coons_no_interpolation'));
+            expect(readout('corners')).toBeNull();
         } finally {
             m.mounted.view.unmount();
         }

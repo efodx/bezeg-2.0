@@ -4,6 +4,7 @@ import {act, fireEvent, render, screen} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {DEFAULT_INSCRIBED_MODEL, InscribedAngleGraph} from './InscribedAngleGraph';
 import {GraphHost} from '../base/GraphHost';
+import {noteIds, noteText, showing} from './declaredText';
 import {installBoardShims, puckControl, REAL_GRAPH_TEST_TIMEOUT, typePuck, waitForPucks} from '../base/realGraphTestHarness';
 import {enterNumber} from '../../inputs/testEntry';
 import {PointSetModel} from '../../compgeo/pointSetModel';
@@ -42,14 +43,15 @@ type Shown = {elType: string; name?: string; plaintext?: string; X?: () => numbe
 const all = (graph: Observed) => graph.liveBoard().objectsList as Shown[];
 const named = (graph: Observed, prefix: string) => all(graph).filter(o => (o.name ?? '').startsWith(prefix));
 const mount = (graph: Observed, strict = false) => {
-    const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
+    const tree = <MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>;
     return render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
 };
 type Triggerable = {triggerEventHandlers(names: string[], args: unknown[]): void};
 const drag = (point: JXG.Point) => (point as unknown as Triggerable).triggerEventHandlers(['drag'], []);
 const tri = (...p: [number, number][]): PointSetModel => ({...DEFAULT_INSCRIBED_MODEL, points: p.map(([x, y]) => ({x, y}))});
 const load = (graph: Observed, next: PointSetModel) => act(() => { runAs('learner', () => { graph.loadModel(next); }); });
-const text = (selector: string) => (document.querySelector(selector)?.textContent ?? '');
+/** The text of the note the old panel part was named after ('' when the declaration has no such note now). */
+const text = (selector: string) => noteText(/data-inscribed-(?:readout|state)="([a-z-]+)"/.exec(selector)?.[1] ?? /data-inscribed-([a-z-]+)/.exec(selector)?.[1] ?? '') ?? '';
 const readout = (id: string) => text(`[data-inscribed-readout="${id}"]`);
 /** P is a puck on the board: a learner's typed entry, or an arrow key on its slider. */
 const typeT = (value: string) => typePuck('inscribed-t', value);
@@ -92,15 +94,15 @@ test('the default scene is the checked circle with the 66.8 and 133.6 degree rea
     expect(graph.pointLimit).toBe(3);
     expect(graph.exampleId).toBe('default');
     expect(text('[data-inscribed-chip]')).toBe('∠APB = 66,8°; ∠ACB = 66,8°; središčni kot = 133,6°');
-    expect(document.querySelector('[data-inscribed-chip]')?.textContent).not.toBe(''); // text, not colour; no live region (it changes on every step)
+    expect(noteText('chip')).not.toBe(''); // text, not colour; no live region (it changes on every step)
     expect(readout('acb')).toBe('Obodni kot ∠ACB = 66,8°');
     expect(readout('apb')).toBe('Obodni kot ∠APB = 66,8°');
     expect(readout('central')).toContain('= 133,6°');
     expect(text('[data-inscribed-relation]')).toContain('na isti strani tetive AB');
     expect(text('[data-inscribed-relation]')).toContain('enaka na prikazano natančnost');
-    expect(document.querySelector('[data-inscribed-diameter]')).toBeNull();
+    expect(noteText('diameter')).toBeUndefined();
     expect(text('[data-inscribed-undefined]')).toContain('vsaj 0,5°');
-    expect([...document.querySelectorAll('[data-inscribed-coordinates] li')].map(li => li.textContent)).toEqual(['A (P1) = (0, 0)', 'B (P2) = (7, 0)', 'C (P3) = (2, 5)']);
+    expect(noteIds().filter(id => id.startsWith('vertex-')).map(id => noteText(id))).toEqual(['A (P1) = (0, 0)', 'B (P2) = (7, 0)', 'C (P3) = (2, 5)']);
     expect(named(graph, 'inscribed-circle')).toHaveLength(1);
     expect(named(graph, 'inscribed-chord')).toHaveLength(1);
     expect(named(graph, 'O').filter(o => o.name === 'O')).toHaveLength(1);
@@ -198,8 +200,6 @@ test('panel: the range keeps the direction of motion into a gap, and the chip is
     act(() => { runAs('learner', () => { graph.setT(a - 1.2); }); });
     pressT('ArrowRight');
     expect(graph.t).toBeCloseTo(a + GLIDER_EXCLUSION_DEG, 6);
-    expect(document.querySelector('[data-inscribed-chip]')?.getAttribute('role')).toBeNull();
-    expect(document.querySelector('[data-inscribed-chip]')?.closest('[aria-live]')).toBeNull();
 });
 
 test('dragging P sets t from atan2 about O, snaps P back onto the circle and respects the exclusion', () => {
@@ -249,7 +249,6 @@ test('collinear and coincident vertices give a text message: no circle, no P, no
     mount(graph);
     const full = all(graph).length;
     load(graph, tri([0, 0], [2, 2], [4, 4]));
-    expect(document.querySelector('[data-inscribed-state="degenerate"]')).not.toBeNull();
     expect(text('[data-inscribed-chip]')).toContain('isti premici');
     expect(named(graph, 'inscribed-circle')).toHaveLength(0);
     expect(named(graph, 'inscribed-chord')).toHaveLength(0);
@@ -268,7 +267,7 @@ test('collinear and coincident vertices give a text message: no circle, no P, no
     expect(glider(graph)).toBeDefined();
     expectOnCircle(graph);
     load(graph, tri([0, 0], [4, 0]));
-    expect(text('[data-inscribed-state="missing"]')).toContain('manjka jih: 1');
+    expect(noteText('chip')).toContain('manjka jih: 1');
     expect(named(graph, 'inscribed-circle')).toHaveLength(0);
     noNaN(graph);
 });

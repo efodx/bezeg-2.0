@@ -22,7 +22,7 @@ import {prefersReducedMotion, ReducedMotion} from "../../base/controls/reducedMo
 import {JXGPHBezierCurve} from "../object/JXGPHBezierCurve";
 import {ARC_MOVER_MODES, ARC_PIECES_DEFAULT, ARC_PIECES_MAX, ARC_PIECES_MIN, ArcMoverMode} from "./arcLengthModel";
 import {ArcLengthOverlay} from "./ArcLengthOverlay";
-import {ReadoutDetails, ReadoutDetailsController} from "../ReadoutDetails";
+import {ReadoutDetailsController} from "../ReadoutDetails";
 import {ArcSpeedPlot, ArcSpeedPlotController} from "./ArcSpeedPlot";
 
 export type ArcCurveKind = 'bezier' | 'ph';
@@ -528,7 +528,6 @@ class ArcLengthParametrizationGraph extends BaseCurveGraph<ArcLengthStates> impl
     private arcControls() {
         const kind = this.curveKind();
         return <div className="inspector-group">
-            <div data-declared-panel=""><p className="inspector-help">{t("arcparam_help")}</p></div>
             <PuckOwned param="arc-pieces"><Slider min={ARC_PIECES_MIN} max={ARC_PIECES_MAX} step={1} value={this.effectivePieces()} customText={t("arcparam_pieces")}
                     onChange={value => this.setArcPieces(Math.round(value))}/></PuckOwned>
             <OnOffSwitch label={t("arcparam_equal_t_shown")} checked={this.effectiveEqualT()} onChange={checked => this.setArcEqualTShown(checked)}/>
@@ -550,7 +549,6 @@ class ArcLengthParametrizationGraph extends BaseCurveGraph<ArcLengthStates> impl
             <OnOffSwitch label={t("arcparam_speed_plot_shown")} checked={this.state.arcSpeedPlotShown}
                          onChange={checked => this.setArcSpeedPlotShown(checked)}/>
             {this.state.arcSpeedPlotShown && <ArcSpeedPlot controller={this.plot} fontSize={this.displaySettings.fontSize}/>}
-            <div data-declared-panel=""><ReadoutDetails controller={this.details} label={t("arcparam_details_aria")} testId="arc-details"/></div>
         </div>;
     }
 }

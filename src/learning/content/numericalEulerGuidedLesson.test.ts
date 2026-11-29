@@ -11,7 +11,10 @@ import type {GuidedLessonStep} from './guidedLessons';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../graphs/base/realGraphTestHarness';
 import {createGraph} from '../../graphs/base/createTestGraph';
 import {setLanguage} from '../../localization';
+import {readout as declaredReadout, trackGraph} from './lessonReading.testutil';
 
+/** A readout's text, empty while the row is not declared. */
+const readout = (id: string) => declaredReadout(id) ?? '';
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
 beforeEach(() => {
@@ -108,7 +111,7 @@ const decimalTokens = (text: string) => text.replace(/\{,\}/g, '.').match(/\d+\.
 
 function mount() {
     const graph = createGraph('euler-method');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     return {
@@ -121,7 +124,6 @@ function mount() {
         state: () => (graph as any).state.model as {example: string; x0: number; y0: number; step: number; xEnd: number; showExact: boolean},
     };
 }
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? '';
 const readouts = () => ({
     h: parse(readout('h')), steps: parse(readout('steps')), end: parse(readout('end')), value: parse(readout('value')), exact: parse(readout('exact')),
     error: parse(readout('error')), doubleError: parse(readout('double-error')), ratio: parse(readout('ratio')),

@@ -40,7 +40,7 @@ import {
     surfaceMesh, totalLength, typedGrid, segmentsPoly, contourSegments,
     type DescentInfo, type GradientInfo, type LagrangeInfo, type LevelDrawing, type Poly, type SurfaceMeshData,
 } from "./contourScene";
-import {ContourPlayback, ContourReadout, ContourSurfacePanel} from "./ContourPanels";
+import {ContourPlayback, ContourSurfacePanel} from "./ContourPanels";
 import {Memo} from "./Memo";
 import {contourPresetCollection, type ContourPresetData} from "./contourPresetCollection";
 import type {PresetCollection} from "../base/presets/PresetCollection";
@@ -1457,7 +1457,6 @@ export class ContourMapGraph extends BaseGraph<ContourMapGraphState, ContourPres
             {this.getGraphCommandsArea()}
             <ContourPlayback graph={this}/>
             <ContourSurfacePanel graph={this}/>
-            <ContourReadout graph={this}/>
         </>;
     }
 

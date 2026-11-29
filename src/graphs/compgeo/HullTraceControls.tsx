@@ -7,7 +7,6 @@ import {hullAlgorithmMessage, hullTraceNotes} from "./hullTraceNotes";
 import {PuckOwnedGroup} from "../base/controls/PuckOwnership";
 import {LiveReadout, SettledReadout} from "../base/controls/LiveReadout";
 import {PlaybackButtons, playbackBlocks} from "../base/controls/PlaybackButtons";
-import {StepCounter} from "../base/controls/StepCounter";
 
 export interface HullTraceControlActions {
     setAlgorithm(algorithm: HullAlgorithm): void;
@@ -63,20 +62,7 @@ export function HullTraceControls(props: HullTraceControlsProps) {
                              {...playbackBlocks({atStart: step === 0, atEnd, playing, stepsWhilePlaying: true})}/>
             <p className="inspector-help">{t("hulltrace_playback_note")}</p>
         </div>
-        <div className="inspector-group" data-hull-trace-status="" data-declared-panel="">
-            <StepCounter step={step} length={length} hooks={{"data-hull-trace": "step", "data-readout-note": ""}}/>
-            {event && <p data-readout-note className="inspector-help" data-hull-trace="note">{text("note")}</p>}
-            {text("detail") && <p data-readout-note className="inspector-help" data-hull-trace="detail">{text("detail")}</p>}
-            {event && <p data-readout-note className="inspector-help" data-hull-trace="count">{text("count")}</p>}
-            {/* Silent while Play runs (a tick every 400 ms would flood a screen reader); announces the status once on Pause or at the end. */}
-            <LiveReadout readout={liveReadout} muted={playing} dataAttribute="hull-trace-live"/>
-            {totals && <>
-                <h3 className="inspector-help">{t("hulltrace_counts_title")}</h3>
-                <ul data-hull-trace="totals">
-                    {HULL_ALGORITHMS.map(id => <li data-readout-note key={id} data-algorithm={id}>
-                        {text(`total-${id}`)}</li>)}
-                </ul>
-            </>}
-        </div>
+        {/* Silent while Play runs (a tick every 400 ms would flood a screen reader); announces the status once on Pause or at the end. */}
+        <LiveReadout readout={liveReadout} muted={playing} dataAttribute="hull-trace-live"/>
     </>;
 }

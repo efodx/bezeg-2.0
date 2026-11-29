@@ -6,6 +6,7 @@ import {UNIFORM_EXAMPLE_MODELS} from '../../analysis/uniformConvergenceModel';
 import {setLanguage, onLanguageChange, renderMessage} from '../../localization';
 import {DomainError} from './BaseFunctionGraph';
 import {revealButton} from "./revealElementTree";
+import {declaredRows} from '../base/declare/declaredReading.testutil';
 
 const BOX = [-0.15, 1.45, 1.2, -0.35];
 
@@ -95,7 +96,7 @@ const controls = (graph: any) => {
     };
 };
 const rows = (graph: any): Record<string, string> =>
-    Object.fromEntries((graph.renderReadout().props.children[0].props.rows as { id: string; value: string }[]).map(row => [row.id, row.value]));
+    Object.fromEntries(declaredRows(graph).map(row => [row.id, row.value]));
 const statusIds = (graph: any) => graph.statuses(graph.model, graph.viewOf(graph.model)).map((status: { id: string }) => status.id);
 
 beforeEach(() => setLanguage('sl'));

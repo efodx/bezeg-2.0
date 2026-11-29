@@ -5,6 +5,8 @@ import {PolePolarGraph} from './PolePolarGraph';
 import {PascalGraph} from './PascalGraph';
 import {CrossRatioGraph} from './CrossRatioGraph';
 import {POLE_POLAR_CONIC_IDS, POLE_POLAR_DIRECTION_LIMIT, POLE_POLAR_EXAMPLE_IDS, POLE_POLAR_NUMERATOR_LIMIT, PolePolarModel} from './polePolarModel';
+import {declaredLines} from './projectiveReading.testutil';
+import type {GraphDeclaration} from '../base/declare/graphDeclaration';
 import {GraphHost} from '../base/GraphHost';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import type {LessonAction} from '../../learning/model';
@@ -25,13 +27,13 @@ const mountGraph = <G extends PolePolarGraph | PascalGraph | CrossRatioGraph>(gr
 };
 const mount = (): PolePolarGraph => mountGraph(new PolePolarGraph());
 const apply = (graph: PolePolarGraph | PascalGraph | CrossRatioGraph, action: LessonAction) => act(() => { graph.getLessonCapabilities().apply(action); });
-const shown = () => [...document.querySelectorAll('[data-projective-line]')].map(node => `${node.getAttribute('data-projective-line')}=${node.textContent}`);
+const shown = (graph: {getDeclaration(): GraphDeclaration | undefined}) => declaredLines(graph);
 
 /** The model and the text after running `edit` on a fresh graph, with the graph unmounted again. */
 function after(edit: (graph: PolePolarGraph) => void): {model: PolePolarModel; text: string[]} {
     const graph = mount();
     edit(graph);
-    const result = {model: graph.model, text: shown()};
+    const result = {model: graph.model, text: shown(graph)};
     cleanup();
     return result;
 }

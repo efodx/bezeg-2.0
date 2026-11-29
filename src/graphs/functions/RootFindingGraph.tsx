@@ -391,7 +391,7 @@ export class RootFindingGraph extends IterativeFunctionGraph<RootFindingModel> {
         if (!this.performIterationAction(id)) throw new Error("Unknown action");
     }
 
-    protected renderReadout(): React.ReactNode {
+    protected override renderReadout(): React.ReactNode {
         const model = this.model;
         const language = currentLanguage();
         const {history} = this.viewOf(model);
@@ -400,7 +400,6 @@ export class RootFindingGraph extends IterativeFunctionGraph<RootFindingModel> {
         const first = Math.max(0, all.length - ROOT_FINDING_TABLE_ROWS);
         const status = this.status(model, language);
         return <>
-            {this.renderDeclaredReadout()}
             <div className="inspector-group function-readout root-finding-table">
                 <h3>{t("root_finding_table_title")}</h3>
                 <table aria-label={t("root_finding_table_title")}>

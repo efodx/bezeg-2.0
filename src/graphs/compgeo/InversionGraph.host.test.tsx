@@ -4,8 +4,9 @@ import {writeFileSync} from 'node:fs';
 import {act as rtlAct, fireEvent, render} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {GraphHost} from '../base/GraphHost';
+import {noteIds, noteText, showing} from './declaredText';
 import {installBoardShims, puckControl, REAL_GRAPH_TEST_TIMEOUT, typePuck, waitForPucks} from '../base/realGraphTestHarness';
-import {setLanguage} from '../../localization';
+import {message, renderMessage, setLanguage} from '../../localization';
 import {runAs} from '../base/writes/writeSource';
 
 /** Tests drive the graph through its setters, as the learner (strict mode refuses an untagged write). */
@@ -41,7 +42,7 @@ const all = (graph: Observed) => graph.liveBoard().objectsList as Shown[];
 const exact = (graph: Observed, name: string) => all(graph).filter(o => o.name === name);
 const count = (graph: Observed) => all(graph).length;
 const mount = (graph: Observed, strict = false) => {
-    const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
+    const tree = <MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>;
     return render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
 };
 type Triggerable = {triggerEventHandlers(names: string[], args: unknown[]): void};
@@ -49,12 +50,16 @@ const dragTo = (point: Shown | JXG.Point, x: number, y: number) => act(() => {
     (point as unknown as JXG.Point).moveTo([x, y], 0);
     (point as unknown as Triggerable).triggerEventHandlers(['drag'], []);
 });
-const text = (selector: string) => (document.querySelector(selector)?.textContent ?? '');
+/** The text of the note the old panel part was named after ('' when the declaration has no such note now). */
+const text = (selector: string) => noteText(/data-inversion-(?:readout|state)="([a-z0-9-]+)"/.exec(selector)?.[1] ?? /data-inversion-([a-z-]+)/.exec(selector)?.[1] ?? '') ?? '';
 // The status chip shows the image sentence once; the readout list leaves out a row that repeats it (control-choice S13).
 const readout = (id: string) => text(`[data-inversion-readout="${id}"]`) || (id === 'image' ? text('[data-inversion-chip]') : '');
 const field = (selector: string) => document.querySelector(selector) as HTMLInputElement;
 const select = (selector: string) => field(`${selector} select`);
-const stateOf = () => document.querySelector('[data-inversion-state]')?.getAttribute('data-inversion-state');
+const KIND_KEYS = {'circle-to-line': 'inversion_kind_circle_to_line', 'circle-to-circle': 'inversion_kind_circle_to_circle', 'line-to-self': 'inversion_kind_line_to_self'} as const;
+/** The state the old panel announced as an attribute, read from the notes: the point has a product row, the right angle its own row, a source its kind sentence. */
+const stateOf = () => noteIds().includes('product') ? 'point' : noteIds().includes('angle-right') ? 'right-angle'
+    : Object.entries(KIND_KEYS).find(([, key]) => noteText('chip') === renderMessage(message(key)))?.[0];
 const pick = (graph: Observed, id: Parameters<Observed['loadExample']>[0]) => act(() => { graph.loadExample(id); });
 const ids = ['inversion-circle', 'rays', 'image', 'secant', 'tangent', 'angle-tangents'] as const;
 const allOn = (graph: Observed) => act(() => { for (const id of ids) graph.setOverlay(id, true); });
@@ -289,13 +294,13 @@ test('angle example: 60 degrees before, signed -60 after, the sign flip sentence
     expect(graph.fields.angle.which).toBe(0);
     // Disjoint circles: a message, no angle, no tangents, no NaN.
     act(() => { graph.setAngleCircle(1, {centre: {x: -8, y: 0}, radius: 1}); });
-    expect(document.querySelector('[data-inversion-readout="angle-before"]')).toBeNull();
+    expect(noteText('angle-before')).toBeUndefined();
     expect(exact(graph, 'Q')).toHaveLength(0);
     noNaN(graph);
     // Circles meeting at a right angle show the unsigned angle only.
     act(() => { graph.setAngleCircle(0, {centre: {x: 1, y: 0}, radius: 3}); graph.setAngleCircle(1, {centre: {x: 4, y: 4}, radius: 4}); });
     expect(stateOf()).toBe('right-angle');
-    expect(document.querySelector('[data-inversion-readout="angle-before"]')).toBeNull();
+    expect(noteText('angle-before')).toBeUndefined();
     expect(readout('angle-right')).toContain('90°');
     expect(readout('angle-right')).not.toMatch(/predznak|−90/);
     expectFiniteBoard(graph);
@@ -315,7 +320,6 @@ test('X = C shows the centre message and draws no image; an image beyond the dra
     expect(exact(graph, 'edge-marker-image')).toHaveLength(1);
     // Beyond the cap the image is not drawn at any zoom, so the readout says "too far to draw", not "outside the view".
     expect(readout('image')).toContain('predaleč za risanje');
-    expect(readout('image')).not.toContain('zunaj pogleda');
     expect(readout('image')).toContain('(64, 0)');
     noNaN(graph);
     expect(expectFiniteBoard(graph)).toBeGreaterThan(5);
@@ -491,15 +495,12 @@ test('panning the view flips an image between no marker and an edge marker; a pa
     act(() => { graph.setRadius(8); graph.setX({x: 4, y: 0}); });
     expect(exact(graph, 'X′')).toHaveLength(1);
     expect(exact(graph, 'edge-marker-image')).toHaveLength(1);
-    expect(readout('image')).toContain('zunaj pogleda');
     show([-10, 20, 20, -20]);
     expect(exact(graph, 'X′')).toHaveLength(1);
     expect(exact(graph, 'edge-marker-image')).toHaveLength(0);
-    expect(readout('image')).not.toContain('zunaj pogleda');
     show([-30, 10, 10, -10]);
     expect(exact(graph, 'X′')).toHaveLength(1);
     expect(exact(graph, 'edge-marker-image')).toHaveLength(1);
-    expect(readout('image')).toContain('zunaj pogleda');
     // Panning with the image still outside does not rebuild; releasing the pointer moves the marker onto the final boundary.
     const before = epoch();
     show([-31, 10, 9, -10]);

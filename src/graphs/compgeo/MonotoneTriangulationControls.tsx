@@ -10,7 +10,7 @@ import {PlaybackButtons, playbackBlocks} from "../base/controls/PlaybackButtons"
 import {LiveReadout} from "../base/controls/LiveReadout";
 import {ExampleSelect} from "./ExampleSelect";
 import {useStatusReadout} from "../base/controls/useStatusReadout";
-import {StepCounter, stepCounterText} from "../base/controls/StepCounter";
+import {stepCounterText} from "../base/controls/StepCounter";
 
 /** The named examples, in the order of the chooser. */
 export type MonotoneTriangulationExampleId = "example-1" | "example-2" | "example-3";
@@ -66,10 +66,6 @@ export function MonotoneTriangulationControls(props: MonotoneTriangulationContro
     const triangleLine = text("triangles");
     // Silent while Play runs (the region's mute); announces once on Pause or at the end.
     const liveReadout = useStatusReadout(traced ? [stepText, phaseText, noteLine, triangleLine].filter(Boolean).join(". ") : "", true);
-    const sentence = (id: MonotoneTriangulationNoteId, hook: string = id) => {
-        const line = text(id);
-        return line === undefined ? null : <p data-readout-note className="inspector-help" data-monotone-triangulation={hook}>{line}</p>;
-    };
     return <>
         <div className="inspector-group">
             <PlaybackButtons placement="graph" groupLabel={t("monotonetri_controls_label")} nextLabel={t("next_step")} playing={playing}
@@ -84,30 +80,6 @@ export function MonotoneTriangulationControls(props: MonotoneTriangulationContro
                 {id: "example-3", text: t("monotonetri_example_3")}]}/>
         </div>
         <div className="inspector-group" data-monotone-triangulation-status="">
-            <div data-declared-panel="">
-            {refusal && <p data-readout-note className="inspector-help" role="alert" data-monotone-triangulation="refusal">{refusal}</p>}
-            {traced && <>
-                {sentence("reversed")}
-                <StepCounter step={step} length={run.length} hooks={{"data-monotone-triangulation": "step", "data-readout-note": ""}}/>
-                {sentence("phase")}
-                {sentence("note")}
-                {sentence("vertex")}
-                {sentence("reason")}
-                {sentence("diagonals")}
-                {sentence("already-monotone")}
-                {sentence("piece")}
-                {sentence("chain-vertex", "vertex")}
-                {sentence("test")}
-                {sentence("triangle-diagonals", "diagonals")}
-                {sentence("triangles")}
-                {text("comparison-monotone") && <div data-monotone-triangulation="comparison" role="group" aria-label={t("monotonetri_comparison_label")}>
-                    {sentence("comparison-monotone")}
-                    {sentence("comparison-ear")}
-                    {sentence("comparison-growth")}
-                    {sentence("comparison-note")}
-                </div>}
-            </>}
-            </div>
             {traced && <>
                 <LiveReadout readout={liveReadout} muted={playing} dataAttribute="monotone-triangulation-live"/>
                 {children && <div data-monotone-triangulation-lists="">{children}</div>}

@@ -537,10 +537,9 @@ export class SummaryStatisticsGraph extends BaseFunctionGraph<SummaryModel> {
         };
     }
 
-    protected renderReadout(): React.ReactNode {
+    protected override renderReadout(): React.ReactNode {
         const status = this.functionPanel().status ?? [];
         return <>
-            {this.renderDeclaredReadout()}
             <FunctionStatus dataAttribute="prob-summary-status" lines={status.map(line => ({id: line.id, text: renderMessage(line.text)}))}/>
         </>;
     }

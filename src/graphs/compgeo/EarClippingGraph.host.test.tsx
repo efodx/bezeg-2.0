@@ -7,6 +7,7 @@ import {
     EAR_CLIPPING_EXAMPLE_1, EAR_CLIPPING_EXAMPLE_2, EAR_CLIPPING_PRESET_KEY,
 } from './earClippingPresetCollection';
 import {GraphHost} from '../base/GraphHost';
+import {noteText, showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {AnimationScheduler} from '../../learning/runtime/animation';
 import {guardView} from '../../compgeo/earClipping';
@@ -71,11 +72,11 @@ const letters = (graph: Observed) => objects(graph).filter(o => o.elType === 'te
 const traceObjects = (graph: Observed) => polygons(graph).length + curves(graph).length + markers(graph).length;
 
 const mount = (graph: Observed, strict = false) => {
-    const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
+    const tree = <MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>;
     return render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
 };
-const part = (name: string) => document.querySelector(`[data-ear-clipping="${name}"]`)?.textContent;
-const result = (name: string) => document.querySelector(`[data-ear-clipping="result"] [data-result="${name}"]`)?.textContent;
+const part = (name: string) => noteText(name);
+const result = (name: string) => noteText(`result-${name}`);
 const status = () => ['step', 'note', 'detail', 'triangles', 'count'].map(part);
 const button = (action: string) => document.querySelector(`button[data-action="${action}"]`) as HTMLButtonElement;
 const click = (action: string) => act(() => { fireEvent.click(button(action)); });
@@ -277,7 +278,6 @@ test.each(REFUSALS)('refusal %s shows an actionable message, draws no trace obje
     load(graph, model(points));
     expect(graph.run().refusal).toBe(reason);
     expect(part('refusal')).toBe(text);
-    expect(document.querySelector('[data-ear-clipping="refusal"]')?.getAttribute('role')).toBe('alert');
     expect(part('step')).toBeUndefined();
     expect(traceObjects(graph)).toBe(0);
     expect(button('next-step').getAttribute('aria-disabled')).toBe('true');

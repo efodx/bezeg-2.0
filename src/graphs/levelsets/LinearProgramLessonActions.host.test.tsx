@@ -7,6 +7,7 @@ import type {LessonAction} from '../../learning/model';
 import {setLanguage, t} from '../../localization';
 import {enterNumber} from '../../inputs/testEntry';
 import LinearProgramGraph from './LinearProgramGraph';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 beforeAll(installBoardShims);
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
@@ -18,6 +19,7 @@ afterEach(cleanup);
 
 const mount = (): LinearProgramGraph => {
     const graph = new LinearProgramGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     return graph;
 };
@@ -30,8 +32,11 @@ const setSweep = (sweep: number): LessonAction => ({kind: 'levelsets', operation
 const field = (label: string) => screen.getByRole('spinbutton', {name: t('number_field_label', {value0: label})}) as HTMLInputElement;
 const type = (label: string, value: string) => act(() => { enterNumber(field(label), value); });
 const press = (label: string) => act(() => { fireEvent.click(screen.getByRole('button', {name: label})); });
-const readouts = () => [...document.querySelectorAll('[data-readout]')].map(node => `${node.getAttribute('data-readout')}=${node.querySelector('dd')?.textContent}`);
-const status = () => document.querySelector('[data-lp-status]')?.textContent;
+/** The graph under test: readouts and status are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readouts = () => reading().ids.map(id => `${id}=${reading().value(id)}`);
+const status = () => reading().status();
 const stateOf = (graph: LinearProgramGraph) => JSON.parse(JSON.stringify(graph.state)) as Record<string, unknown>;
 
 /** The state, the readouts and the status line after running `edit` on a fresh graph and then unmounting it. */

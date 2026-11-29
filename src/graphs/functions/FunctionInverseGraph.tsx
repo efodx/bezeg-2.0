@@ -376,10 +376,6 @@ export class FunctionInverseGraph extends BaseFunctionGraph<FunctionInverseModel
         else if (id === "tangent") runAs("learner", () => this.setTangentVisible(!this.model.tangentVisible));
         else throw new Error("Unknown action");
     }
-
-    protected renderReadout(): React.ReactNode {
-        return this.renderDeclaredReadout();
-    }
 }
 
 export default FunctionInverseGraph;

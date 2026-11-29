@@ -4,7 +4,7 @@ import {CircleConstructionGraph} from './CircleConstructionGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
 import {runAs} from '../base/writes/writeSource';
-import {renderMessage, setLanguage} from '../../localization';
+import {setLanguage} from '../../localization';
 import {deriveCircleConstruction, type CircleMode} from '../../compgeo/circleConstructionModel';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
@@ -40,9 +40,9 @@ const states: {name: string; mode: CircleMode; actions: Record<string, unknown>[
 
 describe('Circle construction declares through BaseGraph', () => {
     for (const {name, actions, legend, params, mode: expectedMode} of states) {
-        test(`${name}: consistent, rows equal the panel and the kernel, legend resolves, radii and ratio are bound`, () => {
+        test(`${name}: consistent, rows equal the kernel, legend resolves, radii and ratio are bound`, () => {
             const graph = new CircleConstructionGraph();
-            const {view} = mountGraph(graph);
+            mountGraph(graph);
             act2(graph, ...actions);
             const declaration = graph.getDeclaration() as GraphDeclaration;
             expect(checkDeclaration(declaration)).toEqual([]);
@@ -52,12 +52,6 @@ describe('Circle construction declares through BaseGraph', () => {
             for (const entry of declaration.legend ?? []) expect(graph.drawnObject(entry.object), entry.id).toMatchObject({visible: true});
 
             const rows = (declaration.readouts ?? []).flatMap(group => [...group.rows]);
-            for (const row of rows) {
-                const shown = view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent;
-                const expected = 'kind' in row.value && row.value.kind === 'formatted' ? row.value.text
-                    : 'kind' in row.value && row.value.kind === 'number' ? String(row.value.value) : renderMessage(row.value as never);
-                expect(shown, row.id).toBe(expected);
-            }
             const text = (id: string) => (rows.find(row => row.id === id)?.value as {text: string} | undefined)?.text ?? '';
             const derived = deriveCircleConstruction((graph as unknown as Circle).state) as unknown as Record<string, any>;
             expect(derived.mode).toBe(expectedMode);

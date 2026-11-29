@@ -5,6 +5,7 @@ import {DEFAULT_COMPLEX_RECIPROCAL_MODEL} from '../../analysis/complexReciprocal
 import {onLanguageChange, renderMessage, setLanguage} from '../../localization';
 import {DomainError} from '../functions/BaseFunctionGraph';
 import {revealButton} from "../functions/revealElementTree";
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 const BOX = [-4.5, 4.5, 4.5, -4.5];
 
@@ -96,8 +97,10 @@ const controls = (graph: any) => {
         showReciprocal: button('toggle-complex-reciprocal'), showQuotient: button('toggle-complex-quotient'), showCircle: button('toggle-complex-circle'),
     };
 };
-const rows = (graph: any): Record<string, string> =>
-    Object.fromEntries((graph.renderReadout().props.children[0].props.rows as { id: string; value: string }[]).map(row => [row.id, row.value]));
+const rows = (graph: any): Record<string, string> => {
+    const reading = declaredReading(graph);
+    return Object.fromEntries(reading.ids.map(id => [id, reading.value(id)!]));
+};
 const statusIds = (graph: any) => graph.statuses(graph.model, graph.viewOf(graph.model)).map((status: { id: string }) => status.id);
 const set = (graph: any, patch: object) => graph.commitModel({...graph.model, ...patch});
 const everyText = (graph: any) => JSON.stringify([

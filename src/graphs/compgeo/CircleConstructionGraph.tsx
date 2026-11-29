@@ -13,7 +13,6 @@ import type {LessonActionRegistry} from "../base/lesson/LessonActionRegistry";
 import {ChoiceSelect} from "../../inputs/ChoiceSelect";
 import Slider from "../../inputs/Slider";
 import {PointListInput} from "../../inputs/PointListInput";
-import {ReadoutHeading, ReadoutList} from "../base/controls/ReadoutParts";
 import {LiveReadout, SettledReadout} from "../base/controls/LiveReadout";
 import {GraphPalette} from "../styles/GraphPalette";
 import {pointLabelMath} from "../styles/pointLabelMath";
@@ -50,13 +49,6 @@ export type CircleConstructionIds = {
 
 type CircleRadiusKey = "radius-1" | "radius-2" | "radius-3";
 const RADIUS_KEYS: Readonly<Record<"c1" | "c2" | "c3", CircleRadiusKey>> = {c1: "radius-1", c2: "radius-2", c3: "radius-3"};
-
-/** The text of a declared row value, as the old panel showed it. */
-function valueText(value: ReadoutRow["value"]): string {
-    if ("kind" in value && value.kind === "formatted") return value.text;
-    if ("kind" in value && value.kind === "number") return formatNumber(value.value, currentLanguage(), value.maxDecimals);
-    return renderMessage(value as Message);
-}
 
 /** The scene state is the stored circle construction state (ADR 0045 sections 1 and 2); everything else is derived from it. */
 export interface CircleConstructionGraphState extends BaseGraphState, CircleConstructionState {}
@@ -1189,14 +1181,7 @@ export class CircleConstructionGraph extends BaseGraph<CircleConstructionGraphSt
     protected override workspaceEdit(): React.ReactNode {
         return <>
             {this.getGraphCommandsArea()}
-            <div className="inspector-group" data-declared-panel="">
-                <ReadoutHeading>{t("circle_construction_readout_title")}</ReadoutHeading>
-                <p data-circle-status="">{this.statusText()}</p>
-                <ReadoutList label={t("circle_construction_readout_title")}
-                             rows={this.readoutRows(this.legendEntries()).map(row => ({id: row.id, label: renderMessage(row.name!), value: valueText(row.value)}))}/>
-                <p className="form-text">{t("circle_construction_approx_note")}</p>
-                <LiveReadout readout={this.status}/>
-            </div>
+            <LiveReadout readout={this.status}/>
         </>;
     }
 }

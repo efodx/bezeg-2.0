@@ -3,8 +3,7 @@ import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest';
 import {FunctionInverseGraph} from './FunctionInverseGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {formatNumber} from '../../analysis/format';
-import {renderMessage, setLanguage} from '../../localization';
+import {setLanguage} from '../../localization';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -22,9 +21,9 @@ const states: {name: string; writes: Writes; inverse: boolean; tangent: boolean;
 
 describe('Function inverse declares through BaseFunctionGraph', () => {
     for (const {name, writes, inverse, tangent, params, legend} of states) {
-        test(`${name}: consistent, rows equal the inspector, legend and pucks follow the scene`, () => {
+        test(`${name}: consistent, legend and pucks follow the scene`, () => {
             const graph = new FunctionInverseGraph();
-            const {view} = mountGraph(graph);
+            mountGraph(graph);
             act(() => {
                 graph.parameters!.write('inverse-restriction', writes['inverse-restriction'] ?? 'square', 'lesson');
                 for (const [key, value] of Object.entries(writes)) if (key !== 'inverse-restriction') graph.parameters!.write(key, value, 'lesson');
@@ -40,13 +39,6 @@ describe('Function inverse declares through BaseFunctionGraph', () => {
             expect(declaration.actions?.map(action => [action.id, action.pressed])).toEqual([['inverse', inverse], ['tangent', tangent]]);
             const rows = (declaration.readouts ?? []).flatMap(group => [...group.rows]);
             expect(rows.length).toBeGreaterThanOrEqual(8);
-            for (const row of rows) {
-                const shown = view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent;
-                const value = row.value;
-                const expected = 'kind' in value && value.kind === 'number' ? formatNumber(value.value, 'sl', value.maxDecimals)
-                    : 'kind' in value && value.kind === 'formatted' ? value.text : renderMessage(value as never);
-                expect(shown, row.id).toBe(expected);
-            }
             const polyline = declaration.marks?.nice?.[0];
             expect(polyline?.kind).toBe('polyline');
             // The inverse curve and P, P' are marked too, so a card never covers them.

@@ -3,7 +3,6 @@ import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest';
 import {MonotoneTriangulationGraph, type MonotoneTriangulationIds} from './MonotoneTriangulationGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {normalise} from '../base/declare/declarationRender';
 import {renderMessage, setLanguage} from '../../localization';
 import {runAs} from '../base/writes/writeSource';
 
@@ -34,9 +33,9 @@ const STATES: readonly {name: string; apply(graph: MonotoneTriangulationGraph): 
 ];
 
 describe('monotone triangulation declaration', () => {
-    test.each(STATES)('$name: consistent, marks follow the points, notes equal the panel', ({apply}) => {
+    test.each(STATES)('$name: consistent, marks follow the points', ({apply}) => {
         const graph = new MonotoneTriangulationGraph();
-        const {view} = mountGraph(graph);
+        mountGraph(graph);
         act(() => apply(graph));
         const declaration = declare(graph);
 
@@ -46,10 +45,6 @@ describe('monotone triangulation declaration', () => {
         expect(declaration.legend!.map(entry => entry.id)).toEqual(['points', 'sweep', 'status', 'diagonal', 'pieces', 'types', 'triangles', 'stack', 'chains', 'test']);
         for (const entry of declaration.legend!) expect(graph.drawnObject(entry.object), entry.id).toBeDefined();
 
-        const panel = [...view.container.querySelectorAll('[data-readout-note]')]
-            .map(element => normalise(element.textContent ?? '')).filter(text => text !== '');
-        const notes = (declaration.notes ?? []).map(note => normalise(renderMessage(note.text)));
-        expect(notes).toEqual(panel);
     });
 
     test('the notes follow the phase: partition sentences, then piece, test and the comparison at the end', () => {

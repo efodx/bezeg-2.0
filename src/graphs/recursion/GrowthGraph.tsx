@@ -12,8 +12,7 @@ import {ChoiceSelect} from "../../inputs/ChoiceSelect";
 import {NumberInput} from "../../inputs/NumberInput";
 import Slider from "../../inputs/Slider";
 import {CountSetter} from "../../inputs/CountSetter";
-import {ReadoutHeading, ReadoutHelp, ReadoutList, ReadoutListRow} from "../base/controls/ReadoutParts";
-import {LiveReadout, SettledReadout} from "../base/controls/LiveReadout";
+import {SettledReadout} from "../base/controls/LiveReadout";
 import {GraphPalette} from "../styles/GraphPalette";
 import {PresetCollection} from "../base/presets/PresetCollection";
 import {Preset} from "../base/presets/Presets";
@@ -769,13 +768,6 @@ export class GrowthGraph extends BaseGraph<GrowthGraphState, GrowthState> {
         return {color: String(drawn.evalVisProp("strokecolor")), visible: Boolean(drawn.evalVisProp("visible"))};
     }
 
-    /** The panel's text of the declared rows of one group. */
-    private listRows(rows: readonly GrowthRow[]): ReadoutListRow[] {
-        return rows.map(({id, name, value}): ReadoutListRow => ({
-            id, label: name ? renderMessage(name) : "", value: "kind" in value && value.kind === "formatted" ? value.text : renderMessage(value as Message),
-        }));
-    }
-
     // ---- Controls -----------------------------------------------------------------------------------------------------------------
 
     private range(range: IntegerRange, scale: number) {
@@ -864,14 +856,6 @@ export class GrowthGraph extends BaseGraph<GrowthGraphState, GrowthState> {
     protected override workspaceEdit(): React.ReactNode {
         return <>
             {this.getGraphCommandsArea()}
-            <div className="inspector-group" data-declared-panel="">
-                <ReadoutHeading>{t("recursion_graph_growth_readout_title")}</ReadoutHeading>
-                <p data-recursion-status="" data-readout-note="">{this.statusText()}</p>
-                <ReadoutList label={t("recursion_graph_growth_readout_title")} rows={this.listRows(this.readoutRows())}/>
-                {this.state.panel === "interest" && <ReadoutList label={t("recursion_graph_growth_e_title")} rows={this.listRows(this.eRows())}/>}
-                <ReadoutHelp hooks={{"data-readout-note": ""}}><span data-recursion-note="">{t(this.noteKey())}</span></ReadoutHelp>
-                <LiveReadout readout={this.status} muted={false}/>
-            </div>
         </>;
     }
 }

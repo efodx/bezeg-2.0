@@ -3,8 +3,7 @@ import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest';
 import {GeometricSeriesGraph} from './GeometricSeriesGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {formatNumber} from '../../analysis/format';
-import {renderMessage, setLanguage} from '../../localization';
+import {setLanguage} from '../../localization';
 import {runAs} from '../base/writes/writeSource';
 
 vi.mock('../../mathjax/loadMathJax', () => ({typesetMath: () => Promise.resolve(), loadMathJax: () => Promise.resolve({})}));
@@ -25,10 +24,6 @@ const states: State[] = [
     {name: 'all 50 terms', example: 'default', terms: 50, tolerance: 0, status: ['convergent', 'complete'], limit: true, band: false},
 ];
 
-const rowValue = (row: {value: unknown}): string => {
-    const value = row.value as any;
-    return 'kind' in value && value.kind === 'number' ? formatNumber(value.value, 'sl', value.maxDecimals) : 'kind' in value && value.kind === 'formatted' ? value.text : renderMessage(value);
-};
 
 const arrange = (graph: GeometricSeriesGraph, {example, terms, tolerance}: Pick<State, 'example' | 'terms' | 'tolerance'>) => {
     const setters = graph as unknown as Setters;
@@ -37,9 +32,9 @@ const arrange = (graph: GeometricSeriesGraph, {example, terms, tolerance}: Pick<
 
 describe('Geometric series declares through IterativeFunctionGraph', () => {
     for (const state of states) {
-        test(`${state.name}: consistent, rows equal the inspector, legend and pucks follow the scene`, () => {
+        test(`${state.name}: consistent, legend and pucks follow the scene`, () => {
             const graph = new GeometricSeriesGraph();
-            const {view} = mountGraph(graph);
+            mountGraph(graph);
             act(() => arrange(graph, state));
             const declaration = graph.getDeclaration() as GraphDeclaration;
             expect(checkDeclaration(declaration)).toEqual([]);
@@ -56,9 +51,7 @@ describe('Geometric series declares through IterativeFunctionGraph', () => {
             expect(declaration.formula?.tex).toMatch(/^S_n=/);
             const rows = (declaration.readouts ?? []).flatMap(group => [...group.rows]);
             expect(rows).toHaveLength(7);
-            for (const row of rows) expect(view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent, row.id).toBe(rowValue(row));
             expect(declaration.status?.map(line => line.id)).toEqual(state.status);
-            expect([...view.container.querySelectorAll('[data-series-status]')].map(element => element.getAttribute('data-series-status'))).toEqual(state.status);
             // marks keep the tops of every shown term and partial sum in sight
             expect(declaration.marks?.must.length).toBeGreaterThanOrEqual(2 * state.terms);
             expect(graph.getDeclaration()?.marks).toBe(declaration.marks);

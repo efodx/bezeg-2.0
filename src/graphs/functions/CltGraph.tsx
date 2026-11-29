@@ -396,10 +396,9 @@ export class CltGraph extends IterativeFunctionGraph<CltModel> {
         };
     }
 
-    protected renderReadout(): React.ReactNode {
+    protected override renderReadout(): React.ReactNode {
         const status = this.functionPanel().status ?? [];
         return <>
-            {this.renderDeclaredReadout()}
             <FunctionStatus dataAttribute="prob-clt-status" lines={status.map(line => ({id: line.id, text: renderMessage(line.text)}))} muted={this.playback.isPlaying}/>
         </>;
     }

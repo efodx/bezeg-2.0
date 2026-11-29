@@ -4,6 +4,7 @@ import {MemoryRouter} from 'react-router-dom';
 import {GraphHost} from '../base/GraphHost';
 import {installBoardShims, openTools, puckControl, typePuck, waitForPucks} from '../base/realGraphTestHarness';
 import {runAs} from '../base/writes/writeSource';
+import {renderDeclaration} from '../base/declare/declarationRender';
 import {setLanguage, t} from '../../localization';
 import {enterNumber} from '../../inputs/testEntry';
 import {expectTypedRefusals} from '../base/typedRefusalBehaviour';
@@ -22,6 +23,7 @@ class ObservedGraph extends CountingTreeGraph {
 
 function mountGraph(strict = false) {
     const graph = new ObservedGraph();
+    current = graph;
     const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
     const view = render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
     return {graph, view};
@@ -40,8 +42,11 @@ const finite = (values: number[]) => values.filter(Number.isFinite);
 const digits = (text: string | null | undefined) => (text ?? '').replace(/\s/g, '');
 /** The typed field of a control: a slider's exact field is named "<label>, vrednost" and shares the label with its range input. */
 const field = (label: string) => (screen.queryAllByRole('spinbutton', {name: name => name === label || name.startsWith(`${label}, `)})[0] ?? screen.getByLabelText(label)) as HTMLInputElement;
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const status = () => document.querySelector('[data-combinatorics-status]')!.textContent!;
+/** The graph under test, so the readouts and the status are read from its declaration (what the Odčitki card shows). */
+let current: CountingTreeGraph | undefined;
+const declared = () => renderDeclaration(current!.getDeclaration());
+const readout = (id: string) => declared().rows.find(row => row.id === id)?.value;
+const status = () => declared().notes[0];
 const choose = (label: string, value: string) => act(() => { fireEvent.change(field(label), {target: {value}}); });
 const chooseView = (view: 'choices' | 'multiset' | 'row') => choose(t('combinatorics_view_label'), view);
 const set = (graph: ObservedGraph, patch: Parameters<ObservedGraph['setState']>[0]) => act(() => runAs('learner', () => { graph.setState(patch); }));
@@ -565,7 +570,7 @@ describe('controls', () => {
         set(graph, {repetition: true, n: 3, k: 9});
         chooseView('row');
         expect([graph.state.n, graph.state.k]).toEqual([3, 3]);
-        for (const id of ['row-sum', 'alternating', 'hockey', 'weight', 'weight-sum']) expect(document.querySelectorAll(`[data-readout="${id}"]`).length).toBe(1);
+        for (const id of ['row-sum', 'alternating', 'hockey', 'weight', 'weight-sum']) expect(declared().rows.filter(row => row.id === id).length).toBe(1);
     });
 });
 
@@ -723,13 +728,13 @@ describe('review repairs', () => {
         set(graph, {view: 'row', n: 20, k: 0, t: 99});
         expect(graph.row().weights[0]).toBeGreaterThan(0);
         expect(readout('weight')).toBe('< 0,000001 (izračunano)');
-        expect(document.querySelector('[data-readout="weight"] dt')?.textContent).toContain('6 decimalk');
+        expect(declared().rows.find(row => row.id === 'weight')?.name).toContain('6 decimalk');
         set(graph, {k: 1, t: 0});
         expect(readout('weight')).toBe('0 (izračunano)');
         act(() => { setLanguage('en'); });
         set(graph, {k: 0, t: 99});
         expect(readout('weight')).toBe('< 0.000001 (computed)');
-        expect(document.querySelector('[data-readout="weight"] dt')?.textContent).toContain('6 decimals');
+        expect(declared().rows.find(row => row.id === 'weight')?.name).toContain('6 decimals');
     });
 
     test('the captions of the bars name their scale', () => {

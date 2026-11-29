@@ -10,6 +10,7 @@ import {GraphPalette} from '../styles/GraphPalette';
 import {GRID_LIMIT} from './lineGeometryModel';
 import {expectHandleHitZones} from '../base/handleHitZoneBehaviour';
 import {ARC_RADIUS, HANDLE_TOUCH_RADIUS, HIT_SLACK, LineGeometryGraph, NORMAL_ARROW_LENGTH, POINT_BIG_STEP, POINT_STEP, VIEW_HALF} from './LineGeometryGraph';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 beforeAll(installBoardShims);
 beforeEach(() => setLanguage('sl'));
@@ -26,6 +27,7 @@ class ObservedLineGeometryGraph extends LineGeometryGraph {
 
 function mountGraph(strict = false) {
     const graph = new ObservedLineGeometryGraph();
+    readGraph = graph;
     const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
     const view = render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
     return {graph, view};
@@ -35,8 +37,12 @@ type Observed = ObservedLineGeometryGraph;
 type EventedPoint = JXG.Point & {eventHandlers: Record<string, unknown[]>; triggerEventHandlers(names: string[], args: unknown[]): void};
 type Shown = {elType: string; evalVisProp(name: string): unknown; visProp: Record<string, unknown>; name?: string};
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const status = () => document.querySelector('[data-line-status]')!.textContent;
+/** The graph under test: readouts and status are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
+const labelOf = (id: string) => reading().name(id);
+const status = () => reading().status();
 /** The typed coordinate of a point row: its field is named "<point>, x" or "<point>, y". */
 const find = (label: string) => screen.queryByRole('spinbutton', {name: label}) as HTMLInputElement | null;
 const field = (label: string) => screen.getByRole('spinbutton', {name: label}) as HTMLInputElement;
@@ -79,7 +85,6 @@ test('mounts the forms mode: every form of x - 2y = -4, the status, the line thr
     expect(readout('intercept')).toBe('x/(−4) + y/2 = 1');
     expect(readout('vertical')).toBe('ne');
     expect(status()).toBe('Premica x − 2y = −4 ima implicitno, eksplicitno in odsekovno obliko.');
-    expect(document.querySelector('[data-readout-live]')!.textContent).toContain('implicitno, eksplicitno in odsekovno obliko');
     // one line, drawn through the grid points P(-2,1) and Q(4,4); the second line is not drawn in this mode
     const [line] = shownLines(graph);
     expect(shownLines(graph)).toHaveLength(1);
@@ -140,10 +145,10 @@ test('normal mode: the arrow of fixed length 3 along the exact normal (1, -2), t
     expect(status()).toBe('Skalarni produkt normalnih vektorjev je 0, zato sta premici pravokotni.');
     expect(texts(graph)).toEqual(expect.arrayContaining(['$$\\ell$$', '$$m$$', '$$n_{1}$$', '$$n_{2}$$']));
     // the readout rows name what the board captions
-    expect(document.querySelector('[data-readout="normal-1"] dt')?.textContent).toBe('Normalni vektor n₁, prva premica (ℓ)');
-    expect(document.querySelector('[data-readout="normal-2"] dt')?.textContent).toBe('Normalni vektor n₂, druga premica (m)');
-    expect(document.querySelector('[data-readout="implicit-1"] dt')?.textContent).toBe('Implicitna oblika, prva premica (ℓ)');
-    expect(document.querySelector('[data-readout="implicit-2"] dt')?.textContent).toBe('Implicitna oblika, druga premica (m)');
+    expect(labelOf('normal-1')).toBe('Normalni vektor n₁, prva premica (ℓ)');
+    expect(labelOf('normal-2')).toBe('Normalni vektor n₂, druga premica (m)');
+    expect(labelOf('implicit-1')).toBe('Implicitna oblika, prva premica (ℓ)');
+    expect(labelOf('implicit-2')).toBe('Implicitna oblika, druga premica (m)');
     expect(namedPoints(graph).map(p => p.name).sort()).toEqual(['P', 'Q', 'R', 'S']);
     // R(0,0) S(2,1): parallel to PQ
     set(graph, {R: pt(0, 0), S: pt(2, 1)});
@@ -211,7 +216,7 @@ test('distance mode: the foot (4/5, 12/5), the segment from the foot to T, the r
     expect(status()).toBe('Razdalja točke T od premice: d² = 121/5, d ≈ 4,9193.');
     expect(texts(graph)).toEqual(expect.arrayContaining(['d ≈ 4,9193', '$$PT$$', '$$PT_{n}$$']));
     // the projection segment F to T is captioned PTₙ and the readout row names the same caption
-    expect(document.querySelector('[data-readout="projection"] dt')?.textContent).toBe('Pravokotna projekcija PT na normalo (PTₙ)');
+    expect(labelOf('projection')).toBe('Pravokotna projekcija PT na normalo (PTₙ)');
     // T on the line: distance 0, no drop segment, no right angle
     set(graph, {T: pt(4, 4)});
     expect(status()).toBe('Točka T leži na premici, razdalja je 0.');
@@ -260,8 +265,8 @@ test('intersect mode with a circle: tangent at (0, 2), two points (2, 2) and (-1
     expect(status()).toBe('Premica je tangenta krožnice v točki (0; 2).');
     expect(readout('discriminant')).toBe('0');
     expect(readout('count')).toBe('1');
-    expect(document.querySelector('[data-readout="points"] dt')?.textContent).toBe('Dotikališče');
-    expect(document.querySelector('[data-readout="s"] dt')?.textContent).toBe('Vrednost a·x₀ + b·y₀ − c v središču O');
+    expect(labelOf('points')).toBe('Dotikališče');
+    expect(labelOf('s')).toBe('Vrednost a·x₀ + b·y₀ − c v središču O');
     // y = x meets the circle where (x - 1)^2 + x^2 = 5: x = 2 or x = -1
     set(graph, {P: pt(0, 0), Q: pt(1, 1)});
     const two = ['X₁', 'X₂'].map(name => pointNamed(graph, name)!);
@@ -269,7 +274,7 @@ test('intersect mode with a circle: tangent at (0, 2), two points (2, 2) and (-1
     expect(readout('count')).toBe('2');
     expect(status()).toMatch(/^Premica seka krožnico v dveh točkah \(diskriminanta \d+\)\.$/);
     expect(readout('points-1')).toMatch(/^≈ \(/);
-    expect(document.querySelector('[data-readout="points-1"] dt')?.textContent).toBe('Presečišče 1');
+    expect(labelOf('points-1')).toBe('Presečišče 1');
     // x = 5 is at distance 4 from O > sqrt(5)
     set(graph, {P: pt(5, 5), Q: pt(5, 6)});
     expect(readout('count')).toBe('0');
@@ -455,7 +460,6 @@ test('the status, labels and readouts follow a language switch (point format, de
     const {graph} = mountGraph();
     act(() => { setLanguage('en'); });
     expect(status()).toBe('The line x − 2y = −4 has an implicit, an explicit and an intercept form.');
-    expect(document.querySelector('[data-readout-live]')!.textContent).toContain('implicit, an explicit and an intercept form');
     expect(field('P, x')).toBeInTheDocument();
     set(graph, {mode: 'distance'});
     expect(status()).toBe('Distance of point T from the line: d² = 121/5, d ≈ 4.9193.');

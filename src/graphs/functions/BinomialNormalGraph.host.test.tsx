@@ -11,6 +11,7 @@ import {BINOMIAL_NORMAL_N_MAX, checkBinomialNormalModel, DEFAULT_BINOMIAL_NORMAL
 import {DomainError} from './BaseFunctionGraph';
 import {LessonAction} from '../../learning/model';
 import {functionPresetCollections} from './functionPresetCollections';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // jsdom has no canvas, no matchMedia and no layout: the shared harness gives the board a size, so its view can be read.
 beforeAll(installBoardShims);
@@ -42,7 +43,10 @@ class ObservedBinomialNormalGraph extends BinomialNormalGraph {
     lesson(action: LessonAction) { act(() => { this.applyLessonAction(action); }); }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 // n, p, k and the two switches are pucks on the board (task 08 lane L47): the tests write through the arbiter and `performAction` as the learner.
 let current: ObservedBinomialNormalGraph;
 type Key = 'binomial-n' | 'binomial-p' | 'binomial-k';
@@ -58,6 +62,7 @@ const READOUTS = ['exact', 'corrected', 'uncorrected', 'poisson', 'error-correct
 const readouts = () => READOUTS.map(id => readout(id));
 const mount = () => {
     const graph = new ObservedBinomialNormalGraph();
+    readGraph = graph;
     const view = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     expect(graph.state.initialized).toBe(true);
     current = graph;

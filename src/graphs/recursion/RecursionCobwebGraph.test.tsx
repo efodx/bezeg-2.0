@@ -10,6 +10,7 @@ import {deriveCobweb} from '../../recursion/recursionModel';
 import {CAPTION_CHAR_PX, cobwebPath, mapSamples} from './cobwebScene';
 import {openingFrame} from './cobwebFocus';
 import {RecursionCobwebGraph, SPEED_DEFAULT} from './RecursionCobwebGraph';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 beforeAll(installBoardShims);
 beforeEach(() => setLanguage('sl'));
@@ -37,8 +38,10 @@ class ObservedGraph extends RecursionCobwebGraph {
     rebuildNow() { this.syncReplacedScene(); }
 }
 
+let current: ObservedGraph;
 function mountGraph(strict = false) {
     const graph = new ObservedGraph();
+    current = graph;
     const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
     const view = render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
     return {graph, view};
@@ -59,8 +62,13 @@ const shown = (graph: ObservedGraph) => texts(graph).filter(o => o.evalVisProp('
 /** What the scene owns: the three curves, two captions (fixed point and iterate off the view; the rest is the legend), and three points (fixed point, iterate, start handle). */
 const SCENE_OBJECTS = 3 + 2 + 3;
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const status = () => document.querySelector('[data-recursion-status]')!.textContent!;
+const readout = (id: string) => declaredReading(current).valueWithUnit(id);
+const noteOf = (id: string) => {
+    const note = current.getDeclaration()!.notes?.find(entry => String(entry.id) === id);
+    return note ? renderMessage(note.text) : undefined;
+};
+
+const status = () => noteOf('status')!;
 const button = (label: string) => screen.getByRole('button', {name: label});
 const press = (label: string) => act(() => { fireEvent.click(button(label)); });
 /** The puck of a control (the line, the rate, the start and the map live on the board strip, not in Orodja). */
@@ -113,19 +121,19 @@ describe('mount and the drawing', () => {
     test('the iterate has no caption at step 0; its readout row names the step in its label', () => {
         const {graph} = mountGraph();
         expect(shown(graph)).toHaveLength(0); // the map, the diagonal and the cobweb note are legend entries; no iterate caption
-        expect(document.querySelector('[data-readout="iterate"] dt')!.textContent).toBe(t('recursion_graph_r_iterate', {value0: '₀'}));
+        expect(declaredReading(current).name('iterate')).toBe(t('recursion_graph_r_iterate', {value0: '₀'}));
         act(() => { runAs('learner', () => { graph.setState({step: 12}); }); });
-        expect(document.querySelector('[data-readout="iterate"] dt')!.textContent).toBe(t('recursion_graph_r_iterate', {value0: '₁₂'}));
+        expect(declaredReading(current).name('iterate')).toBe(t('recursion_graph_r_iterate', {value0: '₁₂'}));
     });
 
     test('every readout row has a label; the exact-label note is shown for the line and the logistic map, not for the cosine', async () => {
         mountGraph();
-        const rows = [...document.querySelectorAll('[data-readout]')].filter(row => row.tagName !== 'P' && row.querySelector('dt'));
-        expect(rows.length).toBeGreaterThanOrEqual(7);
-        for (const row of rows) expect(row.querySelector('dt')!.textContent!.trim().length, row.getAttribute('data-readout')!).toBeGreaterThan(0);
-        expect(document.querySelector('[data-recursion-note]')!.textContent).toBe(t('recursion_graph_note_exact'));
+        const reading = declaredReading(current);
+        expect(reading.ids.length).toBeGreaterThanOrEqual(7);
+        for (const id of reading.ids) expect(reading.name(id)!.trim().length, id).toBeGreaterThan(0);
+        expect(noteOf('help')).toBe(t('recursion_graph_note_exact'));
         await chooseMap('cosine');
-        expect(document.querySelector('[data-recursion-note]')).toBeNull();
+        expect(noteOf('help')).toBeUndefined();
     });
 
     test('a fixed point that is a fraction shows the fraction with its decimal value; m = 0 says the first step lands on it', () => {
@@ -539,16 +547,6 @@ describe('playback', () => {
         expect(Object.keys(graph.state).sort()).toEqual(['C', 'M', 'R', 'X', 'initialized', 'map', 'step']);
     });
 
-    test('while playing the live status is empty (no announcement per step); Pause announces the state once', () => {
-        vi.useFakeTimers();
-        const {graph} = mountGraph();
-        press(t('play'));
-        run(graph, 2);
-        expect(document.querySelector('[data-readout-live]')!.textContent).toBe('');
-        press(t('pause'));
-        act(() => { vi.advanceTimersByTime(1000); });
-        expect(document.querySelector('[data-readout-live]')!.textContent).toContain(t('recursion_graph_status_at_step', {value0: 2, value1: '₂', value2: '1,5'}));
-    });
 });
 
 describe('the view of a replaced scene', () => {

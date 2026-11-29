@@ -2,6 +2,7 @@ import React from 'react';
 import {act, cleanup, fireEvent, render, screen} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {GraphHost} from '../base/GraphHost';
+import {showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import type {LessonAction} from '../../learning/model';
 import {setLanguage, t} from '../../localization';
@@ -19,7 +20,7 @@ afterEach(cleanup);
 
 const mount = (): CircleConstructionGraph => {
     const graph = new CircleConstructionGraph();
-    render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
+    render(<MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>);
     return graph;
 };
 const apply = (graph: CircleConstructionGraph, action: LessonAction) => act(() => { graph.getLessonCapabilities().apply(action); });

@@ -14,6 +14,7 @@ import {newJsxHandle, type JsxHandle} from "./jsxPatchEditing.test-helper";
 import TriangularPatchGraph from "./TriangularPatchGraph";
 import {triangularIndex, triangularIndices, triangularPointId} from "./TriangularPatchLattice";
 import type {Xyz} from "./surface-view/surfaceScene";
+import {declaredReading} from "../base/declare/declaredReading.testutil";
 
 beforeAll(installBoardShims);
 beforeEach(() => appStorage.clear());
@@ -23,6 +24,7 @@ function mount() {
     const view = new FakeSurfaceView();
     const graph = new TriangularPatchGraph({viewFactory: () => view});
     const rendered = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
+    readGraph = graph;
     return {graph, view, rendered};
 }
 
@@ -33,7 +35,8 @@ const input = (name: string) => screen.getByRole<HTMLInputElement>("spinbutton",
 const fieldText = (field: HTMLInputElement) => field.value.replace(",", ".").replace("−", "-");
 const choose = (i: number, j: number, k: number) => fireEvent.change(select(), {target: {value: triangularPointId(i, j, k)}});
 const highlights = (view: FakeSurfaceView) => view.last.polylines.filter(line => line.role === "highlight");
-const weightText = () => document.querySelector('[data-readout="bernstein-weight"] dd')?.textContent;
+let readGraph: TriangularPatchGraph | undefined;
+const weightText = () => declaredReading(readGraph!).valueWithUnit("bernstein-weight");
 /** A write as the learner makes it outside the DOM (the inset drag): u and v are arbiter-bound. */
 const learner = (write: () => void) => act(() => runAs("learner", write));
 const typeAxis = (name: string, axis: string, value: string) => {
@@ -87,7 +90,7 @@ describe("index selection", () => {
         expect(select().value).toBe("");
         expect(view.last.points.some(p => p.selected)).toBe(false);
         expect(highlights(view)).toHaveLength(0);
-        expect(document.querySelector('[data-readout="bernstein-weight"]')).toBeNull();
+        expect(declaredReading(graph).has("bernstein-weight")).toBe(false);
     });
 });
 
@@ -208,11 +211,11 @@ describe("Bernstein weight readout", () => {
         choose(3, 0, 0);
         expect(weightText()).toBe("0,125");
         // The declared row on the board card and the Uredi copy (hidden while the cards show) both name the point.
-        expect(screen.getAllByText("Utež točke P₃₀₀")).toHaveLength(2);
-        expect(screen.getAllByText(t("patch_triangular_bernstein_weight", {value0: "₃", value1: "₀", value2: "₀"}))).toHaveLength(2);
+        expect(screen.getAllByText("Utež točke P₃₀₀")).toHaveLength(1);
+        expect(screen.getAllByText(t("patch_triangular_bernstein_weight", {value0: "₃", value1: "₀", value2: "₀"}))).toHaveLength(1);
         act(() => setLanguage("en"));
         expect(weightText()).toBe("0.125");
-        expect(screen.getAllByText("Weight of point P₃₀₀")).toHaveLength(2);
+        expect(screen.getAllByText("Weight of point P₃₀₀")).toHaveLength(1);
     });
 
     it("is 1 for the vertex at its own corner of the triangle", () => {

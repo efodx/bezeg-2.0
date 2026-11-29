@@ -8,6 +8,7 @@ import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestH
 import {PointSetModel} from '../../compgeo/pointSetModel';
 import {setLanguage} from '../../localization';
 import {enterNumber} from '../../inputs/testEntry';
+import {allNotes, noteIds, noteText, showing} from './declaredText';
 import {runAs} from '../base/writes/writeSource';
 
 const languageListeners = vi.hoisted(() => ({live: 0}));
@@ -44,7 +45,7 @@ const named = (graph: Observed, prefix: string) => all(graph).filter(o => (o.nam
 const exactly = (graph: Observed, name: string, prefixMode: boolean) =>
     all(graph).filter(o => o.name === name || (prefixMode && (o.name ?? '').startsWith(name)));
 const mount = (graph: Observed, strict = false) => {
-    const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
+    const tree = <MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>;
     return render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
 };
 type Triggerable = {triggerEventHandlers(names: string[], args: unknown[]): void};
@@ -57,8 +58,12 @@ const load = (graph: Observed, next: PointSetModel) => act(() => { graph.loadMod
 const ALL = ['triangle', 'centres', 'line', 'circle', 'ninepoints', 'circumcircle'] as const;
 const showAllOverlays = (graph: Observed) => act(() => { for (const id of ALL) graph.setOverlay(id, true); });
 const hideAllOverlays = (graph: Observed) => act(() => { for (const id of ALL) graph.setOverlay(id, false); });
-const text = (selector: string) => (document.querySelector(selector)?.textContent ?? '');
-const pointRow = (id: string) => document.querySelector(`[data-euler-point="${id}"]`) as HTMLElement | null;
+/** The text of a part of the readout, named as the old panel named it, read from the declaration's notes ('' when it is not declared now). */
+const text = (selector: string): string => {
+    const name = /data-euler-(?:point|readout|state)="([a-z0-9-]+)"/.exec(selector)?.[1] ?? /data-euler-([a-z-]+)/.exec(selector)?.[1] ?? '';
+    if (name === 'too-far') return noteIds().filter(id => id.startsWith('too-far-')).map(id => noteText(id)).join(' ');
+    return noteText(name === 'degenerate' ? 'degenerate-why' : name) ?? '';
+};
 async function settle(start: () => Promise<void>): Promise<void> {
     let pending: Promise<void> = Promise.resolve();
     act(() => { pending = start(); });
@@ -96,7 +101,7 @@ test('the default scene shows the exact fractions, the exact decision, nine dist
     expect(text('[data-euler-distinct]')).toBe('Različnih točk: 9 od 9');
     expect(text('[data-euler-chip]')).toBe('Eulerjeva premica: O, G in H so kolinearne');
     expect(named(graph, 'euler-chip')[0].plaintext).toBe('Eulerjeva premica: O, G in H so kolinearne');
-    expect(document.querySelectorAll('[data-euler-coordinates] li')).toHaveLength(3);
+    expect(noteIds().filter(id => id.startsWith('vertex-'))).toHaveLength(3);
     expect((document.querySelector('[data-euler-example] select') as HTMLSelectElement).value).toBe('default');
     noNaN(graph);
 });
@@ -153,7 +158,7 @@ test('examples report the checked distinct counts and the near-equilateral H, O;
     expect(text('[data-euler-readout="ho"]')).toBe('|HO| ≈ 0,07143');
     showAllOverlays(graph);
     act(() => { graph.loadExample('degenerate'); });
-    expect(document.querySelector('[data-euler-state="degenerate"]')).not.toBeNull();
+    expect(noteText('degenerate-why')).toBeDefined();
     expect(text('[data-euler-degenerate]')).toContain('kolinearne');
     for (const prefix of ['euler-line', 'nine-', 'circumcircle', 'H', 'G', 'O', 'N']) expect(named(graph, prefix), prefix).toHaveLength(0);
     expect(named(graph, 'triangle-side-AB')).toHaveLength(1);
@@ -169,8 +174,7 @@ test('a distant point is reported "outside the view", Fit frames it, and a point
     const o = named(graph, 'O')[0];
     expect(o).toBeDefined();
     expect(Math.hypot(o.X!(), o.Y!())).toBeGreaterThan(500);
-    expect(pointRow('o')?.dataset.outsideView).toBe('true');
-    expect(pointRow('o')?.textContent).toContain('zunaj pogleda');
+    expect(graph.outsideView().has('o')).toBe(true);
     expect(named(graph, 'euler-chip')[0].plaintext).toContain('O: zunaj pogleda');
     const before = graph.liveBoard().getBoundingBox();
     graph.setViewDirector(undefined); // the workspace's view director owns Fit once the graph is bound (it needs layout geometry, absent in jsdom); this checks the graph's own fit
@@ -179,7 +183,7 @@ test('a distant point is reported "outside the view", Fit frames it, and a point
     expect(after).not.toEqual(before);
     expect(o.X!()).toBeGreaterThanOrEqual(after[0]);
     expect(o.X!()).toBeLessThanOrEqual(after[2]);
-    expect(pointRow('o')?.dataset.outsideView).toBe('false');
+    expect(graph.outsideView().has('o')).toBe(false);
     expect(named(graph, 'euler-chip')[0].plaintext).not.toContain('zunaj pogleda');
     expectFiniteBoard(graph);
 
@@ -188,12 +192,10 @@ test('a distant point is reported "outside the view", Fit frames it, and a point
     // The Euler line is anchored on G, which always has a board place, so it is still drawn (finite, checked below).
     expect(named(graph, 'euler-line')).toHaveLength(1);
     expect(named(graph, 'circumcircle')).toHaveLength(0);
-    expect(pointRow('o')?.textContent).toContain('zunaj pogleda');
     expect(text('[data-euler-too-far]')).toContain('predaleč');
     expectFiniteBoard(graph);
     noNaN(graph);
     act(() => { setLanguage('en'); });
-    expect(pointRow('o')?.textContent).toContain('outside the view');
     expect(text('[data-euler-too-far]')).toContain('too far away');
 });
 
@@ -209,7 +211,6 @@ test('vertices move by the board and the numeric fields; the example becomes cus
     expect((document.querySelector('[data-euler-example] select') as HTMLSelectElement).value).toBe('custom');
     act(() => { expect(graph.addPointAt({x: 9, y: 9})).toBe(false); });
     load(graph, tri([0, 0], [4, 0]));
-    expect(document.querySelector('.euler-panel')).toBeNull();
     expect(text('[data-euler-state="missing"]')).toContain('manjka jih: 1');
     expect(named(graph, 'euler-line')).toHaveLength(0);
     noNaN(graph);
@@ -319,7 +320,7 @@ function seen(graph: Observed) {
     const objects = all(graph).filter(o => !['label', 'ticks', 'axis'].includes(o.elType)).map(o => ({
         type: o.elType, name: o.name ?? '', coords: o.coords?.usrCoords, radius: o.Radius ? o.Radius() : undefined, text: o.plaintext,
     }));
-    return {objects, box: graph.liveBoard().getBoundingBox(), panel: document.querySelector('.euler-panel')?.textContent};
+    return {objects, box: graph.liveBoard().getBoundingBox(), notes: allNotes()};
 }
 
 test.each([[-2, 4], [-8, 256]])('a triangle on a grid of 2^%i is drawn and worded exactly like the same triangle on the unit grid', (exponent, factor) => {
@@ -333,8 +334,8 @@ test.each([[-2, 4], [-8, 256]])('a triangle on a grid of 2^%i is drawn and worde
     const fine = seen(graph);
     expect(graph.exampleId).toBe('default');
     expect(fine.objects.length).toBe(unit.objects.length);
-    expect(unit.panel).toContain('3');
-    expect(fine.panel).toBe(unit.panel);
+    expect(unit.notes).toContain('3');
+    expect(fine.notes).toBe(unit.notes);
     expect(fine.box).toEqual(unit.box);
     expect(fine.objects).toEqual(unit.objects);
 });

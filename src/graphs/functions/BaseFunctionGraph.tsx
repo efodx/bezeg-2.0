@@ -1,9 +1,8 @@
 import {currentWrite, runAs} from "../base/writes/writeSource";
 import React from "react";
 import BaseGraph, {BaseGraphState} from "../base/BaseGraph";
-import {currentLanguage, Language, Message, MessageNumber, message, onLanguageChange, renderMessage, t} from "../../localization";
-import type {FormattedValue, GraphDeclaration, ReadoutNote, ReadoutRow as DeclaredReadoutRow, StatusLine, ViewMark, ViewMarks} from "../base/declare/graphDeclaration";
-import {FunctionReadout} from "./FunctionReadout";
+import {currentLanguage, Language, Message, message, onLanguageChange, renderMessage, t} from "../../localization";
+import type {GraphDeclaration, ReadoutNote, ReadoutRow as DeclaredReadoutRow, StatusLine, ViewMark, ViewMarks} from "../base/declare/graphDeclaration";
 import {FunctionStatus} from "./FunctionStatus";
 import {cleanNoise, cleanNumber, gridUnits} from "../../analysis/numbers";
 import {Preset} from "../base/presets/Presets";
@@ -161,13 +160,6 @@ export interface FunctionPanel {
 /** A function the default view marks sample; a value that is not finite (or a throw) leaves the sample out. */
 export type PlottedFunction = (x: number) => number;
 
-/** The text of a declared row value, as the inspector shows it. */
-const declaredValueText = (value: MessageNumber | Message | FormattedValue): string => {
-    if ("kind" in value && value.kind === "formatted") return value.text;
-    if ("kind" in value && value.kind === "number") return formatNumber(value.value, currentLanguage(), value.maxDecimals);
-    return renderMessage(value as Message);
-};
-
 export default abstract class BaseFunctionGraph<M extends object> extends BaseGraph<FunctionGraphState<M>, M> {
     private generatedObjects: any[] = [];
     private readonly modelCaches: (() => void)[] = [];
@@ -275,7 +267,10 @@ export default abstract class BaseFunctionGraph<M extends object> extends BaseGr
         return [];
     }
 
-    protected abstract renderReadout(): React.ReactNode;
+    /** Graph-specific readout markup under the common panel; the declared readouts are on the board cards, so the default is none. */
+    protected renderReadout(): React.ReactNode {
+        return null;
+    }
 
     // ---- Declaration shared by the function graphs (task 08 step 2) --------------------------------------------------
 
@@ -283,7 +278,7 @@ export default abstract class BaseFunctionGraph<M extends object> extends BaseGr
      * What a function graph declares of its common panel: the readout rows, notes, status and the plotted function, as data.
      * `undefined` (the default) declares nothing, so a graph that has not opted in stays undeclared and keeps its panel.
      * A graph that returns one gets `declaration()` from this class and renders its readout and status from the same data
-     * (`renderDeclaredReadout`, `renderDeclaredStatus`), so panel and declaration cannot differ. A pure function of `this.state`.
+     * (`renderDeclaredStatus`), so panel and declaration cannot differ. A pure function of `this.state`.
      */
     protected functionPanel(): FunctionPanel | undefined {
         return undefined;
@@ -337,19 +332,6 @@ export default abstract class BaseFunctionGraph<M extends object> extends BaseGr
         }
         return {must, nice};
     });
-
-    /** The inspector readout drawn from the declared rows, notes and help (hidden while the board cards show them). */
-    protected renderDeclaredReadout(): React.ReactNode {
-        const panel = this.functionPanel();
-        if (!panel) return null;
-        const rows = panel.rows.map(row => ({
-            id: String(row.id),
-            label: row.name ? renderMessage(row.name) : row.symbol ?? String(row.id),
-            value: declaredValueText(row.value) + (row.unit ? ` ${renderMessage(row.unit)}` : ""),
-        }));
-        const notes = [...(panel.notes ?? []).map(note => renderMessage(note.text)), ...(panel.help ? [renderMessage(panel.help)] : [])];
-        return <FunctionReadout title={t("function_readouts")} rows={rows} note={notes.length > 0 ? notes : undefined} declaredPanel/>;
-    }
 
     /** The status group drawn from the declared status lines; nothing when there are none. */
     protected renderDeclaredStatus(muted = false): React.ReactNode {

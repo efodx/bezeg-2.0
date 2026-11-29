@@ -25,8 +25,6 @@ import {
 import {subdivisionPresetCollection} from "./subdivisionPresetCollection";
 import {SubdivisionScene} from "./SubdivisionScene";
 import {PlaybackButtons, playbackBlocks} from "../../base/controls/PlaybackButtons";
-import {LiveReadout} from "../../base/controls/LiveReadout";
-import {useStatusReadout} from "../../base/controls/useStatusReadout";
 
 export interface SubdivisionGraphState extends BaseGraphState {
     points: readonly Row[];
@@ -53,17 +51,6 @@ export type SubdivisionIds = {
 };
 
 const VIEW_MARK_SAMPLE_LIMIT = 300;
-
-/** The visible status lines (no live role) and the graph's one live region, muted while the rounds play. */
-function SubdivisionStatus({lines, muted}: {lines: readonly {id: string; text: string}[]; muted: boolean}) {
-    const readout = useStatusReadout(lines.map(line => line.text).join(" "), true);
-    return <div data-declared-panel="">
-        <div className="inspector-group">
-            {lines.map(line => <p key={line.id} className="inspector-help" data-subdivision-status={line.id} data-readout-note="">{line.text}</p>)}
-        </div>
-        <LiveReadout readout={readout} muted={muted}/>
-    </div>;
-}
 
 const LESSON_COMMANDS: readonly LessonAnimationCommand[] = ['play', 'pause', 'replay', 'next-step', 'reset'];
 const clamp = (value: number) => Math.min(SUBDIVISION_COORDINATE_LIMIT, Math.max(-SUBDIVISION_COORDINATE_LIMIT, value));
@@ -463,7 +450,6 @@ export class SubdivisionCurveGraph extends BaseGraph<SubdivisionGraphState, Subd
                                  {...playbackBlocks({atStart: round === 0 && this.isStartPolygon(), atEnd: complete, playing})}/>
                 <p className="inspector-help">{t("subdiv_playback_note", {value0: MAX_SUBDIVISION_ROUNDS})}</p>
             </div>,
-            <SubdivisionStatus key="status" muted={playing} lines={this.statusMessages().map(line => ({id: line.id, text: renderMessage(line.text)}))}/>,
             <PuckOwned key="rule" param="subdiv-rule"><div><ChoiceSelect label={t("subdiv_rule")} value={rule}
                                           options={[{value: 'chaikin', text: t("subdiv_rule_chaikin")}, {value: 'four-point', text: t("subdiv_rule_four_point")}]}
                                           onChange={value => { if (isSubdivisionRule(value)) this.setRule(value); }}/></div></PuckOwned>,

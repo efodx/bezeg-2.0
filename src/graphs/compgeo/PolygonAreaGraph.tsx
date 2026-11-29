@@ -35,9 +35,6 @@ export const NOTCHED_PENTAGON_MODEL: PointSetModel = {
 
 const copy = (model: PointSetModel): PointSetModel => ({...model, points: model.points.map(p => ({...p}))});
 
-/** A machine-readable board value (plain digits, "." separator) of a grid-unit doubled value. */
-const scaledText = (value: bigint, exponent = 0): string => exponent === 0 ? String(value) : String(Number(value) * 2 ** exponent);
-
 /** The ids of this graph's declaration (frames name them); only the readout notes, overlay and closed switches, and legend are declared. */
 export type PolygonAreaNoteId = "hidden" | "open" | "too-few" | "area" | "not-simple" | "signed-sum" | "doubled" | "orientation" | "boundary" | "interior" | "pick";
 export type PolygonAreaIds = {param: never; row: never; note: PolygonAreaNoteId; legend: "points" | "fan" | "lattice"; section: never; action: PolygonAreaOverlayId | "grid" | "closed"};
@@ -70,15 +67,11 @@ export function areaNotes(model: PointSetModel, valuesShown: boolean, language: 
     ];
 }
 
-function AreaStatus({model, valuesShown}: {model: PointSetModel; valuesShown: boolean}) {
+/** The live region of the area readout: its first sentence; the sentences themselves are the declaration's notes (Odčitki card). */
+function AreaLive({model, valuesShown}: {model: PointSetModel; valuesShown: boolean}) {
     const {language} = useLanguage();
-    const [live, ...lines] = areaNotes(model, valuesShown, language).map(note => renderMessage(note.text));
-    const readout: AreaReadout | undefined = valuesShown ? areaReadout(model) : undefined;
-    return <><div className="inspector-help pointset-status" data-area-readout={readout?.kind ?? ""}
-                data-area-doubled={readout?.kind === "simple" ? scaledText(readout.doubledSigned, readout.areaExponent) : readout?.kind === "signed-sum" ? scaledText(readout.doubledSum, readout.areaExponent) : ""}>
-        <p className="mb-1" data-area-live="" data-readout-note>{live}</p>
-        {lines.map((line, i) => <p key={i} className="mb-1" data-readout-note>{line}</p>)}
-    </div><StatusLive text={live}/></>;
+    const [live] = areaNotes(model, valuesShown, language).map(note => renderMessage(note.text));
+    return <StatusLive text={live}/>;
 }
 
 function ReverseControl({disabled, onReverse}: {disabled: boolean; onReverse: () => void}) {
@@ -221,7 +214,7 @@ export class PolygonAreaGraph extends PointSetGraph<PolygonAreaOverlayId> {
 
     protected override workspaceEdit(): React.ReactNode {
         return <>
-            <div data-declared-panel=""><AreaStatus model={this.model} valuesShown={this.overlayShown("values")}/></div>
+            <AreaLive model={this.model} valuesShown={this.overlayShown("values")}/>
             <ReverseControl disabled={this.model.points.length < 2} onReverse={() => { this.reverseOrder(); }}/>
             {super.workspaceEdit()}
         </>;

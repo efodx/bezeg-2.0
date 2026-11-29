@@ -15,6 +15,7 @@ import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../grap
 import {createGraph} from '../../graphs/base/createTestGraph';
 import {LinearProgramGraph} from '../../graphs/levelsets/LinearProgramGraph';
 import {setLanguage, t} from '../../localization';
+import {readout, readoutIds, status, trackGraph} from './lessonReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -153,14 +154,11 @@ const hasText = (text: string, quote: string) => prose(text).replace(/\s+/g, ' '
 
 // ---- the graph ----------------------------------------------------------------------------------------------------------------------------
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
-const readoutIds = () => [...document.querySelectorAll('[data-readout]')].map(node => node.getAttribute('data-readout')!);
-const status = () => document.querySelector('[data-lp-status]')?.textContent ?? null;
 
 function mountLp() {
     const graph = createGraph('linear-program');
     if (!(graph instanceof LinearProgramGraph)) throw new Error('linear-program must be the linear-program graph.');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     const free = JSON.stringify(graph.state);

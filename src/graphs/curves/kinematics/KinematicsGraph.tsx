@@ -12,8 +12,8 @@ import {formatNumber} from "../../../analysis/format";
 import {ChoiceSelect} from "../../../inputs/ChoiceSelect";
 import {BooleanField} from "../../../inputs/BooleanField";
 import Slider from "../../../inputs/Slider";
-import {ReadoutHeading, ReadoutList, ReadoutListRow} from "../../base/controls/ReadoutParts";
-import {LiveReadout, SettledReadout} from "../../base/controls/LiveReadout";
+import {ReadoutListRow} from "../../base/controls/ReadoutParts";
+import {SettledReadout} from "../../base/controls/LiveReadout";
 import {PlaybackButtons, playbackBlocks} from "../../base/controls/PlaybackButtons";
 import {prefersReducedMotion, useReducedMotion} from "../../base/controls/reducedMotion";
 import {GraphPalette} from "../../styles/GraphPalette";
@@ -1027,7 +1027,6 @@ export class KinematicsGraph extends BaseGraph<KinematicsGraphState, KinematicsS
         return <>
             <KinematicsPlayback graph={this}/>
             {this.getGraphCommandsArea()}
-            <KinematicsReadout graph={this}/>
         </>;
     }
 }
@@ -1051,20 +1050,6 @@ function KinematicsPlayback(props: {graph: KinematicsGraph}) {
         <PuckOwned param="kinematics-time"><Slider customText={text("kinematics_graph_time_label")} min={0} max={end} step={TIME_STEP} grid={TIME_STEP} bigStep={TIME_BIG_STEP} value={time}
                 rejectedHint={text("kinematics_graph_time_rejected", {value0: params.value0})}
                 valueText={value => `${dec(value, 2)} ${text("kinematics_graph_unit_s")}`} onChange={value => graph.setTime(value)}/></PuckOwned>
-    </div>;
-}
-
-/** The status sentence, the labelled values and the one announcement region (silent while the motion plays). */
-function KinematicsReadout(props: {graph: KinematicsGraph}) {
-    const text = useT();
-    const {graph} = props;
-    useSyncExternalStore(graph.subscribeHost, graph.hostSnapshot);
-    return <div className="inspector-group" data-declared-panel="">
-        <ReadoutHeading>{text("kinematics_graph_readout_title")}</ReadoutHeading>
-        <p data-kinematics-status="" data-readout-note="">{graph.statusText()}</p>
-        <ReadoutList label={text("kinematics_graph_readout_title")} rows={graph.readoutRows()}/>
-        <p data-kinematics-sign="" data-readout-note="">{text("kinematics_graph_sign_hint")}</p>
-        <LiveReadout readout={graph.status} muted={graph.playing}/>
     </div>;
 }
 

@@ -205,6 +205,17 @@ async function openToolsCard(page) {
     await expect(fold).toHaveAttribute('aria-expanded', 'true');
 }
 
+// The Odčitki card row or note with this id, after unfolding the card, any folded group and the "more notes" disclosure so it is rendered (it stays absent when the graph does not show it).
+async function readoutRow(page, id) {
+    await page.locator('[data-board-cards-layer][data-board-settled]').waitFor({state: 'attached'});
+    const row = page.locator(`#board-card-readouts :is([data-card-readout="${id}"], [data-note="${id}"])`);
+    const fold = page.locator('#board-card-readouts .board-card-fold');
+    if (await fold.count() && (await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+    const closed = page.locator('#board-card-readouts :is(.ws-group-title, .ws-more)[aria-expanded="false"]');
+    for (let attempt = 0; attempt < 8 && !(await row.count()) && await closed.count(); attempt++) await closed.first().click();
+    return row;
+}
+
 // The integer value of the Nth count stepper (CountSetter): an editable field when the graph sets the count directly, else an output.
 async function countSetterValue(page, index) {
     const text = await page.locator('.count-setter').nth(index).evaluate(root => {
@@ -327,5 +338,5 @@ module.exports = {
     lessonPanel, nextButton, backButton, hideButton, exitButton, observationFrame, exitAndConfirm, learnButton, reopenButton, expectLessonIdentity,
     failOnRuntimeErrors, useLanguage, boardStats, boardWeights, visiblePoints, offscreenPoints, surfaceEvidence, assertSurfaceEvidence, settle, reveal, progress, stepNumber, isFinishing,
     advance, back, advanceToStep, stepToCompletion, noHorizontalOverflow, pressNextWithKeyboard,
-    openInspectorTab, openToolsCard, countSetterValue,
+    openInspectorTab, openToolsCard, readoutRow, countSetterValue,
 };

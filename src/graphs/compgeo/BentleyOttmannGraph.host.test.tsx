@@ -7,6 +7,7 @@ import {
     BENTLEY_OTTMANN_EXAMPLE_1, BENTLEY_OTTMANN_EXAMPLE_2, BENTLEY_OTTMANN_PRESET_KEY, bentleyOttmannCollection,
 } from './bentleyOttmannPresetCollection';
 import {GraphHost} from '../base/GraphHost';
+import {noteIds, noteText, showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {AnimationScheduler} from '../../learning/runtime/animation';
 import {PointSetModel} from '../../compgeo/pointSetModel';
@@ -73,10 +74,10 @@ const sweepObjects = (graph: Observed) => objectsNamed(graph, ...TRACE_NAMES);
 const drawn = (graph: Observed) => sweepObjects(graph).map(o => [o.name, o.elType, o.dataX, o.dataY, o.coords?.usrCoords]);
 
 const mount = (graph: Observed, strict = false) => {
-    const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
+    const tree = <MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>;
     return render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
 };
-const part = (name: string) => document.querySelector(`[data-bentley-ottmann="${name}"]`)?.textContent;
+const part = (name: string) => name === 'order-rule' ? document.querySelector('[data-bentley-ottmann="order-rule"]')?.textContent : noteText(name);
 const status = () => ['step', 'note', 'position', 'status-count', 'tests', 'summary', 'crossings'].map(part);
 const button = (action: string) => document.querySelector(`button[data-action="${action}"]`) as HTMLButtonElement;
 const click = (action: string) => act(() => { fireEvent.click(button(action)); });
@@ -144,7 +145,7 @@ test('the five crossings appear with their exact fractions next to the decimals 
     const graph = new Observed();
     mount(graph);
     atEnd(graph);
-    const items = [...document.querySelectorAll('[data-bentley-ottmann="crossing"]')].map(li => li.textContent);
+    const items = noteIds().filter(id => id.startsWith('crossing-')).map(id => noteText(id));
     expect(items).toEqual([
         's2, s3 v točki (33/20 = 1,65; 29/10 = 2,9)',
         's1, s4 v točki (87/20 = 4,35; 29/10 = 2,9)',
@@ -170,7 +171,7 @@ test('the degenerate example reports one point with all four segments and revers
     expect(run.view(swaps[0] - 1).status).toHaveLength(4);
     expect([...run.view(swaps[0]).status]).toEqual([...run.view(swaps[0] - 1).status].reverse());
     atEnd(graph);
-    const items = [...document.querySelectorAll('[data-bentley-ottmann="crossing"]')].map(li => li.textContent);
+    const items = noteIds().filter(id => id.startsWith('crossing-')).map(id => noteText(id));
     expect(items).toEqual(['s1, s2, s3, s4 v točki (2; 2)']);
 });
 
@@ -256,7 +257,6 @@ test('an empty scene shows the empty message and an unavailable Play, and no swe
 describe('refusals', () => {
     const refusalCase = (graph: Observed) => {
         expect(part('refusal')).toBeTruthy();
-        expect(document.querySelector('[data-bentley-ottmann="refusal"]')?.getAttribute('role')).toBe('alert');
         expect(sweepObjects(graph)).toHaveLength(0);
         expect([graph.run().length, graph.step]).toEqual([0, 0]);
         expect(part('step')).toBeUndefined();

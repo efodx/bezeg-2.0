@@ -12,8 +12,7 @@ import type {FormattedValue, GraphDeclaration, ParameterDeclaration, ReadoutRow 
 import {formatNumber, formatScientific} from "../../analysis/format";
 import {ChoiceSelect} from "../../inputs/ChoiceSelect";
 import Slider from "../../inputs/Slider";
-import {ReadoutHeading, ReadoutHelp, ReadoutList, ReadoutListRow} from "../base/controls/ReadoutParts";
-import {LiveReadout, SettledReadout} from "../base/controls/LiveReadout";
+import {SettledReadout} from "../base/controls/LiveReadout";
 import {PlaybackButtons, playbackBlocks} from "../base/controls/PlaybackButtons";
 import {prefersReducedMotion, ReducedMotion} from "../base/controls/reducedMotion";
 import {GraphPalette} from "../styles/GraphPalette";
@@ -676,13 +675,6 @@ export class RecursionCobwebGraph extends BaseGraph<RecursionCobwebGraphState, C
         return rows;
     }
 
-    /** The text of the declared rows, as the panel lists them. */
-    private listRows(): ReadoutListRow[] {
-        return this.readoutRows().map(({id, name, value}): ReadoutListRow => ({
-            id, label: name ? renderMessage(name) : "", value: "kind" in value && value.kind === "formatted" ? value.text : renderMessage(value as Message),
-        }));
-    }
-
     // ---- Declaration ------------------------------------------------------------------------------------------------------
 
     private refusal(key: "recursion_graph_m_rejected" | "recursion_graph_c_rejected" | "recursion_graph_r_rejected", range: {min: number; max: number}, scale: number): DomainError {
@@ -840,13 +832,6 @@ export class RecursionCobwebGraph extends BaseGraph<RecursionCobwebGraphState, C
                 <p data-step-counter="">{t("step_counter", {value0: step, value1: ITERATION_MAX_STEPS})}</p>
             </div>
             {this.getGraphCommandsArea()}
-            <div className="inspector-group" data-declared-panel="">
-                <ReadoutHeading>{t("recursion_graph_readout_title")}</ReadoutHeading>
-                <p data-recursion-status="" data-readout-note="">{this.statusText()}</p>
-                <ReadoutList label={t("recursion_graph_readout_title")} rows={this.listRows()}/>
-                {this.state.map !== "cosine" && <ReadoutHelp hooks={{"data-readout-note": ""}}><span data-recursion-note="">{t("recursion_graph_note_exact")}</span></ReadoutHelp>}
-                <LiveReadout readout={this.status} muted={playing}/>
-            </div>
         </>;
     }
 }

@@ -395,10 +395,9 @@ export class EulerGraph extends BaseFunctionGraph<EulerModel> {
         return {color: String(drawn.evalVisProp(id === "initial" ? "fillcolor" : "strokecolor")), visible: Boolean(drawn.evalVisProp("visible"))};
     }
 
-    protected renderReadout(): React.ReactNode {
+    protected override renderReadout(): React.ReactNode {
         const lines = this.functionPanel().status ?? [];
         return <>
-            {this.renderDeclaredReadout()}
             <FunctionStatus className="euler-status" dataAttribute="euler-status" lines={lines.map(line => ({id: line.id, text: renderMessage(line.text)}))}/>
         </>;
     }

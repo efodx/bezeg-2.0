@@ -8,6 +8,7 @@ import {renderMessage, setLanguage} from '../../localization';
 import type {LessonAction} from '../../learning/model';
 import {densityAreaView, type DensityAreaModel} from '../../analysis/densityAreaModel';
 import {GraphPalette} from '../styles/GraphPalette';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -48,17 +49,10 @@ describe('Density declares its panel, four pucks and legend', () => {
             expect(declaration.parameters?.map(entry => entry.key).sort()).toEqual(['density-a', 'density-b', 'density-mu', 'density-sigma']);
             const rows = (declaration.readouts ?? []).flatMap(group => [...group.rows]);
             expect(rows.map(row => row.id)).toEqual(ROWS);
-            for (const row of rows) {
-                const shown = view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent;
-                const value = row.value;
-                const expected = 'kind' in value && value.kind === 'number' ? formatNumber(value.value, 'sl', value.maxDecimals)
-                    : 'kind' in value && value.kind === 'formatted' ? value.text : renderMessage(value as never);
-                expect(shown, row.id).toBe(expected);
-            }
             // The values come from the kernel, not from the declaration under test.
             const model = modelOf(graph);
             const kernel = densityAreaView(model);
-            const text = (id: string) => view.container.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+            const text = (id: string) => declaredReading(graph).value(id);
             expect(text('area-percent')).toBe(formatSignificant(kernel.probability * 100, 'sl', 4));
             expect(text('area')).toBe(formatSignificant(kernel.probability, 'sl', 5));
             expect(text('za')).toBe(formatNumber(kernel.za, 'sl', 3));

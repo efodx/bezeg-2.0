@@ -6,6 +6,7 @@ import {INTERVAL_SWEEP_STEP_INTERVAL_MS, IntervalSweepGraph} from './IntervalSwe
 import {HullTraceGraph} from './HullTraceGraph';
 import {PointSetGraph} from './PointSetGraph';
 import {GraphHost} from '../base/GraphHost';
+import {noteText, showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {AnimationScheduler} from '../../learning/runtime/animation';
 import {LessonAction, LessonAnimationCommand, UnsupportedLessonActionError} from '../../learning/model';
@@ -49,7 +50,7 @@ const trace = (command: LessonAnimationCommand): LessonAction => ({kind: 'animat
 const traceStep = (step: number | 'end'): PointSetAction => ({kind: 'point-set', operation: 'set-trace-step', step});
 const setPoints = (mode: 'intervals' | 'segments', points: readonly (readonly [number, number])[]): PointSetAction => ({kind: 'point-set', operation: 'set-points', mode, points});
 const apply = (graph: Observed, action: LessonAction) => act(() => { graph.run1(action); });
-const part = (name: string) => document.querySelector(`[data-interval-sweep="${name}"]`)?.textContent;
+const part = (name: string) => noteText(name);
 const status = () => ['step', 'note', 'open', 'counts', 'max', 'pairs', 'comparison'].map(part);
 const click = (action: string) => act(() => {
     fireEvent.click(document.querySelector(`button[data-action="${action}"]`) as HTMLButtonElement);
@@ -59,7 +60,7 @@ function setup() {
     cleanup();
     const frames = manualScheduler();
     const graph = new Observed({}, frames.scheduler);
-    render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
+    render(<MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>);
     return {graph, frames};
 }
 const playOneTick = (graph: Observed, frames: ReturnType<typeof manualScheduler>) => {

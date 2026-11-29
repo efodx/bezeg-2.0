@@ -12,8 +12,7 @@ import {NumberInput} from "../../inputs/NumberInput";
 import {BooleanField} from "../../inputs/BooleanField";
 import Slider from "../../inputs/Slider";
 import {CountSetter} from "../../inputs/CountSetter";
-import {ReadoutHeading, ReadoutHelp, ReadoutList, ReadoutListRow} from "../base/controls/ReadoutParts";
-import {LiveReadout, SettledReadout} from "../base/controls/LiveReadout";
+import {SettledReadout} from "../base/controls/LiveReadout";
 import {PlaybackButtons, playbackBlocks} from "../base/controls/PlaybackButtons";
 import {prefersReducedMotion, ReducedMotion} from "../base/controls/reducedMotion";
 import {StepCounter} from "../base/controls/StepCounter";
@@ -977,13 +976,6 @@ export class SimulationGraph extends BaseGraph<RandomGraphState, RandomState> {
         return rows;
     }
 
-    /** The text of the declared rows, as the panel lists them. */
-    private listRows(): ReadoutListRow[] {
-        return this.readoutRows().map(({id, name, value}): ReadoutListRow => ({
-            id, label: name ? renderMessage(name) : "", value: "kind" in value && value.kind === "formatted" ? value.text : renderMessage(value as Message),
-        }));
-    }
-
     /** Sentences under the readout list (not rows, so the labelled rows stay a definition list): why the Markov chain is special, and equal seeds. */
     private readoutNotes(): {id: SimulationIds["note"]; text: Message}[] {
         const state = this.state;
@@ -1220,13 +1212,6 @@ export class SimulationGraph extends BaseGraph<RandomGraphState, RandomState> {
                             onChange={value => this.editStopMs(value)}/>
                 </>}</ReducedMotion>
                 <StepCounter step={index} length={length}/>
-            </div>
-            <div className="inspector-group" data-declared-panel="">
-                <ReadoutHeading>{t("random_graph_readout_title")}</ReadoutHeading>
-                <p data-random-status="" data-readout-note="">{this.statusText()}</p>
-                <ReadoutList label={t("random_graph_readout_title")} rows={this.listRows()}/>
-                {this.readoutNotes().map(note => <ReadoutHelp key={note.id} hooks={{"data-readout-note": ""}}><span data-random-note="">{renderMessage(note.text)}</span></ReadoutHelp>)}
-                <LiveReadout readout={this.status} muted={this.playing}/>
             </div>
         </>;
     }

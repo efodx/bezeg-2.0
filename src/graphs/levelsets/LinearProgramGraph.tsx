@@ -1,8 +1,8 @@
 import {bindMovablePointCursor} from "../base/bindMovablePointCursor";
-import React, {useSyncExternalStore} from "react";
+import React from "react";
 import BaseGraph, {BaseGraphState} from "../base/BaseGraph";
 import {GraphSession} from "../base/GraphSession";
-import {currentLanguage, message, onLanguageChange, renderMessage, t, useT, type Message, type MessageKey} from "../../localization";
+import {currentLanguage, message, onLanguageChange, renderMessage, t, type Message, type MessageKey} from "../../localization";
 import type {ParameterBinding} from "../base/writes/parameterArbiter";
 import {PuckOwned} from "../base/controls/PuckOwnership";
 import {DomainError} from "../functions/BaseFunctionGraph";
@@ -10,8 +10,8 @@ import type {FormattedValue, GraphDeclaration, LegendEntry, LegendKind, Paramete
 import {formatNumber} from "../../analysis/format";
 import {CountSetter} from "../../inputs/CountSetter";
 import Slider from "../../inputs/Slider";
-import {ReadoutHeading, ReadoutList, type ReadoutListRow} from "../base/controls/ReadoutParts";
-import {LiveReadout, SettledReadout} from "../base/controls/LiveReadout";
+import {type ReadoutListRow} from "../base/controls/ReadoutParts";
+import {SettledReadout} from "../base/controls/LiveReadout";
 import {GraphPalette} from "../styles/GraphPalette";
 import {SceneObjects} from "../recursion/SceneObjects";
 import type {Rational, RationalPoint} from "../../compgeo/rational";
@@ -847,22 +847,8 @@ export class LinearProgramGraph extends BaseGraph<LinearProgramGraphState, LpPre
     protected override workspaceEdit(): React.ReactNode {
         return <>
             {this.getGraphCommandsArea()}
-            <LinearProgramReadout graph={this}/>
         </>;
     }
-}
-
-/** The status sentence and the labelled readout rows (the legend is the legend card; the contour graph keeps `LpReadout`). */
-function LinearProgramReadout(props: {graph: LinearProgramGraph}) {
-    const text = useT();
-    const {graph} = props;
-    useSyncExternalStore(graph.subscribeHost, graph.hostSnapshot);
-    return <div className="inspector-group" data-declared-panel="">
-        <ReadoutHeading>{text("levelsets_graph_lp_readout_title")}</ReadoutHeading>
-        <p data-lp-status="" data-readout-note="">{graph.statusText()}</p>
-        <ReadoutList label={text("levelsets_graph_lp_readout_title")} rows={graph.readoutRows()}/>
-        <LiveReadout readout={graph.status}/>
-    </div>;
 }
 
 export default LinearProgramGraph;

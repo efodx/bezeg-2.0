@@ -457,9 +457,8 @@ export class GeometricSeriesGraph extends IterativeFunctionGraph<GeometricSeries
         };
     }
 
-    protected renderReadout(): React.ReactNode {
+    protected override renderReadout(): React.ReactNode {
         return <>
-            {this.renderDeclaredReadout()}
             <FunctionStatus className="demo-status" dataAttribute="series-status" lines={(this.functionPanel().status ?? []).map(line => ({id: line.id, text: renderMessage(line.text)}))} muted={this.playback.isPlaying}/>
         </>;
     }

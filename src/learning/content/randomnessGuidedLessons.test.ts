@@ -17,6 +17,7 @@ import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../grap
 import {createGraph} from '../../graphs/base/createTestGraph';
 import {SimulationGraph} from '../../graphs/random/SimulationGraph';
 import {setLanguage} from '../../localization';
+import {readout, status, trackGraph} from './lessonReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -274,13 +275,11 @@ describe.each(lessons)('%s', (name, lesson, scenes, section, count) => {
 
 // ---- the graph --------------------------------------------------------------------------------------------------------------------------
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
-const status = () => document.querySelector('[data-random-status]')?.textContent ?? null;
 
 function mountSimulation() {
     const graph = createGraph('prob-simulation');
     if (!(graph instanceof SimulationGraph)) throw new Error('prob-simulation must be the simulation graph.');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     const free = JSON.stringify(graph.state);

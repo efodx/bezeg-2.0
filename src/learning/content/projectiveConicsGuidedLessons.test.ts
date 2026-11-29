@@ -11,6 +11,7 @@ import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../grap
 import {createGraph} from '../../graphs/base/createTestGraph';
 import {CrossRatioGraph} from '../../graphs/projective/CrossRatioGraph';
 import {setLanguage} from '../../localization';
+import {declaredLine} from '../../graphs/projective/projectiveReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -107,10 +108,12 @@ const pt = (p: readonly [number, number]): P => [fr(p[0]), fr(p[1])];
 const imagesOf = (e: Expected): Image[] => e.params.map(x => project(pt(e.centre), pt(e.m), pt(e.n), x));
 const xs = (images: readonly Image[]): (Fr | null)[] => images.map(image => (image.kind === 'finite' ? image.at[0] : null));
 
+let shownGraph: CrossRatioGraph | undefined;
 function mount() {
     const graph = createGraph('projective-cross-ratio');
     if (!(graph instanceof CrossRatioGraph)) throw new Error('projective-cross-ratio must be the cross-ratio graph.');
     const mounted = mountGraph(graph);
+    shownGraph = graph;
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     return {
@@ -123,8 +126,8 @@ function mount() {
     };
 }
 
-const line = (name: string) => document.querySelector(`[data-projective-line="${name}"]`)?.textContent ?? null;
-const status = () => document.querySelector('[data-projective-status]')?.getAttribute('data-projective-status');
+const line = (name: string) => declaredLine(shownGraph!, name) || null;
+const statusKind = () => { const declaration = shownGraph!.getDeclaration(); return declaration?.status?.[0]?.tone === 'warning' ? 'undefined' : declaration?.notes?.some(entry => entry.id === 'limit') ? 'ideal' : 'ok'; };
 /** The readout's text for a fraction: a Unicode minus and `n/d`. */
 const shownFraction = (value: Fr) => (value.d === 1n ? `${value.n}` : `${value.n}/${value.d}`).replace('-', '−');
 
@@ -160,7 +163,7 @@ test('K1: every scene lands in the stated state, in one synchronous sequence fro
             expect(original?.status === 'ok' && same(fr(original.value.num, original.value.den), stated), `${id} original`).toBe(true);
             expect(imageRatio?.status === 'ok' && same(fr(imageRatio.value.num, imageRatio.value.den), stated), `${id} image`).toBe(true);
             expect([id, scene.status, scene.idealIndex]).toEqual([id, 'ok', expected.idealIndex]);
-            expect([id, status()]).toEqual([id, expected.idealIndex === undefined ? 'ok' : 'ideal']);
+            expect([id, statusKind()]).toEqual([id, expected.idealIndex === undefined ? 'ok' : 'ideal']);
             images.forEach((image, i) => {
                 const view = scene.imageViews?.[i];
                 if (image.kind === 'ideal') {
@@ -271,7 +274,7 @@ test('K1: the exploration step names the undefined cases, and the graph reaches 
         m.scene('ratio-explore');
         act(() => { m.graph.moveHandleTo(4, 2, 0); });
         expect(m.graph.scene().status).toBe('centre-on-line');
-        expect(status()).toBe('undefined');
+        expect(statusKind()).toBe('undefined');
         expect(line('original-ratio')).toBeNull();
         m.scene('ratio-explore');
         act(() => { m.graph.moveHandleTo(1, 0, 0); });

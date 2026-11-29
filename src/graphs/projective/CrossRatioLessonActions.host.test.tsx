@@ -3,6 +3,8 @@ import {act, cleanup, render} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {CrossRatioGraph} from './CrossRatioGraph';
 import {CROSS_RATIO_EXAMPLE_IDS, CROSS_RATIO_EXAMPLES, CrossRatioModel} from './crossRatioModel';
+import {declaredLines} from './projectiveReading.testutil';
+import type {GraphDeclaration} from '../base/declare/graphDeclaration';
 import {GraphHost} from '../base/GraphHost';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import type {LessonAction} from '../../learning/model';
@@ -26,13 +28,13 @@ const apply = (graph: CrossRatioGraph, action: LessonAction) => act(() => { grap
 const moveHandle = (handle: number, x: number, y?: number): LessonAction => ({kind: 'projective', operation: 'move-handle', handle, x, y});
 const loadExample = (exampleId: typeof CROSS_RATIO_EXAMPLE_IDS[number]): LessonAction => ({kind: 'projective', operation: 'load-example', exampleId});
 const field = (label: string, value: number) => typeNumber(label, value);
-const shown = () => [...document.querySelectorAll('[data-projective-line]')].map(node => `${node.getAttribute('data-projective-line')}=${node.textContent}`);
+const shown = (graph: {getDeclaration(): GraphDeclaration | undefined}) => declaredLines(graph);
 
 /** The model and the text after running `edit` on a fresh graph and then unmounting it. */
 function after(edit: (graph: CrossRatioGraph) => void): {model: CrossRatioModel; text: string[]} {
     const graph = mount();
     edit(graph);
-    const result = {model: graph.model, text: shown()};
+    const result = {model: graph.model, text: shown(graph)};
     cleanup();
     return result;
 }

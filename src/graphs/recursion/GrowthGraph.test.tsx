@@ -9,6 +9,7 @@ import {DEFAULT_GROWTH_STATE, deriveGrowth, GrowthPanel} from '../../recursion/r
 import {barsPath, chord, sampleCurve} from './growthScene';
 import {GrowthGraph, LOG_POINTS} from './GrowthGraph';
 import {runAs} from '../base/writes/writeSource';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 beforeAll(installBoardShims);
 beforeEach(() => setLanguage('sl'));
@@ -51,8 +52,13 @@ const find = (label: string) => screen.queryAllByRole('spinbutton', {name: name 
 const field = (label: string) => find(label) ?? screen.getByLabelText(label) as HTMLInputElement;
 /** The range input of a slider named `label`. */
 const rangeOf = (label: string) => screen.getByRole('slider', {name: label}) as HTMLInputElement;
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const status = () => document.querySelector('[data-recursion-status]')!.textContent!;
+const readout = (id: string) => declaredReading(current).valueWithUnit(id);
+const noteOf = (id: string) => {
+    const note = current.getDeclaration()!.notes?.find(entry => String(entry.id) === id);
+    return note ? renderMessage(note.text) : undefined;
+};
+
+const status = () => noteOf('status')!;
 const enter = (label: string, value: string) => act(() => { enterNumber(field(label), value); });
 const select = (label: string) => screen.getByRole('combobox', {name: label}) as HTMLSelectElement;
 const choose = (label: string, value: string) => act(() => { fireEvent.change(select(label), {target: {value}}); });
@@ -74,7 +80,7 @@ describe('mount and the sequence panel', () => {
         expect(readout('nth')).toBe('21');
         expect(readout('sum')).toBe('120');
         expect(readout('precision')).toBe(t('recursion_graph_growth_precision_exact'));
-        expect(document.querySelector('[data-readout="nth"] dt')!.textContent).toBe(t('recursion_graph_growth_r_nth', {value0: '₁₀'}));
+        expect(declaredReading(current).name('nth')).toBe(t('recursion_graph_growth_r_nth', {value0: '₁₀'}));
         expect(status()).toBe(t('recursion_graph_growth_status_arithmetic', {value0: '₁₀', value1: '21', value2: '120'}));
         expect(board(graph)).toBe(t('recursion_graph_growth_board_sequence'));
         expect(graph.ownedObjectCount()).toBe(SCENE_OBJECTS);
@@ -241,7 +247,7 @@ describe('the interest panel', () => {
         expect(readout('e-1000')).toBe('2,716924');
         expect(readout('e-1000000')).toBe('2,71828');
         expect(readout('e')).toBe('2,718282');
-        expect(document.querySelector('[data-readout="e-10"] dt')!.textContent).toBe(t('recursion_graph_growth_r_e_n', {value0: '10'}));
+        expect(declaredReading(current).name('e-10')).toBe(t('recursion_graph_growth_r_e_n', {value0: '10'}));
     });
 
     test('the window grows to hold the largest curve', () => {
@@ -335,7 +341,7 @@ describe('panels', () => {
             expect(graph.ownedObjectCount()).toBe(SCENE_OBJECTS);
             counts[name] = visible(curves(graph)).length;
             expect(board(graph)).toBe(t(`recursion_graph_growth_board_${name}`));
-            expect(document.querySelector('[data-recursion-note]')!.textContent).toBe(t(`recursion_graph_growth_note_${name}`));
+            expect(noteOf('help')).toBe(t(`recursion_graph_growth_note_${name}`));
         }
         expect(counts).toEqual({sequence: 1, interest: 4, log: 2});
     });

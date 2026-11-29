@@ -4,6 +4,7 @@ import {LessonAction, UnsupportedLessonActionError} from '../../learning/model';
 import {onLanguageChange, renderMessage, setLanguage} from '../../localization';
 import {refusalTexts} from './refusalTexts.testutil';
 import {tangentAsymptotes} from '../../analysis/trigonometric';
+import {declaredNotes, declaredRows} from '../base/declare/declaredReading.testutil';
 
 const BOX = [-7, 4, 7, -4];
 
@@ -275,7 +276,7 @@ test('unknown function choices and names or targets the graph does not own are u
 
 test('readouts: amplitude, period, shift and range, with exact multiples of pi, in both languages', () => {
     const graph = makeGraph();
-    const rows = () => graph.renderReadout().props.rows as { id: string; value: string }[];
+    const rows = () => declaredRows(graph);
     const byId = () => Object.fromEntries(rows().map(row => [row.id, row.value]));
     expect(byId()).toMatchObject({equation: 'f(x) = sin(x)', phi: '0', amplitude: '1', period: '6,28 (2π)', shift: '0', range: '[−1; 1]'});
     apply(graph, parameter('A', 2));
@@ -291,11 +292,11 @@ test('readouts: amplitude, period, shift and range, with exact multiples of pi, 
     expect(byId()).toMatchObject({period: '3.14 (π)', shift: '−0.79 (−π/4)', range: '[−1, 3]'});
     apply(graph, choice('tan'));
     expect(byId()).toMatchObject({amplitude: '—', period: '1.57 (π/2)', range: 'all real numbers'});
-    expect(graph.renderReadout().props.note.join(' ')).toMatch(/asymptotes/);
+    expect((declaredNotes(graph) ?? []).join(' ')).toMatch(/asymptotes/);
     setLanguage('sl');
     expect(byId().range).toBe('vsa realna števila');
     apply(graph, choice('sin'));
-    expect(graph.renderReadout().props.note).toBeUndefined();
+    expect(declaredNotes(graph)).toBeUndefined();
     apply(graph, parameter('phi', 1));
     expect(byId().phi).toBe('1');
     for (const fn of ['sin', 'cos', 'tan']) {
@@ -309,7 +310,7 @@ test('readouts: amplitude, period, shift and range, with exact multiples of pi, 
 
 test('the equation row and the reference legend entry follow the language, and a language change notifies subscribers', () => {
     const graph = makeGraph();
-    const equation = () => (graph.renderReadout().props.rows as { id: string; value: string }[]).find(row => row.id === 'equation')!.value;
+    const equation = () => declaredRows(graph).find(row => row.id === 'equation')!.value;
     const legend = () => (graph.getDeclaration()!.legend ?? []).map((item: {id: unknown; label: unknown}) => [item.id, renderMessage(item.label as never)]);
     apply(graph, parameter('A', 0.5));
     apply(graph, parameter('omega', 0.5));

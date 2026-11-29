@@ -8,7 +8,7 @@ import {PlaybackButtons, playbackBlocks} from "../base/controls/PlaybackButtons"
 import {LiveReadout} from "../base/controls/LiveReadout";
 import {ExampleSelect} from "./ExampleSelect";
 import {useStatusReadout} from "../base/controls/useStatusReadout";
-import {StepCounter, stepCounterText} from "../base/controls/StepCounter";
+import {stepCounterText} from "../base/controls/StepCounter";
 
 /** The named examples, in the order of the chooser. */
 export type MonotonePartitionExampleId = "example-1" | "example-2";
@@ -100,22 +100,6 @@ export function MonotonePartitionControls(props: MonotonePartitionControlsProps)
                            options={[{id: "example-1", text: t("monotonepartition_example_1")}, {id: "example-2", text: t("monotonepartition_example_2")}]}/>
         </div>
         <div className="inspector-group" data-monotone-partition-status="">
-            <div data-declared-panel="">
-            {refusal && <p data-readout-note className="inspector-help" role="alert" data-monotone-partition="refusal">{refusal}</p>}
-            {traced && <>
-                {run.reversed && <p data-readout-note className="inspector-help" data-monotone-partition="reversed">{text("reversed")}</p>}
-                <StepCounter step={step} length={run.length} hooks={{"data-monotone-partition": "step", "data-readout-note": ""}}/>
-                {noteLine && <p data-readout-note className="inspector-help" data-monotone-partition="note">{noteLine}</p>}
-                {text("vertex") && <>
-                    <p data-readout-note className="inspector-help" data-monotone-partition="vertex">{text("vertex")}</p>
-                    <p data-readout-note className="inspector-help" data-monotone-partition="reason">{text("reason")}</p>
-                </>}
-                <p data-readout-note className="inspector-help" data-monotone-partition="diagonals">{text("diagonals")}</p>
-                {summary && <p data-readout-note className="inspector-help" data-monotone-partition="summary">{summary}</p>}
-                {text("type-counts") && <p data-readout-note className="inspector-help" data-monotone-partition="type-counts">{text("type-counts")}</p>}
-                {text("balance") && <p data-readout-note className="inspector-help" data-monotone-partition="balance">{text("balance")}</p>}
-            </>}
-            </div>
             {traced && <>
                 <LiveReadout readout={liveReadout} muted={playing} dataAttribute="monotone-partition-live"/>
                 {children && <div data-monotone-partition-lists="">{children}</div>}

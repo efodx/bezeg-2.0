@@ -360,7 +360,7 @@ export class EulerLineGraph extends PointSetGraph<EulerOverlayId> {
         // What the inspector shows is what a later view change is compared with.
         this.outsideKey = [...outside].join(",");
         return <>
-            <div data-declared-panel=""><EulerLinePanel analysis={analysis} outsideView={outside}/></div>
+            <EulerLinePanel analysis={analysis} outsideView={outside}/>
             {super.workspaceEdit()}
         </>;
     }

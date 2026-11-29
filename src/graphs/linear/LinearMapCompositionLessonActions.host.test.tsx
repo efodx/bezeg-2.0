@@ -8,6 +8,7 @@ import {LinearMapGraph} from './LinearMapGraph';
 import {enterNumber} from '../../inputs/testEntry';
 import {DEFAULT_LINEAR_MAP_STATE} from '../../linear/linearMapModel';
 import {setLanguage, t} from '../../localization';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 vi.mock('../../mathjax/loadMathJax', () => ({typesetMath: () => Promise.resolve(), loadMathJax: () => Promise.resolve({})}));
 
@@ -21,13 +22,14 @@ class ObservedGraph extends LinearMapGraph {
 
 function mountGraph() {
     const graph = new ObservedGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     return graph;
 }
 
 const apply = (graph: ObservedGraph, ...actions: object[]) => act(() => { for (const action of actions) graph.act(action); });
-const readouts = () => Object.fromEntries([...document.querySelectorAll('[data-readout]')]
-    .map(row => [row.getAttribute('data-readout'), row.querySelector('dd')?.textContent]));
+let readGraph: LinearMapGraph | undefined;
+const readouts = () => Object.fromEntries(declaredReading(readGraph!).ids.map(id => [id, declaredReading(readGraph!).valueWithUnit(id)]));
 const snapshot = (graph: ObservedGraph) => ({model: graph.modelNow(), readouts: readouts()});
 
 const selectMode = (mode: string) => act(() => { fireEvent.change(screen.getByLabelText(t('linear_map_mode_label')), {target: {value: mode}}); });

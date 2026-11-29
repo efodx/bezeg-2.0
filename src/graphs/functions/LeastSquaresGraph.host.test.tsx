@@ -10,6 +10,7 @@ import {runAs} from '../base/writes/writeSource';
 import {commitPresetImport, preflightPresetImport} from '../base/presets/PresetImport';
 import {GraphPalette} from '../styles/GraphPalette';
 import {DEFAULT_LEAST_SQUARES_MODEL} from '../../analysis/leastSquaresModel';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // jsdom has no canvas, no matchMedia and no layout: the shared harness gives the board a size, so its view can be read.
 beforeAll(installBoardShims);
@@ -41,7 +42,10 @@ class ObservedLeastSquaresGraph extends LeastSquaresGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const list = (index: number, axis: 'x' | 'y') => screen.getByLabelText(new RegExp(`^(Točka|Point) ${index}, ${axis}$`)) as HTMLInputElement;
 // The degree, the slope and the intercept, the manual-line switch and the squares switch are pucks on the board (task 08): the strip appears once the board has laid out.
 const normalSwitch = () => screen.getByLabelText(/^Pokaži normalni sistem$|^Show the normal equations$/) as HTMLInputElement;
@@ -54,6 +58,7 @@ const degreeStep = (name: 'Povečaj' | 'Zmanjšaj') =>
         .find(button => (button.getAttribute('aria-label') ?? '').startsWith(name))!;
 const mount = () => {
     const graph = new ObservedLeastSquaresGraph();
+    readGraph = graph;
     const view = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     expect(graph.state.initialized).toBe(true);
     return {graph, ...view};
@@ -250,9 +255,9 @@ test('the normal equations are displayed with the numbers of the fit for degree 
 
 test('the help text says that squared vertical residuals are a modelling choice, not the geometric distance', () => {
     mount();
-    expect(document.body.textContent).toMatch(/modelska izbira, ne geometrijska razdalja/);
+    expect(declaredReading(readGraph!).notes.join(' ')).toMatch(/modelska izbira, ne geometrijska razdalja/);
     act(() => { setLanguage('en'); });
-    expect(document.body.textContent).toMatch(/modelling choice, not the geometric distance/);
+    expect(declaredReading(readGraph!).notes.join(' ')).toMatch(/modelling choice, not the geometric distance/);
 });
 
 test('Reset restores the defaults, the fields, the readouts, the view and the board objects', async () => {

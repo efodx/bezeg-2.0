@@ -17,6 +17,7 @@ import {chooseControl, puckKeyOf, typeControl} from '../../graphs/random/simulat
 import {setLanguage, t} from '../../localization';
 import {runArea} from '../../random/runners';
 import {nextStop, playbackStops} from '../../random/randomModel';
+import {readout, readoutLabels, status, trackGraph} from './lessonReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -104,14 +105,11 @@ class ClockedSimulation extends SimulationGraph {
     protected override animationScheduler() { return this.clock; }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
-const readoutLabels = () => [...document.querySelectorAll('[data-readout] dt')].map(node => node.textContent ?? '');
-const status = () => document.querySelector('[data-random-status]')?.textContent ?? null;
 const field = (label: string) => (screen.queryAllByRole('spinbutton', {name: name => name === label || name.startsWith(`${label}, `)})[0] ?? screen.getByLabelText(label)) as HTMLInputElement;
 
 function mountSimulation() {
     const graph = new ClockedSimulation();
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     const free = JSON.stringify(graph.state);

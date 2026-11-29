@@ -7,6 +7,7 @@ import {EAR_CLIPPING_EXAMPLE_2} from './earClippingPresetCollection';
 import {HullTraceGraph} from './HullTraceGraph';
 import {PointSetGraph} from './PointSetGraph';
 import {GraphHost} from '../base/GraphHost';
+import {noteText, showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {AnimationScheduler} from '../../learning/runtime/animation';
 import {LessonAction, LessonAnimationCommand, UnsupportedLessonActionError} from '../../learning/model';
@@ -49,9 +50,9 @@ const traceStep = (step: number | 'end'): PointSetAction => ({kind: 'point-set',
 const overlay = (name: (typeof POINT_SET_OVERLAY_NAMES)[number], visible: boolean): PointSetAction => ({kind: 'point-set', operation: 'set-overlay', overlay: name, visible});
 const apply = (graph: Observed, action: LessonAction) => act(() => { graph.run1(action); });
 type PointSetAction = Extract<LessonAction, {kind: 'point-set'}>;
-const part = (name: string) => document.querySelector(`[data-ear-clipping="${name}"]`)?.textContent;
+const part = (name: string) => noteText(name);
 const status = () => ['step', 'note', 'detail', 'triangles', 'count'].map(part);
-const result = () => ['triangles', 'diagonals', 'classes', 'guards'].map(name => document.querySelector(`[data-result="${name}"]`)?.textContent);
+const result = () => ['triangles', 'diagonals', 'classes', 'guards'].map(name => noteText('result-' + name));
 const click = (action: string) => act(() => {
     fireEvent.click(document.querySelector(`button[data-action="${action}"]`) as HTMLButtonElement);
 });
@@ -60,7 +61,7 @@ function setup() {
     cleanup();
     const frames = manualScheduler();
     const graph = new Observed({}, frames.scheduler);
-    render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
+    render(<MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>);
     return {graph, frames};
 }
 const playOneTick = (graph: Observed, frames: ReturnType<typeof manualScheduler>) => {

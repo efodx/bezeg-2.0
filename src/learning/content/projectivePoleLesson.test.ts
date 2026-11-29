@@ -14,6 +14,8 @@ import {createGraph} from '../../graphs/base/createTestGraph';
 import {PolePolarGraph} from '../../graphs/projective/PolePolarGraph';
 import {PolePolarConicId} from '../../graphs/projective/polePolarModel';
 import {setLanguage} from '../../localization';
+import {declaredLine} from '../../graphs/projective/projectiveReading.testutil';
+import {polePolarMessages} from '../../graphs/projective/polePolarText';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -161,10 +163,12 @@ const SCENES: Record<string, Expected> = {
 
 const pointOf = (e: Expected): V3 => ('at' in e.p ? e.p.at : vec(e.p.direction[0], e.p.direction[1], 0));
 
+let shownGraph: PolePolarGraph | undefined;
 function mount() {
     const graph = createGraph('projective-pole-polar');
     if (!(graph instanceof PolePolarGraph)) throw new Error('projective-pole-polar must be the pole and polar graph.');
     const mounted = mountGraph(graph);
+    shownGraph = graph;
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     return {
@@ -177,8 +181,7 @@ function mount() {
     };
 }
 
-const line = (name: string) => document.querySelector(`[data-projective-line="${name}"]`)?.textContent ?? null;
-const status = () => document.querySelector('[data-projective-status]')?.getAttribute('data-projective-status');
+const line = (name: string) => declaredLine(shownGraph!, name) || null;
 
 test('K3 has seven ordered steps, each with a scene of its own that uses pole-polar operations', () => {
     expect(lesson.steps.map(step => step.order)).toEqual([1, 2, 3, 4, 5, 6, 7]);
@@ -254,7 +257,7 @@ test('K3: every scene lands in the stated state, in one synchronous sequence fro
             const p: V3 = [fr(scene.p[0]), fr(scene.p[1]), fr(scene.p[2])];
             expect([id, 'P', same(p, pointOf(e)), scene.ideal, !('at' in e.p)]).toEqual([id, 'P', true, !('at' in e.p), !('at' in e.p)]);
             // The region is the exact one, and the status text names it.
-            expect([id, scene.side, status()]).toEqual([id, e.side, e.side]);
+            expect([id, scene.side, polePolarMessages(shownGraph!.scene(), 'sl').region]).toEqual([id, e.side, e.side]);
             expect(line('status'), id).toContain({outside: 'zunaj stožnice', on: 'na stožnici', inside: 'znotraj stožnice'}[e.side]);
             // The polar, the tangency points and the tangents are the ones we computed.
             expect(line('polar'), id).toContain(e.polar);
@@ -288,14 +291,14 @@ test('K3: the inside example the prose describes reads as the prose says, and th
     try {
         m.scene('pole-polar-on');
         act(() => { m.capabilities.apply({kind: 'projective', operation: 'pole-polar-load-example', exampleId: 'inside'}); });
-        expect(status()).toBe('inside');
+        expect(polePolarMessages(shownGraph!.scene(), 'sl').region).toBe('inside');
         expect(line('polar')).toContain('9x + 25y − 225 = 0');
         expect(line('tangent-1')).toBeNull();
         expect(line('tangency-1')).toBeNull();
         expect(m.graph.scene().tangency).toEqual([]);
         m.scene('pole-polar-predict');
         act(() => { setLanguage('en'); });
-        expect(status()).toBe('outside');
+        expect(polePolarMessages(shownGraph!.scene(), 'sl').region).toBe('outside');
         expect(line('status')).toContain('lies outside the conic');
         expect(line('polar')).toContain('3x + 35y − 75 = 0');
         expect(line('tangency-1')).toContain(shownPoint(T1));

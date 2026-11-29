@@ -4,7 +4,6 @@ import {type VoronoiIds} from './VoronoiGraph';
 import {DegenerateSitesGraph} from './DegenerateSitesGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {normalise} from '../base/declare/declarationRender';
 import {renderMessage, setLanguage} from '../../localization';
 import {runAs} from '../base/writes/writeSource';
 
@@ -33,9 +32,9 @@ const STATES: readonly {name: string; apply(graph: DegenerateSitesGraph): void}[
 ];
 
 describe('voronoi-degenerate declaration', () => {
-    test.each(STATES)('$name: consistent, marks follow the sites and q, notes equal the panel', ({apply}) => {
+    test.each(STATES)('$name: consistent, marks follow the sites and q', ({apply}) => {
         const graph = new DegenerateSitesGraph();
-        const {view} = mountGraph(graph);
+        mountGraph(graph);
         act(() => apply(graph));
         const declaration = declare(graph);
 
@@ -49,10 +48,6 @@ describe('voronoi-degenerate declaration', () => {
         expect(declaration.legend!.map(entry => entry.id)).toEqual(['points', 'query', 'diagram', 'delaunay', 'bisector']);
         for (const entry of declaration.legend!) expect(graph.drawnObject(entry.object), entry.id).toBeDefined();
 
-        const panel = [...view.container.querySelectorAll('[data-readout-note], [data-readout]')]
-            .map(element => normalise(element.textContent ?? '')).filter(text => text !== '');
-        const notes = declaration.notes!.map(note => normalise(renderMessage(note.text)));
-        expect(notes).toEqual(panel);
     });
 
     test('the notes name the four-point sentences and the refusals', () => {

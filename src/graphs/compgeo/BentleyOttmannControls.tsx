@@ -7,7 +7,7 @@ import {SweepSideLists, type SweepQueueEntry, type SweepStatusEntry} from "./Swe
 import {PlaybackButtons, playbackBlocks} from "../base/controls/PlaybackButtons";
 import {LiveReadout} from "../base/controls/LiveReadout";
 import {useStatusReadout} from "../base/controls/useStatusReadout";
-import {StepCounter, stepCounterText} from "../base/controls/StepCounter";
+import {stepCounterText} from "../base/controls/StepCounter";
 
 export {coordinateText, exponentScale, namesText, pointText} from "./bentleyOttmannNotes";
 
@@ -52,7 +52,6 @@ export function BentleyOttmannControls(props: BentleyOttmannControlsProps) {
     const stepText = stepCounterText(t, step, run.length);
     const noteLine = text("note");
     const summary = text("summary");
-    const crossingNotes = notes.filter(note => note.id.startsWith("crossing-"));
     const announcement = refusal || n === 0 ? "" : [stepText, noteLine, summary].filter(Boolean).join(". ");
     const liveReadout = useStatusReadout(announcement, true);
     return <>
@@ -64,22 +63,6 @@ export function BentleyOttmannControls(props: BentleyOttmannControlsProps) {
             <p className="inspector-help" data-bentley-ottmann="order-rule">{t("bentleyottmann_order_rule")}</p>
         </div>
         <div className="inspector-group" data-bentley-ottmann-status="">
-            <div data-declared-panel="">
-                {refusal && <p data-readout-note className="inspector-help" role="alert" data-bentley-ottmann="refusal">{refusal}</p>}
-                {!refusal && n === 0 && <p data-readout-note className="inspector-help" data-bentley-ottmann="empty">{text("empty")}</p>}
-                {!refusal && n > 0 && <>
-                    <StepCounter step={step} length={run.length} hooks={{"data-bentley-ottmann": "step", "data-readout-note": ""}}/>
-                    {noteLine && <p data-readout-note className="inspector-help" data-bentley-ottmann="note">{noteLine}</p>}
-                    {text("position") && <p data-readout-note className="inspector-help" data-bentley-ottmann="position">{text("position")}</p>}
-                    <p data-readout-note className="inspector-help" data-bentley-ottmann="status-count">{text("status-count")}</p>
-                    <p data-readout-note className="inspector-help" data-bentley-ottmann="tests">{text("tests")}</p>
-                    {summary && <p data-readout-note className="inspector-help" data-bentley-ottmann="summary">{summary}</p>}
-                    <p data-readout-note className="inspector-help" data-bentley-ottmann="crossings">{text("crossings")}</p>
-                    {crossingNotes.length > 0 && <ul className="sweep-side-list" aria-label={text("crossings")}>
-                        {crossingNotes.map(note => <li data-readout-note key={note.id} data-bentley-ottmann="crossing">{renderMessage(note.text)}</li>)}
-                    </ul>}
-                </>}
-            </div>
             {!refusal && n > 0 && children && <div data-bentley-ottmann-lists="">{children}</div>}
         </div>
         {/* Silent while Play runs (a tick every 400 ms would flood a screen reader); announces once on Pause or at the end. */}

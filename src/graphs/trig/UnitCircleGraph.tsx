@@ -16,8 +16,7 @@ import {NumberInput} from "../../inputs/NumberInput";
 import {OnOffSwitch} from "../../inputs/OnOffSwitch";
 import type {LessonAction} from "../../learning/model";
 import type {LessonActionRegistry} from "../base/lesson/LessonActionRegistry";
-import {ReadoutHeading, ReadoutList, ReadoutListRow} from "../base/controls/ReadoutParts";
-import {LiveReadout, SettledReadout} from "../base/controls/LiveReadout";
+import {SettledReadout} from "../base/controls/LiveReadout";
 import {GraphPalette} from "../styles/GraphPalette";
 import {addAngles, Angle, angleFromHalfDegrees, degreesOf, Quadrant, toRadians} from "../../trig/angle";
 import {pointInRotatedFrame, pointOnCircle, Point, rotationFrame, sumPoint, symmetricImages} from "../../trig/unitCircle";
@@ -527,13 +526,6 @@ export class UnitCircleGraph extends BaseGraph<UnitCircleGraphState, UnitCircleS
         return rows;
     }
 
-    /** The panel's text of the declared rows. */
-    private listRows(rows: readonly UnitCircleRow[]): ReadoutListRow[] {
-        return rows.map(({id, name, value}): ReadoutListRow => ({
-            id, label: renderMessage(name), value: "kind" in value && value.kind === "formatted" ? value.text : renderMessage(value as Message),
-        }));
-    }
-
     /**
      * Lesson actions (`trig`): `set-angle` is the degrees field and `set-overlay` the three switches. Values are checked strictly (a lesson-content
      * error throws, nothing is snapped); `setState` writes the store synchronously, so a later action of the same scene reads this one's result.
@@ -698,13 +690,6 @@ export class UnitCircleGraph extends BaseGraph<UnitCircleGraphState, UnitCircleS
     protected override workspaceEdit(): React.ReactNode {
         return <>
             {this.getGraphCommandsArea()}
-            <div className="inspector-group" data-declared-panel="">
-                <ReadoutHeading>{t("unit_circle_readout_title")}</ReadoutHeading>
-                <p data-unit-circle-status="" data-readout-note="">{this.statusText()}</p>
-                <ReadoutList label={t("unit_circle_readout_title")} rows={this.listRows(this.readoutRows())}/>
-                <p className="form-text" data-readout-note="">{t("unit_circle_approx_note")}</p>
-                <LiveReadout readout={this.status}/>
-            </div>
         </>;
     }
 }

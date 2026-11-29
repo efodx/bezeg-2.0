@@ -8,6 +8,8 @@ import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestH
 import {PointSetModel} from '../../compgeo/pointSetModel';
 import {orient} from '../../compgeo/predicates';
 import {setLanguage} from '../../localization';
+import {noteIds, noteText, shownGraph, showing} from './declaredText';
+import {orientationReadout} from './orientationReadout';
 
 // Counts the live subscriptions of the language listener, so unmount can be checked to release it.
 const languageListeners = vi.hoisted(() => ({live: 0}));
@@ -39,15 +41,23 @@ class Observed extends OrientationGraph {
 type Shown = {elType: string; name?: string; plaintext?: string};
 const named = (graph: Observed, prefix: string) => (graph.liveBoard().objectsList as Shown[]).filter(o => (o.name ?? '').startsWith(prefix));
 const mount = (graph: Observed, strict = false) => {
-    const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
+    const tree = <MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>;
     return render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
 };
 const withR = (x: number, y: number): PointSetModel => ({...DEFAULT_ORIENTATION_MODEL, points: [{x: 0, y: 0}, {x: 4, y: 0}, {x, y}]});
 const load = (graph: Observed, next: PointSetModel) => act(() => { graph.loadModel(next); });
+/** The readout sentence (the declaration's one note, announced by the live region) and what it says by machine value (from the kernel). */
 const readout = () => {
-    const element = document.querySelector('[data-orientation-readout]');
-    if (!element) throw new Error('no readout');
-    return element as HTMLElement;
+    const id = noteIds()[0];
+    const kernel = orientationReadout(shownGraph<Observed>().model.points);
+    const hidden = id === 'hidden';
+    return {
+        textContent: noteText(id) ?? '',
+        dataset: {
+            orientationReadout: hidden ? '' : kernel.kind === 'turn' ? kernel.turn : 'missing',
+            orientationValue: hidden || kernel.kind !== 'turn' ? '' : String(Number(kernel.value) * 2 ** (2 * shownGraph<Observed>().model.gridStepExponent)),
+        },
+    };
 };
 const box = (graph: Observed) => graph.liveBoard().containerObj as HTMLElement;
 async function settle(start: () => Promise<void>): Promise<void> {

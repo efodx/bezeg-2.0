@@ -20,6 +20,7 @@ import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../grap
 import {createGraph} from '../../graphs/base/createTestGraph';
 import SolidsGraph from '../../graphs/solids/SolidsGraph';
 import {setLanguage} from '../../localization';
+import {readout, readoutIds, trackGraph} from './lessonReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -191,13 +192,12 @@ const allPrompted = Object.entries(PROMPTED).flatMap(([id, configs]) => configs.
 
 // ---- the graph ----------------------------------------------------------------------------------------------------------------------------
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
-const cornerRows = () => [...document.querySelectorAll('[data-readout^="corner-"] dd')].map(node => (node.textContent ?? '').match(/\d+/g)!.map(Number).sort((a, b) => a - b).join(','));
+const cornerRows = () => readoutIds().filter(id => id.startsWith('corner-')).map(id => (readout(id) ?? '').match(/[0-9]+/g)!.map(Number).sort((a, b) => a - b).join(','));
 
 function mountSolids() {
     const graph = createGraph('solids');
     if (!(graph instanceof SolidsGraph)) throw new Error('solids must be the solids graph.');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     const free = JSON.stringify(graph.state);

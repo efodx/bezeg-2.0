@@ -14,6 +14,8 @@ import {chooseOnPuck, installBoardShims, openTools, REAL_GRAPH_TEST_TIMEOUT} fro
 import {setLanguage} from '../../localization';
 import {chooseOption} from './controlsTest';
 import {DIRECTION_TABLE_SIZE} from '../../projective/conicPencil';
+import {pascalMessages} from './pascalText';
+import {declaredLine} from './projectiveReading.testutil';
 
 beforeAll(installBoardShims);
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
@@ -35,11 +37,13 @@ const visible = (graph: Observed, elType: string, name: string) => named(graph, 
 const boardTexts = (graph: Observed) => objects(graph).filter(o => o.elType === 'text').map(o => o.plaintext ?? '');
 const container = (graph: Observed) => graph.liveBoard().containerObj as HTMLElement;
 const mount = (graph: Observed, strict = false) => {
+    readGraph = graph;
     const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
     return render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
 };
-const line = (name: string) => document.querySelector(`[data-projective-line="${name}"]`)?.textContent ?? '';
-const kind = () => document.querySelector('[data-projective-status]')?.getAttribute('data-projective-status');
+let readGraph: Observed | undefined;
+const line = (name: string) => declaredLine(readGraph!, name);
+const kind = () => pascalMessages(readGraph!.scene()).kind;
 const custom = (patch: Partial<PascalModel>): PascalModel => ({...PASCAL_EXAMPLES.default, example: 'custom', ...patch});
 type Triggerable = {triggerEventHandlers(names: string[], args: unknown[]): void};
 const trigger = (target: object, name: string, args: unknown[]): void => {
@@ -131,7 +135,7 @@ test('acceptance 4: a coincident neighbour states the undefined side in the insp
     expect(kind()).toBe('undefined-side');
     expect(line('status')).toBe('Točki A in B se ujemata, zato stranica s₁ ni določena in presečišč ni.');
     expect(boardTexts(graph).join(' ')).not.toMatch(/NaN|Infinity/);
-    expect(document.querySelector('[data-projective-line="point-1"]')).toBeNull();
+    expect(line('point-1')).toBe('');
     expect(visible(graph, 'line', 's₁')).toEqual([false]);
     expect(visible(graph, 'line', 'p')).toEqual([false]);
     expect(['P₁', 'P₂', 'P₃'].map(name => visible(graph, 'point', name)[0])).toEqual([false, false, false]);
@@ -363,8 +367,6 @@ projectiveInspectorBehaviour('Pascal', () => {
     return graph;
 }, {
     container,
-    inStatus: ['status'],
-    absent: ['determinant', 'point-1', 'line'],
     notYet: /Točka A = \(/,
     steps: [{select: graph => graph.select(0), key: 'ArrowRight', text: /Točka A = \(/}],
     selectLabel: 'Izberi: C',

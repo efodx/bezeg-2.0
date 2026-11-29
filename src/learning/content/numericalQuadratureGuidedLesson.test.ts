@@ -10,7 +10,10 @@ import type {GuidedLessonStep} from './guidedLessons';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../graphs/base/realGraphTestHarness';
 import {createGraph} from '../../graphs/base/createTestGraph';
 import {setLanguage} from '../../localization';
+import {readout as declaredReadout, trackGraph} from './lessonReading.testutil';
 
+/** A readout's text, empty while the row is not declared. */
+const readout = (id: string) => declaredReadout(id) ?? '';
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
 beforeEach(() => {
@@ -68,7 +71,7 @@ const parse = (text: string) => Number(text.replace(/\s/g, '').replace(',', '.')
 
 function mount() {
     const graph = createGraph('quadrature');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     return {
@@ -78,7 +81,6 @@ function mount() {
         }),
     };
 }
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? '';
 
 test('the lesson is N4 on quadrature: seven ordered steps, each with a scene of its own', () => {
     expect(lesson.demonstrationId).toBe('quadrature');

@@ -22,9 +22,9 @@ const states: {name: string; writes: Record<string, number>; tangent: boolean}[]
 
 describe('Derivative declares through BaseFunctionGraph', () => {
     for (const {name, writes, tangent} of states) {
-        test(`${name}: consistent, rows equal the inspector, legend and pucks follow the scene`, () => {
+        test(`${name}: consistent, legend and pucks follow the scene`, () => {
             const graph = new DerivativeGraph();
-            const {view} = mountGraph(graph);
+            mountGraph(graph);
             act(() => {
                 for (const [key, value] of Object.entries(writes)) graph.parameters!.write(key, value, 'lesson');
                 if (tangent) graph.performAction('tangent');
@@ -39,12 +39,6 @@ describe('Derivative declares through BaseFunctionGraph', () => {
             expect(graph.drawnObject('tangent')?.visible).toBe(tangent);
             const rows = (declaration.readouts ?? []).flatMap(group => [...group.rows]);
             expect(rows.map(row => row.id)).toEqual(['x0', 'h', 'f-x0', 'f-x0h', 'quotient', 'derivative', 'difference']);
-            for (const row of rows) {
-                const shown = view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent;
-                const value = row.value;
-                const expected = 'kind' in value && value.kind === 'number' ? formatNumber(value.value, 'sl', value.maxDecimals) : renderMessage(value as never);
-                expect(shown, row.id).toBe(expected);
-            }
             expect(declaration.marks?.must.map(mark => mark.kind)).toEqual(['point', 'point']);
             expect(graph.getDeclaration()?.marks).toBe(declaration.marks);
         });

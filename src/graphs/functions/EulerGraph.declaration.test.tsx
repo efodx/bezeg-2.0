@@ -4,10 +4,11 @@ import {EulerGraph} from './EulerGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
 import {formatNumber, formatSignificant} from '../../analysis/format';
-import {renderMessage, setLanguage} from '../../localization';
+import {setLanguage} from '../../localization';
 import type {LessonAction} from '../../learning/model';
 import {eulerView, type EulerModel} from '../../analysis/eulerModel';
 import {ERROR_DISPLAY_DIGITS} from '../../analysis/quadratureModel';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -44,17 +45,10 @@ describe('Euler declares its panel, step, end, equation and legend', () => {
             expect(declaration.parameters?.map(entry => entry.key).sort()).toEqual(['euler-end', 'euler-example', 'euler-step']);
             const rows = (declaration.readouts ?? []).flatMap(group => [...group.rows]);
             expect(rows.map(row => row.id)).toEqual(ROWS);
-            for (const row of rows) {
-                const shown = view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent;
-                const value = row.value;
-                const expected = 'kind' in value && value.kind === 'number' ? formatNumber(value.value, 'sl', value.maxDecimals)
-                    : 'kind' in value && value.kind === 'formatted' ? value.text : renderMessage(value as never);
-                expect(shown, row.id).toBe(expected);
-            }
             // The values come from the kernel, not from the declaration under test.
             const model = (graph as unknown as {model: EulerModel}).model;
             const kernel = eulerView(model);
-            const text = (id: string) => view.container.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+            const text = (id: string) => declaredReading(graph).value(id);
             const precise = (value: number | undefined) => value === undefined ? 'ni' : formatNumber(value, 'sl', 4);
             const significant = (value: number | undefined, digits: number) => value === undefined ? 'ni' : formatSignificant(value, 'sl', digits);
             expect(text('steps')).toBe(String(kernel.stepsTaken));
@@ -71,11 +65,11 @@ describe('Euler declares its panel, step, end, equation and legend', () => {
 
     test('the end of a blow-up run is not reached: no Euler value, no error', () => {
         const graph = new DrivenEulerGraph();
-        const {view} = mountGraph(graph);
+        mountGraph(graph);
         act(() => { graph.applyLessonAction(choice('euler-example', 'blow-up')); graph.applyLessonAction(parameter('euler-end', 3)); });
         const model = (graph as unknown as {model: EulerModel}).model;
         expect(eulerView(model).endValue).toBeUndefined();
-        expect(view.container.querySelector('[data-readout="value"] dd')?.textContent).toBe('ni');
+        expect(declaredReading(graph).value('value')).toBe('ni');
     });
 
     test('writing through the arbiter changes the model and reads back; a refused value changes nothing', () => {

@@ -3,8 +3,7 @@ import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest';
 import {SimulationGraph} from './SimulationGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {formatNumber} from '../../analysis/format';
-import {renderMessage, setLanguage} from '../../localization';
+import {setLanguage} from '../../localization';
 import {runAs} from '../base/writes/writeSource';
 import {DEFAULT_RANDOM_STATE, N_MAX, withMode, type RandomMode} from '../../random/randomModel';
 
@@ -38,9 +37,9 @@ const states: {name: string; mode: RandomMode; state: Record<string, unknown>; k
 
 describe('prob-simulation declares through BaseGraph', () => {
     for (const {name, mode, state, keys} of states) {
-        test(`${name}: consistent, rows equal the panel, pucks follow the mode`, () => {
+        test(`${name}: consistent, pucks follow the mode`, () => {
             const graph = new SimulationGraph();
-            const {view} = mountGraph(graph);
+            mountGraph(graph);
             start(graph, mode, state);
             const declaration = graph.getDeclaration() as GraphDeclaration;
             expect(checkDeclaration(declaration)).toEqual([]);
@@ -50,15 +49,7 @@ describe('prob-simulation declares through BaseGraph', () => {
             expect(declaration.legend ?? []).toEqual([]);
             const rows = (declaration.readouts ?? []).flatMap(group => [...group.rows]);
             expect(rows.length).toBeGreaterThan(2);
-            for (const row of rows) {
-                const text = view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent;
-                const value = row.value;
-                const expected = 'kind' in value && value.kind === 'number' ? formatNumber(value.value, 'sl', value.maxDecimals) : 'kind' in value && value.kind === 'formatted' ? value.text : renderMessage(value as never);
-                expect(text, row.id).toBe(expected);
-            }
             expect(declaration.notes?.[0].id).toBe('status');
-            const status = view.container.querySelector('[data-random-status]')?.textContent;
-            expect(status).toBe(renderMessage(declaration.notes![0].text));
         });
     }
 

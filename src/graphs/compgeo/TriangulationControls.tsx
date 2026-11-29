@@ -1,15 +1,13 @@
 import {CONTROL_ROW_FILL} from "../../inputs/controlRow";
 import React from "react";
-import {formatDegrees} from "../../analysis/format";
 import {useMemo} from "react";
-import {useLanguage, useT} from "../../localization";
+import {useT} from "../../localization";
 import {ChoiceSelect} from "../../inputs/ChoiceSelect";
 import {RefusalChannel, RefusalNotice} from "../../inputs/RefusalChannel";
 import {UnavailableButton} from "../../inputs/UnavailableButton";
 import {LiveReadout} from "../base/controls/LiveReadout";
-import {ReadoutList} from "../base/controls/ReadoutParts";
 import {useStatusReadout} from "../base/controls/useStatusReadout";
-import type {TriangulationEvent, TriangulationReadout, TriangulationRefusal} from "./TriangulationGraph";
+import type {TriangulationEvent, TriangulationRefusal} from "./TriangulationGraph";
 
 export interface TriangulationControlActions {
     selectEdge(a: number | undefined, b?: number): void;
@@ -23,17 +21,14 @@ export interface TriangulationEdgeChoice {
 }
 
 export interface TriangulationControlsProps {
-    readout: TriangulationReadout | undefined;
     refusal: TriangulationRefusal | undefined;
     event: TriangulationEvent | undefined;
     edges: readonly TriangulationEdgeChoice[];
     selected: readonly [number, number] | undefined;
     /** False while the triangulation overlay is hidden: the panel then shows only n and k, so a hidden triangulation is not given away by its counts or edge list. */
     triangulationShown: boolean;
-    /** False when a host panel (Delaunay) announces the event in its own readout, so the inspector keeps one live region (decision 18). The event paragraph stays visible. Default true. */
+    /** False when a host panel (Delaunay) announces the event in its own readout, so the inspector keeps one live region (decision 18). Default true. */
     announce?: boolean;
-    /** True when the graph declares its readout as notes (task 08): the event sentence and the counts are then shown by the board's readout card, so the panel hides them. Default false. */
-    declared?: boolean;
     actions: TriangulationControlActions;
 }
 
@@ -74,12 +69,10 @@ export function eventText(t: Translate, event: TriangulationEvent): string {
     }
 }
 
-/** The readouts, the edge list and the Flip button of the triangulation graph. The live region announces the last event; a refusal is announced by its own alert only. */
+/** The edge list and the Flip button of the triangulation graph. The live region announces the last event; a refusal is announced by its own alert only. */
 export function TriangulationControls(props: TriangulationControlsProps) {
     const t = useT();
-    const {language} = useLanguage();
-    const {readout, refusal, event, edges, selected, triangulationShown, actions, announce = true, declared = false} = props;
-    const declaredPanel: Record<`data-${string}`, string> = declared ? {"data-declared-panel": ""} : {};
+    const {refusal, event, edges, selected, triangulationShown, actions, announce = true} = props;
     const key = (a: number, b: number) => `${a}-${b}`;
     const eventSentence = event ? eventText(t, event) : "";
     const flipUnavailable = selected === undefined;
@@ -114,22 +107,6 @@ export function TriangulationControls(props: TriangulationControlsProps) {
         </div>}
         <div className="inspector-group" data-triangulation="status">
             <div data-triangulation="refusal-slot"><RefusalNotice channel={channel}/></div>
-            {eventSentence && refusalSentence !== eventSentence && <p data-readout-note className="inspector-help" data-triangulation="event" {...declaredPanel}>{eventSentence}</p>}
-            {readout && <ReadoutList label={t("tri_readout_label")} hooks={{"data-triangulation": "readout", ...declaredPanel}} rows={[
-                {id: "n", value: t("tri_readout_points", {value0: readout.n})},
-                {id: "k", value: t("tri_readout_boundary", {value0: readout.boundary.k})},
-                ...(readout.boundary.collinear > 0 ? [{id: "collinear", value: t("tri_readout_collinear", {value0: readout.boundary.collinear})}] : []),
-                ...(triangulationShown ? [
-                    {id: "triangles", value: t("tri_readout_triangles", {value0: readout.counts.triangles, value1: readout.n, value2: readout.boundary.k})},
-                    {id: "edges", value: t("tri_readout_edges", {
-                        value0: readout.counts.edges, value1: readout.n, value2: readout.boundary.k,
-                        value3: readout.counts.interiorEdges, value4: readout.counts.hullEdges})},
-                    {id: "angle", value: t("tri_readout_angle_now", {value0: formatDegrees(readout.minAngle, language)})},
-                    {id: "angle-before", value: readout.minAngleBefore === undefined
-                        ? t("tri_readout_angle_before_none")
-                        : t("tri_readout_angle_before", {value0: formatDegrees(readout.minAngleBefore, language)})},
-                ] : []),
-            ]}/>}
             {announce && <LiveReadout readout={liveReadout} dataAttribute="triangulation-live"/>}
         </div>
     </>;

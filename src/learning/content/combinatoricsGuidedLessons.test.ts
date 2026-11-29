@@ -12,6 +12,7 @@ import type {GuidedLesson} from './guidedLessons';
 import type {LessonAction, LocalizedText} from '../model';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../graphs/base/realGraphTestHarness';
 import {createGraph} from '../../graphs/base/createTestGraph';
+import {declaredReading, declaredRows} from '../../graphs/base/declare/declaredReading.testutil';
 import {CountingTreeGraph} from '../../graphs/combinatorics/CountingTreeGraph';
 import {LatticePathGraph} from '../../graphs/combinatorics/LatticePathGraph';
 import {setLanguage, t} from '../../localization';
@@ -55,9 +56,11 @@ function routes(a: number, b: number): string[] {
 
 // ---- the graphs ----------------------------------------------------------------------------------------------------------------------
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
-const status = () => document.querySelector('[data-combinatorics-status]')?.textContent ?? null;
-const allReadouts = () => [...document.querySelectorAll('[data-readout]')].map(node => node.textContent);
+/** The graph the helpers below read; readouts and status come from its declaration (the Odčitki card), not from the DOM. */
+let current: LatticePathGraph | CountingTreeGraph | undefined;
+const readout = (id: string) => (current ? declaredReading(current).valueWithUnit(id) : undefined) ?? null;
+const status = () => (current ? declaredReading(current).status() : null);
+const allReadouts = () => (current ? declaredRows(current).map(row => `${row.id}:${row.label} ${row.value}`) : []);
 
 class ObservedCounting extends CountingTreeGraph {
     captions(): string[] {
@@ -69,6 +72,7 @@ class ObservedCounting extends CountingTreeGraph {
 type Scene = (lesson: GuidedLesson, stepId: string, ...extra: LessonAction[]) => void;
 
 function mountOf<G extends LatticePathGraph | CountingTreeGraph>(graph: G) {
+    current = graph;
     const mounted = mountGraph(graph);
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();

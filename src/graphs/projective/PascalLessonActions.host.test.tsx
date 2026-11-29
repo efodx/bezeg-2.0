@@ -4,6 +4,8 @@ import {MemoryRouter} from 'react-router-dom';
 import {PascalGraph} from './PascalGraph';
 import {PASCAL_CONIC_IDS, PASCAL_DEFAULT_INDICES, PASCAL_EXAMPLE_IDS, PASCAL_ORDER_IDS, PASCAL_ORDERS, PascalModel, reachableIndices} from './pascalModel';
 import {CrossRatioGraph} from './CrossRatioGraph';
+import {declaredLines} from './projectiveReading.testutil';
+import type {GraphDeclaration} from '../base/declare/graphDeclaration';
 import {GraphHost} from '../base/GraphHost';
 import {chooseOnPuck, installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import type {LessonAction} from '../../learning/model';
@@ -24,13 +26,13 @@ const mount = (): PascalGraph => {
     return graph;
 };
 const apply = (graph: PascalGraph | CrossRatioGraph, action: LessonAction) => act(() => { graph.getLessonCapabilities().apply(action); });
-const shown = () => [...document.querySelectorAll('[data-projective-line]')].map(node => `${node.getAttribute('data-projective-line')}=${node.textContent}`);
+const shown = (graph: {getDeclaration(): GraphDeclaration | undefined}) => declaredLines(graph);
 
 /** The model and the text after running `edit` on a fresh graph, with the graph unmounted again. */
 async function after(edit: (graph: PascalGraph) => void | Promise<void>): Promise<{model: PascalModel; text: string[]}> {
     const graph = mount();
     await edit(graph);
-    const result = {model: graph.model, text: shown()};
+    const result = {model: graph.model, text: shown(graph)};
     cleanup();
     return result;
 }

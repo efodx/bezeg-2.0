@@ -9,6 +9,7 @@ import {DomainError} from './BaseFunctionGraph';
 import {LessonAction} from '../../learning/model';
 import {DEFAULT_RATIONAL_FUNCTION_MODEL, rationalExampleModel} from '../../analysis/rationalFunctionModel';
 import {enterNumber} from '../../inputs/testEntry';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // jsdom has no canvas and no matchMedia; JSXGraph touches both while creating a board.
 beforeAll(() => {
@@ -46,7 +47,10 @@ class ObservedRationalGraph extends RationalFunctionGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const field = (label: string) => screen.getByLabelText((name: string) => [label, label + ', vrednost', label + ', value'].includes(name), {selector: 'input:not([type="range"])'}) as HTMLInputElement;
 const notice = () => document.querySelector('[data-zero-list-notice]')?.textContent ?? '';
 const boardObjects = (graph: ObservedRationalGraph) => graph.liveBoard().objectsList.length;
@@ -60,6 +64,7 @@ const drag = (graph: ObservedRationalGraph, part: 'numerator' | 'denominator', i
 
 const mount = () => {
     const graph = new ObservedRationalGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     expect(graph.state.initialized).toBe(true);
     return graph;
@@ -150,6 +155,7 @@ test('Reset and an imported Preset restore controls and board objects', async ()
 
 test('StrictMode mounts twice without duplicating board objects, and unmount releases everything', () => {
     const graph = new ObservedRationalGraph();
+    readGraph = graph;
     const view = render(<React.StrictMode><MemoryRouter><GraphHost create={() => graph}/></MemoryRouter></React.StrictMode>);
     const baseline = boardObjects(graph);
     act(() => { fireEvent.click(screen.getByRole('button', {name: 'Števec: Dodaj ničlo'})); });

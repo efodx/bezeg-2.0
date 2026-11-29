@@ -8,6 +8,7 @@ import {PointSetModel} from '../../compgeo/pointSetModel';
 import {angleVector} from '../../compgeo/delaunay';
 import {createTriangulation, edges, flip} from '../../compgeo/triangulation';
 import {renderMessage, setLanguage} from '../../localization';
+import {noteText, showing} from './declaredText';
 import {
     TRIANGULATION_DELAUNAY, TRIANGULATION_EXAMPLES, TRIANGULATION_NINE_POINTS, TRIANGULATION_NINE_POINTS_TRIANGLES,
     TRIANGULATION_PRESET_KEY, triangulationCollection,
@@ -48,12 +49,12 @@ const edgeCurves = (graph: Observed) => objects(graph).filter(o => o.elType === 
 const hullCurves = (graph: Observed) => edgeCurves(graph).filter(o => o.name === 'triangulation-hull-edge');
 const quads = (graph: Observed) => objects(graph).filter(o => o.elType === 'polygon' && o.name === 'triangulation-quadrilateral');
 
-const mount = (graph: Observed) => render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
-const readout = (name: string) => document.querySelector(`[data-readout="${name}"]`)?.textContent;
+const mount = (graph: Observed) => render(<MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>);
+const readout = (name: string) => noteText(name);
 // The refusal is the shared refusal region's text: absent (undefined) while it is empty.
 const part = (name: string) => name === 'refusal'
     ? document.querySelector('[data-triangulation="refusal-slot"]')?.textContent || undefined
-    : document.querySelector(name === 'live' ? '[data-triangulation-live]' : `[data-triangulation="${name}"]`)?.textContent;
+    : name === 'live' ? document.querySelector('[data-triangulation-live]')?.textContent : noteText(name);
 const button = () => document.querySelector('button[data-action="flip-edge"]') as HTMLButtonElement;
 const list = () => document.querySelector('[data-triangulation="edge-flip"] select') as HTMLSelectElement;
 const choose = (a: number, b: number) => act(() => { fireEvent.change(list(), {target: {value: `${a}-${b}`}}); });

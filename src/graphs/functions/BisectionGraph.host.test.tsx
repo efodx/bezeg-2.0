@@ -7,6 +7,7 @@ import {AnimationScheduler} from '../../learning/runtime/animation';
 import {setLanguage} from '../../localization';
 import {installBoardShims, typePuck, waitForPucks} from '../base/realGraphTestHarness';
 import {expectUnavailableKeepsFocus} from '../base/unavailableFocusBehaviour';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // The cards hold formulas; jsdom never loads MathJax, so the layout would wait for it forever and the pucks stay hidden.
 vi.mock('../../mathjax/loadMathJax', () => ({typesetMath: () => Promise.resolve(), loadMathJax: () => Promise.resolve({})}));
@@ -50,12 +51,16 @@ class ObservedBisectionGraph extends BisectionGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const mountObjects = (graph: ObservedBisectionGraph) => graph.liveBoard().objectsList.length;
 
 test('a real board shows the iteration: Next step, Play and Pause, Reset and the readouts work through the real controls', async () => {
     const frames = manualScheduler();
     const graph = new ObservedBisectionGraph(frames.scheduler);
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     await waitForPucks('bisect-a');
     // With the declared Legenda card next to Odčitki the three cards no longer fit the test's desktop size, so Orodja starts folded: open it.
@@ -103,6 +108,7 @@ test('a real board shows the iteration: Next step, Play and Pause, Reset and the
 test('the label of the midpoint m follows its point: hidden at step 0, shown after the first step and hidden again after Reset', () => {
     const frames = manualScheduler();
     const graph = new ObservedBisectionGraph(frames.scheduler);
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     // jsdom gives the label no screen position, so JSXGraph's computed state is unreliable there; compare what the label asks for (its visible attribute).
     type Shown = { elType: string; name: string; visPropCalc: { visible: unknown }; label?: { visProp: { visible: unknown } } };
@@ -120,6 +126,7 @@ test('the label of the midpoint m follows its point: hidden at step 0, shown aft
 test('a focused control that becomes unavailable keeps keyboard focus (aria-disabled, never disabled) and its click does nothing', () => {
     const frames = manualScheduler();
     const graph = new ObservedBisectionGraph(frames.scheduler);
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     const nextButton = () => screen.getByRole('button', {name: 'Naslednji korak'}) as HTMLButtonElement;
     const resetButton = () => screen.getByRole('button', {name: 'Ponastavi iteracijo'}) as HTMLButtonElement;
@@ -152,6 +159,7 @@ test('a focused control that becomes unavailable keeps keyboard focus (aria-disa
 test('StrictMode mounts, unmounts and mounts again: playback still works on the remounted board', () => {
     const frames = manualScheduler();
     const graph = new ObservedBisectionGraph(frames.scheduler);
+    readGraph = graph;
     render(<React.StrictMode><MemoryRouter><GraphHost create={() => graph}/></MemoryRouter></React.StrictMode>);
     expect(graph.state.initialized).toBe(true);
     const baseline = mountObjects(graph);
@@ -165,6 +173,7 @@ test('StrictMode mounts, unmounts and mounts again: playback still works on the 
 test('a Play click handled while the graph unmounts leaves no running playback', () => {
     const frames = manualScheduler();
     const graph = new ObservedBisectionGraph(frames.scheduler);
+    readGraph = graph;
     const view = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     act(() => {
         fireEvent.click(screen.getByRole('button', {name: 'Predvajaj'}));

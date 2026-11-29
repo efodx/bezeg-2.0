@@ -11,6 +11,7 @@ import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../grap
 import {createGraph} from '../../graphs/base/createTestGraph';
 import {UnitCircleGraph} from '../../graphs/trig/UnitCircleGraph';
 import {setLanguage} from '../../localization';
+import {readout, trackGraph} from './lessonReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -66,14 +67,13 @@ const fixed = (value: number, language: 'sl' | 'en', places = 7) => {
     const text = (Math.abs(value) < 5e-8 ? 0 : value).toFixed(places).replace(/0+$/, '').replace(/\.$/, '');
     return language === 'sl' ? text.replace('.', '{,}') : text;
 };
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
 /** The numbers of a readout text, with the Unicode minus and the decimal comma read. */
 const numbers = (text: string | null) => (text ?? '').replace(/√\d+\/\d+/g, '').replace(/−/g, '-').replace(/(\d),(\d)/g, '$1.$2').match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
 
 function mount() {
     const graph = createGraph('unit-circle');
     if (!(graph instanceof UnitCircleGraph)) throw new Error('unit-circle must be the unit-circle graph.');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     return {

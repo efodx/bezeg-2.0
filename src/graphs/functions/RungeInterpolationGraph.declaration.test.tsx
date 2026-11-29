@@ -3,7 +3,6 @@ import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest';
 import {RungeInterpolationGraph} from './RungeInterpolationGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {formatNumber} from '../../analysis/format';
 import {interpolationFunction} from '../../analysis/interpolation';
 import {renderMessage, setLanguage} from '../../localization';
 import {runAs} from '../base/writes/writeSource';
@@ -27,9 +26,9 @@ const states: {name: string; edit: (g: Setters) => void; visible: Record<string,
 
 describe('Runge interpolation declares through BaseFunctionGraph', () => {
     for (const {name, edit, visible} of states) {
-        test(`${name}: consistent, rows equal the inspector, legend and pucks follow the scene`, () => {
+        test(`${name}: consistent, legend and pucks follow the scene`, () => {
             const graph = new RungeInterpolationGraph();
-            const {view} = mountGraph(graph);
+            mountGraph(graph);
             act(() => { runAs('learner', () => edit(graph as unknown as Setters)); });
             const declaration = graph.getDeclaration() as GraphDeclaration;
             expect(checkDeclaration(declaration)).toEqual([]);
@@ -45,13 +44,6 @@ describe('Runge interpolation declares through BaseFunctionGraph', () => {
             }
             const rows = (declaration.readouts ?? []).flatMap(group => [...group.rows]);
             expect(rows.map(row => row.id)).toEqual(ROWS);
-            for (const row of rows) {
-                const text = view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent;
-                const value = row.value;
-                const expected = 'kind' in value && value.kind === 'number' ? formatNumber(value.value, 'sl', value.maxDecimals)
-                    : 'kind' in value && value.kind === 'formatted' ? value.text : renderMessage(value as never);
-                expect(text, row.id).toBe(expected);
-            }
             expect(declaration.notes?.map(note => note.id)).toEqual(['grid-note']);
             expect(declaration.marks?.must.length).toBeGreaterThanOrEqual(3);
             expect(graph.getDeclaration()?.marks).toBe(declaration.marks);

@@ -20,6 +20,7 @@ import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../grap
 import {createGraph} from '../../graphs/base/createTestGraph';
 import {TriangleSolverGraph} from '../../graphs/trig/TriangleSolverGraph';
 import {setLanguage} from '../../localization';
+import {readout, status, trackGraph} from './lessonReading.testutil';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(installBoardShims);
@@ -122,7 +123,7 @@ const onGrid = (p: P) => Number.isInteger(p[0]) && Number.isInteger(p[1]) && p[0
 
 // ---- the graph ----------------------------------------------------------------------------------------------------------------------------
 
-const readoutText = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
+const readoutText = readout;
 /** The numbers of a readout (fractions evaluated, the typographic minus read as a minus, a decimal comma as a point). */
 const numbersOf = (text: string | null, language: Language): number[] => {
     const normal = (text ?? '').replace(/−/g, '-').replace(language === 'sl' ? /(\d),(\d)/g : /$^/g, '$1.$2');
@@ -132,7 +133,7 @@ const numbersOf = (text: string | null, language: Language): number[] => {
 function mountTriangle() {
     const graph = createGraph('triangle-solver');
     if (!(graph instanceof TriangleSolverGraph)) throw new Error('triangle-solver must be the triangle solver graph.');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     const free = JSON.stringify(graph.state);
@@ -208,11 +209,11 @@ for (const language of ['sl', 'en'] as const) {
             }
             // three vertices on a line: no triangle, no quotients, no correction
             m.learner(...setUp('circle', tri([0, 0], [2, 2], [4, 4])));
-            expect(document.querySelector('[data-readout="ratio-a"]')).toBeNull();
-            expect(document.querySelector('[data-readout="correction"]')).toBeNull();
-            expect((document.querySelector('[data-triangle-status]')?.textContent ?? '').length).toBeGreaterThan(10);
+            expect(readout('ratio-a')).toBeNull();
+            expect(readout('correction')).toBeNull();
+            expect(status().length).toBeGreaterThan(10);
             m.learner(...setUp('sides', tri([0, 0], [2, 2], [4, 4])));
-            expect(document.querySelector('[data-readout="correction"]')).toBeNull();
+            expect(readout('correction')).toBeNull();
             m.restore();
         } finally {
             m.mounted.view.unmount();

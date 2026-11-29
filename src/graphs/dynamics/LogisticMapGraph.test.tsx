@@ -1,3 +1,4 @@
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 import React from 'react';
 import {readFileSync} from 'node:fs';
 import {act, fireEvent, render, screen} from '@testing-library/react';
@@ -41,6 +42,7 @@ class ObservedGraph extends LogisticMapGraph {
 
 function mountGraph(strict = false, reduced = false) {
     const graph = new ObservedGraph();
+    current = graph;
     graph.reduced = reduced;
     const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
     const view = render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
@@ -72,9 +74,12 @@ function countUpdates(curve: Probe): {count: () => number} {
     return {count: () => calls};
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const labelOf = (id: string) => document.querySelector(`[data-readout="${id}"] dt`)?.textContent;
-const hasRow = (id: string) => document.querySelector(`[data-readout="${id}"]`) !== null;
+/** What the Odčitki card shows for the graph mounted last, read from its declaration. */
+let current: ObservedGraph | undefined;
+const reading = () => declaredReading(current!);
+const readout = (id: string) => reading().value(id);
+const labelOf = (id: string) => reading().name(id);
+const hasRow = (id: string) => reading().has(id);
 const press = (label: string) => act(() => { fireEvent.click(screen.getByRole('button', {name: label})); });
 /** The range input of the puck `logistic-r` or `logistic-x0` (a slider in the puck strip). */
 const rangeOf = (key: string) => puckControl(key) as HTMLInputElement;
@@ -89,8 +94,7 @@ async function mountPucks(strict = false, reduced = false) {
     return mounted;
 }
 const asLearner = (fn: () => void) => act(() => { runAs('learner', fn); });
-const status = () => document.querySelector('[data-logistic-status]')!.textContent!;
-const live = () => document.querySelector('[data-readout-live]')!.textContent!;
+const status = () => reading().notes.join(' ');
 const noBadText = () => expect(document.body.textContent).not.toMatch(/NaN|Infinity|undefined/);
 /** A write from outside the DOM (a lesson action, a test) is the learner's. */
 const set = (graph: ObservedGraph, patch: Partial<typeof DEFAULT_LOGISTIC_STATE>) => act(() => { runAs('learner', () => graph.setState(patch)); });
@@ -133,11 +137,11 @@ describe('mount and the numbers', () => {
     test('every readout row is labelled, also those that appear only for some r', () => {
         const {graph} = mountGraph();
         const check = () => {
-            const rows = Array.from(document.querySelectorAll('[data-readout]'));
-            expect(rows.length).toBeGreaterThanOrEqual(10);
-            for (const row of rows) {
-                expect(row.querySelector('dt')?.textContent?.trim().length, row.getAttribute('data-readout') ?? '').toBeGreaterThan(0);
-                expect(row.querySelector('dd')?.textContent?.trim().length, row.getAttribute('data-readout') ?? '').toBeGreaterThan(0);
+            const ids = reading().ids;
+            expect(ids.length).toBeGreaterThanOrEqual(10);
+            for (const id of ids) {
+                expect(labelOf(id)?.trim().length, id).toBeGreaterThan(0);
+                expect(readout(id)?.trim().length, id).toBeGreaterThan(0);
             }
         };
         check();
@@ -546,17 +550,6 @@ describe('typed values and the drag', () => {
         const before = graph.state;
         dragHandleTo(handle, Number.NaN, 0.5);
         expect(graph.state).toBe(before);
-    });
-
-    test('a program-changed r or x0 is announced in the live status', () => {
-        vi.useFakeTimers();
-        const {graph} = mountGraph();
-        setR(graph, 310);
-        act(() => { vi.advanceTimersByTime(600); });
-        expect(live()).toContain(t('phase_graph_logistic_status', {value0: '3,1', value1: '0,2', value2: '0', value3: '60', value4: '₀', value5: '0,2'}));
-        set(graph, {X: 55});
-        act(() => { vi.advanceTimersByTime(600); });
-        expect(live()).toContain('0,55');
     });
 });
 

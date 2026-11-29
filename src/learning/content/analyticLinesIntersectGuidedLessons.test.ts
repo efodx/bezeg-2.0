@@ -10,6 +10,7 @@ import {lineIntersectionsLesson} from './analyticLinesIntersectGuidedLessons';
 import type {LocalizedText} from './guidedLessons';
 import {chooseOnPuck, installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT, waitForPucks} from '../../graphs/base/realGraphTestHarness';
 import {createGraph} from '../../graphs/base/createTestGraph';
+import {declaredReading} from '../../graphs/base/declare/declaredReading.testutil';
 import {LineGeometryGraph} from '../../graphs/lines/LineGeometryGraph';
 import {enterNumber} from '../../inputs/testEntry';
 import {setLanguage, t, type MessageKey} from '../../localization';
@@ -75,8 +76,10 @@ const OPENING_OBS: Record<StepId, Obs> = {
     'l5-free': {...MEET_FINAL, absent: ['discriminant']},
 };
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
-const status = () => document.querySelector('[data-line-status]')?.textContent ?? '';
+/** The graph the helpers below read; readouts and status come from its declaration (the Odčitki card), not from the DOM. */
+let current: LineGeometryGraph | undefined;
+const readout = (id: string) => (current ? declaredReading(current).valueWithUnit(id) : undefined) ?? null;
+const status = () => (current ? declaredReading(current).status() : '');
 const type = (label: string, value: string) => act(() => { enterNumber(screen.getByRole('spinbutton', {name: label}), value); });
 /** The scene's own state: mode, target and the six handles (T and the init flag are not part of an L5 scene). */
 const stateOf = (graph: LineGeometryGraph) => {
@@ -89,6 +92,7 @@ const pick = (p: Pair | string, language: Language) => (typeof p === 'string' ? 
 function mount() {
     const graph = createGraph('line-geometry');
     if (!(graph instanceof LineGeometryGraph)) throw new Error('line-geometry must be the line graph.');
+    current = graph;
     const mounted = mountGraph(graph);
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
@@ -343,7 +347,7 @@ test.each(LANGUAGES)('the row and field controls the steps ask the learner to re
         // The two rows the step 4 text names are in the readout.
         expect(readout('s')).not.toBeNull();
         expect(readout('norm')).not.toBeNull();
-        expect(document.querySelector('[data-readout="s"] dt')?.textContent).toBe(catalogue(language, 'line_geometry_row_s'));
+        expect(current ? declaredReading(current).name('s') : undefined).toBe(catalogue(language, 'line_geometry_row_s'));
     } finally {
         m.mounted.view.unmount();
     }

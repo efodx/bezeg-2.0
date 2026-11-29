@@ -5,7 +5,7 @@ import {MemoryRouter} from 'react-router-dom';
 import {afterEach, beforeAll, describe, expect, test, vi} from 'vitest';
 import BSplineInsertionGraph from './BSplineInsertionGraph';
 import {GraphHost} from '../../base/GraphHost';
-import {setLanguage} from '../../../localization';
+import {renderMessage, setLanguage} from '../../../localization';
 import {combBySpan, joinReports, multiplicityRows} from './bsplineInsertionModel';
 import {enterNumber} from '../../../inputs/testEntry';
 import {expectResetCycle} from '../../base/resetAvailabilityBehaviour';
@@ -202,17 +202,21 @@ describe('L3 acceptance 4: refusals change nothing', () => {
     });
 });
 
+/** The declaration's note sentences whose id starts with the prefix (`mult-`, `jump-`): what the Odčitki card shows. */
+const notesOf = (graph: BSplineInsertionGraph, prefix: string) =>
+    (graph.getDeclaration()?.notes ?? []).filter(note => String(note.id).startsWith(prefix)).map(note => renderMessage(note.text));
+
 describe('the multiplicity readout', () => {
     test('lists each distinct interior knot with its multiplicity and continuity', () => {
         const {graph, view} = mount();
         act(() => graph.selectExample('cubic'));
-        const items = [...document.querySelectorAll('[data-insertion-readout="multiplicity"] li')].map(li => li.textContent);
+        const items = notesOf(graph, 'mult-');
         expect(items).toEqual(['u = 1: večkratnost 1, zveznost C2', 'u = 2: večkratnost 2, zveznost C1']);
         act(() => { graph.insert(2); });
-        expect([...document.querySelectorAll('[data-insertion-readout="multiplicity"] li')].map(li => li.textContent)[1])
+        expect(notesOf(graph, 'mult-')[1])
             .toBe('u = 2: večkratnost 3, zveznost C0');
         act(() => { graph.insert(2); });
-        expect([...document.querySelectorAll('[data-insertion-readout="multiplicity"] li')].map(li => li.textContent)[1])
+        expect(notesOf(graph, 'mult-')[1])
             .toBe('u = 2: večkratnost 4, zveznost prekinitev (nezvezno)');
         view.unmount();
     });
@@ -254,7 +258,7 @@ describe('L3 acceptance 3 and 5: the cubic continuity demo and the comb', () => 
 
     test('the jump readout in the inspector shows the same numbers, in both languages, and leaves the board', () => {
         const {graph, view} = cubic();
-        const items = () => [...document.querySelectorAll('[data-insertion-readout="jumps"] li')].map(li => li.textContent);
+        const items = () => notesOf(graph, 'jump-');
         expect(items()).toEqual([
             'u = 1: κ −1,4311 → −1,4311, skok 0, tangenta zvezna',
             'u = 2: κ 2,6667 → 5,3333, skok 2,6667, tangenta zvezna',
@@ -296,7 +300,7 @@ describe('L3 acceptance 3 and 5: the cubic continuity demo and the comb', () => 
     test('the comb and its readout follow the switch', () => {
         const {graph, view} = cubic();
         const elements = graph.sceneOf().combElements();
-        const list = () => document.querySelector('[data-insertion-readout="jumps"]');
+        const list = () => notesOf(graph, 'jump-').length > 0 ? {} : null;
         expect(elements.map(shown)).toEqual([true, true]);
         expect(list()).not.toBeNull();
         fireEvent.click(document.querySelector('[data-puck-key="comb"] [role="switch"]')!);

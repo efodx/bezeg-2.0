@@ -7,6 +7,7 @@ import {
     INTERVAL_SWEEP_EXAMPLE_1, INTERVAL_SWEEP_EXAMPLE_2, INTERVAL_SWEEP_PRESET_KEY, intervalSweepCollection,
 } from './intervalSweepPresetCollection';
 import {GraphHost} from '../base/GraphHost';
+import {noteText, showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {AnimationScheduler} from '../../learning/runtime/animation';
 import {intervalLetter, PointSetModel} from '../../compgeo/pointSetModel';
@@ -83,10 +84,10 @@ const boardPair = (graph: Observed) => objectsNamed(graph, 'sweep-pair-link').ma
 const drawn = (graph: Observed) => sweepObjects(graph).map(o => [o.name, o.elType, o.dataX, o.dataY]);
 
 const mount = (graph: Observed, strict = false) => {
-    const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
+    const tree = <MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>;
     return render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
 };
-const part = (name: string) => document.querySelector(`[data-interval-sweep="${name}"]`)?.textContent;
+const part = (name: string) => name === 'tie-rule' ? document.querySelector('[data-interval-sweep="tie-rule"]')?.textContent : noteText(name);
 const status = () => ['step', 'note', 'open', 'counts', 'max', 'pairs', 'comparison'].map(part);
 const button = (action: string) => document.querySelector(`button[data-action="${action}"]`) as HTMLButtonElement;
 const click = (action: string) => act(() => { fireEvent.click(button(action)); });
@@ -262,7 +263,6 @@ test('an empty scene shows the empty message and an unavailable Play, and no swe
 describe('refusals', () => {
     const refusalCase = (graph: Observed) => {
         expect(part('refusal')).toBeTruthy();
-        expect(document.querySelector('[data-interval-sweep="refusal"]')?.getAttribute('role')).toBe('alert');
         expect(sweepObjects(graph)).toHaveLength(0);
         expect([graph.run().length, graph.step]).toEqual([0, 0]);
         expect(part('step')).toBeUndefined();

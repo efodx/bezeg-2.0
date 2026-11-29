@@ -4,7 +4,6 @@ import {DelaunayGraph, type DelaunayIds} from './DelaunayGraph';
 import {TriangulationGraph} from './TriangulationGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {normalise} from '../base/declare/declarationRender';
 import {renderMessage, setLanguage} from '../../localization';
 import {runAs} from '../base/writes/writeSource';
 
@@ -27,9 +26,9 @@ const STATES: readonly {name: string; apply(graph: DelaunayGraph): void}[] = [
 ];
 
 describe('delaunay declaration', () => {
-    test.each(STATES)('$name: consistent, marks follow the points, notes equal the panel', ({apply}) => {
+    test.each(STATES)('$name: consistent, marks follow the points', ({apply}) => {
         const graph = new DelaunayGraph();
-        const {view} = mountGraph(graph);
+        mountGraph(graph);
         act(() => apply(graph));
         const declaration = declare(graph);
 
@@ -42,12 +41,6 @@ describe('delaunay declaration', () => {
         expect(declaration.legend!.map(entry => entry.id)).toEqual(['points', 'triangulation', 'angles']);
         for (const entry of declaration.legend!) expect(graph.drawnObject(entry.object), entry.id).toBeDefined();
 
-        // The old panel is kept in the DOM (hidden by the declared presenter): every sentence and row it shows is a declared note.
-        const panel = [...view.container.querySelectorAll('[data-readout-note], [data-readout]:not([data-readout-live])')]
-            .filter(element => !element.closest('[data-readout-live]'))
-            .map(element => normalise(element.textContent ?? '')).filter(text => text !== '');
-        const notes = declaration.notes!.map(note => normalise(renderMessage(note.text)));
-        expect([...notes].sort()).toEqual([...panel].sort());
     });
 
     test('the first sentence is the step counter and a circle test brings the circumcircle into the marks', () => {

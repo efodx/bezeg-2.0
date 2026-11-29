@@ -3,7 +3,6 @@ import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest';
 import {FortuneGraph, type FortuneIds} from './FortuneGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {normalise} from '../base/declare/declarationRender';
 import {renderMessage, setLanguage} from '../../localization';
 import {runAs} from '../base/writes/writeSource';
 
@@ -29,9 +28,9 @@ const STATES: readonly {name: string; apply(graph: FortuneGraph): void}[] = [
 
 
 describe('fortune declaration', () => {
-    test.each(STATES)('$name: consistent, marks follow the sites, notes equal the panel', ({apply}) => {
+    test.each(STATES)('$name: consistent, marks follow the sites', ({apply}) => {
         const graph = new FortuneGraph();
-        const {view} = mountGraph(graph);
+        mountGraph(graph);
         act(() => apply(graph));
         const declaration = declare(graph);
 
@@ -44,11 +43,6 @@ describe('fortune declaration', () => {
         expect(declaration.legend!.map(entry => entry.id)).toEqual(['points', 'sweep', 'beach', 'vertices', 'false-alarm']);
         for (const entry of declaration.legend!) expect(graph.drawnObject(entry.object), entry.id).toBeDefined();
 
-        const listed = (element: Element) => element.matches('[data-fortune=height], [data-queue-entry], [data-current], [data-fortune-queue-empty]');
-        const panel = [...view.container.querySelectorAll('[data-readout-note]')].filter(element => !listed(element))
-            .map(element => normalise(element.textContent ?? '')).filter(text => text !== '');
-        const notes = declaration.notes!.filter(note => !['current', 'queue', 'cancelled'].includes(note.id)).map(note => normalise(renderMessage(note.text)));
-        expect(notes).toEqual(panel);
     });
 
     test('the sweep height is a row with its formula, absent before the first event', () => {

@@ -52,17 +52,7 @@ export function CrossRatioControls(props: CrossRatioControlsProps) {
         return [positions.slice(0, 4).map(at => [at.x] as const), positions.slice(4).map(at => [at.x, at.y] as const)] as const;
     }, [model]);
     return <div className="function-inspector pointset-inspector">
-        <div className="inspector-group" data-declared-panel="">
-            <div data-projective-status={text.statusKind}>
-                <p className="inspector-help" data-projective-line="status">{text.status}</p>
-                {text.originalRatio && <p className="inspector-help" data-projective-line="original-ratio" data-readout-note>{text.originalRatio}</p>}
-                {text.imageRatio && <p className="inspector-help" data-projective-line="image-ratio" data-readout-note>{text.imageRatio}</p>}
-            </div>
-            {text.limit && <p className="inspector-help" data-projective-line="limit" data-readout-note>{text.limit}</p>}
-            <p className="inspector-help" data-projective-line="originals" data-readout-note>{t("projective_k1_originals", {value0: text.originals})}</p>
-            {text.images && <p className="inspector-help" data-projective-line="images" data-readout-note>{t("projective_k1_images", {value0: text.images})}</p>}
-            <LiveReadout readout={liveReadout} dataAttribute="projective-live"/>
-        </div>
+        <LiveReadout readout={liveReadout} dataAttribute="projective-live"/>
         <div className="inspector-group">
             <p className="inspector-help" data-projective-selection>{selected === undefined ? t("projective_k1_no_selection") : t("projective_k1_selected", {value0: handleName(selected)})}</p>
             <PointListInput<PointRow1> title={t("projective_k1_points_line")} axisLabels={["x"]} pointLabel={handle => t("projective_point_named", {value0: handleName(handle)})}

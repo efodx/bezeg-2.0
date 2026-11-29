@@ -1,7 +1,6 @@
 import React from "react";
 import {DomainError, FunctionLessonActions} from "./BaseFunctionGraph";
 import IterativeFunctionGraph from "./IterativeFunctionGraph";
-import {FunctionReadout} from "./FunctionReadout";
 import {FunctionStatus} from "./FunctionStatus";
 import Slider from "../../inputs/Slider";
 import {ChoiceSelect} from "../../inputs/ChoiceSelect";
@@ -395,33 +394,10 @@ export class BisectionGraph extends IterativeFunctionGraph<BisectionModel> {
         return result;
     }
 
-    protected renderReadout(): React.ReactNode {
+    protected override renderReadout(): React.ReactNode {
         const model = this.model;
         const language = currentLanguage();
-        const view = this.viewOf(model);
-        const {history, last} = view;
-        const number = (value: number) => formatPrecise(value, language);
-        const pending = history.bracket === "opposite-signs" ? t("bisection_retained_pending") : NOT_A_NUMBER_TEXT;
-        const retained = !last ? pending
-            : last.retained === "left" ? t("bisection_retained_left")
-                : last.retained === "right" ? t("bisection_retained_right") : t("bisection_retained_none");
-        const separator = language === "sl" ? "; " : ", ";
-        const rows = [
-            {id: "step", label: t("bisection_readout_step", {value0: BISECTION_MAX_STEPS}), value: String(history.steps.length)},
-            {id: "a", label: t("bisection_readout_a"), value: number(view.a)},
-            {id: "b", label: t("bisection_readout_b"), value: number(view.b)},
-            {id: "f-a", label: "f(a)", value: number(view.fa)},
-            {id: "f-b", label: "f(b)", value: number(view.fb)},
-            {id: "mid", label: t("bisection_readout_mid"), value: last ? number(last.mid) : NOT_A_NUMBER_TEXT},
-            {id: "f-mid", label: "f(m)", value: last ? number(last.fMid) : NOT_A_NUMBER_TEXT},
-            {id: "retained", label: t("bisection_readout_retained"), value: retained},
-            {id: "interval", label: t("bisection_readout_interval"), value: `[${number(history.currentA)}${separator}${number(history.currentB)}]`},
-            {id: "width", label: t("bisection_readout_width"), value: number(history.currentWidth)},
-        ];
-        return <>
-            <FunctionReadout title={t("function_readouts")} rows={rows} note={t("bisection_note")} declaredPanel/>
-            <FunctionStatus className="bisection-status" dataAttribute="bisection-status" lines={this.statuses(model, language)} muted={this.playback.isPlaying}/>
-        </>;
+        return <FunctionStatus className="bisection-status" dataAttribute="bisection-status" lines={this.statuses(model, language)} muted={this.playback.isPlaying}/>;
     }
 }
 

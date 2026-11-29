@@ -8,9 +8,9 @@ import {runAs} from '../base/writes/writeSource';
 import {enterNumber} from '../../inputs/testEntry';
 import type {AnimationScheduler} from '../../learning/runtime/animation';
 import {DEFAULT_RANDOM_STATE, N_MAX, nextStop, piStandardError, RANDOM_MODES, simulate, serializeRandomState, type RandomMode} from '../../random/randomModel';
-import {READOUT_SETTLE_MS} from '../base/controls/LiveReadout';
 import {PATHS_DRAWN, POINTS_DRAWN} from './simulationScene';
 import {PLAYBACK_STEP_MS, SimulationGraph} from './SimulationGraph';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 beforeAll(installBoardShims);
 beforeEach(() => setLanguage('sl'));
@@ -50,8 +50,10 @@ class ObservedGraph extends SimulationGraph {
     disposeNow() { this.disposeFigureScene(); }
 }
 
+let readGraph: ObservedGraph | undefined;
 function mountGraph(strict = false) {
     const graph = new ObservedGraph();
+    readGraph = graph;
     const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
     const view = render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
     return {graph, view};
@@ -59,7 +61,13 @@ function mountGraph(strict = false) {
 
 /** The typed field of a control: a slider's exact field is named "<label>, vrednost" and shares the label with its range input. */
 const field = (label: string) => (screen.queryAllByRole('spinbutton', {name: name => name === label || name.startsWith(`${label}, `)})[0] ?? screen.getByLabelText(label)) as HTMLInputElement;
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+const readout = (id: string) => declaredReading(readGraph!).valueWithUnit(id);
+const labelOf = (id: string) => declaredReading(readGraph!).name(id);
+const declaredNotes = () => (readGraph!.getDeclaration()!.notes ?? []).map(note => ({id: String(note.id), text: renderMessage(note.text)}));
+/** The status sentence: the first declared note. */
+const statusText = () => declaredNotes().find(note => note.id === 'status')?.text;
+/** The sentence under the rows (identity, period, equal seeds), or undefined when there is none. */
+const extraNote = () => declaredNotes().find(note => note.id !== 'status')?.text;
 const button = (label: string) => screen.getByRole('button', {name: label});
 const press = (label: string) => act(() => { fireEvent.click(button(label)); });
 /** The parameter key of a control by its Orodja label: the control is a puck on the board while its parameter is declared there. */
@@ -138,7 +146,7 @@ describe('mount and the drawing of each mode', () => {
         const texts = captions(graph);
         expect(texts).toHaveLength(scene.captions.length);
         expect(texts.every(text => text.length > 0 && !/random_graph|undefined|NaN/.test(text))).toBe(true);
-        expect(document.querySelector('[data-random-status]')!.textContent!.length).toBeGreaterThan(0);
+        expect(statusText()!.length).toBeGreaterThan(0);
         noBadText();
     });
 
@@ -161,7 +169,7 @@ describe('mount and the drawing of each mode', () => {
         enter(t('random_graph_a_label'), '0');
         enter(t('random_graph_b_label'), '0');
         expect(graph.state).toMatchObject({markovA: 0, markovB: 0});
-        expect(document.body.textContent).toContain(t('random_graph_r_note_identity'));
+        expect(extraNote()).toBe(t('random_graph_r_note_identity'));
         chooseMode('walk');
         enter(t('random_graph_steps_label'), '7');
         expect(readout('zeros')).toContain('lihem');
@@ -468,7 +476,7 @@ describe('language', () => {
         expect(puckControl('random-seed')).toBeTruthy();
         expect(captions(graph)[0]).toBe(t('random_graph_cap_heap'));
         expect(captions(graph)).not.toEqual(slCaptions);
-        expect(document.querySelector('[data-random-status]')!.textContent).toMatch(/^Balls /);
+        expect(statusText()).toMatch(/^Balls /);
         expect(renderMessage(seedParameter.help!)).toBe(t('random_graph_seed_help'));
         expect(graph.state).toMatchObject({seed: DEFAULT_RANDOM_STATE.seed});
     });
@@ -722,7 +730,7 @@ describe('overlay, second seed, shape and the time between stops', () => {
         const sim = graph.view().sim;
         if (sim.kind !== 'frequency') throw new Error('kind');
         const above = sim.heads - sim.trials / 2;
-        const status = document.querySelector('[data-random-status]')!.textContent!;
+        const status = statusText()!;
         expect(status).toContain(`grbov več kot pol metov ${String(above).replace('.', ',')}.`);
         noBadText();
     });
@@ -765,8 +773,8 @@ describe('review repairs', () => {
         const {graph} = mountGraph();
         chooseMode('frequency');
         expect(captions(graph)).toContain('Pas 95 %');
-        expect(document.querySelector('[data-readout="band"] dt')?.textContent).toContain('95 %');
-        expect(document.querySelector('[data-readout="typical"] dt')?.textContent).toContain('Običajno odstopanje');
+        expect(labelOf('band')).toContain('95 %');
+        expect(labelOf('typical')).toContain('Običajno odstopanje');
         act(() => { setLanguage('en'); });
         expect(captions(graph)).toContain('95 % band');
     });
@@ -793,13 +801,13 @@ describe('review repairs', () => {
         turnOverlay();
         expect(renderMessage(graph.getDeclaration()!.parameters!.find(parameter => parameter.key === 'random-seed2')!.help!)).toContain('enake parametre');
         const seed = puckControl('random-seed').getAttribute('aria-valuenow')!;
-        const note = () => document.querySelector('[data-random-note]');
+        const note = () => extraNote();
         enter(t('random_graph_seed2_label'), '77');
-        expect(note()).toBeNull();
+        expect(note()).toBeUndefined();
         enter(t('random_graph_seed2_label'), seed);
-        expect(note()?.textContent).toBe(t('random_graph_seed2_same'));
+        expect(note()).toBe(t('random_graph_seed2_same'));
         enter(t('random_graph_seed2_label'), '78');
-        expect(note()).toBeNull();
+        expect(note()).toBeUndefined();
     });
 
     test('Markov notes sit under the list: the labelled rows stay a definition list for 100 % and 100 % and for 0 % and 0 %', () => {
@@ -808,10 +816,8 @@ describe('review repairs', () => {
         for (const [percent, note] of [['100', 'random_graph_r_note_period'], ['0', 'random_graph_r_note_identity']] as const) {
             enter(t('random_graph_a_label'), percent);
             enter(t('random_graph_b_label'), percent);
-            const list = document.querySelector(`[aria-label="${t('random_graph_readout_title')}"].readout-list`);
-            expect(list?.tagName, percent).toBe('DL');
-            expect(document.querySelectorAll('.readout-list dt').length, percent).toBeGreaterThanOrEqual(4);
-            expect(document.querySelector('[data-random-note]')?.textContent, percent).toBe(t(note));
+            expect(declaredReading(readGraph!).ids.length, percent).toBeGreaterThanOrEqual(4);
+            expect(extraNote(), percent).toBe(t(note));
         }
     });
 
@@ -1057,7 +1063,7 @@ describe.each([[330, 520], [900, 520]])('area and walk layout at a board of %i x
 });
 
 describe('Batch C readouts: interval coverage and the exact Markov probability (RS5, RS6)', () => {
-    const rowText = (id: string) => ({label: document.querySelector(`[data-readout="${id}"] dt`)?.textContent, value: readout(id)});
+    const rowText = (id: string) => ({label: labelOf(id), value: readout(id)});
 
     test.each([[16, '0,95083'], [36, '0,95030'], [100, '0,94999']])('interval: the exact coverage for samples of %i is written with 5 decimals (%s)', (size, value) => {
         const {graph} = mountGraph();
@@ -1130,9 +1136,9 @@ describe('Batch C readouts: interval coverage and the exact Markov probability (
         expect(captions(graph)).toContain('Število poskusov (logaritemska os)');
         chooseMode('markov');
         act(() => { graph.editChain('markovA', 100); graph.editChain('markovB', 100); });
-        expect(document.querySelector('[data-random-note]')?.textContent).toBe('Veriga izmenjuje stanji, zato se delež časa ustali, verjetnost stanja A po k korakih pa ne (perioda 2).');
+        expect(extraNote()).toBe('Veriga izmenjuje stanji, zato se delež časa ustali, verjetnost stanja A po k korakih pa ne (perioda 2).');
         act(() => { setLanguage('en'); });
-        expect(document.querySelector('[data-random-note]')?.textContent).toBe('The chain alternates between the states, so the share of time settles but the probability of state A after k steps does not (period 2).');
+        expect(extraNote()).toBe('The chain alternates between the states, so the share of time settles but the probability of state A after k steps does not (period 2).');
     });
 });
 
@@ -1293,9 +1299,7 @@ describe.each([[840, 520], [390, 520], [330, 520]])('Interval layout at a board 
 describe('area experiment with no observations (M5, MC1-MC3)', () => {
     beforeEach(() => { vi.useFakeTimers(); });
     afterEach(() => { vi.useRealTimers(); });
-    /** The announcement region, once the settling delay of the readout has passed. */
-    const live = () => { act(() => { vi.advanceTimersByTime(READOUT_SETTLE_MS + 1); }); return document.querySelector('[data-readout-live]')!.textContent; };
-    const status = () => document.querySelector('[data-random-status]')!.textContent;
+    const status = () => statusText();
     /** A seed whose first point falls inside (1) or outside (0) the circle, found with the model itself. */
     const seedWithFirst = (inside: 0 | 1) => {
         for (let seed = 0; seed < 200; seed++) {
@@ -1315,7 +1319,6 @@ describe('area experiment with no observations (M5, MC1-MC3)', () => {
         }
         expect(readout('inside')).toBe(t('random_graph_r_inside_value', {value0: 0, value1: 0}));
         expect(status()).toBe(t('random_graph_status_area_none', {value0: 0, value1: graph.state.n}));
-        expect(live()).toBe(status());
         expect(status()).not.toMatch(/0[,.]0+/);
         expect(markerYs(graph)).toEqual([]);
         noBadText();
@@ -1352,7 +1355,6 @@ describe('area experiment with no observations (M5, MC1-MC3)', () => {
         expect(Math.max(...ys)).toBeGreaterThanOrEqual(share - 1e-9);
         expect(ys.reduce((a, b) => a + b, 0) / ys.length).toBeCloseTo(share, 6);
         expect(status()).toContain(`${inside}`);
-        expect(live()).toBe(status());
         expect(status()).not.toBe(t('random_graph_status_area_none', {value0: 0, value1: graph.state.n}));
     });
 

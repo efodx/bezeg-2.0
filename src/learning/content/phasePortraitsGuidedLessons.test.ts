@@ -21,6 +21,7 @@ import LogisticMapGraph from '../../graphs/dynamics/LogisticMapGraph';
 import PhasePortraitGraph from '../../graphs/dynamics/PhasePortraitGraph';
 import {enterNumber} from '../../inputs/testEntry';
 import {setLanguage, t} from '../../localization';
+import {readout, trackGraph} from './lessonReading.testutil';
 
 vi.mock('../../mathjax/loadMathJax', () => ({typesetMath: () => Promise.resolve(), loadMathJax: () => Promise.resolve({})}));
 
@@ -90,13 +91,12 @@ const numbersIn = (text: string | null) => [...(text ?? '').replace(/−/g, '-')
 
 // ---- the graph ----------------------------------------------------------------------------------------------------------------------------
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
 const lessons: Record<string, GuidedLesson> = {pp4: logisticMapLesson, pp5: bifurcationLesson};
 
 function mountLogistic() {
     const graph = createGraph('logistic-map');
     if (!(graph instanceof LogisticMapGraph)) throw new Error('logistic-map must be the logistic-map graph.');
-    const mounted = mountGraph(graph);
+    const mounted = mountGraph(trackGraph(graph));
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
     const free = JSON.stringify(graph.state);
@@ -490,7 +490,7 @@ async function mountPhase(language: Language) {
     setLanguage(language);
     const graph = createGraph('phase-portrait');
     if (!(graph instanceof PhasePortraitGraph)) throw new Error('phase-portrait must be the phase portrait graph.');
-    mountGraph(graph);
+    mountGraph(trackGraph(graph));
     await pucksReady();
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();

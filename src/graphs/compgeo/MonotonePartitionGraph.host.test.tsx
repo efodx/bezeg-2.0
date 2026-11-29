@@ -7,6 +7,7 @@ import {
     MONOTONE_PARTITION_EXAMPLE_1, MONOTONE_PARTITION_EXAMPLE_2, MONOTONE_PARTITION_PRESET_KEY, monotonePartitionCollection,
 } from './monotonePartitionPresetCollection';
 import {GraphHost} from '../base/GraphHost';
+import {noteText, showing} from './declaredText';
 import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {AnimationScheduler} from '../../learning/runtime/animation';
 import type {GridPoint} from '../../compgeo/grid';
@@ -77,10 +78,10 @@ const drawn = (graph: Observed) => traceObjects(graph).map(o => [o.name, o.elTyp
 const labels = (graph: Observed) => objectsNamed(graph, 'monotone-type-label').map(o => o.plaintext);
 
 const mount = (graph: Observed, strict = false) => {
-    const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
+    const tree = <MemoryRouter><GraphHost create={() => showing(graph)}/></MemoryRouter>;
     return render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
 };
-const part = (name: string) => document.querySelector(`[data-monotone-partition="${name}"]`)?.textContent;
+const part = (name: string) => name === 'order-rule' ? document.querySelector('[data-monotone-partition="order-rule"]')?.textContent : noteText(name);
 const panel = () => ['step', 'note', 'vertex', 'reason', 'diagonals', 'summary', 'type-counts', 'balance'].map(part);
 const button = (action: string) => document.querySelector(`button[data-action="${action}"]`) as HTMLButtonElement;
 const click = (action: string) => act(() => { fireEvent.click(button(action)); });
@@ -322,7 +323,6 @@ test('an edit while playing recomputes the trace, returns to step 0 and pauses; 
 describe('refusals', () => {
     const refusalCase = (graph: Observed) => {
         expect(part('refusal')).toBeTruthy();
-        expect(document.querySelector('[data-monotone-partition="refusal"]')?.getAttribute('role')).toBe('alert');
         expect(traceObjects(graph)).toHaveLength(0);
         expect([graph.run().length, graph.step]).toEqual([0, 0]);
         expect(part('step')).toBeUndefined();

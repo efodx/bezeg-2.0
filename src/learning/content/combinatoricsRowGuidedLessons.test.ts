@@ -9,6 +9,7 @@ import {CB5_CHANGES, CB5_SCENES, ROW_SUMS_LESSON_ID, rowSceneActions, rowSumsLes
 import type {RowSceneSpec} from './combinatoricsRowGuidedLessons';
 import type {GuidedLesson} from './guidedLessons';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT, typePuck, waitForPucks} from '../../graphs/base/realGraphTestHarness';
+import {declaredReading, declaredRows} from '../../graphs/base/declare/declaredReading.testutil';
 import {CountingTreeGraph} from '../../graphs/combinatorics/CountingTreeGraph';
 import {setLanguage, t} from '../../localization';
 
@@ -36,9 +37,11 @@ const hockey = (n: number, k: number): bigint => { let sum = 0n; for (let j = k;
 
 // ---- the graph ------------------------------------------------------------------------------------------------------------------------
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? '';
-const status = () => document.querySelector('[data-combinatorics-status]')?.textContent ?? '';
-const allReadouts = () => [...document.querySelectorAll('[data-readout]')].map(node => node.textContent);
+/** The graph the helpers below read; readouts and status come from its declaration (the Odčitki card), not from the DOM. */
+let current: CountingTreeGraph | undefined;
+const readout = (id: string) => (current ? declaredReading(current).valueWithUnit(id) : undefined) ?? '';
+const status = () => (current ? declaredReading(current).status() : '');
+const allReadouts = () => (current ? declaredRows(current).map(row => `${row.id}:${row.label} ${row.value}`) : []);
 /** The integers of a text, with the thousands separators (NBSP, thin space, an English comma) removed first. */
 const tokens = (text: string): string[] =>
     text.replace(/(?<=\d)[    ](?=\d{3}(?!\d))/g, '').replace(/(?<=\d),(?=\d{3}(?!\d))/g, '').match(/(?<![0-9])[0-9]+(?![0-9])/g) ?? [];
@@ -55,6 +58,7 @@ function pick(state: object, keys: string[]): Record<string, unknown> {
 async function mountRow(language: Language) {
     setLanguage(language);
     const graph = new CountingTreeGraph();
+    current = graph;
     const mounted = mountGraph(graph);
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();

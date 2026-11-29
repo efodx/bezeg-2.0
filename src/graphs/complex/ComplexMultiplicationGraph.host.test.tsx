@@ -1,3 +1,4 @@
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 import React from 'react';
 import {act, fireEvent, render, screen} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
@@ -28,7 +29,9 @@ class ObservedComplexGraph extends ComplexMultiplicationGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: its readouts are read from its declaration, what the Odčitki card shows. */
+let current: ObservedComplexGraph | undefined;
+const readout = (id: string) => declaredReading(current!).value(id);
 const statusIds = () => [...document.querySelectorAll('[data-complex-status]')].map(element => element.getAttribute('data-complex-status'));
 const boardObjects = (graph: ObservedComplexGraph) => graph.liveBoard().objectsList.length;
 /** The typed field of a control; a slider's exact field is named "<label>, vrednost", a point row's "<point>, <axis>". */
@@ -39,6 +42,7 @@ const field = (name: RegExp | string) => screen.getAllByRole('spinbutton', {name
 
 test('the visible statuses are plain text; the graph announces them through its one settled live region (decision 63)', () => {
     const graph = new ObservedComplexGraph();
+    current = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     expect(statusIds()).toEqual(['hidden']);
     expect(document.querySelector('[data-complex-status]')!.closest('[role="status"], [aria-live]')).toBeNull();
@@ -49,6 +53,7 @@ test('the visible statuses are plain text; the graph announces them through its 
 
 test('a real board shows z, w and zw: the fields, the polar pucks, the example and the switch pucks change the model and the readouts', async () => {
     const graph = new ObservedComplexGraph();
+    current = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     expect(graph.state.initialized).toBe(true);
     expect(graph.ownedObjects()).toBeGreaterThan(0);

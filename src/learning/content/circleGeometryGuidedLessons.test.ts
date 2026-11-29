@@ -12,6 +12,7 @@ import type {GuidedLesson} from './guidedLessons';
 import type {LessonAction} from '../model';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../graphs/base/realGraphTestHarness';
 import {createGraph} from '../../graphs/base/createTestGraph';
+import {declaredReading, declaredRows, declaredStatusLines} from '../../graphs/base/declare/declaredReading.testutil';
 import {CircleConstructionGraph} from '../../graphs/compgeo/CircleConstructionGraph';
 import {setLanguage} from '../../localization';
 
@@ -59,11 +60,17 @@ const C3: Circle = [3, 6, 2];
 
 // ---- the graph ---------------------------------------------------------------------------------------------------------------------
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent ?? null;
+/** The graph the helpers below read; readouts and status come from its declaration (the Odčitki card), not from the DOM. */
+let current: CircleConstructionGraph | undefined;
+const readout = (id: string) => (current ? declaredReading(current).valueWithUnit(id) : undefined) ?? null;
+const readoutTexts = () => (current ? declaredRows(current).map(row => `${row.id}:${row.label} ${row.value}`) : []);
+/** The mounted page plus what the declaration says in the Odčitki card (rows and notes), where the status sentences now live. */
+const pageText = () => [document.body.textContent ?? '', ...readoutTexts(), ...(current ? declaredReading(current).notes : []), ...(current ? declaredStatusLines(current).map(line => line.text) : [])].join(' ');
 
 function mount() {
     const graph = createGraph('circle-construction');
     if (!(graph instanceof CircleConstructionGraph)) throw new Error('circle-construction must be the circle graph.');
+    current = graph;
     const mounted = mountGraph(graph);
     const capabilities = graph.getLessonCapabilities();
     const checkpoint = capabilities.captureState();
@@ -161,13 +168,13 @@ describe.each([
         const m = mount();
         try {
             const free = JSON.stringify(m.graph.state);
-            const freeReadouts = [...document.querySelectorAll('[data-readout]')].map(node => node.textContent);
+            const freeReadouts = readoutTexts();
             for (const step of lesson.steps) m.scene(lesson, step.id);
             m.scene(lesson, lesson.steps[1].id); // not the Demonstration default (CG1's last scene is the default)
             expect(JSON.stringify(m.graph.state)).not.toEqual(free);
             act(() => { m.capabilities.restoreState(m.checkpoint); });
             expect(JSON.stringify(m.graph.state)).toEqual(free);
-            expect([...document.querySelectorAll('[data-readout]')].map(node => node.textContent)).toEqual(freeReadouts);
+            expect(readoutTexts()).toEqual(freeReadouts);
         } finally {
             m.mounted.view.unmount();
         }
@@ -518,7 +525,7 @@ describe('CG3: the Apollonius scenes on the real graph', () => {
             expect(readout('locus')).toBe(`središče ${pointIn(half.centre[0], half.centre[1], 'sl')}, kvadrat polmera ${ratIn(half.r2, 'sl')}`);
             m.scene(circleApolloniusLesson, 'cg3-explore', {kind: 'circle', operation: 'set-apollonius', b: {x: 0, y: 0}});
             expect(readout('locus')).not.toMatch(/središče/);
-            expect(document.body.textContent).toMatch(/ni določena/);
+            expect(pageText()).toMatch(/ni določena/);
         } finally {
             m.mounted.view.unmount();
         }
@@ -618,7 +625,7 @@ describe('CG4: the common-tangent scenes on the real graph', () => {
             m.scene(circleCommonTangentsLesson, 'cg4-explore',
                 {kind: 'circle', operation: 'set-circle', circle: 'c1', x: 0, y: 0, r: 5}, {kind: 'circle', operation: 'set-circle', circle: 'c2', x: 0, y: 0, r: 5});
             expect(tangentCount([0, 0, 5], [0, 0, 5])).toBe(Infinity);
-            expect(document.body.textContent).toMatch(/neskončno/);
+            expect(pageText()).toMatch(/neskončno/);
         } finally {
             m.mounted.view.unmount();
         }

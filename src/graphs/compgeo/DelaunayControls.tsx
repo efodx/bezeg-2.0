@@ -1,12 +1,10 @@
 import {CONTROL_ROW_FILL} from "../../inputs/controlRow";
 import React from "react";
-import {formatDegrees, type NumberLanguage} from "../../analysis/format";
-import {useLanguage, useT} from "../../localization";
+import {useT} from "../../localization";
 import type {LawsonNote} from "../../compgeo/delaunay";
 import {PlaybackButtons, playbackBlocks} from "../base/controls/PlaybackButtons";
 import {LiveReadout} from "../base/controls/LiveReadout";
-import {ReadoutList} from "../base/controls/ReadoutParts";
-import {StepCounter, stepCounterText} from "../base/controls/StepCounter";
+import {stepCounterText} from "../base/controls/StepCounter";
 import {ExampleSelect} from "./ExampleSelect";
 import {eventText} from "./TriangulationControls";
 import type {TriangulationEvent} from "./TriangulationGraph";
@@ -65,9 +63,6 @@ export interface DelaunayControlsProps {
 
 type Translate = ReturnType<typeof useT>;
 
-/** How many angles are listed in full: the six angles of a four-point quadrilateral. */
-const FULL_ANGLES = 6;
-
 function noteText(t: Translate, note: LawsonNote): string {
     switch (note) {
         case "phase-start": return t("del_note_phase_start");
@@ -100,16 +95,9 @@ const triple = (corners: readonly number[]) => {
     return {value0: a + 1, value1: b + 1, value2: c + 1};
 };
 
-function angleLine(t: Translate, language: NumberLanguage, angles: readonly number[], whole: "del_angles_now" | "del_angles_start"): string {
-    const list = (items: readonly number[]) => items.map(angle => formatDegrees(angle, language)).join("; ");
-    if (angles.length <= FULL_ANGLES) return t(whole, {value0: list(angles)});
-    return t("del_angles_truncated", {value0: FULL_ANGLES, value1: angles.length, value2: list(angles.slice(0, FULL_ANGLES))});
-}
-
 /** Examples, Next step / Play / Pause / Reset and the readouts of the Lawson trace. Unavailable buttons stay focusable (`aria-disabled`). */
 export function DelaunayControls(props: DelaunayControlsProps) {
     const t = useT();
-    const {language} = useLanguage();
     const {status, playing, exampleId, actions, event} = props;
     const traced = status !== undefined;
     const atEnd = traced && status.step >= status.length - 1;
@@ -142,20 +130,6 @@ export function DelaunayControls(props: DelaunayControlsProps) {
             <p className="inspector-help">{t("del_playback_note")}</p>
         </div>
         {status && <div className="inspector-group" data-delaunay-status="">
-            <div data-declared-panel="">
-            <StepCounter step={status.step} length={status.length} hooks={{"data-delaunay": "step", "data-readout-note": ""}}/>
-            <p data-readout-note className="inspector-help" data-delaunay="note">{noteSentence}</p>
-            {detail && <p data-readout-note className="inspector-help" data-delaunay="detail">{detail}</p>}
-            {incircle && <p data-readout-note className="inspector-help" data-delaunay="incircle">{incircle}</p>}
-            <ReadoutList label={t("del_readout_label")} hooks={{"data-delaunay": "readout"}} rows={[
-                {id: "flips", value: t("del_flips", {value0: status.flips})},
-                {id: "illegal", value: t("del_illegal_count", {value0: status.illegalCount})},
-                {id: "min-now", value: t("del_min_now", {value0: formatDegrees(status.minNow, language)})},
-                {id: "min-start", value: t("del_min_start", {value0: formatDegrees(status.minStart, language)})},
-                {id: "angles-now", value: angleLine(t, language, status.anglesNow, "del_angles_now")},
-                {id: "angles-start", value: angleLine(t, language, status.anglesStart, "del_angles_start")},
-            ]}/>
-            </div>
             <div className={CONTROL_ROW_FILL} role="group" aria-label={t("del_tri_list_label")} data-delaunay="triangles">
                 {status.triangles.map((corners, index) => (
                     <button type="button" key={corners.join("-")} data-triangle={index} aria-pressed={status.selectedIndex === index}
@@ -164,14 +138,6 @@ export function DelaunayControls(props: DelaunayControlsProps) {
                 ))}
                 <button type="button" data-action="clear-triangle" aria-disabled={selection === undefined}
                         onClick={() => { if (selection) actions.selectTriangle(undefined); }}>{t("del_tri_clear")}</button>
-            </div>
-            <div data-declared-panel="">
-            {selectedText && <p data-readout-note className="inspector-help" data-delaunay="selected-triangle">{selectedText}</p>}
-            {neighbourTexts.length > 0 && <ul aria-label={t("del_tri_neighbours_label")} data-delaunay="neighbours">
-                {neighbourTexts.map((text, index) => <li data-readout-note key={index} data-neighbour={index}>{text}</li>)}
-            </ul>}            {hullText && <p data-readout-note className="inspector-help" data-delaunay="hull-edges">{hullText}</p>}
-            {doneText && <p data-readout-note className="inspector-help" data-delaunay="done">{doneText}</p>}
-            {cocircularText && <p data-readout-note className="inspector-help" data-delaunay="cocircular">{cocircularText}</p>}
             </div>
             <LiveReadout readout={liveReadout} muted={playing} dataAttribute="delaunay-live"/>
         </div>}

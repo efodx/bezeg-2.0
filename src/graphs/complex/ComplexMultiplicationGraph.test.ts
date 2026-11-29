@@ -1,3 +1,4 @@
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 import {ComplexMultiplicationGraph} from './ComplexMultiplicationGraph';
 import {getLessonForDemonstration} from '../../learning/runtime/lessonCatalog';
 import {LessonAction, UnsupportedLessonActionError} from '../../learning/model';
@@ -104,8 +105,10 @@ const controls = (graph: any) => {
         showProduct: button('toggle-complex-product'), showArguments: button('toggle-complex-arguments'),
     };
 };
-const rows = (graph: any): Record<string, string> =>
-    Object.fromEntries((graph.renderReadout().props.children[0].props.rows as { id: string; value: string }[]).map(row => [row.id, row.value]));
+const rows = (graph: any): Record<string, string> => {
+    const reading = declaredReading(graph);
+    return Object.fromEntries(reading.ids.map(id => [id, reading.value(id)!]));
+};
 /** The words of one status line (a declared status is a message). */
 const statusText = (graph: any, index: number): string => renderMessage(graph.statuses(graph.model, graph.viewOf(graph.model))[index].text);
 const statusIds = (graph: any) => graph.statuses(graph.model, graph.viewOf(graph.model)).map((status: { id: string }) => status.id);

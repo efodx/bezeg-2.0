@@ -179,10 +179,6 @@ export class ContinuityGraph extends BaseFunctionGraph<ContinuityModel> {
             must: [{x: JOIN_X, y: valueAtJoin(a)}, {x: JOIN_X, y: rightLimit(a)}],
         };
     }
-
-    protected renderReadout(): React.ReactNode {
-        return this.renderDeclaredReadout();
-    }
 }
 
 export default ContinuityGraph;

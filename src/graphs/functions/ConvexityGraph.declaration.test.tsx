@@ -3,7 +3,6 @@ import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest';
 import {ConvexityGraph} from './ConvexityGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {formatNumber} from '../../analysis/format';
 import {renderMessage, setLanguage} from '../../localization';
 import {runAs} from '../base/writes/writeSource';
 
@@ -24,9 +23,9 @@ const states: {name: string; writes: Writes; shown: boolean; status: string; exa
 
 describe('Convexity declares through BaseFunctionGraph', () => {
     for (const {name, writes, shown, example, status, ring} of states) {
-        test(`${name}: consistent, rows equal the inspector, legend and pucks follow the scene`, () => {
+        test(`${name}: consistent, legend and pucks follow the scene`, () => {
             const graph = new ConvexityGraph();
-            const {view} = mountGraph(graph);
+            mountGraph(graph);
             act(() => {
                 if (example) runAs('learner', () => (graph as unknown as {setExample(value: string): void}).setExample(example));
                 for (const [key, value] of Object.entries(writes)) graph.parameters!.write(key, value, 'lesson');
@@ -42,13 +41,6 @@ describe('Convexity declares through BaseFunctionGraph', () => {
             expect(graph.drawnObject('inflection')?.visible).toBe(ring);
             const rows = (declaration.readouts ?? []).flatMap(group => [...group.rows]);
             expect(rows.map(row => row.id)).toEqual(['a', 'b', 't', 'chord', 'tangent', 'second-derivative-sign', 'verdict', 'tangent-verdict', 'inflection']);
-            for (const row of rows) {
-                const text = view.container.querySelector(`[data-readout="${row.id}"] dd`)?.textContent;
-                const value = row.value;
-                const expected = 'kind' in value && value.kind === 'number' ? formatNumber(value.value, 'sl', value.maxDecimals)
-                    : 'kind' in value && value.kind === 'formatted' ? value.text : renderMessage(value as never);
-                expect(text, row.id).toBe(expected);
-            }
             expect(declaration.status?.map(line => line.id)).toContain(status);
             expect(declaration.marks?.must.length).toBeGreaterThanOrEqual(6);
             expect(declaration.marks?.nice?.length).toBe(3);

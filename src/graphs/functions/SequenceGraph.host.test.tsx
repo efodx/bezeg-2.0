@@ -7,6 +7,7 @@ import {AnimationScheduler} from '../../learning/runtime/animation';
 import {setLanguage} from '../../localization';
 import {expectUnavailableKeepsFocus} from '../base/unavailableFocusBehaviour';
 import {installBoardShims, openTools, puckControl, waitForPucks} from '../base/realGraphTestHarness';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // The cards hold formulas; jsdom never loads MathJax, so the layout would wait for it forever and the pucks stay hidden.
 vi.mock('../../mathjax/loadMathJax', () => ({typesetMath: () => Promise.resolve(), loadMathJax: () => Promise.resolve({})}));
@@ -53,7 +54,10 @@ class ObservedSequenceGraph extends SequenceGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const statusIds = () => [...document.querySelectorAll('[data-sequence-status]')].map(element => element.getAttribute('data-sequence-status'));
 // the axis tick labels follow the fitted view, so they are not counted
 const boardObjects = (graph: ObservedSequenceGraph) => graph.liveBoard().objectsList.filter((object: any) => object.elType !== 'label').length;
@@ -61,6 +65,7 @@ const boardObjects = (graph: ObservedSequenceGraph) => graph.liveBoard().objects
 test('a real board shows the terms: Next step, Play and Pause, Reset and the example work through the real controls, the band, limit, threshold and certificate through their pucks', async () => {
     const frames = manualScheduler();
     const graph = new ObservedSequenceGraph(frames.scheduler);
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     await waitForPucks('show-certificate');
     await openTools();
@@ -148,6 +153,7 @@ test('a real board shows the terms: Next step, Play and Pause, Reset and the exa
 test('a focused control that becomes unavailable keeps keyboard focus (aria-disabled, never disabled) and its click does nothing', async () => {
     const frames = manualScheduler();
     const graph = new ObservedSequenceGraph(frames.scheduler);
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     await waitForPucks('show-certificate');
     await openTools();
@@ -186,6 +192,7 @@ test('a focused control that becomes unavailable keeps keyboard focus (aria-disa
 test('StrictMode mounts, unmounts and mounts again: playback still works on the remounted board', async () => {
     const frames = manualScheduler();
     const graph = new ObservedSequenceGraph(frames.scheduler);
+    readGraph = graph;
     render(<React.StrictMode><MemoryRouter><GraphHost create={() => graph}/></MemoryRouter></React.StrictMode>);
     await waitForPucks('show-certificate');
     await openTools();
@@ -203,6 +210,7 @@ test('StrictMode mounts, unmounts and mounts again: playback still works on the 
 test('a Play click handled while the graph unmounts leaves no running playback', async () => {
     const frames = manualScheduler();
     const graph = new ObservedSequenceGraph(frames.scheduler);
+    readGraph = graph;
     const view = render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     await waitForPucks('show-certificate');
     await openTools();
@@ -217,6 +225,7 @@ test('a Play click handled while the graph unmounts leaves no running playback',
 test('the announcement is silent while Play runs and carries the status lines after Pause; the visible lines are not a live region', async () => {
     const frames = manualScheduler();
     const graph = new ObservedSequenceGraph(frames.scheduler);
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     await waitForPucks('show-certificate');
     await openTools();
@@ -238,6 +247,7 @@ test('the announcement is silent while Play runs and carries the status lines af
 
 test('a live language switch re-evaluates the pucks and the readouts and leaves no caption on the board', async () => {
     const graph = new ObservedSequenceGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     await waitForPucks('show-certificate');
     await openTools();

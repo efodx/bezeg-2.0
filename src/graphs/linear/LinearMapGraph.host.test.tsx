@@ -7,6 +7,7 @@ import {GraphHost} from '../base/GraphHost';
 import {setLanguage} from '../../localization';
 import type {Mat2} from '../../linear/matrix2';
 import {installBoardShims, puckControl, typePuck, waitForPucks, waitUntil} from '../base/realGraphTestHarness';
+import {declaredReading, declaredStatusLines} from '../base/declare/declaredReading.testutil';
 
 vi.mock('../../mathjax/loadMathJax', () => ({typesetMath: () => Promise.resolve(), loadMathJax: () => Promise.resolve({})}));
 
@@ -37,8 +38,9 @@ class ObservedLinearMapGraph extends LinearMapGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const statusIds = () => [...document.querySelectorAll('[data-linear-map-status]')].map(element => element.getAttribute('data-linear-map-status'));
+let readGraph: LinearMapGraph | undefined;
+const readout = (id: string) => declaredReading(readGraph!).valueWithUnit(id);
+const statusIds = () => declaredStatusLines(readGraph!).map(line => line.id);
 /** The matrix entries are pucks on the board once it has laid out (a1: x, a1: y, a2: x, a2: y are the keys a11, a21, a12, a22); the layout may fold Orodja at load, so open it with its fold button. */
 const PUCK_OF = {'a₁: x': 'linear-map-a11', 'a₁: y': 'linear-map-a21', 'a₂: x': 'linear-map-a12', 'a₂: y': 'linear-map-a22'} as const;
 const puckShows = (name: keyof typeof PUCK_OF) => puckControl(PUCK_OF[name]).getAttribute('aria-valuenow');
@@ -56,6 +58,7 @@ const svgText = () => [...document.querySelectorAll('svg path')].map(node => nod
 
 test('a real board: handles, fields, Reset, example and mode keep the model, readouts and board objects consistent', async () => {
     const graph = new ObservedLinearMapGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     await ready();
     expect(graph.state.initialized).toBe(true);
@@ -121,19 +124,9 @@ test('a real board: handles, fields, Reset, example and mode keep the model, rea
     expect(graph.liveBoard().objectsList.length).toBe(baseline);
 });
 
-test('the visible statuses are plain text; the graph announces them through its one settled live region (decision 63)', () => {
-    const graph = new ObservedLinearMapGraph();
-    render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
-    act(() => { runAs('learner', () => graph.setMatrixDirectly([[0, 0], [0, 0]])); });
-    const first = document.querySelector('[data-linear-map-status]')!;
-    expect(first.closest('[role="status"], [aria-live]')).toBeNull();
-    const live = document.querySelectorAll('[data-readout-live]');
-    expect(live).toHaveLength(1);
-    expect(live[0].textContent).toContain(first.textContent);
-});
-
 test('a live language switch updates labels, readouts and statuses and asks the board to redraw', async () => {
     const graph = new ObservedLinearMapGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     await ready();
     act(() => { fireEvent.change(screen.getByLabelText('Način prikaza'), {target: {value: 'determinant'}}); });
@@ -146,7 +139,7 @@ test('a live language switch updates labels, readouts and statuses and asks the 
     expect(screen.getByLabelText('Example matrix')).toBeInTheDocument();
     expect(screen.getByRole('button', {name: 'Reset to the identity'})).toBeInTheDocument();
     expect(statusIds()).toEqual(['negative']);
-    expect(document.querySelector('[data-linear-map-status="negative"]')?.textContent).toMatch(/reversed/);
+    expect(declaredStatusLines(readGraph!).find(line => line.id === 'negative')?.text).toMatch(/reversed/);
     // The values the language switch must not change.
     expect(graph.modelNow().matrix).toEqual([[1, 2], [2, 1]]);
     expect(puckShows('a₁: y')).toBe('2');
@@ -155,6 +148,7 @@ test('a live language switch updates labels, readouts and statuses and asks the 
 
 test('StrictMode mounts, unmounts and mounts again without duplicating board objects, and unmount releases everything', () => {
     const graph = new ObservedLinearMapGraph();
+    readGraph = graph;
     const view = render(<React.StrictMode><MemoryRouter><GraphHost create={() => graph}/></MemoryRouter></React.StrictMode>);
     expect(graph.state.initialized).toBe(true);
     const baseline = graph.liveBoard().objectsList.length;
@@ -170,6 +164,7 @@ test('StrictMode mounts, unmounts and mounts again without duplicating board obj
 
 test('the probe toggle is a switch that reaches the model', () => {
     const graph = new ObservedLinearMapGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     const probe = screen.getByRole('checkbox', {name: 'Točka p'}) as HTMLInputElement;
     expect(probe.type).toBe('checkbox');

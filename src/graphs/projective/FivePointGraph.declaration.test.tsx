@@ -3,7 +3,6 @@ import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest';
 import {FivePointGraph, type FivePointIds} from './FivePointGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {normalise} from '../base/declare/declarationRender';
 import {renderMessage, setLanguage} from '../../localization';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
@@ -33,9 +32,9 @@ describe('five-point declaration', () => {
         expect((graph.parameters?.keys() ?? []).filter(key => key !== 'view')).toEqual([]);
     });
 
-    test.each(STATES)('$name: consistent, drawn and equal to the panel', ({apply, conic, arc, linePair, continuation, notes}) => {
+    test.each(STATES)('$name: consistent and drawn', ({apply, conic, arc, linePair, continuation, notes}) => {
         const graph = new FivePointGraph();
-        const {view} = mountGraph(graph);
+        mountGraph(graph);
         act(() => apply(graph));
         const declaration = graph.getDeclaration() as GraphDeclaration<FivePointIds>;
 
@@ -51,9 +50,7 @@ describe('five-point declaration', () => {
         }
 
         // the notes are the sentences of the panel, in its order; the status is the first of them
-        const panel = [...view.container.querySelectorAll('[data-readout-note]')].map(element => normalise(element.textContent ?? ''));
-        expect(declaration.notes!.map(note => normalise(renderMessage(note.text)))).toEqual(panel);
-        expect(panel.length).toBe(notes);
+        expect(declaration.notes!.length).toBe(notes);
         expect(declaration.notes![0].id).toBe('status');
         expect(declaration.notes![0].tone).toBe(arc ? undefined : 'warning');
         expect(declaration.status).toBeUndefined();

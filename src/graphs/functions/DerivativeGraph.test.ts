@@ -4,6 +4,7 @@ import {LessonAction, UnsupportedLessonActionError} from '../../learning/model';
 import {onLanguageChange, renderMessage, setLanguage} from '../../localization';
 import {refusalTexts} from './refusalTexts.testutil';
 import {GraphPalette} from '../styles/GraphPalette';
+import {declaredRows} from '../base/declare/declaredReading.testutil';
 
 const BOX = [-3, 6, 4, -2];
 
@@ -63,7 +64,7 @@ const pointP = (graph: any) => ofType(graph, 'point')[POINT_P];
 const pointQ = (graph: any) => ofType(graph, 'point')[POINT_Q];
 const q = (graph: any) => [pointQ(graph).X(), pointQ(graph).Y()];
 /** The board keeps no caption: the rule of f is the declared Funkcija row, the slopes are readout rows. */
-const readoutRows = (graph: any) => Object.fromEntries((graph.renderReadout().props.rows as { id: string; value: string }[]).map(row => [row.id, row.value]));
+const readoutRows = (graph: any) => Object.fromEntries(declaredRows(graph).map(row => [row.id, row.value]));
 const slopesText = (graph: any) => `naklon sekante ${readoutRows(graph).quotient}, f′(x₀) = ${readoutRows(graph).derivative}`;
 
 beforeEach(() => setLanguage('sl'));
@@ -220,7 +221,7 @@ test('names, targets and kinds the graph does not own are unsupported', () => {
 
 test('readouts: x0, h, values, quotient, exact derivative and difference, in both languages', () => {
     const graph = makeGraph();
-    const rows = () => graph.renderReadout().props.rows as { id: string; value: string }[];
+    const rows = () => declaredRows(graph);
     const byId = () => Object.fromEntries(rows().map(row => [row.id, row.value]));
     expect(byId()).toEqual({x0: '1', h: '1', 'f-x0': '1', 'f-x0h': '4', quotient: '3', derivative: '2', difference: '1'});
     apply(graph, parameter('h', 0.1));

@@ -145,10 +145,6 @@ export class ExponentialFunctionGraph extends BaseFunctionGraph<ExponentialModel
             plotted: x => exponentialValue(a, x),
         };
     }
-
-    protected renderReadout(): React.ReactNode {
-        return this.renderDeclaredReadout();
-    }
 }
 
 export default ExponentialFunctionGraph;

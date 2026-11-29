@@ -1,17 +1,13 @@
-import React, {useEffect, useRef} from "react";
-import {renderMessage, useLanguage, useT} from "../../localization";
-import {type NumberLanguage} from "../../analysis/format";
-import {typesetMath} from "../../mathjax/loadMathJax";
-import {siteName, siteNames, type FortuneNote, type FortuneRun} from "./fortuneRun";
-import {fortuneHeightMessage, fortuneNoteMessages, fortuneRefusalMessage} from "./fortuneNotes";
-import type {FortuneView} from "./fortuneGeometry";
-import "./SweepSideLists.css";
+import React from "react";
+import {renderMessage, useT} from "../../localization";
+import {siteNames, type FortuneNote, type FortuneRun} from "./fortuneRun";
+import {fortuneNoteMessages, fortuneRefusalMessage} from "./fortuneNotes";
 import {FORTUNE_EXAMPLE_IDS, type FortuneExampleId} from "./fortunePresetCollection";
 import {PlaybackButtons, playbackBlocks} from "../base/controls/PlaybackButtons";
 import {LiveReadout} from "../base/controls/LiveReadout";
 import {ExampleSelect} from "./ExampleSelect";
 import {useStatusReadout} from "../base/controls/useStatusReadout";
-import {StepCounter, stepCounterText} from "../base/controls/StepCounter";
+import {stepCounterText} from "../base/controls/StepCounter";
 
 export interface FortuneControlActions {
     nextStep(): void;
@@ -29,7 +25,6 @@ export interface FortuneControlsProps {
     actions: FortuneControlActions;
 }
 
-type Translate = ReturnType<typeof useT>;
 
 const EXAMPLE_LABEL = {
     "example-1": "fortune_example_1", "example-2": "fortune_example_2", collinear: "fortune_example_collinear",
@@ -46,97 +41,13 @@ export function noteLines(note: FortuneNote | undefined): string[] {
     return fortuneNoteMessages(note).map(renderMessage);
 }
 
-/** The sweep height as one message with LaTeX in it: a rational, or `q-\sqrt{r}` with its rounded value. */
-export function heightMessage(view: FortuneView, language: NumberLanguage): string {
-    return renderMessage(fortuneHeightMessage(view, language));
-}
-
-interface QueueItem {
-    readonly key: string;
-    readonly label: string;
-    readonly cancelled: boolean;
-    readonly next: boolean;
-}
-
 /**
- * The event queue of one step in processing order (the first entry is the next event), then the circle events cancelled so far
- * (false alarms). A queue id below the site count is a site, otherwise a circle event named by its three sites.
- */
-export function queueItems(t: Translate, run: FortuneRun, view: FortuneView): QueueItem[] {
-    const result = run.result;
-    if (!result || view.done) return [];
-    const describe = (id: number): string => id < result.siteCount
-        ? t("fortune_queue_site", {value0: siteName(id)})
-        : t("fortune_queue_circle", {value0: siteNames(result.circles[id - result.siteCount].sites)});
-    const live = view.state.sweep.queue.map((entry, k) => ({key: `q${entry.id}`, label: describe(entry.id), cancelled: false, next: k === 0}));
-    const dropped = view.cancelled.map(circle => ({key: `c${circle.id}`, label: describe(circle.id), cancelled: true, next: false}));
-    return [...live, ...dropped];
-}
-
-/** The event processed at this step, marked in text and by a bar (spec C-7); none at step 0 and at the end. */
-export function currentEventLabel(t: Translate, view: FortuneView): string | undefined {
-    const now = view.current;
-    if (!now) return undefined;
-    return now.kind === "site"
-        ? t("fortune_queue_site", {value0: siteName(now.site)})
-        : t("fortune_queue_circle", {value0: siteNames(now.sites)});
-}
-
-function CurrentEvent({label}: {label: string}) {
-    const t = useT();
-    const labelId = React.useId();
-    return <div data-fortune="current-event">
-        <p className="inspector-help" id={labelId}>{t("fortune_current_label")}</p>
-        <ol aria-labelledby={labelId} className="sweep-side-list">
-            <li data-readout-note data-current="" aria-current="true"><span aria-hidden="true">● </span>{label}<span className="visually-hidden">{t("fortune_queue_current")}</span></li>
-        </ol>
-    </div>;
-}
-
-function QueueList({items}: {items: readonly QueueItem[]}) {
-    const t = useT();
-    const labelId = React.useId();
-    if (items.length === 0) return <div data-fortune="queue"><p data-readout-note className="inspector-help" data-fortune-queue-empty="">{t("fortune_queue_empty")}</p></div>;
-    return <div data-fortune="queue">
-        <p className="inspector-help" id={labelId}>{t("fortune_queue_label")}</p>
-        <ol aria-labelledby={labelId} className="sweep-side-list">
-            {items.map(item => <li data-readout-note key={item.key} data-queue-entry={item.key} data-next={item.next ? "" : undefined}
-                                   data-cancelled={item.cancelled ? "" : undefined} aria-current={item.next ? "step" : undefined}>
-                {item.next && <span aria-hidden="true">▸ </span>}
-                {item.cancelled ? <><s>{item.label}</s>{" "}<span data-fortune-cancelled="">({t("fortune_queue_cancelled")})</span></> : item.label}
-                {item.next && <span className="visually-hidden">{t("fortune_queue_next")}</span>}
-            </li>)}
-        </ol>
-    </div>;
-}
-
-/** A paragraph whose text holds `\(...\)` math: typeset after each change; the key remounts it because MathJax replaces its nodes. */
-function MathParagraph({text, name}: {text: string; name: string}) {
-    return <MathParagraphInner key={text} text={text} name={name}/>;
-}
-
-function MathParagraphInner({text, name}: {text: string; name: string}) {
-    const ref = useRef<HTMLParagraphElement>(null);
-    useEffect(() => {
-        const element = ref.current;
-        if (!element) return undefined;
-        let active = true;
-        void typesetMath(element, () => active).catch(() => undefined);
-        return () => { active = false; };
-    }, []);
-    return <p data-readout-note className="inspector-help fortune-readout" data-fortune={name} ref={ref}>{text}</p>;
-}
-
-/**
- * Next step / Play / Pause / Reset, the example sites and the minimal readouts of the Fortune sweep (spec C5, task 23a):
- * step, event note (with the false alarms it caused), exact sweep height, the beach line as site names and the vertices found
- * against those expected, the event queue (cancelled circle events struck through and named as such in text) and a live region
- * that announces the step, the event and the beach line. A refused input shows the
- * kernel's reason with an actionable message instead of the readouts. An unavailable button stays focusable (`aria-disabled`).
+ * Next step / Play / Pause / Reset, the example sites and a live region that announces the step, the event and the beach line
+ * of the Fortune sweep (spec C5, task 23a); the readouts themselves are the declaration's notes. An unavailable button stays
+ * focusable (`aria-disabled`).
  */
 export function FortuneControls(props: FortuneControlsProps) {
     const t = useT();
-    const {language} = useLanguage();
     const {run, step, playing, exampleId, actions} = props;
     const refusal = refusalText(run);
     const atEnd = step >= run.length - 1;
@@ -144,12 +55,8 @@ export function FortuneControls(props: FortuneControlsProps) {
     const lines = noteLines(run.note(step));
     const beach = view ? view.state.beach : [];
     const result = run.result;
-    const found = view ? view.state.vertices.length : 0;
-    const expected = result ? result.diagram.vertices.length : 0;
-    const currentLabel = view ? currentEventLabel(t, view) : undefined;
     const stepText = stepCounterText(t, step, run.length);
     const beachText = beach.length ? t("fortune_beach", {value0: siteNames(beach)}) : t("fortune_beach_empty");
-    const verticesText = t("fortune_vertices", {value0: view?.done ? expected : found, value1: expected});
     // The announcement follows the step, Play/Pause and a refusal, never a drag frame: a drag recomputes the run at the same
     // step, and a screen reader must not hear every move. Silent while Play runs (the region's mute).
     const announcement = !view || refusal ? "" : [stepText, ...lines, view.done ? "" : beachText].filter(Boolean).map(part => /[.!?:]$/.test(part) ? part : `${part}.`).join(" ");
@@ -167,18 +74,6 @@ export function FortuneControls(props: FortuneControlsProps) {
                            options={FORTUNE_EXAMPLE_IDS.map(id => ({id, text: t(EXAMPLE_LABEL[id])}))}/>
         </div>
         <div className="inspector-group" data-fortune-status="">
-            <div data-declared-panel="">
-            {refusal && <p data-readout-note className="inspector-help" role="alert" data-fortune="refusal">{refusal}</p>}
-            {!refusal && view && <>
-                <StepCounter step={step} length={run.length} hooks={{"data-fortune": "step", "data-readout-note": ""}}/>
-                {lines.map((line, k) => <p data-readout-note className="inspector-help" key={k} data-fortune="note">{line}</p>)}
-                <MathParagraph text={heightMessage(view, language)} name="height"/>
-                {!view.done && <p data-readout-note className="inspector-help" data-fortune="beach">{beachText}</p>}
-                <p data-readout-note className="inspector-help" data-fortune="vertices">{verticesText}</p>
-                {currentLabel !== undefined && <CurrentEvent label={currentLabel}/>}
-                {!view.done && <QueueList items={queueItems(t, run, view)}/>}
-            </>}
-            </div>
             <LiveReadout readout={liveReadout} muted={playing} dataAttribute="fortune-live"/>
         </div>
     </>;

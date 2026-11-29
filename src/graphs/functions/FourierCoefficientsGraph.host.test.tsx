@@ -16,6 +16,7 @@ import {
 } from '../../analysis/fourierCoefficientsModel';
 import {barRect} from './FourierSpectrumBars';
 import {fourierCoefficientsFileMessage} from './fourierCoefficientsMessages';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // jsdom has no canvas, no matchMedia and no layout: the shared harness gives the board a size.
 beforeAll(installBoardShims);
@@ -57,8 +58,11 @@ class ObservedFourierCoefficientsGraph extends FourierCoefficientsGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const label = (id: string) => document.querySelector(`[data-readout="${id}"] dt`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
+const label = (id: string) => declaredReading(readGraph!).name(id);
 const tableCell = (k: number, term: 'a' | 'b') => document.querySelector(`[data-testid="fourier-spectrum-table"] tr[data-k="${k}"] td[data-term="${term}"]`)?.textContent;
 const handleFields = () => screen.getAllByRole('spinbutton', {name: /^(Vrednost f pri x|Leva limita f pri x|Desna limita f pri x) = /}) as HTMLInputElement[];
 const overlaySwitch = () => screen.getByLabelText(/^Pokaži delno vsoto S_K$/) as HTMLInputElement;
@@ -67,6 +71,7 @@ const sl = (value: number, decimals: number) => String(Number(value.toFixed(deci
 
 const mount = () => {
     const graph = new ObservedFourierCoefficientsGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     expect(graph.state.initialized).toBe(true);
     return graph;
@@ -406,13 +411,13 @@ test('the decay view in both languages: a live switch keeps the model, and the n
     const graph = mount();
     choose(viewSelect(), 'decay');
     const model = graph.modelNow();
-    expect(document.body.textContent).toContain('Obrata ne trdimo');
+    expect(declaredReading(readGraph!).notes.join(' ')).toContain('Obrata ne trdimo');
     act(() => { setLanguage('en'); });
     expect(graph.modelNow()).toBe(model);
     expect(graph.parameters!.read('fourier-n')).toBe(model.n); // N is a puck on the board (task 08)
     expect(screen.getByLabelText(/^Function 1$/)).toBeInTheDocument();
-    expect(document.body.textContent).toContain('The converse is not claimed');
-    expect(document.body.textContent).toContain('not a law');
+    expect(declaredReading(readGraph!).notes.join(' ')).toContain('The converse is not claimed');
+    expect(declaredReading(readGraph!).notes.join(' ')).toContain('not a law');
     expect(decayCell('abs', 1)).toBe(String(Number((4 / Math.PI).toFixed(5))));
     expect(document.body.textContent).not.toMatch(/NaN|Infinity|undefined/);
     act(() => { setLanguage('sl'); });

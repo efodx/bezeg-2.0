@@ -367,10 +367,6 @@ export class PolynomialZerosGraph extends BaseFunctionGraph<PolynomialZerosModel
             must: facts.spec.zeros.map(zero => ({x: zero.z, y: 0})),
         };
     }
-
-    protected renderReadout(): React.ReactNode {
-        return this.renderDeclaredReadout();
-    }
 }
 
 export default PolynomialZerosGraph;

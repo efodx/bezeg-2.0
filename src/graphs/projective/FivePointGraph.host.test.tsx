@@ -9,6 +9,8 @@ import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestH
 import {setLanguage} from '../../localization';
 import {chooseOption, typeNumber} from './controlsTest';
 import {expectTypedRefusals} from '../base/typedRefusalBehaviour';
+import {fivePointMessages} from './fivePointText';
+import {declaredLine} from './projectiveReading.testutil';
 
 beforeAll(installBoardShims);
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
@@ -28,11 +30,13 @@ const pointOf = (graph: Observed, name: string) => named(graph, 'point', name)[0
 const boardTexts = (graph: Observed) => objects(graph).filter(o => o.elType === 'text').map(o => o.plaintext ?? '');
 const container = (graph: Observed) => graph.liveBoard().containerObj as HTMLElement;
 const mount = (graph: Observed, strict = false) => {
+    readGraph = graph;
     const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
     return render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
 };
-const line = (name: string) => document.querySelector(`[data-projective-line="${name}"]`)?.textContent ?? '';
-const status = () => document.querySelector('[data-projective-status]');
+let readGraph: Observed | undefined;
+const line = (name: string) => declaredLine(readGraph!, name);
+const kind = () => fivePointMessages(readGraph!.scene(), readGraph!.shown()?.stale === true, 'sl').kind;
 const trigger = (target: object, name: string, args: unknown[]): void => {
     if (!('triggerEventHandlers' in target) || typeof target.triggerEventHandlers !== 'function') throw new Error('Not a JSXGraph element.');
     const handlers: (names: string[], args: unknown[]) => void = target.triggerEventHandlers.bind(target);
@@ -48,13 +52,8 @@ test('the default scene draws A to E, P1, F1, F2, S and reads the weight and the
     expect(['P₁', 'F₁', 'F₂', 'S'].map(name => named(graph, 'point', name).length)).toEqual([1, 1, 1, 1]);
     const p1 = pointOf(graph, 'P₁');
     expect([p1.X(), p1.Y()]).toEqual([5, 3]);
-    expect(status()?.getAttribute('data-projective-status')).toBe('ok');
-    expect(status()?.getAttribute('data-projective-stale')).toBe('false');
-    // Decision 63: the visible status is plain text; the graph's one live region announces it.
-    expect(status()?.getAttribute('role')).toBeNull();
-    expect(document.querySelector('[data-projective-status]')!.closest('[role="status"]')).toBeNull();
-    expect(document.querySelectorAll('[data-readout-live]')).toHaveLength(1);
-    expect(document.querySelector('[data-projective-live]')?.textContent).toContain(line('status'));
+    expect(kind()).toBe('ok');
+    expect(readGraph!.shown()?.stale === true).toBe(false);
     expect(line('weight')).toContain('1/2');
     expect(line('deviation')).toContain('vzorc');
     expect(boardTexts(graph).join(' ')).toContain('w² = 1/2');
@@ -122,18 +121,18 @@ test('degenerate positions state the problem and the repair; the last unique con
     const graph = new Observed();
     mount(graph);
     act(() => { graph.moveTo(4, 0, 0); });
-    expect(status()?.getAttribute('data-projective-status')).toBe('line-pair');
-    expect(status()?.getAttribute('data-projective-stale')).toBe('true');
+    expect(kind()).toBe('line-pair');
+    expect(readGraph!.shown()?.stale === true).toBe(true);
     expect(line('status')).toContain('A, C, E');
     expect(line('status')).toContain('par premic');
     expect(graph.shown()?.stale).toBe(true);
     expect(line('weight')).toBe('');
     expect(named(graph, 'point', 'P₁')[0].visPropCalc?.visible).toBe(false);
     act(() => { graph.moveTo(4, -3, 2.4); });
-    expect(status()?.getAttribute('data-projective-status')).toBe('ok');
-    expect(status()?.getAttribute('data-projective-stale')).toBe('false');
+    expect(kind()).toBe('ok');
+    expect(readGraph!.shown()?.stale === true).toBe(false);
     chooseOption('Primer', 'Štiri točke na premici');
-    expect(status()?.getAttribute('data-projective-status')).toBe('pencil-collinear');
+    expect(kind()).toBe('pencil-collinear');
     expect(line('status')).toContain('šop');
     // the record of the last unique conic was cleared by loading an example, so nothing stale is drawn
     expect(graph.shown()).toBeUndefined();
@@ -188,7 +187,7 @@ test('an import after a degenerate drag clears the stale conic (state and drawin
     expect(graph.selectedIndex).toBeUndefined();
     expect(graph.extrapolating).toBe(false);
     expect(graph.shown()?.stale).toBe(false);
-    expect(status()?.getAttribute('data-projective-stale')).toBe('false');
+    expect(readGraph!.shown()?.stale === true).toBe(false);
     expect(shownCurves(graph, 3)).toHaveLength(0);
     expect(shownCurves(graph, 2)).toHaveLength(0);
     expect(line('weight-kind')).toContain('w > 1');

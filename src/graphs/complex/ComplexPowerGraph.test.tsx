@@ -14,6 +14,7 @@ import {openTools, typePuck, waitForPucks} from '../base/realGraphTestHarness';
 import {runAs} from '../base/writes/writeSource';
 import type {GraphDeclaration} from '../base/declare/graphDeclaration';
 import {ComplexPowerGraph, STEP_INTERVAL_MS, type ComplexPowerIds} from './ComplexPowerGraph';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 beforeAll(installBoardShims);
 beforeEach(() => setLanguage('sl'));
@@ -40,6 +41,7 @@ class ObservedGraph extends ComplexPowerGraph {
 
 function mountGraph(strict = false, reduced = false) {
     const graph = new ObservedGraph();
+    current = graph;
     graph.reduced = reduced;
     const tree = <MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>;
     const view = render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree);
@@ -67,12 +69,15 @@ const arrows = (graph: ObservedGraph) => ofType(graph, 'arrow');
 const diamonds = (graph: ObservedGraph) => ofType(graph, 'point').filter(p => String(p.evalVisProp('face')) === 'diamond');
 
 const field = (name: string) => screen.getByRole('spinbutton', {name}) as HTMLInputElement;
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
-const labelOf = (id: string) => document.querySelector(`[data-readout="${id}"] dt`)?.textContent;
+/** The graph under test: the readouts and the status are read from its declaration, what the Odčitki card shows. */
+let current: ObservedGraph | undefined;
+const reading = () => declaredReading(current!);
+const readout = (id: string) => reading().value(id);
+const labelOf = (id: string) => reading().name(id);
 const press = (name: string) => act(() => { fireEvent.click(screen.getByRole('button', {name})); });
 const enter = (name: string, value: string) => act(() => { enterNumber(field(name), value); });
-const status = () => document.querySelector('[data-complex-power-status]')!.textContent!;
-const live = () => document.querySelector('[data-readout-live]')!.textContent!;
+const status = () => reading().status();
+
 const noBadText = () => expect(document.body.textContent).not.toMatch(/NaN|Infinity|undefined/);
 const set = (graph: ObservedGraph, patch: Partial<typeof DEFAULT_COMPLEX_POWER_STATE>) => act(() => { runAs('learner', () => graph.setState(patch)); });
 const reLabel = () => 'z, Re';
@@ -232,14 +237,6 @@ describe('typed values, scene actions and the drag', () => {
         dragHandleTo(handle, Number.NaN, 1);
         expect(graph.state).toBe(before);
         expect(Number.isFinite(handle.X())).toBe(true);
-    });
-
-    test('a program-changed z is announced in the live status', () => {
-        vi.useFakeTimers();
-        const {graph} = mountGraph();
-        act(() => { learn(graph, zAct(0.5, 0)); });
-        act(() => { vi.advanceTimersByTime(600); });
-        expect(live()).toContain('z = 0,5');
     });
 });
 

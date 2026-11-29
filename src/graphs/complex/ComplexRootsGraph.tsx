@@ -483,10 +483,9 @@ export class ComplexRootsGraph extends BaseFunctionGraph<ComplexRootsModel> {
         else throw new Error("Unknown action");
     }
 
-    protected renderReadout(): React.ReactNode {
+    protected override renderReadout(): React.ReactNode {
         const panel = this.functionPanel();
         return <>
-            {this.renderDeclaredReadout()}
             <FunctionStatus className="demo-status" dataAttribute="complex-status" lines={(panel.status ?? []).map(line => ({id: line.id, text: renderMessage(line.text)}))}/>
         </>;
     }

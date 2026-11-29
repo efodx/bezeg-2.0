@@ -7,6 +7,7 @@ import type {LessonAction} from '../../learning/model';
 import {setLanguage} from '../../localization';
 import {enterNumber} from '../../inputs/testEntry';
 import {TriangleSolverGraph} from './TriangleSolverGraph';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 beforeAll(installBoardShims);
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
@@ -26,14 +27,14 @@ const setMode = (mode: 'sides' | 'circle' | 'solve'): LessonAction => ({kind: 't
 const setVertex = (vertex: 'A' | 'B' | 'C', x: number, y: number): LessonAction => ({kind: 'triangle', operation: 'set-vertex', vertex, x, y});
 const type = (label: string, value: string) => act(() => { enterNumber((screen.queryByRole('spinbutton', {name: `${label}, vrednost`}) ?? screen.getByLabelText(label)) as HTMLInputElement, value); });
 const pick = (value: string) => chooseOnPuck('triangle-mode', value);
-const readouts = () => [...document.querySelectorAll('[data-readout]')].map(node => `${node.getAttribute('data-readout')}=${node.querySelector('dd')?.textContent}`);
+const readouts = (graph: TriangleSolverGraph) => { const reading = declaredReading(graph); return reading.ids.map(id => `${id}=${reading.valueWithUnit(id)}`); };
 const stateOf = (graph: TriangleSolverGraph) => ({mode: graph.state.mode, A: graph.state.A, B: graph.state.B, C: graph.state.C, data: graph.state.data});
 
 /** The state, the status text and the readouts after running `edit` on a fresh graph and then unmounting it. */
 async function after(edit: (graph: TriangleSolverGraph) => void | Promise<void>) {
     const graph = mount();
     await edit(graph);
-    const result = {state: stateOf(graph), status: document.querySelector('[data-triangle-status]')?.textContent, readouts: readouts()};
+    const result = {state: stateOf(graph), status: declaredReading(graph).status(), readouts: readouts(graph)};
     cleanup();
     return result;
 }
@@ -66,7 +67,7 @@ test('a scene runs its actions in one synchronous sequence: each action reads th
         capabilities.apply(setVertex('A', 0, 0));
     });
     expect(stateOf(graph)).toMatchObject({mode: 'circle', A: {x: 0, y: 0}, B: {x: 4, y: 0}, C: {x: 0, y: 3}});
-    expect(readouts().find(row => row.startsWith('side-a='))).toBe('side-a=5');
+    expect(readouts(graph).find(row => row.startsWith('side-a='))).toBe('side-a=5');
 });
 
 test('an unchanged value writes nothing and a checkpoint restore returns the free state', () => {

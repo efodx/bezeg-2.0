@@ -5,6 +5,7 @@ import {ExtremaGraph} from './ExtremaGraph';
 import {GraphHost} from '../base/GraphHost';
 import {setLanguage} from '../../localization';
 import {installBoardShims, openTools, puckControl, waitForPucks} from '../base/realGraphTestHarness';
+import {declaredReading} from '../base/declare/declaredReading.testutil';
 
 // The cards hold formulas; jsdom never loads MathJax, so the layout would wait for it forever and the pucks stay hidden.
 vi.mock('../../mathjax/loadMathJax', () => ({typesetMath: () => Promise.resolve(), loadMathJax: () => Promise.resolve({})}));
@@ -28,12 +29,16 @@ class ObservedExtremaGraph extends ExtremaGraph {
     }
 }
 
-const readout = (id: string) => document.querySelector(`[data-readout="${id}"] dd`)?.textContent;
+/** The graph under test: the readouts are read from its declaration, what the Odčitki card shows. */
+let readGraph: Parameters<typeof declaredReading>[0] | undefined;
+const reading = () => declaredReading(readGraph!);
+const readout = (id: string) => reading().valueWithUnit(id);
 const statusIds = () => [...document.querySelectorAll('[data-extrema-status]')].map(element => element.getAttribute('data-extrema-status'));
 const boardObjects = (graph: ObservedExtremaGraph) => graph.liveBoard().objectsList.length;
 
 test('a real board shows the candidates: a, b and the classification are pucks, the example select in Orodja changes the model and the readout', async () => {
     const graph = new ObservedExtremaGraph();
+    readGraph = graph;
     render(<MemoryRouter><GraphHost create={() => graph}/></MemoryRouter>);
     await waitForPucks('show-classification');
     await openTools();
