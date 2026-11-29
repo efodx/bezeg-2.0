@@ -9,7 +9,7 @@ import {Swatch, type DrawnObject} from './Swatch';
 import {Tex} from './Tex';
 import './cards.css';
 
-/** The text of a declared value in the current language (the presenter's counterpart of the parity helper). */
+/** The text of a declared value in the current language. */
 export function readoutValueText(value: MessageNumber | Message | FormattedValue): string {
     if ('kind' in value && value.kind === 'formatted') return value.text;
     if (isMessageNumber(value as MessageNumber)) return formatNumber((value as MessageNumber).value, currentLanguage(), (value as MessageNumber).maxDecimals);

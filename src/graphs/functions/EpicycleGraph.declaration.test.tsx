@@ -5,7 +5,7 @@ import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/re
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
 import {renderMessage, setLanguage} from '../../localization';
 import {formatNumber} from '../../analysis/format';
-import {normalise} from '../base/declare/parity';
+import {normalise} from '../base/declare/declarationRender';
 import {runAs} from '../base/writes/writeSource';
 
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});

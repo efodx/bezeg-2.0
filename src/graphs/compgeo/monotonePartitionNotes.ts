@@ -65,7 +65,7 @@ export function partitionEventMessage(event: PartitionEventInfo, run: PartitionR
 
 /**
  * The sentences the monotone partition readout shows, in reading order, as catalog messages: the one source of the Orodja
- * panel's text (kept for the parity test) and of the declaration's notes (task 08). A refused polygon has only its refusal.
+ * panel's text and of the declaration's notes (task 08). A refused polygon has only its refusal.
  */
 export function monotonePartitionNotes(run: PartitionRun, step: number): {id: MonotonePartitionNoteId; text: Message}[] {
     const refusal = partitionRefusalMessage(run);

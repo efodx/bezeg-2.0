@@ -69,7 +69,7 @@ export interface DelaunayNoteInput {
  * The sentences the Delaunay readout shows, in reading order, as catalog messages: the Lawson trace (step, note, tested edge,
  * incircle value, the six angle rows, the selected triangle and its neighbours, the result), then the last event and the
  * inherited triangulation counts. The one source of the declaration's notes (task 08); the Tools panel renders the same
- * sentences from `DelaunayControls` and `TriangulationControls` (the parity test compares the two).
+ * sentences from `DelaunayControls` and `TriangulationControls`.
  */
 export function delaunayNotes(input: DelaunayNoteInput): {id: DelaunayNoteId; text: Message}[] {
     const {status, event, readout, triangulationShown} = input;

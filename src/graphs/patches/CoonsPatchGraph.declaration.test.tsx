@@ -4,7 +4,7 @@ import CoonsPatchGraph, {type CoonsIds} from './CoonsPatchGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT, surfaceViewOf} from '../base/realGraphTestHarness';
 import {createGraph} from '../base/createTestGraph';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {normalise, renderDeclaration} from '../base/declare/parity';
+import {normalise, renderDeclaration} from '../base/declare/declarationRender';
 import {renderMessage, setLanguage} from '../../localization';
 import type {Xyz} from './surface-view/surfaceScene';
 

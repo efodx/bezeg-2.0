@@ -43,7 +43,7 @@ export function intervalSweepEventMessage(event: IntervalEventInfo, view: Interv
 
 /**
  * The sentences the interval sweep readout shows, in reading order, as catalog messages: the one source of the Orodja panel's text
- * (kept for the parity test) and of the declaration's notes (task 08). A refused set has only its refusal; an empty set only its hint.
+ * and of the declaration's notes (task 08). A refused set has only its refusal; an empty set only its hint.
  */
 export function intervalSweepNotes(run: IntervalRun, step: number, scale: number): {id: IntervalSweepNoteId; text: Message}[] {
     const refusal = intervalSweepRefusalMessage(run);

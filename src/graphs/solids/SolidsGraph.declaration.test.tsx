@@ -4,7 +4,7 @@ import {message, renderMessage, setLanguage} from '../../localization';
 import type {SolidsState} from '../../solids/solidsModel';
 import {createGraph} from '../base/createTestGraph';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {normalise, renderDeclaration} from '../base/declare/parity';
+import {normalise, renderDeclaration} from '../base/declare/declarationRender';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT, surfaceViewOf} from '../base/realGraphTestHarness';
 import {runAs} from '../base/writes/writeSource';
 import SolidsGraph from './SolidsGraph';

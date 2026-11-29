@@ -4,7 +4,7 @@ import {DelaunayGraph, type DelaunayIds} from './DelaunayGraph';
 import {TriangulationGraph} from './TriangulationGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {normalise} from '../base/declare/parity';
+import {normalise} from '../base/declare/declarationRender';
 import {renderMessage, setLanguage} from '../../localization';
 import {runAs} from '../base/writes/writeSource';
 

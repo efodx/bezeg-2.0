@@ -4,7 +4,7 @@ import {LinearMapGraph, type LinearMapIds} from './LinearMapGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type FormattedValue, type GraphDeclaration, type ReadoutRow} from '../base/declare/graphDeclaration';
 import {formatNumber} from '../../analysis/format';
-import {normalise} from '../base/declare/parity';
+import {normalise} from '../base/declare/declarationRender';
 import {renderMessage, setLanguage, type Message, type MessageNumber} from '../../localization';
 import {currentWrite} from '../base/writes/writeSource';
 

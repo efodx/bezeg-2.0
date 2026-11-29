@@ -349,7 +349,7 @@ export class BSplineExtractionGraph extends BaseGraph<BSplineExtractionState, BS
         if (example === 'custom') options.push({value: 'custom', text: t("bse_example_custom")});
         return super.getGraphCommands().concat(
             // The old panel, rendered from the declared sentences: the board cards show them, so the panel is hidden when declared
-            // (`data-declared-panel`) and stays the parity recorder's and the tests' reading of the same text.
+            // (`data-declared-panel`) and stays the tests' reading of the same text.
             <div key="readout" className="inspector-group" data-declared-panel="">
                 <p className="inspector-help">{t("bse_help")}</p>
                 <h3 id="bse-readout-title">{t("bse_pieces_title")}</h3>

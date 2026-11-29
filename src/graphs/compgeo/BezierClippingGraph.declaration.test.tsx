@@ -3,7 +3,7 @@ import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest';
 import {BezierClippingGraph, type BezierClippingIds} from './BezierClippingGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {normalise} from '../base/declare/parity';
+import {normalise} from '../base/declare/declarationRender';
 import {renderMessage, setLanguage} from '../../localization';
 import {CLIPPING_CROSSING, CLIPPING_OFFSET, CLIPPING_TANGENT} from '../../learning/content/bezierClippingGuidedLessons';
 
@@ -18,7 +18,7 @@ const load = (graph: BezierClippingGraph, points: ReadonlyArray<readonly [number
 const stepTo = (graph: BezierClippingGraph, step: number | 'end') =>
     graph.applyPointSetAction({kind: 'point-set', operation: 'set-trace-step', step});
 
-/** `expected`: the step and clip-count sentences of the recorded panel (`__parity__/bezier-clipping.json`), written out so a wrong kernel run fails here and not only a panel-against-declaration comparison. */
+/** `expected`: the step and clip-count sentences of the recorded panel, written out so a wrong kernel run fails here and not only a panel-against-declaration comparison. */
 const STATES: readonly {name: string; apply(graph: BezierClippingGraph): void; expected?: [string, string]}[] = [
     {name: 'default', apply: () => {}, expected: ['Korak 1 od 26', 'Število rezov: 0']},
     {name: 'step 4', apply: graph => stepTo(graph, 4), expected: ['Korak 5 od 26', 'Število rezov: 3']},

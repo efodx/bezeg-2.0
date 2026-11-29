@@ -405,7 +405,7 @@ export class BSplineInsertionGraph extends BaseGraph<BSplineInsertionState, BSpl
                 <ResetExampleButton action="reset" atExample={this.atOrigin()} onReset={() => this.resetToOrigin()}/></div>,
             <div key="points"><BSplinePointList points={points} onEdit={(index, value) => this.editPoint(index, value)}/></div>,
             // The old panel, rendered from the declared sentences: the board cards show them, so the panel is hidden when declared
-            // (`data-declared-panel`) and stays the parity recorder's and the tests' reading of the same text.
+            // (`data-declared-panel`) and stays the tests' reading of the same text.
             <div key="readout" data-declared-panel="">
                 {note('ghost') ? <div className="inspector-group"><p data-readout-note className="inspector-help" data-insertion-status="ghost">{renderMessage(note('ghost')!.text)}</p></div> : null}
                 <div className="inspector-group" role="group" aria-labelledby="bsi-multiplicity-title">

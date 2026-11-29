@@ -42,7 +42,7 @@ export interface EarClippingNoteInput {
 
 /**
  * The sentences the ear clipping readout shows, in reading order, as catalog messages: the one source of the Tools panel's text
- * (kept for the parity test) and of the declaration's notes (task 08). A refused polygon has only its refusal sentence.
+ * and of the declaration's notes (task 08). A refused polygon has only its refusal sentence.
  */
 export function earClippingNotes(input: EarClippingNoteInput): {id: EarClippingNoteId; text: Message}[] {
     const {refusal, reversed, step, length, event, trianglesSoFar, summary} = input;

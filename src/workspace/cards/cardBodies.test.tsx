@@ -2,7 +2,7 @@ import {act, fireEvent, render, screen, within} from '@testing-library/react';
 import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest';
 import {TaylorGraph} from '../../graphs/functions/TaylorGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../../graphs/base/realGraphTestHarness';
-import {normalise, renderDeclaration} from '../../graphs/base/declare/parity';
+import {normalise, renderDeclaration} from '../../graphs/base/declare/declarationRender';
 import type {GraphDeclaration, LegendEntry, ReadoutGroup} from '../../graphs/base/declare/graphDeclaration';
 import {message, setLanguage} from '../../localization';
 import {isLegendHidden, LegendBody, shownLegendEntries} from './LegendBody';

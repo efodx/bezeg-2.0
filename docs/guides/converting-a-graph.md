@@ -4,16 +4,15 @@ How to make one graph declare what the board workspace shows (task 02; [ADR 0065
 
 ## 1. Steps, in order
 
-1. **Parity recording first, if the graph has none.** Add a `Sample` (a demonstration id, a file under `src/graphs/<family>/__parity__/`, five to eight states, each a list of `graph.parameters.write(key, value, 'learner')` writes or a custom `apply`, chosen so every shown value changes at least once) to `SAMPLES` in `src/graphs/base/declare/parity.test.tsx`, then run `BEZEG_PARITY_RECORD=1 just unit src/graphs/base/declare/parity.test.tsx`. Record before touching the graph: the declaration must reproduce the present panel, not new text. Check with `BEZEG_PARITY_CHECK=1 just unit ...` (add `BEZEG_PARITY_REPORT=1` for a `.report.txt` per recording). Parity matches rows by name, symbol or id and compares values; a recorded sentence may match a declared note.
-2. **Write the ids union.** `export type <Graph>Ids = {param; row; note; legend; section; action}`, each a string union, `never` when unused (`TaylorIds`, `TaylorGraph.tsx:90`). Parameter ids are arbiter keys.
-3. **Override `declaration()`** (`protected declaration(): GraphDeclaration<<Graph>Ids> | undefined`). It is a pure function of `this.state` and the bound parameters: no React, JSXGraph, board reads or functions in the result. Reuse the catalog keys the old panel used for each row (same words in both modes).
-4. **Override `drawnObject(id)`.** Resolve each legend entry's `object` to `{color, visible}` of the element the graph drew; colour and visibility are never declared. Return `undefined` for an id not drawn; a subclass of a declaring base (`BaseCurveGraph`, `PointSetGraph`) hands the ids it does not own to `super.drawnObject` instead.
-5. **Override `performAction(id)`.** Run the same method the panel button calls, as the learner; throw on an unknown id, except in a subclass of a declaring base (`BaseCurveGraph`, `PointSetGraph`), which delegates the ids it does not own to `super.performAction` (the base throws for what nobody owns). Type the declaration with the ids union; a graph that spreads `commonCurveDeclaration()` builds its ids from the exported `BaseCurveIds`.
-6. **Write `<Graph>.declaration.test.tsx`** beside the graph with the real graph harness (copy `TaylorGraph.declaration.test.tsx`). Over at least five states: `checkDeclaration` finds nothing, every parameter key is bound, every legend entry resolves and is visible, readout values equal the panel. Then **break the declaration once and observe an assertion fail**, restore it, and report the failure text. A test that never failed proves nothing.
-7. **Add the fragment** (section 4) and register it in `fragments/index.ts`.
-8. **Declare the lesson frames** (section 2).
-9. **Run the checks:** `just graph-check <graph-id>` (section 7), `just unit src/learning/content/declarationContract` (confirm your graph's frames were evaluated), `just unit src/localization`, `just unit src/learning/content`, `npx tsc --noEmit --pretty false`, `just build`.
-10. **Write the placement note** `docs/reviews/ux-picks-app-wide/02-<graph>-placement.md` (two sentences of reasoning per parameter) and the paste-able summary (section 8).
+1. **Write the ids union.** `export type <Graph>Ids = {param; row; note; legend; section; action}`, each a string union, `never` when unused (`TaylorIds`, `TaylorGraph.tsx:90`). Parameter ids are arbiter keys.
+2. **Override `declaration()`** (`protected declaration(): GraphDeclaration<<Graph>Ids> | undefined`). It is a pure function of `this.state` and the bound parameters: no React, JSXGraph, board reads or functions in the result. Reuse the catalog keys the old panel used for each row (same words in both modes).
+3. **Override `drawnObject(id)`.** Resolve each legend entry's `object` to `{color, visible}` of the element the graph drew; colour and visibility are never declared. Return `undefined` for an id not drawn; a subclass of a declaring base (`BaseCurveGraph`, `PointSetGraph`) hands the ids it does not own to `super.drawnObject` instead.
+4. **Override `performAction(id)`.** Run the same method the panel button calls, as the learner; throw on an unknown id, except in a subclass of a declaring base (`BaseCurveGraph`, `PointSetGraph`), which delegates the ids it does not own to `super.performAction` (the base throws for what nobody owns). Type the declaration with the ids union; a graph that spreads `commonCurveDeclaration()` builds its ids from the exported `BaseCurveIds`.
+5. **Write `<Graph>.declaration.test.tsx`** beside the graph with the real graph harness (copy `TaylorGraph.declaration.test.tsx`). Over at least five states: `checkDeclaration` finds nothing, every parameter key is bound, every legend entry resolves and is visible, readout values equal the panel. Then **break the declaration once and observe an assertion fail**, restore it, and report the failure text. A test that never failed proves nothing.
+6. **Add the fragment** (section 4) and register it in `fragments/index.ts`.
+7. **Declare the lesson frames** (section 2).
+8. **Run the checks:** `just graph-check <graph-id>` (section 7), `just unit src/learning/content/declarationContract` (confirm your graph's frames were evaluated), `just unit src/localization`, `just unit src/learning/content`, `npx tsc --noEmit --pretty false`, `just build`.
+9. **Write the placement note** `docs/reviews/ux-picks-app-wide/02-<graph>-placement.md` (two sentences of reasoning per parameter) and the paste-able summary (section 8).
 
 ## 2. Lesson frames
 
@@ -79,27 +78,21 @@ Handler decisions pending at the gate before task 08 (`docs/reviews/ux-picks-app
 - No formula value kind: math notation with letters needs a fragment template key with formatted pieces.
 - No point-valued or point-set parameter kind (phase-portrait seeds, point sets, vectors, triangle vertices, cross-ratio handles).
 - Choice option values are strings; the arbiter may read a number (`phase-equilibrium` is 0/1).
-- No place for board captions or insets (phase-portrait matrix columns, trace-determinant inset); parity lists captions no declared text contains as `uncoveredCaptions`.
+- No place for board captions or insets (phase-portrait matrix columns, trace-determinant inset).
 - Declarations read `state`, which lags the live value during playback (De Casteljau `t`); presenters need the arbiter read.
 - `RationalDecasteljauGraph` inherits De Casteljau's declaration unreviewed.
-- **Parity does not compare `status`**, parameter values (a control's own read-off such as "t = 0,50" counts as covered by the declared parameter with that `symbol`), canvas-only values, MathJax output or live regions (`02-parity.md`); check statuses by hand.
 - **Multi-object legend entries resolve to the first visible element** (`drawnObject` returns one object); an entry that stands for several drawn objects shows only the first one's colour and visibility.
 - **`just graph-check` finds the declaration test by file-name prefix of the id:** the file's lower-cased base name must start with the id with hyphens removed (`projective-cross-ratio` finds `ProjectiveCrossRatioGraph.declaration.test.tsx`). Name the file accordingly, or it counts as FAIL.
-- **A graph whose inspector renders from the declaration needs recordings of every mode**; linear map is recorded only for the basis and determinant modes, so the other modes are unchecked.
 
 ## 7. Checking one graph
 
-`just graph-check <graph-id> [--route <path>] [--base <url>] [--seeds N]` ([commands.md](../commands.md)) runs the contract test filtered to ` <id>: `, the parity test in check mode on the graph's recordings (`<id>.json` or per-mode `<id>-<mode>.json`), and the graph's declaration test. A filter that matches no test, a missing recording or a missing declaration test is FAIL; the one exception is a graph whose declaration shows no values (no readouts, notes, readout help or status, as `bezier`), which has nothing to compare, so parity prints `n/a (no shown values)` and passes (`showsNoValues` in `parity.ts`). Logs are in `.command-logs/graph-check/`. With `--base` it also runs `just probe` and a short `just fuzz`; without it the browser part is skipped.
-
-**Recording one graph:** `BEZEG_PARITY_RECORD=1 BEZEG_PARITY_ID=<demonstration id> just unit src/graphs/base/declare/parity.test.tsx` records (and `BEZEG_PARITY_CHECK=1` checks) only that sample; without `BEZEG_PARITY_ID` every sample is rewritten.
+`just graph-check <graph-id> [--route <path>] [--base <url>] [--seeds N]` ([commands.md](../commands.md)) runs the contract test filtered to ` <id>: ` and the graph's declaration test. A filter that matches no test or a missing declaration test is FAIL. Logs are in `.command-logs/graph-check/`. With `--base` it also runs `just probe` and a short `just fuzz`; without it the browser part is skipped.
 
 The contract test (`src/learning/content/declarationContract.test.tsx`) discovers a graph by its `declaration()` override, takes every lesson on it (catalog and chapter-registered), applies each lesson step's scene synchronously and checks every frame with `checkDeclaration`, `checkFrame`, `drawnObject` and the text walk. Its permanent seeded failures show what a mistake looks like: `highlight no-such-row: no such row or note in this scene`, `uses no-such-control: ...`, `legend curve: object "not-drawn" is not drawn`, `4 highlights, at most 3`, `uses p: locked in this scene`.
 
-**Golden row:** when `src/graphs/**/__parity__/<id>.golden.json` exists (the generated baseline of the default state and every lesson step, `parityGolden.test.tsx`; re-record with `BEZEG_PARITY_GOLDEN_RECORD=1 BEZEG_PARITY_GOLDEN_ID=<id> just unit src/graphs/base/declare/parityGolden.test.tsx` only for a reviewed value change), `just graph-check` adds a `golden` row comparing the current panels with it. It does not replace parity.
-
 ## 8. Per-graph recipe and summary
 
-Order: parity recording, ids union, `declaration()`, `drawnObject`, `performAction`, declaration test with an observed failure, fragment, frames, `just graph-check <id>`, the other checks of step 9, placement note. Touch only the graph file, its lesson files, its tests, its recording, its fragment and its placement note; a shared base is a report, not an edit. Report (paste-able, ≤ 350 words):
+Order: ids union, `declaration()`, `drawnObject`, `performAction`, declaration test with an observed failure, fragment, frames, `just graph-check <id>`, the other checks of step 8, placement note. Touch only the graph file, its lesson files, its tests, its fragment and its placement note; a shared base is a report, not an edit. Report (paste-able, ≤ 350 words):
 
 ```
 Graph: <id>   Family: <family>

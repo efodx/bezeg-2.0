@@ -418,7 +418,7 @@ export class BSplineNurbsGraph extends BaseGraph<BSplineNurbsState, BSplinePrese
                                              onChange={value => this.selectExample(value as NurbsExampleId)}/>
                 <ResetExampleButton action="reset" atExample={this.atOrigin()} onReset={() => this.resetToOrigin()}/></div>,
             // The old panel's sentences, rendered from the declared notes: the board cards show them, so the panel is hidden when declared
-            // (`data-declared-panel`) and stays the parity recorder's and the tests' reading of the same text.
+            // (`data-declared-panel`) and stays the tests' reading of the same text.
             <div key="error" className="inspector-group" data-declared-panel="">
                 {notes.filter(note => note.id === 'error').map(note => <p key={note.id} data-readout-note data-nurbs-readout="radial-error">{renderMessage(note.text)}</p>)}
                 <p className="inspector-help">{t("bsn_radial_error_help")}</p>

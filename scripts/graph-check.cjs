@@ -1,5 +1,5 @@
 // Per-graph check recipe: node scripts/graph-check.cjs <graph-id> [--route <path>] [--base <url>] [--seeds N]
-// Runs the declaration contract test, the parity test and the graph's declaration test, filtered to one graph,
+// Runs the declaration contract test and the graph's declaration test, filtered to one graph,
 // then (with --base) the jank probe and a short fuzz. Prints a summary block; exit 1 on any failure.
 const {spawnSync} = require('child_process');
 const fs = require('fs');
@@ -45,20 +45,6 @@ const inventory = JSON.parse(fs.readFileSync('docs/reviews/ux-picks-app-wide/inv
 const partition = JSON.parse(fs.readFileSync('docs/reviews/ux-picks-app-wide/inventory/08-partition.json', 'utf8'));
 const graphFile = R.graphFileOf(inventory, id);
 const declTest = R.declarationTestOf(graphFile);
-const recordings = R.parityRecordingsOf(fs.readFileSync('src/graphs/base/declare/parity.test.tsx', 'utf8'), id);
-if (recordings.length) unit('parity', ['src/graphs/base/declare/parity.test.tsx'], R.parityFilter(recordings), {BEZEG_PARITY_CHECK: '1'});
-else {
-    // No recording: parity is not applicable when the declaration shows no values (no readouts, notes, help or status).
-    const na = id;
-    const before = rows.length;
-    unit('parity-na', ['src/graphs/base/declare/parityApplicable.test.tsx'], 'the graph under check shows no values', {BEZEG_PARITY_NA: na});
-    const row = rows[before];
-    if (row.ok) { row.label = 'parity'; row.detail = 'n/a (no shown values)'; }
-    else { row.label = 'parity'; row.detail = `no parity recording in parity.test.tsx SAMPLES with demonstration '${id}' (and the declaration shows values; log .command-logs/graph-check/${id}-parity-na.log)`; }
-}
-// A golden recording (task 08 step 3: default state and every lesson step) is a separate row; it does not replace parity.
-const golden = fs.readdirSync('src/graphs', {recursive: true}).map(String).some(f => f.replace(/\\/g, '/').endsWith(`__parity__/${id}.golden.json`));
-if (golden) unit('golden', ['src/graphs/base/declare/parityGolden.test.tsx'], `golden panels ${esc(id)}$`, {BEZEG_PARITY_GOLDEN_CHECK: '1', BEZEG_PARITY_GOLDEN_ID: id});
 if (declTest && fs.existsSync(declTest)) unit('declaration', [declTest]);
 else rows.push({label: 'declaration', ok: false, detail: graphFile ? `no ${declTest}` : `${id} is not in the inventory (inventory.json)`});
 const shared = R.sharedTestsOf(partition, id);

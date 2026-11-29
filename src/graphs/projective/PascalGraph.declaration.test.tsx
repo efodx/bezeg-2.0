@@ -3,7 +3,7 @@ import {beforeAll, beforeEach, describe, expect, test, vi} from 'vitest';
 import {PascalGraph, type PascalIds} from './PascalGraph';
 import {installBoardShims, mountGraph, REAL_GRAPH_TEST_TIMEOUT} from '../base/realGraphTestHarness';
 import {checkDeclaration, type GraphDeclaration} from '../base/declare/graphDeclaration';
-import {normalise} from '../base/declare/parity';
+import {normalise} from '../base/declare/declarationRender';
 import {toAffine} from '../../projective/homogeneous';
 import {runAs} from '../base/writes/writeSource';
 import {renderMessage, setLanguage} from '../../localization';
