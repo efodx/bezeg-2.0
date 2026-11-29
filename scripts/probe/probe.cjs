@@ -70,7 +70,7 @@ const SAMPLER_START = ms => {
   addEventListener('pointermove', S.mv, true);
   S.id = setInterval(() => S.rows.push({
     t: performance.now(), px: S.px,
-    vals: [...document.querySelectorAll('input[type=range], input[type=number], [role=spinbutton]')].slice(0, 12).map(e => e.value || e.textContent || ''),
+    vals: [...document.querySelectorAll('input[type=range], input[type=number], [role=spinbutton], .puck-strip [role=slider]')].slice(0, 12).map(e => e.value || e.getAttribute('aria-valuenow') || e.textContent || ''),
   }), ms);
   window.__samp = S;
 };
@@ -167,6 +167,8 @@ async function probeRoute(br, routeSpec) {
   const visibleSlider = async () => {
     const loc = p.locator('input[type=range]');
     for (let i = 0; i < await loc.count(); i++) if (await loc.nth(i).isVisible()) return loc.nth(i);
+    const puck = p.locator('.puck-strip [role="slider"]'); // pucks replace sliders on board-workspace routes
+    for (let i = 0; i < await puck.count(); i++) if (await puck.nth(i).isVisible()) return puck.nth(i);
     return null;
   };
   const sliderDrag = async () => {
@@ -176,7 +178,7 @@ async function probeRoute(br, routeSpec) {
     const b = await s.boundingBox();
     let flicker = 0;
     const out = await measure(async () => { flicker = await sampled(() => drag(b.x + b.width / 2, b.y + b.height / 2, Math.min(60, b.width / 3))); });
-    return {...out, flicker};
+    return {...out, flicker, via: (await s.getAttribute('role')) === 'slider' ? 'puck' : 'range'};
   };
 
   await act('sliderDrag', sliderDrag);
