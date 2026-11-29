@@ -10,6 +10,7 @@ import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useS
 import {createPortal} from 'react-dom';
 import {Link, useLocation} from 'react-router-dom';
 import {setLanguage, useLanguage, useT, type Language} from '../../localization';
+import {useTypesetMath} from '../../learning/useTypesetMath';
 import {findDemonstration} from '../../demonstrations';
 import {readDemonstrationReturnContext} from '../../demonstrationNavigation';
 import {withoutBezierHandoff} from '../../bezierHandoff';
@@ -181,6 +182,16 @@ function TopBar({rect, host, t, director, onHide, onExit}: {rect: Rect; host: Wo
 }
 
 /** The "⋯" menu button pattern: Escape closes and returns focus to the button, arrows move, Tab and a press outside close; no overlay. */
+/** The lesson title as an accessible name: TeX delimiters dropped. */
+const plainTitle = (title: string) => title.replace(/\\[()[\]]/g, '');
+
+/** The lesson title, typeset as the lesson's own heading is. */
+function MenuHeading({title}: {title: string}) {
+    const ref = useRef<HTMLDivElement>(null);
+    useTypesetMath(ref, title);
+    return <div ref={ref} className="phone-menu-heading" role="presentation" data-phone="menu-heading">{title}</div>;
+}
+
 function MoreMenu({host, t, director, onHide, onExit}: {host: WorkspaceCardHost; t: ReturnType<typeof useT>} & MenuContext) {
     const {language, locked} = useLanguage();
     const [open, setOpen] = useState(false);
@@ -221,8 +232,8 @@ function MoreMenu({host, t, director, onHide, onExit}: {host: WorkspaceCardHost;
             data-phone="more-button" aria-label={t('phone_more_actions')} title={t('phone_more_actions')} onClick={() => open ? close(true) : setOpen(true)}>
             <span aria-hidden="true">⋯</span>
         </button>
-        {open && <div ref={menu} className="phone-menu" role="menu" aria-label={controller?.title ?? t('phone_more_actions')} onKeyDown={onKeyDown}>
-            {controller && <div className="phone-menu-heading" role="presentation" data-phone="menu-heading">{controller.title}</div>}
+        {open && <div ref={menu} className="phone-menu" role="menu" aria-label={controller ? plainTitle(controller.title) : t('phone_more_actions')} onKeyDown={onKeyDown}>
+            {controller && <MenuHeading title={controller.title}/>}
             {controller && onHide && <button type="button" role="menuitem" data-phone="menu-hide" onClick={act(onHide)}>{t('hide_lesson_short')}</button>}
             {controller && <button type="button" role="menuitem" data-phone="menu-exit" onClick={act(onExit)}>{t('exit_lesson_short')}</button>}
             {director && <button type="button" role="menuitem" data-phone="menu-reset-view" onClick={act(() => director.resetView())}>{t('phone_view_reset')}</button>}

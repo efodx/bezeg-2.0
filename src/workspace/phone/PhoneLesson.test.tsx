@@ -18,7 +18,8 @@ import type {PresentedGraph} from '../presenter/cardSpecs';
 import type {ViewDirector} from '../view/viewDirector';
 import {PhonePresenter} from './PhonePresenter';
 
-vi.mock('../../mathjax/loadMathJax', () => ({typesetMath: () => Promise.resolve(), loadMathJax: () => Promise.resolve({})}));
+const typeset = vi.hoisted(() => vi.fn((..._args: unknown[]) => Promise.resolve()));
+vi.mock('../../mathjax/loadMathJax', () => ({typesetMath: typeset, loadMathJax: () => Promise.resolve({})}));
 vi.setConfig({testTimeout: REAL_GRAPH_TEST_TIMEOUT});
 beforeAll(() => {
     installBoardShims();
@@ -137,6 +138,14 @@ describe('the lesson on the phone presenter', () => {
         expect(sheetHeight()).toBe('peek');
         act(() => { fireEvent.click(phone('tab-lesson')); });
         expect(sheetHeight()).toBe('half');
+    });
+
+    it('typesets the menu heading, so a lesson title with math is not shown as raw TeX', async () => {
+        await open();
+        act(() => { fireEvent.click(phone('more-button')); });
+        const calls = typeset.mock.calls.map(call => call[0]);
+        expect(calls).toContain(phone('menu-heading'));
+        expect(screen.getByRole('menu').getAttribute('aria-label')).not.toMatch(/\\[()]/);
     });
 
     it('Končaj in the menu opens Razlaga and asks the lesson to confirm', async () => {
