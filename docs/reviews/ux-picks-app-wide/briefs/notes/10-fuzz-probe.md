@@ -51,3 +51,12 @@ Lesson walk cause (not fixed, no app code changed):
 - Settle 355-454 ms vs 88-102: jumps went 2 -> 0 and glides stay 1, so the board now glides to the new view (about 300 ms) where master snapped. That is the view director working, not a stall; the 937 ms throttled next7 is that glide stretched by the 4x-slowed 100+ ms click task.
 - No master build was run for a side-by-side profile, so the layout-cost attribution to the added DOM is inference.
 - Proposed fix (not small enough to apply blind): batch the label-size reads (htmlTextClipping-style skip of `updateSize` for unchanged text) and defer `fitFormulaRows` reads to one rAF after the commit; re-probe lesson walk afterwards.
+
+## Follow-up (worker h17): label resize skip and deferred formula fit
+Changes: `htmlTextClipping.ts` `skipUnchangedLabelResize` (Text `_setText` skipped for tick labels given the same text, font size and class; applied in `BoardText.ts`); `GuidedLesson.tsx` typeset effect runs `fitFormulaRows` in one rAF (cancelled on cleanup). Logs `.command-logs/h17-*.log|json`.
+Probe Taylor lesson walk (12 Next steps), before -> after: normal: steps with long task 7 -> 6, max settle 356 -> 364, max frame 83.4 -> 83.3; 4x: 12 -> 12, 954 -> 964, 550 -> 583. LoAF click script (`h17-loaf-after.log` vs `h16-probe2-loaf.log`): click handler next7 81 -> 49 ms, next8 65 -> 38, next5/10/12 about unchanged (52-56 ms); the fit now runs as a rAF callback of 11-19 ms on next7/8/12, so the total work moved, not shrank. Label `updateSize` still shows in the profile (3-5 ms): tick label texts mostly change when the view moves, so the skip rarely applies. No threshold now passes; Next click task is still 50-65 ms.
+Visual: Taylor steps 1-8, no overflowing formula row, ticks and labels normal.
+
+## Handler 16 decision (2026-11-29)
+
+Both fixes above were measured and reverted: the label `updateSize` skip patched JSXGraph's Text prototype globally and rarely applied (tick texts change when the view moves), and deferring `fitFormulaRows` moved 11-19 ms into a rAF rather than removing it. The walk numbers barely moved (long-task steps 7 -> 6, settle and max frame unchanged). The Taylor lesson walk stays a known performance follow-up: normal-speed settle 355-454 ms is within the 900 ms limit, and its longer settle is the intended glide (master snapped). A real fix would cut the forced layout in the Next click itself (React commit reads, curve replot) and needs its own measured slice per docs/performance-plan.md.
