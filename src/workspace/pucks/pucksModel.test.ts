@@ -1,5 +1,7 @@
 import {describe, expect, it} from 'vitest';
-import {fineLevel, isJump, parseEntry, placeRulerLeft, rulerTicks, rulerWidth, snapValue, widestChars, widestCountChars} from './pucksModel';
+import {
+    entryDecimalsOf, fineLevel, formatRange, isJump, isRangeJump, parseEntry, placeRulerLeft, rulerTicks, rulerWidth, snapValue, stepRange, widestChars, widestCountChars,
+} from './pucksModel';
 
 const p = {min: -2, max: 2, step: 0.25};
 
@@ -55,5 +57,81 @@ describe('puck model', () => {
         const ticks = rulerTicks({min: 0, max: 1}, 0.02, 300, 300);
         expect(ticks.every(tick => tick.value >= 0 && tick.value <= 1)).toBe(true);
         expect(ticks.some(tick => tick.major)).toBe(true);
+    });
+});
+
+describe('range semantics', () => {
+    const plain = {min: 0, max: 1, step: 0.01};
+    const fine = {...plain, entryDecimals: 4};
+    const offsets = [-0.2, -0.05, -0.01, -0.001, 0, 0.001, 0.01, 0.05, 0.2] as const;
+    const stops = {min: -0.2, max: 0.2, step: 0.001, bigStep: 0.05, stops: offsets};
+    const cyclic = {min: 0, max: 360, step: 1, bigStep: 10, cyclic: true} as const;
+
+    it('steps a plain range and clamps at both bounds', () => {
+        expect(stepRange(0.5, plain, 1, 'step')).toBe(0.51);
+        expect(stepRange(0.5, plain, -1, 'big')).toBe(0.4);
+        expect(stepRange(1, plain, 1, 'step')).toBe(1);
+        expect(stepRange(0, plain, -1, 'step')).toBe(0);
+        expect(stepRange(0.95, plain, 1, 'big')).toBe(1);
+    });
+
+    it('types finer than the step with entryDecimals, rounds beyond them, and still refuses out of range', () => {
+        expect(parseEntry('0.1234', fine)).toEqual({ok: true, value: 0.1234});
+        expect(parseEntry('0,001', fine)).toEqual({ok: true, value: 0.001});
+        expect(parseEntry('0.12345', fine)).toEqual({ok: true, value: 0.1235, snapped: true});
+        expect(parseEntry('1.5', fine)).toEqual({ok: false, reason: 'range'});
+        // Without entryDecimals the old rule stands.
+        expect(parseEntry('0.1234', plain)).toEqual({ok: true, value: 0.12, snapped: true});
+        expect(entryDecimalsOf(fine)).toBe(4);
+        expect(entryDecimalsOf(plain)).toBe(2);
+        // Display keeps the typed decimals, so 0.1234 does not read 0,12.
+        expect(formatRange(0.1234, fine, 'sl')).toBe('0,1234');
+        expect(widestChars(fine, 'sl')).toBe(6);
+        // Stepping from an off-grid typed value lands back on the grid.
+        expect(stepRange(0.1234, fine, 1, 'step')).toBe(0.13);
+    });
+
+    it('moves only between stops: eight Right steps visit all nine, in both directions, with the ends held', () => {
+        const visited: number[] = [offsets[0]];
+        for (let i = 0; i < 8; i++) visited.push(stepRange(visited[i], stops, 1, 'step'));
+        expect(visited).toEqual([...offsets]);
+        expect(stepRange(0.2, stops, 1, 'step')).toBe(0.2);
+        expect(stepRange(-0.2, stops, -1, 'step')).toBe(-0.2);
+        expect(stepRange(0.001, stops, -1, 'step')).toBe(0);
+        // A value between stops goes to the next stop in the direction pressed.
+        expect(stepRange(0.003, stops, 1, 'step')).toBe(0.01);
+        expect(stepRange(0.003, stops, -1, 'step')).toBe(0.001);
+        // Big: the stop nearest value + 0.05, at least one stop.
+        expect(stepRange(0, stops, 1, 'big')).toBe(0.05);
+        expect(stepRange(0.05, stops, -1, 'big')).toBe(0);
+        expect(stepRange(0.001, stops, 1, 'big')).toBe(0.05);
+        expect(stepRange(0.05, stops, 1, 'big')).toBe(0.2);
+    });
+
+    it('snaps and parses to the nearest stop and reports a changed number', () => {
+        expect(snapValue(0.03, stops)).toBe(0.05);
+        expect(snapValue(0.004, stops)).toBe(0.001);
+        expect(snapValue(-9, stops)).toBe(-0.2);
+        expect(parseEntry('0.03', stops)).toEqual({ok: true, value: 0.05, snapped: true});
+        expect(parseEntry('0,01', stops)).toEqual({ok: true, value: 0.01});
+        expect(parseEntry('0.3', stops)).toEqual({ok: false, reason: 'range'});
+        expect(entryDecimalsOf(stops)).toBe(3);
+        expect(isRangeJump(0, 0.001, stops)).toBe(false);
+        expect(isRangeJump(0, 0.05, stops)).toBe(true);
+    });
+
+    it('wraps a cyclic range in both directions across each boundary', () => {
+        expect(stepRange(0, cyclic, -1, 'step')).toBe(359);
+        expect(stepRange(359, cyclic, 1, 'step')).toBe(0);
+        expect(stepRange(360, cyclic, 1, 'step')).toBe(1);
+        expect(stepRange(5, cyclic, -1, 'big')).toBe(355);
+        expect(stepRange(355, cyclic, 1, 'big')).toBe(5);
+        expect(stepRange(100, cyclic, 1, 'step')).toBe(101);
+        expect(snapValue(-1, cyclic)).toBe(359);
+        expect(snapValue(361, cyclic)).toBe(1);
+        expect(snapValue(360, cyclic)).toBe(360);
+        const half = {...cyclic, entryDecimals: 2};
+        expect(parseEntry('12.5', half)).toEqual({ok: true, value: 12.5});
+        expect(parseEntry('360', half)).toEqual({ok: true, value: 360});
     });
 });

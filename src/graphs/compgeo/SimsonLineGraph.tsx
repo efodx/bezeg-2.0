@@ -57,7 +57,7 @@ export type SimsonLineIds = {
     section: never; action: "grid" | SimsonOverlayId;
 };
 
-/** The offset of the slider nearest to a puck's continuous value (a typed value too): the offsets are the nine stops of the old slider. */
+/** The offset nearest to a value written without the puck (a lesson action or the parameter API); the puck itself only sends stops. */
 function nearestOffset(value: number): number {
     return SIMSON_OFFSETS.reduce((best, offset) => Math.abs(offset - value) < Math.abs(best - value) ? offset : best, SIMSON_OFFSETS[0]);
 }
@@ -571,7 +571,7 @@ export class SimsonLineGraph extends PointSetGraph<SimsonOverlayId> {
 
     protected override pointSetNotes() { return simsonNotes(this.analysis(), currentLanguage()); }
 
-    /** The glider angle and the offset, through the setters the panel's sliders call (the offset snaps to the nearest of the slider's nine stops). */
+    /** The glider angle and the offset, through the setters the panel's sliders call (the offset snaps to the nearest of the nine stops). */
     protected override parameterBindings(): Readonly<Record<string, ParameterBinding>> {
         return {
             [SIMSON_T_KEY]: {read: () => this.settings.t, apply: (value: number) => this.setT(value)},
@@ -615,11 +615,11 @@ export class SimsonLineGraph extends PointSetGraph<SimsonOverlayId> {
         const parameters: ParameterDeclaration[] = view && view.mode === "glider" ? [
             {
                 key: SIMSON_T_KEY, kind: "range", label: message("simson_decl_t_name"), symbol: "t", placement: "board",
-                min: 0, max: 360, step: 1, bigStep: 10, maxDecimals: 1, unit: message("curvature_unit_degrees"),
+                min: 0, max: 360, step: 1, bigStep: 10, maxDecimals: 2, entryDecimals: 2, cyclic: true, unit: message("curvature_unit_degrees"),
             },
             {
                 key: SIMSON_EPSILON_KEY, kind: "range", label: message("simson_decl_epsilon_name"), symbol: "\\varepsilon", help: message("simson_epsilon_note"),
-                placement: "board", min: -0.2, max: 0.2, step: 0.001, bigStep: 0.05, maxDecimals: 3,
+                placement: "board", min: -0.2, max: 0.2, step: 0.001, bigStep: 0.05, maxDecimals: 3, stops: SIMSON_OFFSETS,
             },
         ] : [];
         return {...common, legend, parameters, marks: this.simsonMarks()};

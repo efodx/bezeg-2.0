@@ -1464,7 +1464,7 @@ export class LinearMapGraph extends BaseFunctionGraph<LinearMapState> {
         }
         if (mode === "eigen") {
             parameters.push({key: "linear-map-test-angle", kind: "range", label: message("linear_map_test_angle_label"), symbol: "v", placement: "board",
-                min: 0, max: 360, step: 1, maxDecimals: 2});
+                min: 0, max: 360, step: 1, maxDecimals: 2, entryDecimals: 2, cyclic: true});
         }
         if (mode === "iterate") {
             parameters.push({key: "linear-map-step", kind: "range", label: message("linear_map_readout_step"), placement: "board", min: 0, max: ITERATE_STEP_MAX, step: 1, maxDecimals: 0});

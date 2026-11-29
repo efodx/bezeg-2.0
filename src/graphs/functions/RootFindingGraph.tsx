@@ -325,7 +325,7 @@ export class RootFindingGraph extends IterativeFunctionGraph<RootFindingModel> {
     protected override declaration(): GraphDeclaration {
         const range = (key: "root-x0" | "root-x1", label: "root_finding_x0_name" | "root_finding_x1_name", symbol: string): ParameterDeclaration => ({
             key, kind: "range", label: message(label), symbol, help: message("root_finding_starts_help"), placement: "board",
-            min: ROOT_START_MIN, max: ROOT_START_MAX, step: 0.1, maxDecimals: 3, morph: false,
+            min: ROOT_START_MIN, max: ROOT_START_MAX, step: 0.1, maxDecimals: 3, entryDecimals: 9, morph: false,
         });
         const secant = this.model.method === "secant";
         const legend: LegendEntry<RootFindingIds>[] = [

@@ -3,7 +3,7 @@ import {act, fireEvent, render, screen} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {BinomialNormalGraph} from './BinomialNormalGraph';
 import {GraphHost} from '../base/GraphHost';
-import {installBoardShims, REAL_GRAPH_TEST_TIMEOUT, settle} from '../base/realGraphTestHarness';
+import {installBoardShims, puckControl, REAL_GRAPH_TEST_TIMEOUT, settle, typePuck, waitForPucks} from '../base/realGraphTestHarness';
 import {runAs} from '../base/writes/writeSource';
 import {LocalizedError, setLanguage} from '../../localization';
 import {commitPresetImport, preflightPresetImport} from '../base/presets/PresetImport';
@@ -417,4 +417,14 @@ describe('lesson actions (P2)', () => {
         expect(model.FUNCTION_CHOICE_VALUES['binomial-correction']).toEqual(['on', 'off']);
         expect(model.FUNCTION_CHOICE_VALUES['binomial-normal-example']).toEqual(['fair20', 'fair100', 'rare']);
     });
+});
+
+test('the p puck takes a typed value finer than its drag step: 0.1234 and 0.001 reach the model as typed', async () => {
+    const {graph} = mount();
+    await waitForPucks('binomial-p');
+    typePuck('binomial-p', '0.1234');
+    expect(graph.modelNow().p).toBe(0.1234);
+    expect(puckControl('binomial-p').getAttribute('aria-valuetext')).toBe('0,1234');
+    typePuck('binomial-p', '0,001');
+    expect(graph.modelNow().p).toBe(0.001);
 });

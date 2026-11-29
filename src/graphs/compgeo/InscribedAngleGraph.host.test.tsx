@@ -406,3 +406,16 @@ test('the labels of O and P are typeset as math while the elements keep their pl
     expect(labelText(named(graph, 'O').find(o => o.name === 'O'))).toBe('$$O$$');
     expect(labelText(glider(graph))).toBe('$$P$$');
 });
+
+test('the t puck takes a typed half degree and wraps: Left from 0 is 359 and Right from 359 is 0', async () => {
+    const graph = new Observed();
+    mount(graph);
+    await waitForPucks('inscribed-t');
+    typeT('12.5');
+    expect(graph.t).toBe(12.5);
+    typeT('0');
+    pressT('ArrowLeft');
+    expect(graph.t).toBe(359);
+    pressT('ArrowRight');
+    expect(graph.t).toBe(0);
+});

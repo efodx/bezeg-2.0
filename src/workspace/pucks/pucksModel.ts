@@ -2,6 +2,7 @@ import type {CountParameter, RangeParameter} from '../../graphs/base/declare/gra
 import {formatNumber} from '../../analysis/format';
 import type {Language} from '../../localization';
 import {parseDecimal} from '../../inputs/NumberInput';
+import {resolveBigStep} from '../../inputs/stepKeys';
 
 /** Pure rules of the pucks (task 05): grid, formatting, constant width, typed entry, drag ruler. No React, no store. */
 
@@ -12,29 +13,92 @@ export function decimalsOf(step: number): number {
     return text.split('.')[1]?.length ?? 0;
 }
 
-/** Decimals a range puck shows. */
-export function rangeDecimals(p: Pick<RangeParameter, 'step' | 'maxDecimals'>): number {
-    return p.maxDecimals ?? decimalsOf(p.step);
+/** The parts of a range declaration that choose its values. */
+export type RangeRules = Pick<RangeParameter, 'min' | 'max' | 'step' | 'entryDecimals' | 'stops' | 'cyclic'>;
+
+/** Decimals a range puck shows: `maxDecimals`, else the finer of the step's and the typed-entry decimals. */
+export function rangeDecimals(p: Pick<RangeParameter, 'step' | 'maxDecimals' | 'entryDecimals'>): number {
+    return p.maxDecimals ?? Math.max(decimalsOf(p.step), p.entryDecimals ?? 0);
 }
 
-/** The value on the step grid (counted from `min`) inside [min, max]. */
-export function snapValue(value: number, p: Pick<RangeParameter, 'min' | 'max' | 'step'>): number {
-    const clamped = Math.min(p.max, Math.max(p.min, value));
+/** The decimals a typed-entry field accepts and shows: `entryDecimals`, else those of the stops, else those of the step. */
+export function entryDecimalsOf(p: Pick<RangeParameter, 'step' | 'entryDecimals' | 'stops'>): number {
+    if (p.entryDecimals !== undefined) return p.entryDecimals;
+    if (p.stops && p.stops.length > 0) return Math.min(10, Math.max(...p.stops.map(decimalsOf)));
+    return decimalsOf(p.step);
+}
+
+function stopsOf(p: Pick<RangeParameter, 'stops'>): readonly number[] | undefined {
+    return p.stops && p.stops.length > 0 ? p.stops : undefined;
+}
+
+function nearestStop(value: number, stops: readonly number[]): number {
+    // A value halfway between two stops goes to the upper one, as rounding does.
+    return stops.reduce((best, stop) => Math.abs(stop - value) <= Math.abs(best - value) + EPS ? stop : best, stops[0]);
+}
+
+function roundTo(value: number, decimals: number): number {
+    return Number(value.toFixed(Math.min(10, decimals)));
+}
+
+/** A value outside a cyclic range continues from the other end; one inside it stays. */
+function wrapCyclic(value: number, p: Pick<RangeParameter, 'min' | 'max'>): number {
+    const span = p.max - p.min;
+    if (!(span > 0) || (value >= p.min && value <= p.max)) return value;
+    return p.min + (((value - p.min) % span) + span) % span;
+}
+
+/** The value on the grid inside [min, max]: the nearest stop, or the step grid counted from `min` (a cyclic value outside the range wraps first). */
+export function snapValue(value: number, p: RangeRules): number {
+    const stops = stopsOf(p);
+    if (stops) return nearestStop(value, stops);
+    const clamped = Math.min(p.max, Math.max(p.min, p.cyclic ? wrapCyclic(value, p) : value));
     const steps = Math.round((clamped - p.min) / p.step);
     const snapped = Number((p.min + steps * p.step).toFixed(Math.min(10, decimalsOf(p.step) + 2)));
     return Math.min(p.max, Math.max(p.min, snapped));
 }
 
-export function formatRange(value: number, p: Pick<RangeParameter, 'step' | 'maxDecimals'>, language: Language): string {
+/**
+ * The next value for a key: one step or one big step in `direction`. With stops it moves to the neighbouring stop (a big step to the stop
+ * nearest `value ± bigStep`, at least one stop); a cyclic range wraps; otherwise the value is clamped.
+ */
+export function stepRange(value: number, p: RangeRules & Pick<RangeParameter, 'bigStep'>, direction: 1 | -1, size: 'step' | 'big'): number {
+    const delta = size === 'big' ? resolveBigStep(p.step, p.bigStep) : p.step;
+    const stops = stopsOf(p);
+    if (stops) {
+        const next = direction === 1 ? stops.find(stop => stop > value + EPS) : [...stops].reverse().find(stop => stop < value - EPS);
+        if (next === undefined) return nearestStop(value, stops);
+        if (size === 'step') return next;
+        const far = nearestStop(value + direction * delta, stops);
+        return direction === 1 ? Math.max(next, far) : Math.min(next, far);
+    }
+    const target = value + direction * delta;
+    return snapValue(p.cyclic ? wrapIntoCycle(target, p) : target, p);
+}
+
+/** Maps onto [min, max): the end `max` is the position `min`. */
+function wrapIntoCycle(value: number, p: Pick<RangeParameter, 'min' | 'max'>): number {
+    const span = p.max - p.min;
+    return span > 0 ? p.min + (((value - p.min) % span) + span) % span : value;
+}
+
+/** Whether a change from one value to another is more than one step (more than one stop with stops). */
+export function isRangeJump(from: number, to: number, p: Pick<RangeParameter, 'step' | 'stops'>): boolean {
+    const stops = stopsOf(p);
+    if (!stops) return isJump(from, to, p.step);
+    return Math.abs(stops.indexOf(nearestStop(to, stops)) - stops.indexOf(nearestStop(from, stops))) > 1;
+}
+
+export function formatRange(value: number, p: Pick<RangeParameter, 'step' | 'maxDecimals' | 'entryDecimals'>, language: Language): string {
     return formatNumber(value, language, rangeDecimals(p));
 }
 
 /**
- * The number of characters the value box reserves: the widest string the range can format (bounds and
+ * The number of characters the value box reserves: the widest string the range can format (bounds, the stops and
  * nine points between), so a sweep never changes the puck width.
  */
-export function widestChars(p: Pick<RangeParameter, 'min' | 'max' | 'step' | 'maxDecimals'>, language: Language): number {
-    const values = [p.min, p.max];
+export function widestChars(p: Pick<RangeParameter, 'min' | 'max' | 'step' | 'maxDecimals' | 'entryDecimals' | 'stops'>, language: Language): number {
+    const values = [p.min, p.max, ...(p.stops ?? [])];
     for (let i = 1; i < 9; i++) values.push(p.min + (p.max - p.min) * i / 9);
     // The step's own decimals count even where the bounds are whole, e.g. 0 to 10 in steps of 0.25 shows "9,75".
     values.push(p.max - p.step, p.min + p.step);
@@ -54,14 +118,20 @@ export type EntryResult =
 
 const EPS = 1e-9;
 
-/** Reads typed text: either decimal convention. Out of range and unparsable text are refused, never clamped. */
-export function parseEntry(text: string, p: Pick<RangeParameter, 'min' | 'max' | 'step'>, whole = false): EntryResult {
+/**
+ * Reads typed text: either decimal convention. Out of range and unparsable text are refused, never clamped. A value is rounded to
+ * `entryDecimals` when declared, taken to the nearest stop with stops, and else snapped to the step grid; `snapped` reports a changed number.
+ */
+export function parseEntry(text: string, p: RangeRules, whole = false): EntryResult {
     const parsed = parseDecimal(text);
     if (!Number.isFinite(parsed)) return {ok: false, reason: 'number'};
     if (whole && !Number.isInteger(parsed)) return {ok: false, reason: 'whole'};
     if (parsed < p.min - EPS || parsed > p.max + EPS) return {ok: false, reason: whole ? 'whole' : 'range'};
     if (whole) return {ok: true, value: parsed};
-    const value = snapValue(parsed, p);
+    const stops = stopsOf(p);
+    const value = stops || p.entryDecimals === undefined
+        ? snapValue(parsed, p)
+        : Math.min(p.max, Math.max(p.min, roundTo(parsed, p.entryDecimals)));
     return Math.abs(value - parsed) > EPS ? {ok: true, value, snapped: true} : {ok: true, value};
 }
 

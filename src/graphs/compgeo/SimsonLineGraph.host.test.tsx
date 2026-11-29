@@ -557,3 +557,33 @@ test('the labels of P, O and the feet are typeset as math while the elements kee
     expect(labelText(exact(graph, 'P')[0])).toBe('$$P$$');
     expect(labelText(exact(graph, 'O')[0])).toBe('$$O$$');
 });
+
+test('the offset puck moves between its nine stops only: eight Right presses visit them in order and a typed 0.03 is reported as snapped to 0.05', async () => {
+    const graph = new Observed();
+    mount(graph);
+    await waitForPucks('simson-epsilon');
+    typePuck('simson-epsilon', '-0.2');
+    expect(graph.settings.epsilon).toBe(-0.2);
+    const visited: number[] = [graph.settings.epsilon];
+    for (let i = 0; i < 8; i++) {
+        act(() => { fireEvent.keyDown(puckControl('simson-epsilon'), {key: 'ArrowRight'}); });
+        visited.push(graph.settings.epsilon);
+    }
+    expect(visited).toEqual([...SIMSON_OFFSETS]);
+    typePuck('simson-epsilon', '0.03');
+    expect(graph.settings.epsilon).toBe(0.05);
+    expect(document.querySelector('.puck-strip [data-puck-key="simson-epsilon"]')?.textContent).toContain('Zaokroženo na 0,05');
+});
+
+test('the t puck wraps: Left from 0 is 359 and Right from 359 is 0, and a typed half degree is kept', async () => {
+    const graph = new Observed();
+    mount(graph);
+    await waitForPucks('simson-t');
+    typePuck('simson-t', '0');
+    act(() => { fireEvent.keyDown(puckControl('simson-t'), {key: 'ArrowLeft'}); });
+    expect(graph.settings.t).toBe(359);
+    act(() => { fireEvent.keyDown(puckControl('simson-t'), {key: 'ArrowRight'}); });
+    expect(graph.settings.t).toBe(0);
+    typePuck('simson-t', '12.5');
+    expect(graph.settings.t).toBe(12.5);
+});

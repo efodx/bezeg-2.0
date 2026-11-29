@@ -1,7 +1,7 @@
 import {useEffect, useId, useRef, useState} from 'react';
 import type {KeyboardEvent, PointerEvent as ReactPointerEvent} from 'react';
 import {createPortal} from 'react-dom';
-import {stepKeyDelta} from '../../inputs/stepKeys';
+import {stepKeyMove} from '../../inputs/stepKeys';
 import {currentLanguage, renderMessage, useT} from '../../localization';
 import type {Message} from '../../localization';
 import type {RangeParameter} from '../../graphs/base/declare/graphDeclaration';
@@ -12,7 +12,7 @@ import type {PuckSweep} from '../sweep/useSweep';
 import {PuckFrame, SweepButton, UndoPill, useHold, useTip} from './PuckParts';
 import {spokenName} from './puckSymbol';
 import {
-    fineLevel, formatRange, isJump, parseEntry, placeRulerLeft, rulerTicks, rulerWidth, snapValue, widestChars,
+    fineLevel, formatRange, isRangeJump, parseEntry, placeRulerLeft, rulerTicks, rulerWidth, snapValue, stepRange, widestChars,
     type EntryResult,
 } from './pucksModel';
 
@@ -102,7 +102,7 @@ export function RangePuck(props: RangePuckProps) {
         if (jumpFrom !== undefined) controller.offer(jumpFrom); else controller.dismiss();
         return true;
     };
-    const step = (delta: number) => { write(snapValue(latest.current + delta, parameter)); };
+    const step = (direction: 1 | -1, size: 'step' | 'big' = 'step') => { write(stepRange(latest.current, parameter, direction, size)); };
 
     const refuse = (result: Extract<EntryResult, {ok: false}>): string => {
         if (result.reason === 'number') return t('puck_refuse_number', {value0: fmt(snapValue(parameter.min + span / 2, parameter))});
@@ -115,7 +115,7 @@ export function RangePuck(props: RangePuckProps) {
         const result = parseEntry(entry.text, parameter);
         if (!result.ok) { setNotice(refuse(result)); return; }
         const before = latest.current;
-        const applied = write(result.value, isJump(before, result.value, parameter.step) ? before : undefined);
+        const applied = write(result.value, isRangeJump(before, result.value, parameter) ? before : undefined);
         // A refused write keeps its refusal; an accepted one, or one equal to the value already shown, says how the entry was read.
         if (applied || result.value === before) setNotice(result.snapped ? t('puck_snapped', {value0: fmt(result.value)}) : undefined);
         closeEntry();
@@ -143,13 +143,13 @@ export function RangePuck(props: RangePuckProps) {
         const onWheel = (event: WheelEvent) => {
             if (event.deltaY === 0) return;
             event.preventDefault();
-            step(event.deltaY < 0 ? parameter.step : -parameter.step);
+            step(event.deltaY < 0 ? 1 : -1);
         };
         body.addEventListener('wheel', onWheel, {passive: false});
         return () => body.removeEventListener('wheel', onWheel);
         // `step` reads refs and props of this render.
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [locked, parameter.step, parameter.min, parameter.max, entry === null]);
+    }, [locked, parameter.step, parameter.min, parameter.max, parameter.stops, parameter.cyclic, entry === null]);
 
     // Mouse hover over the track previews the value a click there would jump to (same maths as the click); touch and keys show nothing.
     const active = useRef<typeof preview>();
@@ -226,14 +226,14 @@ export function RangePuck(props: RangePuckProps) {
         if (!rect || rect.width <= 0) { hold.end(); return; }
         const target = snapValue(parameter.min + (event.clientX - rect.left) / rect.width * span, parameter);
         const before = latest.current;
-        write(target, isJump(before, target, parameter.step) ? before : undefined);
+        write(target, isRangeJump(before, target, parameter) ? before : undefined);
         hold.end();
     };
 
     const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         if (locked || event.altKey || event.ctrlKey || event.metaKey) return;
-        const delta = stepKeyDelta(event, parameter.step, parameter.bigStep, true);
-        if (delta !== undefined) { event.preventDefault(); step(delta); return; }
+        const move = stepKeyMove(event, true);
+        if (move) { event.preventDefault(); step(move.direction, move.size); return; }
         if (event.key === 'Home' || event.key === 'End') {
             event.preventDefault();
             write(event.key === 'Home' ? parameter.min : parameter.max);

@@ -917,7 +917,7 @@ export class InversionGraph extends PointSetGraph<InversionOverlayId> {
         if (view.kind === "scene" && view.focus === "power") {
             parameters.push({
                 key: INVERSION_THETA_KEY, kind: "range", label: message("inversion_decl_theta_name"), symbol: "\\theta", placement: "board",
-                min: 0, max: 360, step: 1, bigStep: 10, maxDecimals: 1, unit: message("curvature_unit_degrees"),
+                min: 0, max: 360, step: 1, bigStep: 10, maxDecimals: 2, entryDecimals: 2, cyclic: true, unit: message("curvature_unit_degrees"),
             });
         }
         const marks = this.inversionMarks();

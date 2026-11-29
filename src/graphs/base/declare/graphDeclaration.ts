@@ -63,6 +63,15 @@ export interface RangeParameter<K extends string = string> extends ParameterBase
     readonly unit?: Message;
     /** The big step (Shift+Arrow, PageUp, PageDown) in value units, as the `Slider` prop; default ten steps. */
     readonly bigStep?: number;
+    /** Typed entry is rounded to this many decimals instead of to `step`; dragging and keyboard stepping still use `step`. Also the decimals shown when `maxDecimals` is absent. */
+    readonly entryDecimals?: number;
+    /**
+     * The ordered values the parameter can take (a non-empty list inside [min, max]). Dragging, stepping, typed entry and sweeps move only
+     * between stops; `step` is ignored for value selection.
+     */
+    readonly stops?: readonly number[];
+    /** The range wraps: stepping below `min` continues from `max` and the reverse. `min` and `max` name the same position (0 and 360 degrees). */
+    readonly cyclic?: true;
     /** The graph can draw its main curves at another value of this parameter (task 06): needs the graph's `previewGeometry()`. */
     readonly previewable?: true;
     /**

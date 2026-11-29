@@ -1,6 +1,6 @@
 // The values a sweep visits (task 06 slice 5): pure functions of the start value and the elapsed time.
 import type {CountParameter, RangeParameter} from '../../graphs/base/declare/graphDeclaration';
-import {snapValue} from '../pucks/pucksModel';
+import {snapValue, type RangeRules} from '../pucks/pucksModel';
 
 /** A range swings this share of its whole range to each side of where it started (owner decision; the feel slice tunes it). */
 export const DEFAULT_SWEEP_HALF_WIDTH_SHARE = 0.25;
@@ -36,7 +36,7 @@ export function planRangeSweep(parameter: Pick<RangeParameter, 'min' | 'max' | '
 }
 
 /** The value `elapsed` ms into the sweep, on the parameter's step grid. */
-export function rangeSweepValue(parameter: Pick<RangeParameter, 'min' | 'max' | 'step'>, plan: RangeSweep, elapsed: number): number {
+export function rangeSweepValue(parameter: RangeRules, plan: RangeSweep, elapsed: number): number {
     const angle = plan.phase + (2 * Math.PI * elapsed) / plan.period;
     return snapValue(plan.centre + plan.halfWidth * Math.sin(angle), parameter);
 }

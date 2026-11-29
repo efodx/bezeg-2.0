@@ -374,11 +374,11 @@ export class TaylorGraph extends BaseFunctionGraph<TaylorModel> {
             {key: "taylor-degree", kind: "count", label: message("taylor_degree_name"), symbol: "n", help: message("taylor_degree_help"), placement: "board",
                 min: TAYLOR_DEGREE_MIN, max: TAYLOR_DEGREE_MAX},
             {key: "taylor-x", kind: "range", label: message("taylor_x_name"), symbol: "x", help: message("taylor_points_help"), placement: "board",
-                min: example.xMin, max: example.xMax, step: X_GRID, maxDecimals: PRECISE},
+                min: example.xMin, max: example.xMax, step: X_GRID, maxDecimals: PRECISE, entryDecimals: PRECISE},
         ];
         if (example.centerMin < example.centerMax) {
             parameters.unshift({key: "taylor-center", kind: "range", label: message("taylor_center_name"), symbol: "c", help: message("taylor_points_help"),
-                placement: "board", min: example.centerMin, max: example.centerMax, step: CENTER_GRID, maxDecimals: PRECISE});
+                placement: "board", min: example.centerMin, max: example.centerMax, step: CENTER_GRID, maxDecimals: PRECISE, entryDecimals: PRECISE});
         }
         const fixed = (value: number) => messageNumber(value, PRECISE);
         return {

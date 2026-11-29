@@ -258,7 +258,7 @@ export class BinomialNormalGraph extends BaseFunctionGraph<BinomialNormalModel> 
             followView: fitBinomialNormalView(this.model),
             parameters: [
                 {key: "binomial-n", kind: "range", label: message("prob_binomial_n_name"), symbol: "n", placement: "board", min: 1, max: BINOMIAL_NORMAL_N_MAX, step: 1, maxDecimals: 0},
-                {key: "binomial-p", kind: "range", label: message("prob_binomial_p_name"), symbol: "p", help: message("prob_binomial_p_help"), placement: "board", min: 0, max: 1, step: 0.01, maxDecimals: 4},
+                {key: "binomial-p", kind: "range", label: message("prob_binomial_p_name"), symbol: "p", help: message("prob_binomial_p_help"), placement: "board", min: 0, max: 1, step: 0.01, maxDecimals: 4, entryDecimals: 4},
                 {key: "binomial-k", kind: "range", label: message("prob_binomial_k_name"), symbol: "k", help: message("prob_binomial_k_help"), placement: "board", min: 0, max: n, step: 1, maxDecimals: 0},
             ],
             legend: [

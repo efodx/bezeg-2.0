@@ -478,7 +478,7 @@ export class InscribedAngleGraph extends PointSetGraph<InscribedOverlayId> {
         ];
         const parameters: ParameterDeclaration[] = circle?.glider ? [{
             key: INSCRIBED_T_KEY, kind: "range", label: message("inscribed_decl_glider_name"), symbol: "t", placement: "board",
-            min: 0, max: 360, step: 1, bigStep: 10, maxDecimals: 1, unit: message("curvature_unit_degrees"),
+            min: 0, max: 360, step: 1, bigStep: 10, maxDecimals: 2, entryDecimals: 2, cyclic: true, unit: message("curvature_unit_degrees"),
         }] : [];
         return {...common, legend, parameters, marks: this.inscribedMarks()};
     }

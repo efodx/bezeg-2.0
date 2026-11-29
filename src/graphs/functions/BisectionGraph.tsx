@@ -176,7 +176,7 @@ export class BisectionGraph extends IterativeFunctionGraph<BisectionModel> {
         const {follow, marks} = this.followOf(this.model);
         const range = (key: "bisect-a" | "bisect-b", label: "bisection_a_label" | "bisection_b_label", symbol: string): ParameterDeclaration<BisectionIds["param"]> => ({
             key, kind: "range", label: message(label), symbol, help: message("bisection_bounds_help"), placement: "board",
-            min: BISECTION_BOUND_MIN, max: BISECTION_BOUND_MAX, step: 0.1, maxDecimals: 3, morph: false,
+            min: BISECTION_BOUND_MIN, max: BISECTION_BOUND_MAX, step: 0.1, maxDecimals: 3, entryDecimals: 9, morph: false,
         });
         return {
             formula: {label: message("bisection_formula_label"), tex: `f(x)=${bisectionExample(this.model.example).latex}`},
