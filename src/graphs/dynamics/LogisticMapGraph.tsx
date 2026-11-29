@@ -887,7 +887,7 @@ export class LogisticMapGraph extends BaseGraph<LogisticMapGraphState, LogisticS
                 <ReducedMotion>{() => {
                     const reduced = !playing && !blocks.playBlock && this.reducedMotion();
                     return <>
-                        <PlaybackButtons placement="graph" groupLabel={t("phase_graph_logistic_playback_group")} nextLabel={t("next_step")} resetLabel={t("reset")}
+                        <PlaybackButtons groupLabel={t("phase_graph_logistic_playback_group")} nextLabel={t("next_step")} resetLabel={t("reset")}
                                          playing={playing} onNext={() => this.stepOnce()} onPlayPause={() => { if (playing) this.pausePlayback(); else this.play(); }}
                                          onReset={() => this.resetRun()} {...blocks} playBlock={blocks.playBlock ?? (reduced ? "reduced-motion" : undefined)}
                                          reducedMotionReason={t("playback_block_reduced_motion_next_step")}

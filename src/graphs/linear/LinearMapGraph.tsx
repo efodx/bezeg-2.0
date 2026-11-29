@@ -1060,7 +1060,7 @@ export class LinearMapGraph extends BaseFunctionGraph<LinearMapState> {
                 {startRow}
                 <p id={startHelpId} className="inspector-help">{t("linear_map_start_help")}</p>
                 <ReducedMotion>{() =>
-                    <PlaybackButtons placement="graph" groupLabel={t("linear_map_playback_group")} nextLabel={t("next_step")} resetLabel={t("reset")}
+                    <PlaybackButtons groupLabel={t("linear_map_playback_group")} nextLabel={t("next_step")} resetLabel={t("reset")}
                                      playing={playing} onNext={() => this.stepOnce()} onPlayPause={() => { if (playing) this.pausePlayback(); else this.play(); }}
                                      onReset={() => this.resetRun()} {...blocks} reducedMotionReason={t("playback_block_reduced_motion_next_step")}
                                      playBlock={blocks.playBlock ?? (!playing && this.reducedMotion() ? "reduced-motion" : undefined)}

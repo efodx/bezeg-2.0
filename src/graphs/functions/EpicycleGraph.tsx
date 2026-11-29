@@ -703,7 +703,7 @@ function EpicyclePlayback(props: { graph: EpicycleGraph }) {
     return <div className="inspector-group" data-parity-retained="">
         <p className="inspector-help" data-testid="epicycle-play-instruction">{text("epicycle_play_instruction")}</p>
         <PlaybackButtons reducedMotionReason={text("playback_block_reduced_motion_time")}
-                         placement="graph" groupLabel={text("epicycle_playback_group")} playing={graph.playing}
+                         groupLabel={text("epicycle_playback_group")} playing={graph.playing}
                          playBlock={!graph.playing && graph.reducedMotion() ? "reduced-motion" : undefined}
                          onPlayPause={() => (graph.playing ? graph.pause() : graph.play())}
                          companion={{label: text("epicycle_time_label"), children:

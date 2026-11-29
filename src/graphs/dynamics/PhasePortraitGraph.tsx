@@ -1507,7 +1507,7 @@ function PhasePlayback(props: {graph: PhasePortraitGraph}) {
     const playBlock = blocks.playBlock ?? (!playing && graph.reducedMotion() ? "reduced-motion" : undefined);
     return <div className="inspector-group">
         <PlaybackButtons reducedMotionReason={text("playback_block_reduced_motion_time")}
-                         placement="graph" groupLabel={text("phase_graph_playback_group")}
+                         groupLabel={text("phase_graph_playback_group")}
                          playing={playing} onPlayPause={() => (graph.playing ? graph.pausePlayback() : graph.play())} onReset={() => graph.resetTime()}
                          {...blocks} playBlock={playBlock} describedBy={playBlock === "reduced-motion" ? {"play-pause": REDUCED_REASON_ID} : undefined}/>
         {playBlock === "reduced-motion" && <p id={REDUCED_REASON_ID} className="inspector-help">{text("playback_block_reduced_motion_time")}</p>}

@@ -346,7 +346,7 @@ export class SequenceGraph extends IterativeFunctionGraph<SequenceModel> {
                               onChange={next => this.ignoreOutOfDomain(() => this.setExample(next))}/>
             </div>
             <div className="inspector-group">
-                <PlaybackButtons placement="graph" groupLabel={t("sequence_iteration_controls")} nextLabel={t("next_step")} resetLabel={t("reset")} playing={playing}
+                <PlaybackButtons groupLabel={t("sequence_iteration_controls")} nextLabel={t("next_step")} resetLabel={t("reset")} playing={playing}
                                  onNext={() => this.ignoreOutOfDomain(() => this.nextStep())}
                                  onPlayPause={() => { if (playing) this.pauseIteration(); else this.play(); }} onReset={() => this.resetIteration()}
                                  {...playbackBlocks({atStart: state.terms <= 1, atEnd: !canAdvance, playing})}/>

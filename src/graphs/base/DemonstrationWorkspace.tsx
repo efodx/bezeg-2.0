@@ -13,8 +13,6 @@ import "./DemonstrationWorkspace.css";
 import "./WorkspaceControls.css";
 import "./DemonstrationWorkspaceIdentity.css";
 import {LearningPrompt} from './LearningPrompt';
-import {PlaybackSlotContext, type PlaybackSlot} from './PlaybackSlotContext';
-import {useGraphAdjacentPlayback} from './useGraphAdjacentPlayback';
 import {GuidedLesson, type LessonController} from '../../learning/runtime/GuidedLesson';
 import {getLessonForDemonstration} from '../../learning/runtime/lessonCatalog';
 import type {LessonGraphCapabilities} from '../../learning/model';
@@ -30,7 +28,7 @@ import type {FrameDeclaration} from './declare/graphDeclaration';
 import {StaticToolsCard} from '../../workspace/presenter/StaticToolsCard';
 import type {ViewDirector} from '../../workspace/view/viewDirector';
 import {autofitSwitch} from '../../workspace/view/autofitSwitch';
-import {usePhonePresenter} from '../../workspace/phone/phoneEnabled';
+import {usePhonePresenter} from '../../workspace/phone/phoneBoundary';
 
 type Section = ToolsSection;
 type LessonMode = "content" | "explore" | "complete" | "closed";
@@ -136,53 +134,9 @@ export function DemonstrationWorkspace(props: {
         else if (hostContainerRef) (hostContainerRef as React.MutableRefObject<HTMLDivElement | null>).current = element;
     }, [hostContainerRef]);
     const fullScreen = presentation.fullScreen;
-    // The phone presenter (src/workspace/phone) owns the whole window: the page header and graph chrome are hidden by `is-phone-presenter`.
+    // The phone presenter (src/workspace/phone) owns the whole window inside the phone boundary, never in Presentation: the page header and graph chrome are hidden by `is-phone-presenter`.
     const phonePresenter = usePhonePresenter();
-    // Graph-adjacent playback slot (docs/specs/mobile-graph-playback.md): active on narrow or short viewports, never in Presentation.
-    const slotWanted = useGraphAdjacentPlayback() && !fullScreen;
-    const [slotElement, setSlotElement] = useState<HTMLDivElement | null>(null);
     const graphSection = useRef<HTMLElement>(null);
-    const headerElement = useRef<HTMLElement>(null);
-    const slotClaimed = useRef(false);
-    const slotElementActive = slotWanted ? slotElement : null;
-    const playbackSlot = useMemo<PlaybackSlot>(() => ({
-        element: slotElementActive,
-        claim: () => {
-            if (slotClaimed.current) return undefined;
-            slotClaimed.current = true;
-            return () => { slotClaimed.current = false; };
-        },
-    }), [slotElementActive]);
-    // Sizing: the board takes the viewport below its top minus the filled slot. The board itself resizes through the existing
-    // GraphSession.observeResize (a ResizeObserver on #jgbox); this only sets CSS custom properties.
-    useEffect(() => {
-        const section = graphSection.current;
-        const slot = slotElementActive;
-        if (!section || !slot || typeof ResizeObserver === "undefined") return;
-        const update = () => {
-            const slotHeight = slot.getBoundingClientRect().height;
-            const board = graphContainer.current;
-            if (slotHeight <= 0 || !board) {
-                section.removeAttribute("data-playback-filled");
-                section.style.removeProperty("--playback-slot-height");
-                return;
-            }
-            section.style.setProperty("--playback-slot-height", `${slotHeight}px`);
-            section.style.setProperty("--playback-board-top", `${board.getBoundingClientRect().top + window.scrollY}px`);
-            section.setAttribute("data-playback-filled", "true");
-        };
-        const observer = new ResizeObserver(update);
-        observer.observe(slot);
-        if (headerElement.current) observer.observe(headerElement.current);
-        if (workspaceRoot.current) observer.observe(workspaceRoot.current);
-        update();
-        return () => {
-            observer.disconnect();
-            section.removeAttribute("data-playback-filled");
-            section.style.removeProperty("--playback-slot-height");
-            section.style.removeProperty("--playback-board-top");
-        };
-    }, [slotElementActive]);
     const workspaceTitle = demonstration?.workspaceTitle ?? 'Bezeg';
     // A requested lesson may arrive before a graph has finished creating its
     // board. Keep the normal workspace interactive until the graph-owned
@@ -250,9 +204,9 @@ export function DemonstrationWorkspace(props: {
         const element = workspaceRoot.current as (HTMLElement & {inert?: boolean}) | null;
         if (element) element.inert = Boolean(props.graphBusy);
     }, [props.graphBusy]);
-    return <PresetLockContext.Provider value={userActions}><PlaybackSlotContext.Provider value={playbackSlot}><main ref={workspaceRoot} aria-busy={props.graphBusy || undefined}
+    return <PresetLockContext.Provider value={userActions}><main ref={workspaceRoot} aria-busy={props.graphBusy || undefined}
         className={`demonstration-workspace ${phonePresenter ? "is-phone-presenter" : fullScreen ? "is-presenting" : ""} ${lessonActive ? `lesson-open lesson-${shownLessonMode}` : ""}`}>
-        <header ref={headerElement} className="workspace-heading">
+        <header className="workspace-heading">
             <div className="workspace-heading-copy"><nav className="workspace-breadcrumb" aria-label={t('library_breadcrumb')}>
                 <Link to={returnContext?.location ?? '/bezeg-2.0/demonstrations'} state={forwardedState}>{t('demonstrations')}</Link>
                 {family && <><span aria-hidden="true"> / </span><Link to={'/bezeg-2.0/demonstrations?topic=' + encodeURIComponent(family.id)}>{family.title}</Link></>}
@@ -321,7 +275,6 @@ export function DemonstrationWorkspace(props: {
         <section ref={graphSection} className="workspace-graph" aria-label={t("interactive_graph")}>
             <div className="workspace-graph-heading"><span className="workspace-eyebrow">{t("graph_eyebrow")}</span></div>
             <div className="workspace-board-stage"><JGBox ref={setGraphContainer}/>{props.boardOverlay ? props.boardOverlay(cardHost) : <StaticToolsCard host={cardHost}/>}</div>
-            <div ref={setSlotElement} data-playback-slot=""/>
             <div className="workspace-toolbar">
                 {actions.length > 0 && <div className="workspace-navigation" role="group" aria-label={t("graph_pan_and_zoom")}>
                     {actions.map(action => {
@@ -338,5 +291,5 @@ export function DemonstrationWorkspace(props: {
             </div>
         </section>
         <LearningPrompt key={pathname} pathname={pathname}/>
-    </main>{pickerOpen && demonstration && <DemonstrationPicker current={demonstration} onClose={closePicker} onSelect={selectDemonstration}/>}</PlaybackSlotContext.Provider></PresetLockContext.Provider>;
+    </main>{pickerOpen && demonstration && <DemonstrationPicker current={demonstration} onClose={closePicker} onSelect={selectDemonstration}/>}</PresetLockContext.Provider>;
 }

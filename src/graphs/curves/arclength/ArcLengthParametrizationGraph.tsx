@@ -542,7 +542,7 @@ class ArcLengthParametrizationGraph extends BaseCurveGraph<ArcLengthStates> impl
                     unavailableReason={this.playing ? t("arcparam_position_while_playing") : undefined}
                     onChange={value => this.setArcMoverPosition(value)}/></PuckOwned>
             <ReducedMotion>{() =>
-                <PlaybackButtons placement="graph" groupLabel={t("arcparam_playback_group")} className="arc-playback" playing={this.playing}
+                <PlaybackButtons groupLabel={t("arcparam_playback_group")} className="arc-playback" playing={this.playing}
                                  playBlock={this.reducedMotion() ? 'reduced-motion' : undefined} reducedMotionReason={t("playback_block_reduced_motion_position")}
                                  onPlayPause={() => { if (this.playing) this.pause(); else this.play(); }}/>}
             </ReducedMotion>

@@ -54,7 +54,7 @@ export function DecasteljauAnimationControls(props: DecasteljauAnimationControls
             <output aria-live="off">{readoutText}</output>
             <LiveReadout readout={readout} muted={playing}/>
         </div>
-        {!puckOwned && <PlaybackButtons placement="graph" groupLabel={t("animation_controls")} className="decasteljau-animation-actions" playing={playing}
+        {!puckOwned && <PlaybackButtons groupLabel={t("animation_controls")} className="decasteljau-animation-actions" playing={playing}
                          {...playbackBlocks({atStart: props.status === "ready" && props.parameter === 0, atEnd: false, playing})}
                          onPlayPause={playing ? props.onPause : props.onPlay} onReset={props.onStop}
                          companion={{label: t("animation_parameter"), children:

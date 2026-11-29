@@ -1202,7 +1202,7 @@ export class SimulationGraph extends BaseGraph<RandomGraphState, RandomState> {
             {this.getGraphCommandsArea()}
             <div className="inspector-group">
                 <ReducedMotion>{() => <>
-                    <PlaybackButtons placement="graph" groupLabel={t("random_graph_playback_group")} nextLabel={t("next_step")} resetLabel={t("replay")}
+                    <PlaybackButtons groupLabel={t("random_graph_playback_group")} nextLabel={t("next_step")} resetLabel={t("replay")}
                                      playing={this.playing} onNext={() => this.stepOnce()} onPlayPause={() => { if (this.playing) this.pausePlayback(); else this.play(); }}
                                      onReset={() => this.resetRun()} {...playbackBlocks({atStart: shown === 0, atEnd: shown >= n, playing: this.playing})}
                                      playBlock={shown >= n && this.reducedMotion() && !this.playing ? "no-more-steps" : undefined}/>

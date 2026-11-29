@@ -34,7 +34,7 @@ export function BezierHullsControls(props: BezierHullsControlsProps) {
     const liveReadout = useStatusReadout(notes.map(note => renderMessage(note.text)).join("\n"), true);
     return <>
         <div className="inspector-group">
-            <PlaybackButtons placement="graph" groupLabel={t("bezierhulls_controls_label")} nextLabel={t("next_step")} playing={playing}
+            <PlaybackButtons groupLabel={t("bezierhulls_controls_label")} nextLabel={t("next_step")} playing={playing}
                              onNext={() => actions.nextStep()} onPlayPause={() => actions.playPause()} onReset={() => actions.reset()}
                              {...playbackBlocks({atStart: step === 0, atEnd, playing, stepsWhilePlaying: true})}/>
             <p className="inspector-help">{t("bezierhulls_playback_note")}</p>

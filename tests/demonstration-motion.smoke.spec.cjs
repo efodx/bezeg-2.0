@@ -189,16 +189,23 @@ test('failed media retains a usable poster and navigation at 390px', async ({pag
     await expect(page.locator('#jgbox')).toBeVisible();
 });
 
+/** Inside the phone boundary the picker is a menu item of the top bar's "more" button, not a header button. */
+async function openPicker(page, tap = false) {
+    const press = locator => (tap ? locator.tap() : locator.click());
+    await press(page.locator('[data-phone="more-button"]'));
+    await press(page.getByRole('menuitem', {name: 'Switch demonstration', exact: true}));
+}
+
 test('picker starts hovered loops and disposes them on close', async ({page}) => {
     await page.setViewportSize({width:390, height:844});
     await openEnglish(page, '/bezeg-2.0/bezier/curve');
-    await page.getByRole('button', {name:'Switch demonstration', exact:true}).click();
+    await openPicker(page);
     const dialog = page.getByRole('dialog', {name:'Switch demonstration', exact:true});
     await playing(card(dialog, 'bezier'));
     await dialog.getByRole('button', {name:'Close', exact:true}).click();
     await expect(page.locator('video[src]')).toHaveCount(0);
     await expect(page.locator('#jgbox')).toBeVisible();
-    await page.getByRole('button', {name:'Switch demonstration', exact:true}).click();
+    await openPicker(page);
     await playing(card(dialog, 'bezier'));
     expect(await dialog.evaluate(e => e.scrollWidth <= e.clientWidth)).toBe(true);
 });
@@ -317,7 +324,7 @@ test.describe('touch viewport playback', () => {
         await playing(selected, false, {loop: clipIndex === 0});
         await page.goto('/bezeg-2.0/bezier/curve', {waitUntil: 'domcontentloaded'});
         await expect(page.locator('video[src]')).toHaveCount(0);
-        await page.getByRole('button', {name: 'Switch demonstration', exact: true}).tap();
+        await openPicker(page, true);
         const dialog = page.getByRole('dialog', {name: 'Switch demonstration', exact: true});
         const entry = card(dialog, 'bezier');
         await entry.locator('.demonstration-preview-media').scrollIntoViewIfNeeded();

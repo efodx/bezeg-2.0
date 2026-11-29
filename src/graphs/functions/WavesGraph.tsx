@@ -1138,7 +1138,7 @@ function WavesPlayback(props: {graph: WavesGraph}) {
     const reduced = !playing && graph.reducedMotion();
     return <div className="inspector-group">
         <PlaybackButtons reducedMotionReason={text("playback_block_reduced_motion_time")}
-                         placement="graph" groupLabel={text("waves_graph_playback_group")} resetLabel={text("reset")}
+                         groupLabel={text("waves_graph_playback_group")} resetLabel={text("reset")}
                          playing={playing} onPlayPause={() => (graph.playing ? graph.pausePlayback() : graph.play())} onReset={() => graph.resetTime()}
                          {...blocks} playBlock={reduced ? "reduced-motion" : undefined} describedBy={reduced ? {"play-pause": REDUCED_REASON_ID} : undefined}/>
         {reduced && <p id={REDUCED_REASON_ID} className="inspector-help">{text("playback_block_reduced_motion_time")}</p>}

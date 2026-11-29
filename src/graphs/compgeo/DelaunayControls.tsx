@@ -124,7 +124,7 @@ export function DelaunayControls(props: DelaunayControlsProps) {
     const liveReadout = useStatusReadout(status || eventSentence ? [eventSentence, ...(status ? [stepText, noteSentence, detail, incircle, doneText, cocircularText, selectedText, ...neighbourTexts, hullText] : [])].filter(Boolean).join(". ") : "", true);
     return <>
         <div className="inspector-group">
-            <PlaybackButtons placement="graph" groupLabel={t("del_controls_label")} nextLabel={t("next_step")} playing={playing}
+            <PlaybackButtons groupLabel={t("del_controls_label")} nextLabel={t("next_step")} playing={playing}
                              onNext={() => actions.nextStep()} onPlayPause={() => actions.playPause()} onReset={() => actions.reset()}
                              {...playbackBlocks({ready: traced, atStart: traced && status.step === 0, atEnd, playing, stepsWhilePlaying: true})}/>
             <p className="inspector-help">{t("del_playback_note")}</p>

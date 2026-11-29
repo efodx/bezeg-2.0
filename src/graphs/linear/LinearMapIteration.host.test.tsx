@@ -347,8 +347,9 @@ describe('playback', () => {
         const original = window.matchMedia;
         const listeners = new Set<(event: {matches: boolean}) => void>();
         const system = {reduce: false};
-        window.matchMedia = (() => ({
-            get matches() { return system.reduce; },
+        // Only the reduced-motion query follows the setting; the phone boundary stays out, or the phone presenter would replace Orodja.
+        window.matchMedia = ((query: string) => ({
+            get matches() { return query.includes('prefers-reduced-motion') && system.reduce; },
             addEventListener: (_: string, listener: (event: {matches: boolean}) => void) => listeners.add(listener),
             removeEventListener: (_: string, listener: (event: {matches: boolean}) => void) => listeners.delete(listener),
         })) as unknown as typeof window.matchMedia;

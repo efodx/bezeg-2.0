@@ -450,7 +450,7 @@ export class DeBoorGraph extends BaseGraph<DeBoorGraphState, BSplinePresetData, 
         this.liveReadout.report(status);
         return super.getGraphCommands().concat(
             <div key="playback" className="inspector-group">
-                <PlaybackButtons placement="graph" groupLabel={t("bsd_controls")} nextLabel={t("bsd_next_level")} resetLabel={t("bsd_reset_levels")} playing={playing}
+                <PlaybackButtons groupLabel={t("bsd_controls")} nextLabel={t("bsd_next_level")} resetLabel={t("bsd_reset_levels")} playing={playing}
                                  onNext={() => this.nextStep()} onPlayPause={() => { if (playing) this.pause(); else this.play(); }}
                                  onReset={() => this.resetLevels()}
                                  {...playbackBlocks({atStart: level === 0, atEnd: !this.canAdvance, playing})} playBlock={undefined}/>

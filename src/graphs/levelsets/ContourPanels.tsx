@@ -25,7 +25,7 @@ export function ContourPlayback(props: {graph: ContourMapGraph}) {
     const playBlock = blocks.playBlock ?? (!playing && graph.reducedMotion() ? "reduced-motion" : undefined);
     return <div className="inspector-group">
         <PlaybackButtons reducedMotionReason={text("playback_block_reduced_motion_step_slider")}
-                         placement="graph" groupLabel={text("levelsets_graph_playback_group")} nextLabel={text("next_step")}
+                         groupLabel={text("levelsets_graph_playback_group")} nextLabel={text("next_step")}
                          playing={playing} onNext={() => graph.nextStep()} onPlayPause={() => (graph.playing ? graph.pausePlayback() : graph.play())}
                          onReset={() => graph.resetSteps()}
                          {...blocks} playBlock={playBlock} describedBy={playBlock === "reduced-motion" ? {"play-pause": REDUCED_REASON_ID} : undefined}/>

@@ -22,12 +22,6 @@ const ROUTE = "/bezeg-2.0/analysis/bisection";
 const storageKey = "preset-bisection";
 const stored = () => appStorage.getItem(storageKey);
 
-/** Only the graph-adjacent query matches (a phone), so playback is relocated under the board. */
-function phone() {
-    const original = window.matchMedia;
-    vi.stubGlobal("matchMedia", (query: string) => ({...original(query), matches: query.includes("max-width: 700px")}));
-}
-
 function mount(entry = ROUTE) {
     const graph = new ObservedBisection();
     render(<MemoryRouter initialEntries={[entry]}><GraphHost create={() => graph}/></MemoryRouter>);
@@ -113,20 +107,8 @@ describe("Preset writes are decided when they commit (UA1)", () => {
     }, REAL_GRAPH_TEST_TIMEOUT);
 });
 
-describe("relocated playback follows the lesson mode (UA2, UA3)", () => {
-    test("Next step in the relocated group does nothing while the card owns the graph", () => {
-        phone();
-        const graph = mount();
-        startLesson();
-        const slot = document.querySelector<HTMLElement>("[data-playback-slot]")!;
-        expect(slot.contains(next())).toBe(true);
-        const model = JSON.stringify(graph.modelNow());
-        act(() => { next().focus(); fireEvent.keyDown(next(), {key: "Enter"}); fireEvent.click(next()); });
-        expect(JSON.stringify(graph.modelNow())).toBe(model);
-    }, REAL_GRAPH_TEST_TIMEOUT);
-
+describe("playback follows the lesson mode (UA2, UA3)", () => {
     test("a folded card allows playback again, and so does leaving the lesson", () => {
-        phone();
         const graph = mount();
         startLesson();
         hideCard();
@@ -145,7 +127,6 @@ describe("relocated playback follows the lesson mode (UA2, UA3)", () => {
     }, REAL_GRAPH_TEST_TIMEOUT);
 
     test("free exploration playback is ordinary", () => {
-        phone();
         const graph = mount();
         const before = graph.modelNow().step;
         act(() => { fireEvent.click(next()); });

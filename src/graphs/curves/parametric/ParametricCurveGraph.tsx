@@ -428,7 +428,7 @@ export class ParametricCurveGraph extends BaseGraph<ParametricGraphState, Parame
                                                                  customText={t("parametric_radius_label")}
                                                                  onChange={value => this.setRadius(value)}/></div></PuckOwned>] : []),
             <div key="roll"><ReducedMotion>{() =>
-                <PlaybackButtons placement="graph" groupLabel={t("parametric_roll_group")} playing={this.rolling}
+                <PlaybackButtons groupLabel={t("parametric_roll_group")} playing={this.rolling}
                                  playBlock={this.reducedMotion() ? 'reduced-motion' : undefined}
                                  onPlayPause={() => { if (this.rolling) this.stopRoll(); else this.playRoll(); this.requestRender(); }}/>}
             </ReducedMotion></div>,

@@ -821,7 +821,7 @@ export class RecursionCobwebGraph extends BaseGraph<RecursionCobwebGraphState, C
         return <>
             <div className="inspector-group">
                 <ReducedMotion>{() => <>
-                    <PlaybackButtons placement="graph" groupLabel={t("recursion_graph_playback_group")} nextLabel={t("next_step")} resetLabel={t("reset")}
+                    <PlaybackButtons groupLabel={t("recursion_graph_playback_group")} nextLabel={t("next_step")} resetLabel={t("reset")}
                                      playing={playing} onNext={() => this.stepOnce()} onPlayPause={() => { if (playing) this.pausePlayback(); else this.play(); }}
                                      onReset={() => this.resetRun()} {...playbackBlocks({atStart: step === 0, atEnd: step >= ITERATION_MAX_STEPS, playing})}/>
                     <Slider customText={t("recursion_graph_speed_label")} min={SPEED_MIN} max={SPEED_MAX} step={SPEED_STEP} grid={SPEED_STEP} bigStep={200}

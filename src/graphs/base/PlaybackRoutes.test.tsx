@@ -16,7 +16,7 @@ beforeAll(installBoardShims);
 beforeEach(() => setLanguage("sl"));
 afterEach(() => vi.unstubAllGlobals());
 
-/** Only the graph-adjacent query matches (a phone); reduced motion and the rest stay false. */
+/** Only the phone boundary matches (a phone); reduced motion and the rest stay false. */
 function phone() {
     const original = window.matchMedia;
     vi.stubGlobal("matchMedia", (query: string) => ({...original(query), matches: query.includes("max-width: 700px")}));
@@ -28,51 +28,27 @@ const mount = async (create: () => BaseGraph<any, any>) => {
     await waitUntil(() => view.container.querySelector("#board-card-tools [data-card-body]") !== null);
     return view;
 };
-const slot = (container: HTMLElement) => container.querySelector<HTMLElement>("[data-playback-slot]")!;
 
-// One route per family; every inventoried route passes the same placement="graph" prop to the same PlaybackButtons.
+// One route per family; the playback group of each stays in the inspector (Orodja) on a wide viewport.
 const families: readonly [string, () => BaseGraph<any, any>][] = [
     ["iterative function (bisection)", () => new BisectionGraph()],
     ["trace (ear clipping)", () => new EarClippingGraph()],
     ["continuous curve (parametric roll)", () => new ParametricCurveGraph()],
 ];
 
-describe.each(families)("playback slot on a phone: %s", (_name, create) => {
-    test("the one playback group sits in the slot under the board", async () => {
-        phone();
+describe.each(families)("playback group on a wide viewport: %s", (_name, create) => {
+    test("the one playback group stays in the inspector", async () => {
         const {container} = await mount(create);
         const playButtons = container.querySelectorAll('[data-action="play-pause"]');
         expect(playButtons).toHaveLength(1);
-        expect(slot(container).contains(playButtons[0])).toBe(true);
-    }, REAL_GRAPH_TEST_TIMEOUT);
-
-    test("on a wide viewport the group stays in the inspector", async () => {
-        const {container} = await mount(create);
-        const playButton = container.querySelector('[data-action="play-pause"]')!;
-        expect(slot(container).childElementCount).toBe(0);
-        expect(container.querySelector("#board-card-tools")!.contains(playButton)).toBe(true);
+        expect(container.querySelector("#board-card-tools")!.contains(playButtons[0])).toBe(true);
     }, REAL_GRAPH_TEST_TIMEOUT);
 });
 
-// Companion control (docs/specs/mobile-graph-playback.md): opted-in routes keep one live slider, in the slot disclosure on a phone.
-const companions: readonly [string, () => BaseGraph<any, any>, string][] = [
-    ["epicycles", () => new EpicycleGraph(), "Čas t (rad)"],
-];
-
-describe.each(companions)("playback companion: %s", (_name, create, label) => {
-    test("on a phone the slider is once, in the closed slot disclosure, and not in the inspector", async () => {
-        phone();
-        const {container} = await mount(create);
-        const details = slot(container).querySelector("details")!;
-        expect(details.open).toBe(false);
-        expect(details.textContent).toContain("Ročno: " + label);
-        expect(details.querySelectorAll(".playback-companion input[type=range]")).toHaveLength(1);
-        expect(container.querySelectorAll(".playback-companion")).toHaveLength(1);
-    }, REAL_GRAPH_TEST_TIMEOUT);
-
-    test("on a wide viewport the slider stays in the inspector with nothing in the slot", async () => {
-        const {container} = await mount(create);
-        expect(slot(container).childElementCount).toBe(0);
+// Companion control: opted-in routes keep one live slider next to the group in the inspector.
+describe("playback companion: epicycles", () => {
+    test("the slider is once, in the inspector", async () => {
+        const {container} = await mount(() => new EpicycleGraph());
         const companion = container.querySelectorAll(".playback-companion");
         expect(companion).toHaveLength(1);
         expect(container.querySelector("#board-card-tools")!.contains(companion[0])).toBe(true);
@@ -81,13 +57,18 @@ describe.each(companions)("playback companion: %s", (_name, create, label) => {
 
 // De Casteljau's t, Play and Reset are a puck on the board (task 05), not a companion in Orodja.
 describe("playback companion: De Casteljau (a puck)", () => {
-    // Skipped until task 09 (phone presenter): the phone slot no longer receives De Casteljau's buttons.
-    test.skip("on a phone the slider is once, in the closed slot disclosure, and not in the inspector", () => undefined);
+    test("on a phone the phone presenter holds one playback group, with the t slider's row", async () => {
+        phone();
+        const view = render(<MemoryRouter><GraphHost create={() => new DecasteljauGraph()}/></MemoryRouter>);
+        await waitUntil(() => view.container.querySelector(".phone-param-playback") !== null);
+        expect(view.container.querySelectorAll('[data-action="play-pause"]')).toHaveLength(1);
+        expect(view.container.querySelectorAll('[data-action="reset"]')).toHaveLength(1);
+        expect(view.container.querySelector(".phone-param-with-playback")!.contains(view.container.querySelector('[data-action="play-pause"]'))).toBe(true);
+    }, REAL_GRAPH_TEST_TIMEOUT);
 
-    test("on a wide viewport the slider is once, in the puck strip, with Play and Reset; Orodja and the slot hold none", async () => {
+    test("on a wide viewport the slider is once, in the puck strip, with Play and Reset; Orodja holds none", async () => {
         const {container} = await mount(() => new DecasteljauGraph());
         await waitUntil(() => container.querySelector('.puck-strip [data-puck-key="decasteljau-t"]') !== null);
-        expect(slot(container).childElementCount).toBe(0);
         expect(container.querySelectorAll('[role="slider"][aria-label="Parameter t"]')).toHaveLength(1);
         expect(container.querySelector('.puck-strip [role="slider"][aria-label="Parameter t"]')).not.toBeNull();
         expect(container.querySelector('.puck-strip [data-action="play-pause"]')).not.toBeNull();
@@ -96,10 +77,3 @@ describe("playback companion: De Casteljau (a puck)", () => {
         expect(container.querySelector('#board-card-tools [data-action="play-pause"]')).toBeNull();
     }, REAL_GRAPH_TEST_TIMEOUT);
 });
-
-test("bisection has no companion on a phone", async () => {
-    phone();
-    const {container} = await mount(() => new BisectionGraph());
-    expect(slot(container).querySelector("details")).toBeNull();
-    expect(container.querySelector(".playback-companion")).toBeNull();
-}, REAL_GRAPH_TEST_TIMEOUT);

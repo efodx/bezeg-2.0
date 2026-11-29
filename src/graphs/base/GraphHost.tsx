@@ -3,7 +3,7 @@ import {useT} from "../../localization";
 import {DemonstrationWorkspace} from "./DemonstrationWorkspace";
 import {BoardCards} from "../../workspace/presenter/BoardCards";
 import {PhonePresenter} from "../../workspace/phone/PhonePresenter";
-import {usePhonePresenter} from "../../workspace/phone/phoneEnabled";
+import {usePhonePresenter} from "../../workspace/phone/phoneBoundary";
 import type BaseGraph from "./BaseGraph";
 import type {BaseGraphState} from "./BaseGraph";
 

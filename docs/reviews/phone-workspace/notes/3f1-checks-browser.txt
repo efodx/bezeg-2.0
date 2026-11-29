@@ -1,0 +1,29 @@
+ok   390x844 touch analysis/taylor: phone presenter without a parameter
+ok   390x844 analysis/taylor: no console errors []
+ok   1280x800 analysis/taylor: desktop presenter
+ok   1280x800 analysis/taylor: no console errors []
+ok   390x844 touch bezier/decasteljau: phone presenter without a parameter
+ok   390x844 bezier/decasteljau: no console errors []
+ok   1280x800 bezier/decasteljau: desktop presenter
+ok   1280x800 bezier/decasteljau: no console errors []
+ok   390x844 touch analysis/taylor?learn=1: phone presenter without a parameter
+ok   390x844 analysis/taylor?learn=1: no console errors []
+ok   1280x800 analysis/taylor?learn=1: desktop presenter
+ok   1280x800 analysis/taylor?learn=1: no console errors []
+ok   390x844 touch bezier/decasteljau?learn=1: phone presenter without a parameter
+ok   390x844 bezier/decasteljau?learn=1: no console errors []
+ok   1280x800 bezier/decasteljau?learn=1: desktop presenter
+ok   1280x800 bezier/decasteljau?learn=1: no console errors []
+ok   phone: exactly one play group
+ok   phone: playback advances t (0.5 -> 0.7499900000000003)
+ok   phone: no programmatic scroll
+ok   phone: Play target 179,44 is at least 44 px
+ok   resize to 1280x800: desktop presenter
+ok   resize across the boundary: the run kept going and was not reset (0.7499900000000003 -> 1)
+ok   resize back to 390x844: phone presenter
+ok   route exit: the graph is unmounted
+ok   route exit stopped playback: t at rest after return (0.5 -> 0.5)
+ok   de casteljau flow: no console errors []
+ok   Presentation at 390x844: desktop presenter, with its exit button
+ok   after exiting Presentation: phone presenter takes over
+all ok

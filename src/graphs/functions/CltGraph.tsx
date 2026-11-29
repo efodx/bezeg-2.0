@@ -289,7 +289,7 @@ export class CltGraph extends IterativeFunctionGraph<CltModel> {
         const atMax = state.n >= CLT_N_MAX;
         return <>
             <div className="inspector-group">
-                <PlaybackButtons placement="graph" groupLabel={t("prob_clt_iteration_controls")} playing={playing}
+                <PlaybackButtons groupLabel={t("prob_clt_iteration_controls")} playing={playing}
                                  nextLabel={t("prob_clt_next_step")} resetLabel={t("prob_clt_reset")}
                                  {...playbackBlocks({atStart: state.n === 1, atEnd: atMax, playing})}
                                  onNext={() => this.guarded(() => this.nextStep())}

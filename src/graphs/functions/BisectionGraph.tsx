@@ -340,7 +340,7 @@ export class BisectionGraph extends IterativeFunctionGraph<BisectionModel> {
         const canAdvance = history.termination === undefined;
         return <>
             <div className="inspector-group">
-                <PlaybackButtons placement="graph" groupLabel={t("bisection_iteration_controls")} nextLabel={t("next_step")} resetLabel={t("bisection_reset")} playing={playing}
+                <PlaybackButtons groupLabel={t("bisection_iteration_controls")} nextLabel={t("next_step")} resetLabel={t("bisection_reset")} playing={playing}
                                  onNext={() => this.ignoreOutOfDomain(() => this.nextStep())}
                                  onPlayPause={() => { if (playing) this.pauseIteration(); else this.play(); }} onReset={() => this.resetIteration()}
                                  {...playbackBlocks({atStart: step === 0, atEnd: !canAdvance, playing})}/>

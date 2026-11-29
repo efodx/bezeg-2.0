@@ -338,7 +338,7 @@ export class FixedPointGraph extends IterativeFunctionGraph<FixedPointModel> {
         const canAdvance = fixedPointCanAdvance(state);
         return <>
             <div className="inspector-group">
-                <PlaybackButtons placement="graph" groupLabel={t("fixed_point_iteration_controls")} nextLabel={t("next_step")} resetLabel={t("fixed_point_reset")} playing={playing}
+                <PlaybackButtons groupLabel={t("fixed_point_iteration_controls")} nextLabel={t("next_step")} resetLabel={t("fixed_point_reset")} playing={playing}
                                  onNext={() => this.ignoreOutOfDomain(() => this.nextStep())}
                                  onPlayPause={() => { if (playing) this.pauseIteration(); else this.play(); }} onReset={() => this.resetIteration()}
                                  {...playbackBlocks({atStart: state.step === 0, atEnd: !canAdvance, playing})}/>

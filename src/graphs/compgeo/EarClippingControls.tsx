@@ -76,7 +76,7 @@ export function EarClippingControls(props: EarClippingControlsProps) {
     const liveReadout = useStatusReadout(!traced ? "" : [reversedText, stepText, noteSentence, detail, trianglesText, countText, resultText].filter(Boolean).join(". "), true);
     return <>
         <div className="inspector-group">
-            <PlaybackButtons placement="graph" groupLabel={t("earclip_controls_label")} nextLabel={t("next_step")} playing={playing}
+            <PlaybackButtons groupLabel={t("earclip_controls_label")} nextLabel={t("next_step")} playing={playing}
                              onNext={() => actions.nextStep()} onPlayPause={() => actions.playPause()} onReset={() => actions.reset()}
                              {...playbackBlocks({ready: traced, atStart: step === 0, atEnd, playing, stepsWhilePlaying: true})}/>
             <p className="inspector-help">{t("earclip_playback_note")}</p>

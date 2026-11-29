@@ -101,15 +101,6 @@
         position: static;
     }
 
-    /* A graph with its own playback row fills the screen with its board; while the card is read the board keeps the
-       ordinary phone height, so the card's first rows stay on the first screen. A task card keeps it too: the board is the same
-       size on every frame, so a scene's view is never cut by a change of mode. */
-    .demonstration-workspace.lesson-content .workspace-graph[data-playback-filled] #jgbox,
-    .demonstration-workspace.lesson-open:has(> .guided-lesson-slot > .guided-lesson-task) .workspace-graph[data-playback-filled] #jgbox {
-        height: 35vh !important;
-        min-height: 260px;
-    }
-
     /* The collapsed tab reaches about 30px into the graph cell here, over board captions; the board starts below it
        while the tab is shown. */
     .demonstration-workspace.lesson-explore:has(> .guided-lesson-slot):not(:has(> .guided-lesson-slot > .guided-lesson-task)) .workspace-graph {

@@ -873,7 +873,7 @@ export class EulerCircleGraph extends BaseGraph<EulerCircleGraphState, EulerCirc
             {this.getGraphCommandsArea()}
             <div className="inspector-group">
                 <ReducedMotion>{() =>
-                    <PlaybackButtons placement="graph" groupLabel={t("euler_circle_graph_playback_group")} nextLabel={t("next_step")} resetLabel={t("reset")}
+                    <PlaybackButtons groupLabel={t("euler_circle_graph_playback_group")} nextLabel={t("next_step")} resetLabel={t("reset")}
                                      playing={playing} onNext={() => this.stepOnce()} onPlayPause={() => { if (playing) this.pausePlayback(); else this.play(); }}
                                      onReset={() => this.resetRun()} {...blocks} playBlock={blocks.playBlock ?? (!playing && this.reducedMotion() ? "reduced-motion" : undefined)}
                                      reducedMotionReason={t("playback_block_reduced_motion_next_step")}/>}
