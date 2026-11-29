@@ -1,4 +1,4 @@
-import {message, type Message, t} from "../../localization";
+import {message, type Message, renderMessage, t} from "../../localization";
 import {formatNumber, MINUS_SIGN, NumberLanguage} from "../../analysis/format";
 import {ExactImage} from "../../compgeo/inversionModel";
 import {Rational, RationalPoint} from "../../compgeo/rational";
@@ -144,6 +144,18 @@ export function inversionTexts(view: InversionView, translate: typeof t, languag
         chip: translate("inversion_chip_angle", {value0: num(angle.before.unsigned), value1: num(angle.after.unsigned)}),
         rows,
     };
+}
+
+/**
+ * The text of the chip drawn on the board: the state sentence, unless an Odčitki row (the declaration's notes) already says exactly
+ * that, then nothing. The notes always open with the state sentence, so the board is left free of a repeat; the sentence itself still
+ * serves as the live announcement (`inversionTexts(...).chip`).
+ */
+export function boardChipText(view: InversionView, translate: typeof t, language: NumberLanguage, outside: ReadonlySet<InversionPlaceId>,
+                              radius: number): string {
+    const chip = inversionTexts(view, translate, language, outside, radius).chip;
+    const shown = inversionNotes(view, language).map(note => renderMessage(note.text));
+    return shown.includes(chip) ? "" : chip;
 }
 
 /** The ids of the sentences the inspector shows (the declaration's notes, in the panel's order). */

@@ -9,7 +9,7 @@ import {CardShell} from './CardShell';
 
 let host: HTMLDivElement;
 let root: Root;
-const handlers = {onFold: vi.fn(), onReset: vi.fn(), onDragMove: vi.fn(), onDrop: vi.fn(), onDragCancel: vi.fn()};
+const handlers = {onFold: vi.fn(), onReset: vi.fn(), onDragMove: vi.fn(), onDrop: vi.fn(), onDragCancel: vi.fn(), onPickup: vi.fn()};
 
 function render() {
   act(() => {
@@ -143,6 +143,15 @@ describe('CardShell', () => {
     fire(head, 'pointermove', {clientX: 20, clientY: 0});
     fire(head, 'pointercancel');
     expect(handlers.onDragCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports the keyboard pickup point, so the first ArrowRight already moves the card by a step', () => {
+    render();
+    const grip = q<HTMLElement>('.board-card-grip');
+    key(grip, 'Enter');
+    expect(handlers.onPickup).toHaveBeenCalledWith({x: 120, y: 90});
+    key(grip, 'ArrowRight');
+    expect(handlers.onDragMove).toHaveBeenLastCalledWith({x: 130, y: 90});
   });
 
   it('moves by keyboard: pick up, step 10 and 40, drop, with announcements', () => {

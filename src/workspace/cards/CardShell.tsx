@@ -140,6 +140,7 @@ export function CardShell({id, title, rect, folded, cut = null, onFold, onReset,
         const center = toBoard((box?.left ?? 0) + (box?.width ?? 0) / 2, (box?.top ?? 0) + (box?.height ?? 0) / 2);
         const at = rect ? {x: rect.x + rect.w / 2, y: rect.y + rect.h / 2} : center;
         update({start: at, at, active: true, keyboard: true});
+        onPickup?.(at); // the host measures a move from here, so the first arrow already shows a step
         setSaid(t('shell_picked', {value0: name}));
       } else if (current) {
         update(null);
