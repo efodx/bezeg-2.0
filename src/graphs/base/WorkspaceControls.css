@@ -336,16 +336,11 @@
 
 /* Readable type and generous activation areas for narrow screens and touch. */
 @media(pointer:coarse), (max-width:700px) {
-    .demonstration-workspace button, .demonstration-workspace .workspace-actions > a, .inspector-heading button,
+    .demonstration-workspace button, .demonstration-workspace .workspace-actions > a,
     .workspace-inspector .form-select, .point-coordinate-editor input { min-height:44px; }
     .workspace-navigation button { min-width:44px; }
 }
 
-@media(max-width:700px) {
-    .workspace-inspector .inspector-heading { display:flex; align-items:flex-start; flex-wrap:wrap; gap:8px; }
-    .workspace-inspector .inspector-heading > div:first-child { flex:1 1 100%; min-width:0; padding-right:0; }
-    .workspace-inspector .inspector-heading > button { position:static; margin-left:auto; }
-}
 /* Presets block: a list of saved states, one primary save action (inline form), then the backup. 40px targets, no horizontal overflow at 310px. */
 .preset-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .preset-panel > .inspector-help, .preset-panel .preset-field-message { margin: 0; }

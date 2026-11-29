@@ -350,8 +350,10 @@ body:has(.demonstration-workspace.is-presenting) .app-header .language-selector 
     .workspace-topics { display: none; }
 }
 
+/* Presentation at a narrow window only: inside the phone boundary the phone presenter replaces this layout (phone.css), and a
+   window that is already presenting keeps this one until Presentation ends. */
 @media (max-width: 700px) {
-    .demonstration-workspace, .is-presenting {
+    .is-presenting {
         min-height: calc(100vh - 58px);
         padding: 16px 12px 70px;
         gap: 12px;
@@ -362,7 +364,7 @@ body:has(.demonstration-workspace.is-presenting) .app-header .language-selector 
     .workspace-heading h1 { font-size: 1.7rem; }
     .workspace-heading p, .workspace-eyebrow { display: none; }
     .workspace-actions button, .workspace-actions > a { font-size: .74rem; }
-    .workspace-graph #jgbox, .is-presenting .workspace-graph #jgbox { height: 35vh !important; min-height: 260px; }
+    .is-presenting .workspace-graph #jgbox { height: 35vh !important; min-height: 260px; }
     .workspace-learning { display: none; }
     .workspace-gesture-hint { display: none; }
 }

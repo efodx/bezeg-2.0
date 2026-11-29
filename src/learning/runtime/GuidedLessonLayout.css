@@ -62,33 +62,28 @@
 }
 
 @media (max-width: 700px) {
-    /* One column: the card follows the graph in the page and is as long as its text. */
-    .demonstration-workspace.lesson-open,
+    /* Presentation only (the phone presenter replaces this layout inside the phone boundary): one column, the card follows
+       the graph in the page and is as long as its text. */
     .demonstration-workspace.is-presenting.lesson-open,
     .demonstration-workspace.is-presenting.lesson-open:has(> .guided-lesson-slot > .guided-lesson:not(.guided-lesson-card)),
-    .demonstration-workspace.lesson-open.lesson-complete:has(> .guided-lesson-slot > .guided-lesson:not(.guided-lesson-card)),
     .demonstration-workspace.is-presenting.lesson-open.lesson-complete:has(> .guided-lesson-slot > .guided-lesson:not(.guided-lesson-card)),
-    .demonstration-workspace.lesson-open:has(> .guided-lesson-slot > .guided-lesson-task),
     .demonstration-workspace.is-presenting.lesson-open:has(> .guided-lesson-slot > .guided-lesson-task) {
         grid-template-columns: minmax(0, 1fr);
         grid-template-areas: "heading" "graph" "inspector";
         grid-template-rows: none;
     }
 
-    .demonstration-workspace.lesson-open:has(> .guided-lesson-slot > .guided-lesson:not(.guided-lesson-card)),
     .demonstration-workspace.is-presenting.lesson-open:has(> .guided-lesson-slot > .guided-lesson:not(.guided-lesson-card)),
-    .demonstration-workspace.lesson-open.lesson-complete:has(> .guided-lesson-slot > .guided-lesson:not(.guided-lesson-card)),
     .demonstration-workspace.is-presenting.lesson-open.lesson-complete:has(> .guided-lesson-slot > .guided-lesson:not(.guided-lesson-card)),
-    .demonstration-workspace.lesson-open:has(> .guided-lesson-slot > .guided-lesson-task),
     .demonstration-workspace.is-presenting.lesson-open:has(> .guided-lesson-slot > .guided-lesson-task) {
         grid-template-areas: "heading" "graph" "lesson" "inspector";
     }
 
     /* The tools and the card's row are content the browser could anchor to: a frame change that makes the card taller
        or shorter would scroll the page to keep them still. The page stays where the learner left it. */
-    .demonstration-workspace.lesson-open:has(> .guided-lesson-slot > .guided-lesson-task) { overflow-anchor: none; }
+    .demonstration-workspace.is-presenting.lesson-open:has(> .guided-lesson-slot > .guided-lesson-task) { overflow-anchor: none; }
 
-    .demonstration-workspace.lesson-open > .guided-lesson-slot > .guided-lesson {
+    .demonstration-workspace.is-presenting.lesson-open > .guided-lesson-slot > .guided-lesson {
         grid-area: lesson;
         max-height: none;
         overflow: visible;

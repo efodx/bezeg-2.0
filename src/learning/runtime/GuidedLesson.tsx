@@ -48,7 +48,11 @@ function GripIcon() {
 
 const ARROW_KEYS = 'ArrowUp ArrowDown ArrowLeft ArrowRight Home';
 
-/** The width at which the workspace is one column and the card follows the graph in the page (GuidedLessonLayout.css). */
+/**
+ * The width at which the workspace is one column and the card follows the graph in the page (GuidedLessonLayout.css). Inside the
+ * phone boundary the phone presenter owns the layout, so this is reached by a window that narrowed during Presentation, and the
+ * narrow-window alignment below (guarded by `presenterOwnsLayout`) likewise serves only that case.
+ */
 const ONE_COLUMN_QUERY = '(max-width: 700px)';
 
 /** Whether the card is read in one column, where Back and Next are its last row. The listener is removed on unmount. */

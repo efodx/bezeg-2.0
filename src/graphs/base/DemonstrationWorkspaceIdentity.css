@@ -87,10 +87,10 @@
     .workspace-elder { display: none; }
 }
 /* This sheet loads after DemonstrationWorkspace.css, so its base grid, padding and gap would override that
-   sheet's phone rules. Restate the phone layout here: one column from 700px down, as the lesson and
-   Presentation layouts for phones and short landscape screens expect. */
+   sheet's narrow Presentation rules. Restate them here: one column from 700px down. Only Presentation reaches this layout at
+   that width; inside the phone boundary the phone presenter replaces it (phone.css). */
 @media (max-width: 700px) {
-    .demonstration-workspace, .demonstration-workspace.is-presenting {
+    .demonstration-workspace.is-presenting {
         grid-template-columns: minmax(0, 1fr);
         grid-template-areas: "heading" "graph";
         padding: 16px 12px 70px; gap: 12px;
@@ -101,7 +101,7 @@
     .workspace-heading h1 { margin-bottom: 9px; font-size: clamp(2rem, 7.5vw, 2.8rem); }
     .workspace-actions { gap: 6px; }
     .workspace-actions > button, .workspace-actions > a { font-size: .75rem; }
-    .workspace-graph #jgbox, .is-presenting .workspace-graph #jgbox { height: 35vh !important; min-height: 260px; }
+    .is-presenting .workspace-graph #jgbox { height: 35vh !important; min-height: 260px; }
     .workspace-graph-heading { padding-block: 11px 7px; }
     .workspace-navigation { padding: 10px 12px 12px; }
 }
