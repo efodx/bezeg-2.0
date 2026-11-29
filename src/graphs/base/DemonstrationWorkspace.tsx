@@ -30,6 +30,7 @@ import type {FrameDeclaration} from './declare/graphDeclaration';
 import {StaticToolsCard} from '../../workspace/presenter/StaticToolsCard';
 import type {ViewDirector} from '../../workspace/view/viewDirector';
 import {autofitSwitch} from '../../workspace/view/autofitSwitch';
+import {usePhonePresenter} from '../../workspace/phone/phoneEnabled';
 
 type Section = ToolsSection;
 type LessonMode = "content" | "explore" | "complete" | "closed";
@@ -131,6 +132,8 @@ export function DemonstrationWorkspace(props: {
         else if (hostContainerRef) (hostContainerRef as React.MutableRefObject<HTMLDivElement | null>).current = element;
     }, [hostContainerRef]);
     const fullScreen = presentation.fullScreen;
+    // The phone presenter (src/workspace/phone) owns the whole window: the page header and graph chrome are hidden by `is-phone-presenter`.
+    const phonePresenter = usePhonePresenter();
     // Graph-adjacent playback slot (docs/specs/mobile-graph-playback.md): active on narrow or short viewports, never in Presentation.
     const slotWanted = useGraphAdjacentPlayback() && !fullScreen;
     const [slotElement, setSlotElement] = useState<HTMLDivElement | null>(null);
@@ -226,6 +229,11 @@ export function DemonstrationWorkspace(props: {
         lesson: {slot: lessonSlot, active: lessonActive, mode: shownLessonMode, foldRequest: lessonFoldRequest, reportCardFolded: setLessonCardFolded},
         frame: lessonActive ? frameDeclaration : undefined,
         view: {surface: demonstration?.view === 'surface', onDirector: setViewDirector, frameTick},
+        switchDemonstration: demonstration && !props.pickerUnavailable ? () => {
+            if (props.graphBusy) return;
+            props.pausePlayback?.();
+            setPickerOpen(true);
+        } : undefined,
         fullScreen,
         toolsFolded: fullScreen ? !presentationControls : undefined,
         setToolsFolded: folded => setPresentationControls(!folded),
@@ -235,7 +243,7 @@ export function DemonstrationWorkspace(props: {
         if (element) element.inert = Boolean(props.graphBusy);
     }, [props.graphBusy]);
     return <PresetLockContext.Provider value={userActions}><PlaybackSlotContext.Provider value={playbackSlot}><main ref={workspaceRoot} aria-busy={props.graphBusy || undefined}
-        className={`demonstration-workspace ${fullScreen ? "is-presenting" : ""} ${lessonActive ? `lesson-open lesson-${shownLessonMode}` : ""}`}>
+        className={`demonstration-workspace ${phonePresenter ? "is-phone-presenter" : fullScreen ? "is-presenting" : ""} ${lessonActive ? `lesson-open lesson-${shownLessonMode}` : ""}`}>
         <header ref={headerElement} className="workspace-heading">
             <div className="workspace-heading-copy"><nav className="workspace-breadcrumb" aria-label={t('library_breadcrumb')}>
                 <Link to={returnContext?.location ?? '/bezeg-2.0/demonstrations'} state={forwardedState}>{t('demonstrations')}</Link>

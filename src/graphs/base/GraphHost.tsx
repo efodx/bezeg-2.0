@@ -2,6 +2,8 @@ import {useCallback, useLayoutEffect, useReducer, useRef, useState, useSyncExter
 import {useT} from "../../localization";
 import {DemonstrationWorkspace} from "./DemonstrationWorkspace";
 import {BoardCards} from "../../workspace/presenter/BoardCards";
+import {PhonePresenter} from "../../workspace/phone/PhonePresenter";
+import {usePhonePresenter} from "../../workspace/phone/phoneEnabled";
 import type BaseGraph from "./BaseGraph";
 import type {BaseGraphState} from "./BaseGraph";
 
@@ -16,6 +18,7 @@ export function GraphHost({create}: { create: () => BaseGraph<BaseGraphState> })
     // Panels are produced by controller methods that call the module-level `t`, so GraphHost must stay subscribed
     // for a language switch to re-render them.
     const t = useT();
+    const phonePresenter = usePhonePresenter();
     const [graph] = useState(create);
     const [failed, setFailed] = useState(false);
     const disposeFailedGraph = useCallback(() => { graph.unmount(); setFailed(true); }, [graph]);
@@ -47,6 +50,6 @@ export function GraphHost({create}: { create: () => BaseGraph<BaseGraphState> })
         <a href="/bezeg-2.0/learn/bezier-curves">{t('chapter_return')}</a> · <a href={window.location.pathname}>{t('chapter_free_exploration')}</a></main>;
     // Every graph gets the card layer over its board: Orodja at least, and the cards its declaration asks for (task 03, 04).
     return <DemonstrationWorkspace {...graph.getWorkspacePanels()}
-        boardOverlay={host => <BoardCards graph={graph} host={host}/>}
+        boardOverlay={host => phonePresenter ? <PhonePresenter graph={graph} host={host}/> : <BoardCards graph={graph} host={host}/>}
         lessonCard graphContainerRef={container} beforeDispose={beforeDispose} disposeFailedGraph={disposeFailedGraph}/>;
 }

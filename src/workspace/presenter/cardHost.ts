@@ -30,6 +30,8 @@ export interface WorkspaceCardHost {
     frame: FrameDeclaration | undefined;
     /** The view director (task 07): whether the demonstration's view is a surface (never fitted), and where the card layer hands its director, if it made one. Absent: no director. */
     view?: {surface: boolean; onDirector: (director: ViewDirector | undefined) => void; frameTick: number};
+    /** Opens the demonstration picker (the header's "Zamenjaj demonstracijo"); undefined when this route has none or it is unavailable. The phone top bar's menu uses it. */
+    switchDemonstration?: () => void;
     fullScreen: boolean;
     /** Presentation only: Orodja's fold decided by the header button. Overrides the stored fold, is never stored. Undefined outside Presentation. */
     toolsFolded: boolean | undefined;

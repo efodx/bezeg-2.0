@@ -5773,5 +5773,7 @@ export const sl = {
     "preset_check_in_preset": "zbirka {value0}, prednastavitev {value1}, polje {value2}: {value3}",
     "preset_entry_refused": "Prednastavitve ni mogoče naložiti, prikazana je ostala prejšnja slika: {value0}.",
     "preset_entry_refused_default_shown": "Prednastavitve ni mogoče naložiti, zato je prikazana privzeta slika: {value0}.",
+    "phone_more_actions": "Več dejanj",
+    "phone_sheet_heading": "Nadzor grafa",
     ...fragmentSl,
 } as const;

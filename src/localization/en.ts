@@ -5774,5 +5774,7 @@ export const en: Record<keyof typeof sl, string> = {
     "preset_check_in_preset": "collection {value0}, Preset {value1}, field {value2}: {value3}",
     "preset_entry_refused": "The Preset could not be loaded, so the previous figure is still shown: {value0}.",
     "preset_entry_refused_default_shown": "The Preset could not be loaded, so the default figure is shown: {value0}.",
+    "phone_more_actions": "More actions",
+    "phone_sheet_heading": "Graph controls",
     ...fragmentEn,
 };
