@@ -1,0 +1,42 @@
+/* The phone parameter rows (slice 3c): full-width, targets of at least 44 px, vertical scroll left to the page or the sheet. */
+.phone-param-list { display: flex; flex-direction: column; gap: 4px; }
+.phone-param { box-sizing: border-box; padding: 6px 0; touch-action: pan-y; }
+.phone-param-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.phone-param-label { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.phone-param-field { display: inline-flex; align-items: center; gap: 4px; }
+.phone-param-value {
+    box-sizing: border-box; min-height: 44px; min-width: 72px; max-width: 45vw; padding: 0 8px; text-align: right;
+    font: inherit; font-variant-numeric: tabular-nums; border: 1px solid var(--workspace-rule, #c9c4ae); border-radius: 8px; background: transparent; color: inherit;
+}
+.phone-param-unit { color: var(--workspace-ink-soft, #55625a); }
+.phone-param-control { display: flex; align-items: center; gap: 8px; }
+.phone-param-step {
+    flex: none; box-sizing: border-box; width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding: 0; font: inherit; font-size: 1.25rem; line-height: 1;
+    border: 1px solid var(--workspace-rule, #c9c4ae); border-radius: 8px; background: transparent; color: inherit; cursor: pointer;
+}
+.phone-param-step[aria-disabled="true"] { border-style: dashed; cursor: default; opacity: .6; }
+.phone-param-track { position: relative; flex: 1 1 0; min-width: 0; height: 44px; touch-action: pan-y; cursor: ew-resize; outline-offset: 2px; }
+.phone-param-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 6px; margin-top: -3px; border-radius: 3px; background: var(--workspace-rule, #c9c4ae); }
+.phone-param-fill { position: absolute; left: 0; right: 0; top: 50%; height: 6px; margin-top: -3px; border-radius: 3px; background: var(--workspace-accent, #5b7f3a); transform-origin: left center; }
+.phone-param-thumb { position: absolute; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--workspace-accent, #5b7f3a); border: 2px solid var(--workspace-panel, #fffdf5); box-sizing: border-box; }
+.phone-param-count { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; min-height: 44px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.phone-param-segments { display: flex; flex-wrap: wrap; gap: 6px; }
+.phone-param-segment {
+    flex: 1 1 auto; min-width: 44px; min-height: 44px; padding: 0 12px; font: inherit; border: 1px solid var(--workspace-rule, #c9c4ae); border-radius: 8px; background: transparent; color: inherit; cursor: pointer;
+}
+.phone-param-segment[aria-checked="true"] { background: var(--workspace-accent, #5b7f3a); border-color: var(--workspace-accent, #5b7f3a); color: #fff; }
+.phone-param-switch { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 0 8px; font: inherit; text-align: left;
+    border: 1px solid var(--workspace-rule, #c9c4ae); border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
+.phone-param-switch-track { flex: none; position: relative; width: 40px; height: 22px; border-radius: 11px; background: var(--workspace-rule, #c9c4ae); }
+.phone-param-switch-thumb { position: absolute; left: 2px; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .12s ease; }
+.phone-param-switch[aria-checked="true"] .phone-param-switch-track { background: var(--workspace-accent, #5b7f3a); }
+.phone-param-switch[aria-checked="true"] .phone-param-switch-thumb { transform: translateX(18px); }
+.phone-param-notice { min-height: 0; font-size: .875rem; color: var(--workspace-danger, #8a2a1a); }
+.phone-param-notice:empty { display: none; }
+.phone-param-with-playback { display: flex; flex-direction: column; gap: 4px; }
+.phone-param-playback button { min-height: 44px; min-width: 44px; }
+.phone-param-bubble {
+    position: fixed; z-index: 1000; transform: translateX(-50%); padding: 6px 12px; border-radius: 8px; pointer-events: none; font-weight: 700; font-variant-numeric: tabular-nums;
+    background: var(--workspace-ink, #1d2a24); color: var(--workspace-panel, #fffdf5); box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+}
+@media (prefers-reduced-motion: reduce) { .phone-param-switch-thumb { transition: none; } }
