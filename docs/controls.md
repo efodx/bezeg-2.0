@@ -34,6 +34,8 @@ Rules that the table implies:
 
 The Orodja card and the panels in it are about 310 px wide on desktop (about 286 px of content; ADR 0063 replaced the fixed column with a board card) and the full width of a phone. Check a new panel at both.
 
+On a phone (inside `(max-width: 700px), (max-height: 500px)`, outside Presentation) the same controls are shown by the phone presenter ([architecture](current-architecture.md#phone-presenter)): the Parametri tab of the bottom sheet draws one row per declared parameter (a relative-drag `Slider` row with − and + and typed entry, a `CountSetter`, a choice or a toggle), Odčitki holds readouts and legend, and Orodja holds the sections that this page describes, at the full width of the sheet. A lesson's controls and highlighted readouts are in the Razlaga tab. Rows keep the 44 px targets; check a new control in the sheet at 360×740 as well as in the card.
+
 - One value per line where it fits; a point is one line, never two.
 - Fields in one group share their left and right edges.
 - A label sits directly above or beside its control, never alone on a line of its own.

@@ -1,6 +1,6 @@
 # Phone graph workspace
 
-**Status:** accepted 2026-11-29. The owner picked arrangement B, the bottom sheet, from the step 2 prototypes and left O2 to O5 to the handler ([decisions](#owner-decisions)). Step 3 is not built yet.
+**Status:** implemented 2026-11-29 (task 09 step 3, slices 3a to 3g). The owner picked arrangement B, the bottom sheet, from the step 2 prototypes and left O2 to O5 to the handler ([decisions](#owner-decisions)). Not met: no check on a real phone has been made yet and one is still to be sought; the fuzzer's `--phone` run passed Taylor 40 of 40 seeds and De Casteljau 39 of 40 (seed 8 did not reproduce, `docs/reviews/phone-workspace/notes/3f3-checks.md`).
 **Source:** [task 09](../tasks/ux-picks-app-wide/09-phone-presenter.md); [board workspace spec](ux-picks-app-wide.md) requirement A6 and decision 8; [ADR 0065](../adr/0065-graphs-declare-presenters-render.md); [guardrail on smaller screens](../guardrails.md#independent-study-and-classroom-teaching). Owner, 2026-11-22: on phones the controls, tools and Guided lessons can be completely redesigned; it is currently hard to follow a lesson or play with the graph; pucks looked like a good direction because they are small and more fits on the graph.
 
 ## Problem and evidence
