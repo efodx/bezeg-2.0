@@ -423,17 +423,15 @@ test('deleting the vertex gives the "no centre" state: a message, no derived obj
 test('a live SL to EN switch updates the panel and the board labels', () => {
     const graph = new Observed();
     mount(graph);
-    // The state sentence is the first Odčitki row; the board chip stays empty rather than repeat it.
+    expect(text('[data-inversion-chip]')).toBe(exact(graph, 'inversion-chip')[0].plaintext);
     const sl = text('[data-inversion-chip]');
-    expect(sl).not.toBe('');
-    expect(exact(graph, 'inversion-chip')[0].plaintext).toBe('');
     act(() => { setLanguage('en'); });
     const en = text('[data-inversion-chip]');
     expect(en).not.toBe(sl);
-    expect(exact(graph, 'inversion-chip')[0].plaintext).toBe('');
+    expect(exact(graph, 'inversion-chip')[0].plaintext).toBe(en);
     expect(readout('position')).toMatch(/outside the circle of inversion/i);
     act(() => { setLanguage('sl'); });
-    expect(text('[data-inversion-chip]')).toBe(sl);
+    expect(exact(graph, 'inversion-chip')[0].plaintext).toBe(sl);
     noNaN(graph);
 });
 

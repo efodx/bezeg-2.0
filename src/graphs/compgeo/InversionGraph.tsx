@@ -26,7 +26,7 @@ import {
 import {
     buildInversionView, edgeMarker, InversionInputs, InversionPlace, InversionPlaceId, inversionPlaces, InversionView, matchesExample, outsidePlaces,
 } from "./inversionView";
-import {boardChipText, inversionNotes, type InversionNoteId} from "./inversionText";
+import {inversionNotes, inversionTexts, type InversionNoteId} from "./inversionText";
 import {INVERSION_RADIUS_KEY, INVERSION_THETA_KEY, InversionControls, InversionFields, InversionLiveStatus} from "./InversionPanel";
 
 /**
@@ -580,7 +580,7 @@ export class InversionGraph extends PointSetGraph<InversionOverlayId> {
 
     private chipText(): string {
         const view = this.view();
-        return boardChipText(view, t, currentLanguage(), this.outsideView(view), this.fields.radius);
+        return inversionTexts(view, t, currentLanguage(), this.outsideView(view), this.fields.radius).chip;
     }
 
     /**
