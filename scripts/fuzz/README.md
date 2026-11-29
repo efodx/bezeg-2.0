@@ -70,3 +70,31 @@ I5 compares from the last frame before the step, since a click can block the pag
 
 `--inject-stale` schedules, 150 ms after each learner slider change, a write of the slider's previous value through
 its DOM input; I1 must fail.
+
+## Phone mode
+
+`--phone` runs the same invariants against the phone presenter (`docs/specs/phone-graph-workspace.md`, acceptance 10): a touch
+context (`hasTouch`, `isMobile`) at 390x844, and touch input sent through CDP `Input.dispatchTouchEvent` (a pinch is two fingers).
+`--all-routes` adds every route registered in `src/graphs/*/registration.ts`. A case file written in this mode carries `"phone": true`,
+so `--replay` restores the context.
+
+```
+node scripts/fuzz/fuzz.cjs --base <url> --phone --route analysis/taylor --seeds 20
+node scripts/fuzz/fuzz.cjs --base <url> --phone --lesson bezier/decasteljau --seeds 20
+node scripts/fuzz/fuzz.cjs --base <url> --phone --all-routes --seeds 3
+```
+
+Parameter rows (`.phone-param[data-param-key]`) are sampled by `aria-valuenow` and keyed `q:<parameter key>`, so a count that adds rows
+does not rename the others; their range is `aria-valuemin`/`aria-valuemax` (I5's clamp exemption). Actions, all by touch, are:
+`hdrag` (finger drag on a range row's track, with a vertical offset for the fine levels), `hstep` (tap of the minus or plus button),
+`htype` (tap the value, type an in-range, out-of-range, off-grid or non-number text, end with Enter, Tab (blur) or Escape), `htab`
+(tap a sheet tab), `hsheet` (tap the sheet's shorter or taller button), `hhandle` (finger drag of the sheet handle), `hboard` (finger
+drag of a board point), `hpan` (finger drag on an empty part of the board), `hpinch` (two fingers moving apart or together), `htap`
+(tap an empty part of the board), `hrotate` (swap the viewport, 390x844 and 844x390), `hnav` (Nazaj and Naprej, with `--lesson`),
+`escape` and rests. A finger that would land under the sheet or on another control is not sent: the action is counted as skipped.
+
+The summary prints per route how often each action ran and was skipped. `hrotate` checks, besides I1 to I5, that the board survives:
+`info` tags the JSXGraph board object each step and a missing tag after the rotation fails as `R` (the board was built again).
+On a route in `COUPLED_FIELDS`, other parameter rows are not compared during a write (the same exemption as the desktop number fields).
+`--skip-entry-escape` leaves Escape out of the ways a typed entry ends, to get past a phone value field that commits on Escape.
+`FUZZ_DEBUG=1` also prints the address of an unexpected navigation.

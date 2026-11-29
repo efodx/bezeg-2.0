@@ -1,6 +1,6 @@
 // Interaction fuzzer for the repository's workspace. See scripts/fuzz/README.md.
 // node scripts/fuzz/fuzz.cjs --base <url> [--route <path>]... [--lesson <path>] [--seeds N | --seed S] [--steps K]
-//     [--replay <case.json|dir>] [--repeat R] [--selftest] [--inject-stale] [--out <dir>]
+//     [--replay <case.json|dir>] [--repeat R] [--selftest] [--inject-stale] [--out <dir>] [--phone] [--all-routes]
 const fs = require('fs'), path = require('path');
 const inv = require('./inv.cjs');
 const argv = process.argv.slice(2);
@@ -13,8 +13,12 @@ const OUT = path.resolve(opt('--out', '.command-logs/fuzz'));
 const STEPS = +opt('--steps', 30);
 const REPEAT = +opt('--repeat', 5);
 const INJECT = argv.includes('--inject-stale');
+// --phone: a touch context at 390x844 and the phone presenter's touch actions (README, "Phone mode"). A replayed case file carries its own flag.
+let PHONE = argv.includes('--phone');
+// --skip-entry-escape: no Escape to end a typed entry (the phone value field commits on Escape, a defect that would end every seed early).
+const SKIP_ENTRY_ESCAPE = argv.includes('--skip-entry-escape');
 const replayArg = opt('--replay');
-if (!opt('--base')) { console.error('usage: node scripts/fuzz/fuzz.cjs --base <url> [--route <path>]... [--lesson <path>] [--seeds N | --seed S] [--steps K] [--replay <case|dir>] [--repeat R] [--inject-stale] [--selftest] [--out <dir>]'); process.exit(2); }
+if (!opt('--base')) { console.error('usage: node scripts/fuzz/fuzz.cjs --base <url> [--route <path>]... [--lesson <path>] [--seeds N | --seed S] [--steps K] [--replay <case|dir>] [--repeat R] [--inject-stale] [--phone] [--all-routes] [--selftest] [--out <dir>]'); process.exit(2); }
 fs.mkdirSync(OUT, {recursive: true});
 const {chromium} = require(process.cwd() + '/node_modules/playwright');
 
@@ -41,6 +45,14 @@ const SAMPLER = () => {
         // Pucks (task 05): the live value of each puck in the board strip, by position; an open typed entry has no role and is skipped.
         let px = 0;
         for (const h of document.querySelectorAll('.puck-strip .puck-host[data-puck-key]')) { const e = h.querySelector('[role=slider],[role=spinbutton]'); if (e && vis(e)) { p['p' + px] = e.getAttribute('aria-valuenow'); b['p' + px] = [e.getAttribute('aria-valuemin'), e.getAttribute('aria-valuemax')]; } px++; }
+        // Phone presenter rows (src/workspace/phone/params): keyed by the parameter's own key, so a count that adds rows does not rename the others.
+        const seen = {};
+        for (const row of document.querySelectorAll('.phone-param[data-param-key]')) {
+            const e = row.querySelector('[role=slider],[role=spinbutton]'); if (!e || !vis(e)) continue;
+            const base = 'q:' + row.getAttribute('data-param-key'); seen[base] = (seen[base] || 0) + 1;
+            const k = seen[base] > 1 ? base + '#' + seen[base] : base;
+            p[k] = e.getAttribute('aria-valuenow'); b[k] = [e.getAttribute('aria-valuemin'), e.getAttribute('aria-valuemax')];
+        }
         const pl = [...document.querySelectorAll('button')].some(q => /^Premor$/.test((q.getAttribute('aria-label') || q.textContent || '').trim()));
         return {p, b, nn, pl};
     };
@@ -49,22 +61,25 @@ const SAMPLER = () => {
 };
 
 async function launchPage(browser, route, lesson) {
-    const ctx = await browser.newContext({viewport: {width: 1440, height: 900}});
+    const ctx = await browser.newContext(PHONE ? {viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true, deviceScaleFactor: 2} : {viewport: {width: 1440, height: 900}});
     await ctx.addInitScript(() => { try { localStorage.setItem('bezeg-language', 'sl'); } catch (e) { /* ignore */ } });
     const p = await ctx.newPage();
     const errs = []; const st = {reloaded: false};
     p.on('pageerror', e => errs.push('pageerror: ' + e.message + ' | ' + String(e.stack || '').split('\n').slice(0, 6).join(' ; ')));
     p.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 300)); });
-    await p.goto(BASE + route);
+    // The phone presenter has no start button for a lesson on the first screen: `?learn=1` opens it.
+    await p.goto(BASE + route + (PHONE && lesson ? '?learn=1' : ''));
     await p.waitForSelector(`${MOUNTED}, canvas`, {timeout: 20000});
     await p.waitForTimeout(3000);
-    if (lesson) {
+    if (lesson && PHONE) await p.waitForSelector('[data-phone=lesson-text]', {timeout: 8000});
+    else if (lesson) {
         await p.getByRole('button', {name: /Spoznaj to demonstracijo/}).first().click({timeout: 8000});
         await p.waitForSelector('section.guided-lesson', {timeout: 8000});
         await p.waitForTimeout(800);
     }
     await p.evaluate(SAMPLER);
-    p.on('framenavigated', f => { if (f === p.mainFrame()) st.reloaded = true; });
+    if (PHONE) p.__cdp = await ctx.newCDPSession(p);
+    p.on('framenavigated', f => { if (f === p.mainFrame()) { st.reloaded = true; if (process.env.FUZZ_DEBUG) console.log('    navigated to ' + f.url()); } });
     return {ctx, p, errs, st};
 }
 
@@ -72,6 +87,7 @@ async function launchPage(browser, route, lesson) {
 const info = p => p.evaluate(() => {
     const vis = e => { if (e.closest('details:not([open])')) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight; };
     const sliders = [], counts = [], points = [];
+    window.__fzPhone = !!document.querySelector('[data-phone=root]');
     let ix = 0, n = 0;
     for (const f of document.querySelectorAll('form.slider-field')) {
         const r = f.querySelector('input[type=range]');
@@ -114,10 +130,36 @@ const info = p => p.evaluate(() => {
         rect = {x: r.left, y: r.top, w: r.width, h: r.height};
         board.objectsList.filter(o => o.elType === 'point' && o.visProp && o.visProp.visible !== false && !o.visProp.fixed && o.coords).forEach(o => {
             const sx = r.left + o.coords.scrCoords[1], sy = r.top + o.coords.scrCoords[2];
-            if (sx > r.left + 4 && sx < r.right - 4 && sy > r.top + 4 && sy < r.bottom - 4) points.push({x: sx, y: sy});
+            if (sx > r.left + 4 && sx < r.right - 4 && sy > r.top + 4 && sy < r.bottom - 4) { const hit = document.elementFromPoint(sx, sy); if (!window.__fzPhone || (hit && board.containerObj.contains(hit))) points.push({x: sx, y: sy}); }
         });
     }
-    return {sliders, counts, play, rect, points, pucks, pplay, preset};
+    const out = {sliders, counts, play, rect, points, pucks, pplay, preset};
+    if (board) board.__fzTag = true;
+    // Phone presenter (--phone): parameter rows, tabs, sheet controls and the board's free spots (not under the sheet or a button).
+    const rows = [], seen = {};
+    for (const row of document.querySelectorAll('.phone-param[data-param-key]')) {
+        const e = row.querySelector('[role=slider],[role=spinbutton]'); if (!e) continue;
+        const r = e.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) continue;
+        const base = 'q:' + row.getAttribute('data-param-key'); seen[base] = (seen[base] || 0) + 1;
+        const k = seen[base] > 1 ? base + '#' + seen[base] : base;
+        row.setAttribute('data-fzq', k);
+        rows.push({k, count: e.getAttribute('role') === 'spinbutton', min: +e.getAttribute('aria-valuemin'), max: +e.getAttribute('aria-valuemax'), locked: e.getAttribute('aria-disabled') === 'true'});
+    }
+    const shown = e => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+    const free = [];
+    if (board && rect) {
+        const box = board.containerObj;
+        for (let gx = 1; gx < 8; gx++) for (let gy = 1; gy < 8; gy++) {
+            const x = rect.x + rect.w * gx / 8, y = rect.y + rect.h * gy / 8;
+            if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+            const hit = document.elementFromPoint(x, y);
+            if (hit && box.contains(hit) && !points.some(q => Math.hypot(q.x - x, q.y - y) < 40)) free.push({x, y});
+        }
+    }
+    out.phone = {rows, tabs: document.querySelectorAll('[role=tab][data-phone^="tab-"]').length, free,
+        handle: shown(document.querySelector('[data-phone=sheet-handle]')), steps: shown(document.querySelector('[data-phone=sheet-taller]')),
+        next: shown(document.querySelector('[data-phone=next]')), prev: shown(document.querySelector('[data-phone=prev]')), portrait: innerHeight >= innerWidth};
+    return out;
 });
 
 const PRANGE_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Shift+ArrowLeft', 'Shift+ArrowRight', 'PageUp', 'PageDown', 'Home', 'End'];
@@ -132,6 +174,7 @@ function puckText(q, act) {
 }
 // --- generator ---------------------------------------------------------------------------------------------------
 function genAction(rnd, c, extra) {
+    if (PHONE) return genPhone(rnd, c, extra);
     const R = (a, b) => a + rnd() * (b - a), I = (a, b) => Math.floor(R(a, b + 1));
     const pick = a => a[Math.floor(rnd() * a.length)];
     const opts = [];
@@ -166,9 +209,34 @@ function genAction(rnd, c, extra) {
     return pick(opts)[1]();
 }
 
+// Phone mode (--phone): touch actions on the phone presenter. A parameter row is keyed `q:<parameter key>`.
+function genPhone(rnd, c, extra) {
+    const R = (a, b) => a + rnd() * (b - a), I = (a, b) => Math.floor(R(a, b + 1));
+    const pick = a => a[Math.floor(rnd() * a.length)];
+    const opts = [];
+    const add = (name, fn, ok = true, weight = 1) => { if (ok) for (let i = 0; i < weight; i++) opts.push([name, fn]); };
+    const ph = c.phone, rows = ph.rows.filter(r => !r.locked), rangeR = rows.filter(r => !r.count);
+    add('hdrag', () => ({a: 'hdrag', k: pick(rangeR).k, f1: +R(0.05, 0.95).toFixed(2), f2: +R(0.05, 0.95).toFixed(2), dy: pick([0, 0, 0, 40, 100, 200]), hold: I(0, 400)}), rangeR.length, 4);
+    add('hstep', () => ({a: 'hstep', k: pick(rows).k, s: I(0, 1), n: I(1, 3)}), rows.length, 3);
+    add('htype', () => ({a: 'htype', k: pick(rows).k, mode: pick(['in', 'in', 'out', 'off', 'nan']), f: +R(0, 1).toFixed(3), end: pick(SKIP_ENTRY_ESCAPE ? ['Enter', 'Enter', 'Tab'] : ['Enter', 'Enter', 'Tab', 'Escape'])}), rows.length, 3);
+    add('htab', () => ({a: 'htab', i: I(0, Math.max(0, ph.tabs - 1))}), ph.tabs > 1, 2);
+    add('hsheet', () => ({a: 'hsheet', s: I(0, 1)}), ph.steps, 2);
+    add('hhandle', () => ({a: 'hhandle', dy: pick([-320, -160, -60, 60, 160, 320])}), ph.handle, 2);
+    add('hboard', () => ({a: 'hboard', i: I(0, 50), dx: I(-80, 80), dy: I(-80, 80)}), c.points.length, 3);
+    add('hpan', () => ({a: 'hpan', i: I(0, 50), dx: I(-120, 120), dy: I(-90, 90)}), ph.free.length, 2);
+    add('hpinch', () => ({a: 'hpinch', i: I(0, 50), out: rnd() < .5, vertical: rnd() < .3}), ph.free.length, 2);
+    add('htap', () => ({a: 'htap', i: I(0, 50)}), ph.free.length);
+    add('hrotate', () => ({a: 'hrotate'}), true, 1);
+    add('escape', () => ({a: 'escape'}), true, 1);
+    add('rest', () => ({a: 'rest', ms: I(300, 1000)}));
+    if (extra.lesson) add('hnav', () => ({a: 'hnav', next: rnd() < .7}), ph.next || ph.prev, 3);
+    return pick(opts)[1]();
+}
+
 // --- executor ----------------------------------------------------------------------------------------------------
 const readSlider = (p, k) => p.evaluate(k => document.querySelector(`[data-fzs="${k}"]`)?.value ?? null, k);
 async function exec(p, act, c) {
+    if (act.a[0] === 'h') return execPhone(p, act, c);
     const m = p.mouse, none = {write: null};
     const sl = c.sliders.find(x => x.k === act.k);
     const pq = act.k && act.a[0] === 'p' && act.a !== 'play' && act.a !== 'pplay' ? (c.pucks || []).find(x => x.k === act.k) : null;
@@ -296,6 +364,99 @@ async function exec(p, act, c) {
     return none;
 }
 
+// CDP touch: every finger is {x0, y0, x1, y1}; the fingers go down together, move in `steps` steps, rest `hold` ms and lift together.
+async function touchDrag(p, fingers, steps = 8, hold = 0) {
+    const cdp = p.__cdp, pts = f => fingers.map((q, i) => ({x: q.x0 + (q.x1 - q.x0) * f, y: q.y0 + (q.y1 - q.y0) * f, id: i + 1}));
+    await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: pts(0)});
+    for (let s = 1; s <= steps; s++) { await cdp.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: pts(s / steps)}); await sleep(25); }
+    if (hold) await sleep(hold);
+    await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+}
+// Whether the topmost element at (x, y) is inside `sel` (a finger that lands elsewhere would be another action).
+const hitsIn = (p, x, y, sel) => p.evaluate(([x, y, sel]) => { const e = document.elementFromPoint(x, y); return !!(e && e.closest(sel)); }, [x, y, sel]);
+const boardHit = (p, x, y) => p.evaluate(([x, y]) => { const b = window.JXG && Object.values(window.JXG.boards)[0]; const e = document.elementFromPoint(x, y); return !!(b && e && b.containerObj.contains(e)); }, [x, y]);
+
+async function execPhone(p, act, c) {
+    const none = {write: null}, ph = c.phone, row = act.k && ph.rows.find(r => r.k === act.k);
+    if (act.k && !row) return {...none, skipped: true};
+    const rowEl = row ? p.locator(`[data-fzq="${row.k}"]`).first() : null;
+    const spot = () => ph.free.length ? ph.free[act.i % ph.free.length] : null;
+    switch (act.a) {
+        case 'hdrag': {
+            const box = await rowEl.locator('.phone-param-track').evaluate(e => { e.scrollIntoView({block: 'nearest'}); const r = e.getBoundingClientRect(); return {x: r.x, y: r.y, w: r.width, h: r.height}; }).catch(() => null);
+            if (!box) return {...none, skipped: true};
+            const y = box.y + box.h / 2, x0 = box.x + box.w * act.f1, x1 = box.x + box.w * act.f2;
+            if (!(await hitsIn(p, x0, y, `[data-fzq="${row.k}"] .phone-param-track`))) return {...none, skipped: true};
+            await touchDrag(p, [{x0, y0: y, x1, y1: y - act.dy}], 8, act.hold); return {write: {k: row.k}};
+        }
+        case 'hstep': {
+            const b = rowEl.locator('.phone-param-step').nth(act.s ? 1 : 0);
+            for (let s = 0; s < act.n; s++) { await b.tap({timeout: 3000}); await sleep(80); }
+            return {write: {k: row.k}};
+        }
+        case 'htype': {
+            const {text, writes} = puckText({min: row.min, max: row.max}, act);
+            const field = row.count ? rowEl.locator('.phone-param-count').first() : rowEl.locator('.phone-param-value').first();
+            await field.tap({timeout: 3000});
+            await p.keyboard.press('Control+A'); await p.keyboard.type(text, {delay: 20});
+            await p.keyboard.press(act.end);
+            // A refused Enter can leave a count's entry open (with the reason): close it, or the next tap lands on a changed layout.
+            if (act.end !== 'Escape' && !writes) { await sleep(150); if (await p.locator('.phone-param-count-input').count()) await p.keyboard.press('Escape'); }
+            return act.end !== 'Escape' && writes ? {write: {k: row.k}} : {...none, esc: false};
+        }
+        case 'htab': {
+            if (ph.tabs < 2) return {...none, skipped: true};
+            await p.locator('[role=tab][data-phone^="tab-"]').nth(act.i % ph.tabs).tap({timeout: 3000}); return none;
+        }
+        case 'hsheet': {
+            if (!ph.steps) return {...none, skipped: true};
+            await p.locator(`[data-phone=${act.s ? 'sheet-taller' : 'sheet-shorter'}]`).tap({timeout: 3000}); return none;
+        }
+        case 'hhandle': {
+            const r = await p.locator('[data-phone=sheet-handle]').boundingBox().catch(() => null);
+            if (!r) return {...none, skipped: true};
+            const x = r.x + r.width / 2, y = r.y + r.height / 2;
+            if (!(await hitsIn(p, x, y, '[data-phone=sheet-handle]'))) return {...none, skipped: true};
+            await touchDrag(p, [{x0: x, y0: y, x1: x, y1: y + act.dy}], 8); return none;
+        }
+        case 'hboard': {
+            if (!c.points.length) return {...none, skipped: true};
+            const pt = c.points[act.i % c.points.length];
+            await touchDrag(p, [{x0: pt.x, y0: pt.y, x1: pt.x + act.dx, y1: pt.y + act.dy}], 6); return {...none, anyWrite: true};
+        }
+        case 'hpan': {
+            const s = spot(); if (!s) return {...none, skipped: true};
+            await touchDrag(p, [{x0: s.x, y0: s.y, x1: s.x + act.dx, y1: s.y + act.dy}], 6); return none;
+        }
+        case 'hpinch': {
+            const s = spot(); if (!s) return {...none, skipped: true};
+            const [a, b] = act.vertical ? [{x: s.x, y: s.y - 30}, {x: s.x, y: s.y + 30}] : [{x: s.x - 30, y: s.y}, {x: s.x + 30, y: s.y}];
+            if (!(await boardHit(p, a.x, a.y)) || !(await boardHit(p, b.x, b.y))) return {...none, skipped: true};
+            // A finger on a point would drag it, which is another action.
+            if (c.points.some(q => Math.hypot(q.x - a.x, q.y - a.y) < 40 || Math.hypot(q.x - b.x, q.y - b.y) < 40)) return {...none, skipped: true};
+            const k = act.out ? 3 : 0.4, fx = q => ({x0: q.x, y0: q.y, x1: s.x + (q.x - s.x) * k, y1: s.y + (q.y - s.y) * k});
+            await touchDrag(p, [fx(a), fx(b)], 8); return none;
+        }
+        case 'htap': {
+            const s = spot(); if (!s) return {...none, skipped: true};
+            await p.touchscreen.tap(s.x, s.y); return {...none, anyWrite: true};
+        }
+        case 'hrotate': {
+            const v = p.viewportSize();
+            await p.setViewportSize({width: v.height, height: v.width}); await sleep(700);
+            // The board is tagged each step by `info`; a tag that is gone means the board was built again.
+            const kept = await p.evaluate(() => { const b = window.JXG && Object.values(window.JXG.boards)[0]; return b ? b.__fzTag === true : null; });
+            return {...none, remount: kept === false};
+        }
+        case 'hnav': {
+            const b = p.locator(`[data-phone=${act.next ? 'next' : 'prev'}]`).first();
+            if (await b.isVisible().catch(() => false) && await b.isEnabled().catch(() => false)) { await b.tap({timeout: 3000}); return {...none, lesson: true}; }
+            return {...none, skipped: true};
+        }
+    }
+    return none;
+}
+
 // Series for one control over a window. `on` marks a control that moved while a playback ran (the playing one).
 function seriesOf(log, k, t0, t1) {
     const s = log.filter(e => e.t >= t0 && e.t <= t1 && e.p[k] !== undefined).map(e => ({t: e.t, v: e.p[k], pl: e.pl, lo: e.b && e.b[k] ? e.b[k][0] : null, hi: e.b && e.b[k] ? e.b[k][1] : null}));
@@ -312,7 +473,7 @@ const keysOf =(log, t0, t1) => [...new Set(log.filter(e => e.t >= t0 && e.t <= t
 async function runOnce(browser, route, lesson, seed, getAction, nSteps) {
     let g; try { g = await launchPage(browser, route, lesson); } catch (e) { return {status: 'INVALID', actions: [], err: 'launch: ' + String(e.message).split('\n')[0]}; }
     const {ctx, p, errs, st} = g;
-    const done = []; const swing = {};
+    const done = []; const swing = {}; const tally = {};
     try {
         for (let step = 0; step < nSteps; step++) {
             const c = await info(p);
@@ -322,6 +483,7 @@ async function runOnce(browser, route, lesson, seed, getAction, nSteps) {
             let r; try { r = await exec(p, act, c); } catch (e) { r = {write: null, skipped: true, note: 'exec error ' + String(e.message).split('\n')[0]}; }
             const tE = Date.now();
             done.push({...act});
+            { const t = tally[act.a] || (tally[act.a] = {ran: 0, skipped: 0}); if (r.skipped) t.skipped++; else t.ran++; }
             await sleep((r.write || r.esc) ? 1250 : 600);
             const tEnd = Date.now();
             const fl = await p.evaluate(sel => ({tok: window.__fzTok, board: !!document.querySelector(sel), log: window.__fz.splice(0)}), MOUNTED);
@@ -331,6 +493,7 @@ async function runOnce(browser, route, lesson, seed, getAction, nSteps) {
             let f = null;
             if (errs.length) f = mkFail('I4', errs[0]);
             else if (!fl.board) f = mkFail('I4', 'workspace no longer mounted');
+            else if (r.remount) f = mkFail('R', 'rotation built the board again (the board object lost its tag)');
             if (!f && !r.skipped) {
                 const keys = keysOf(log, tE, tEnd);
                 const w = r.write;
@@ -349,14 +512,16 @@ async function runOnce(browser, route, lesson, seed, getAction, nSteps) {
                     if (w && w.k === k) continue;
                     // A line's slope or intercept is not independent of its points: the point fields follow it by definition.
                     if (w && /^n\d+$/.test(k) && (COUPLED_FIELDS[route] || reshaped)) continue;
+                    // Phone rows are keyed by parameter, so a count does not rename them; a coupled route still rewrites its derived rows.
+                    if (w && k.startsWith('q:') && COUPLED_FIELDS[route]) continue;
                     // from the frame before the step: a range may show its new bound a frame before the clamped value
                     const x = inv.checkI5(seriesOf(log, k, before ? before.t : tS, tEnd)); if (x) { f = mkFail('I5', x.why, {param: k, ...x, fields: [...nCounts]}); if (process.env.FUZZ_DEBUG) f.trace = log.filter((e, i) => i === 0 || JSON.stringify(e.p) !== JSON.stringify(log[i - 1].p)).map(e => ({t: e.t - tS, nn: e.nn, range: e.b && e.b[k], p: e.p})); break; }
                 }
             }
-            if (f) { await ctx.close(); return {status: 'FAIL', fail: f, actions: done}; }
+            if (f) { await ctx.close(); return {status: 'FAIL', fail: f, actions: done, tally}; }
         }
         await ctx.close();
-        return {status: 'PASS', actions: done};
+        return {status: 'PASS', actions: done, tally};
     } catch (e) { await ctx.close().catch(() => {}); return {status: 'INVALID', actions: done, err: String(e.message).split('\n')[0]}; }
 }
 
@@ -384,20 +549,22 @@ async function runSeed(browser, route, lesson, seed, steps) {
 
 async function fuzzRoute(browser, route, lesson, seeds, steps) {
     const slug = slugOf(route, lesson), label = route + (lesson ? ' (lesson)' : '');
-    let pass = 0, fail = 0, invalid = 0;
+    let pass = 0, fail = 0, invalid = 0; const total = {};
     for (const seed of seeds) {
         const res = await runSeed(browser, route, lesson, seed, steps);
+        for (const [a, t] of Object.entries(res.tally || {})) { const q = total[a] || (total[a] = {ran: 0, skipped: 0}); q.ran += t.ran; q.skipped += t.skipped; }
         if (res.status === 'PASS') { pass++; console.log(`  PASS ${label} seed=${seed} steps=${res.actions.length}`); }
         else if (res.status === 'INVALID') { invalid++; console.log(`  INVALID ${label} seed=${seed} ${res.err || ''}`); }
         else {
             fail++;
             console.log(`  FAIL ${label} seed=${seed} ${describeFail(res.fail)}`);
-            fs.writeFileSync(path.join(OUT, `fail-${slug}-${seed}.json`), JSON.stringify({route, seed, lesson, steps, invariant: res.fail.invariant, fail: res.fail, actions: res.actions}, null, 1));
+            fs.writeFileSync(path.join(OUT, `fail-${slug}-${seed}.json`), JSON.stringify({route, seed, lesson, phone: PHONE, steps, invariant: res.fail.invariant, fail: res.fail, actions: res.actions}, null, 1));
             const s = await shrink(browser, route, lesson, seed, res.fail);
-            fs.writeFileSync(path.join(OUT, `min-${slug}-${seed}.json`), JSON.stringify({route, seed, lesson, invariant: res.fail.invariant, actions: s.min}, null, 1));
+            fs.writeFileSync(path.join(OUT, `min-${slug}-${seed}.json`), JSON.stringify({route, seed, lesson, phone: PHONE, invariant: res.fail.invariant, actions: s.min}, null, 1));
             console.log(`    shrunk ${res.actions.length} -> ${s.min.length} actions in ${s.replays} replays: ${path.join(OUT, `min-${slug}-${seed}.json`)}`);
         }
     }
+    console.log(`  actions (ran/skipped): ${Object.entries(total).sort().map(([a, t]) => `${a} ${t.ran}/${t.skipped}`).join(', ')}`);
     console.log(`${label} seeds ${seeds.length} passed ${pass}/${seeds.length} failed ${fail}${invalid ? ` invalid ${invalid}` : ''}`);
     return fail;
 }
@@ -407,6 +574,7 @@ async function replay(browser, target) {
     let bad = 0;
     for (const file of files) {
         const cs = JSON.parse(fs.readFileSync(file, 'utf8'));
+        PHONE = !!cs.phone || argv.includes('--phone');
         let pass = 0, failedWith = [];
         for (let i = 0; i < REPEAT; i++) {
             const res = cs.actions
@@ -429,6 +597,7 @@ async function replay(browser, target) {
             const seedOpt = opt('--seed'), n = +opt('--seeds', 5);
             const seeds = seedOpt !== null ? [+seedOpt] : Array.from({length: n}, (_, i) => i + 1);
             const routes = opts('--route'), lessons = opts('--lesson');
+            if (argv.includes('--all-routes')) for (const d of fs.readdirSync('src/graphs')) { const reg = path.join('src/graphs', d, 'registration.ts'); if (fs.existsSync(reg)) for (const m of fs.readFileSync(reg, 'utf8').matchAll(/path: '\/bezeg-2\.0\/([^']+)'/g)) if (!routes.includes(m[1])) routes.push(m[1]); }
             if (!routes.length && !lessons.length) { console.error('give at least one --route or --lesson'); process.exit(2); }
             for (const r of routes) failures += await fuzzRoute(browser, r, false, seeds, STEPS);
             for (const r of lessons) failures += await fuzzRoute(browser, r, true, seeds, STEPS);
