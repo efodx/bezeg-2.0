@@ -4,13 +4,13 @@
  "totals": {
   "demonstrations": 138,
   "undeclared": 1,
-  "controls": 611,
+  "controls": 606,
   "byClass": {
    "keep: setup chooser": 54,
    "keep: data editor": 147,
    "keep: no lesson step or chapter prompt asks the learner to set it": 390,
    "violation: own readout": 9,
-   "violation: lesson asks for it (should be a puck)": 11
+   "violation: lesson asks for it (should be a puck)": 6
   },
   "reportOnly": 45
  },
@@ -1517,66 +1517,6 @@
    "decided": true
   },
   {
-   "id": "curve-envelope",
-   "key": "curve-envelope|edit|toggle|Premice",
-   "family": "curves/geometry",
-   "panel": "edit",
-   "kind": "toggle",
-   "label": "Premice",
-   "marker": "BooleanField",
-   "labelKey": "envelope_lines_shown",
-   "source": "src/graphs/curves/envelope/CurveEnvelopeGraph.tsx:242",
-   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
-   "review": "one-word label also found in lesson text at src/learning/content/curveGeometryGuidedLessons.ts:313",
-   "note": "one-word label match only (title, definition or scene-set state); no instruction to operate the control",
-   "decided": true
-  },
-  {
-   "id": "curve-envelope",
-   "key": "curve-envelope|edit|toggle|Premica pri t in dotikališče",
-   "family": "curves/geometry",
-   "panel": "edit",
-   "kind": "toggle",
-   "label": "Premica pri t in dotikališče",
-   "marker": "BooleanField",
-   "labelKey": "envelope_touch_shown",
-   "source": "src/graphs/curves/envelope/CurveEnvelopeGraph.tsx:245",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/curveGeometryGuidedLessons.ts:1242",
-   "note": "curve-envelope|edit|toggle|Premica pri t",
-   "decided": true
-  },
-  {
-   "id": "curve-evolute",
-   "key": "curve-evolute|edit|toggle|Normala v točki",
-   "family": "curves/geometry",
-   "panel": "edit",
-   "kind": "toggle",
-   "label": "Normala v točki",
-   "marker": "BooleanField",
-   "labelKey": "evolute_normal_label",
-   "source": "src/graphs/curves/bezier/CurveEvoluteGraph.tsx:113",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/curveGeometryGuidedLessons.ts:703",
-   "note": "curve-evolute|edit|toggle|Normala",
-   "decided": true
-  },
-  {
-   "id": "curve-evolute",
-   "key": "curve-evolute|edit|choice|Sled evolute",
-   "family": "curves/geometry",
-   "panel": "edit",
-   "kind": "choice",
-   "label": "Sled evolute",
-   "marker": "select",
-   "labelKey": "evolute_trace_label",
-   "source": "src/graphs/curves/bezier/CurveEvoluteGraph.tsx:110",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/curveGeometryGuidedLessons.ts:759",
-   "note": "curve-evolute|edit|choice|Sled",
-   "decided": true
-  },
-  {
    "id": "curve-kinematics",
    "key": "curve-kinematics|edit|toggle|Prikaži hitrost",
    "family": "curves/kinematics",
@@ -1629,21 +1569,6 @@
   },
   {
    "id": "curve-offset",
-   "key": "curve-offset|edit|slider|Število vzorcev vzporednice",
-   "family": "curves/geometry",
-   "panel": "edit",
-   "kind": "slider",
-   "label": "Število vzorcev vzporednice",
-   "marker": "Slider",
-   "labelKey": "offset_samples",
-   "source": "src/graphs/curves/offset/CurveOffsetGraph.tsx:329",
-   "cls": "violation: lesson asks for it (should be a puck)",
-   "evidence": "src/learning/content/curveGeometryGuidedLessons.ts:1028",
-   "note": "curve-offset|edit|slider|Število vzorcev",
-   "decided": true
-  },
-  {
-   "id": "curve-offset",
    "key": "curve-offset|edit|toggle|Osti vzporednice",
    "family": "curves/geometry",
    "panel": "edit",
@@ -1667,9 +1592,9 @@
    "marker": "BooleanField",
    "labelKey": "offset_speed_plot_shown",
    "source": "src/graphs/curves/offset/CurveOffsetGraph.tsx:331",
-   "cls": "violation: lesson asks for it (should be a puck)",
+   "cls": "keep: no lesson step or chapter prompt asks the learner to set it",
    "evidence": "src/learning/content/curveGeometryGuidedLessons.ts:1016",
-   "note": "curve-offset|edit|toggle|Graf faktorja",
+   "note": "the only ask (curveGeometryGuidedLessons.ts:1016, \"poišči graf faktorja hitrosti\") finds a plot the scene action already switched on; the plot is drawn inside Orodja, so the switch stays with it",
    "decided": true
   },
   {

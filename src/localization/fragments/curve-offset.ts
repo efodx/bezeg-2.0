@@ -5,6 +5,8 @@ const sl = {
     "offset_cusps_name": "Osti",
     "offset_shown_puck": "Vzporednica",
     "offset_d_refused": "Razdalja d mora biti število od {value0} do {value1}.",
+    "offset_samples_name": "Število vzorcev",
+    "offset_samples_refused": "Število vzorcev mora biti število od {value0} do {value1}.",
 } as const;
 
 export const curveOffset = {
@@ -14,5 +16,7 @@ export const curveOffset = {
         "offset_cusps_name": "Cusps",
         "offset_shown_puck": "Offset",
         "offset_d_refused": "The distance d must be a number from {value0} to {value1}.",
+        "offset_samples_name": "Samples",
+        "offset_samples_refused": "The number of samples must be a number from {value0} to {value1}.",
     } satisfies Record<keyof typeof sl, string>,
 };

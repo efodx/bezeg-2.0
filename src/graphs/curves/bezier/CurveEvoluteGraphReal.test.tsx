@@ -1,9 +1,10 @@
 import React from 'react';
-import {act, fireEvent, render, screen} from '@testing-library/react';
+import {act, render} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
-import CurveEvoluteGraph, {EVOLUTE_T_DEFAULT} from './CurveEvoluteGraph';
+import CurveEvoluteGraph, {EVOLUTE_T_DEFAULT, type EvoluteIds} from './CurveEvoluteGraph';
+import type {GraphDeclaration} from '../../base/declare/graphDeclaration';
 import {evoluteCurvePresetCollection} from '../geometry/collections';
-import {setLanguage, t} from '../../../localization';
+import {renderMessage, setLanguage, t} from '../../../localization';
 import {GraphHost} from '../../base/GraphHost';
 import {runAs} from '../../base/writes/writeSource';
 import type {LessonAction} from '../../../learning/model';
@@ -163,8 +164,9 @@ test('a newly mounted graph already draws the evolute and its readout, with no b
 
 test('Edit controls and board agree at the start, after lesson actions, Reset, Preset import and a language switch', async () => {
     const {graph, view} = mount();
-    const select = () => screen.getByLabelText(t('evolute_trace_label')) as HTMLSelectElement;
-    const normalSwitch = () => screen.getByLabelText(t('evolute_normal_label')) as HTMLInputElement;
+    // Both controls are board pucks (not drawn by the host in jsdom): the arbiter's reading and the declaration's pressed state stand for them.
+    const select = () => ({value: graph.parameters!.read('evolute-trace')});
+    const normalSwitch = () => ({checked: (graph.getDeclaration() as GraphDeclaration<EvoluteIds>).actions!.find(action => action.id === 'evolute-normal')!.pressed});
     const traceLength = () => graph.trace().dataX!.filter(v => !Number.isNaN(v)).length;
     const normalVisible = () => graph.normalLine().evalVisProp('visible');
     const agree = (mode: string, normal: boolean) => {
@@ -179,8 +181,7 @@ test('Edit controls and board agree at the start, after lesson actions, Reset, P
         agree('full', true);
 
         // Controls drive the board.
-        fireEvent.change(select(), {target: {value: 'hidden'}});
-        fireEvent.click(normalSwitch());
+        act(() => { graph.parameters!.write('evolute-trace', 'hidden', 'learner'); graph.performAction('evolute-normal'); });
         await flush();
         agree('hidden', false);
 
@@ -213,12 +214,13 @@ test('Edit controls and board agree at the start, after lesson actions, Reset, P
         act(() => graph.apply(trace('hidden')));
         setLanguage('en');
         await flush();
-        expect(screen.getByLabelText('Evolute trace')).toHaveValue('hidden');
-        expect(screen.getByLabelText('Normal at the point')).toBeInTheDocument();
+        expect(select().value).toBe('hidden');
+        expect(renderMessage((graph.getDeclaration() as GraphDeclaration<EvoluteIds>).actions!.find(action => action.id === 'evolute-normal')!.label)).toBe('Normal at the point');
         expect(graph.readout().at(-1)).toBe('Evolute point E = (−0.5, 1.25)');
         setLanguage('sl');
         await flush();
-        expect(screen.getByLabelText('Sled evolute')).toHaveValue('hidden');
+        expect(select().value).toBe('hidden');
+        expect(renderMessage((graph.getDeclaration() as GraphDeclaration<EvoluteIds>).actions!.find(action => action.id === 'evolute-normal')!.label)).toBe('Normala v točki');
         expect(graph.readout().at(-1)).toBe('Točka evolute E = (−0,5, 1,25)');
         expect(graph.readout().slice(0, 2)).toEqual(['Ukrivljenost κ = 0,7071', 'Krivinski polmer R = 1,4142']);
     } finally {
@@ -344,8 +346,8 @@ test('a saved Preset restores the trace mode and the normal switch; the controls
         await flush();
         expect(graph.state.evoluteTrace).toBe('to-parameter');
         expect(graph.state.evoluteNormalShown).toBe(false);
-        expect((screen.getByLabelText(t('evolute_trace_label')) as HTMLSelectElement).value).toBe('to-parameter');
-        expect((screen.getByLabelText(t('evolute_normal_label')) as HTMLInputElement).checked).toBe(false);
+        expect(graph.parameters!.read('evolute-trace')).toBe('to-parameter');
+        expect((graph.getDeclaration() as GraphDeclaration<EvoluteIds>).actions!.find(action => action.id === 'evolute-normal')!.pressed).toBe(false);
         expect(graph.normalLine().evalVisProp('visible')).toBe(false);
         expect(graph.trace().dataX!.length).toBeGreaterThan(100);
     } finally {

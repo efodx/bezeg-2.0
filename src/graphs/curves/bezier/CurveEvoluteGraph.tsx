@@ -2,6 +2,9 @@ import React from "react";
 import {message, messageNumber, t} from "../../../localization";
 import {ChoiceSelect} from "../../../inputs/ChoiceSelect";
 import {OnOffSwitch} from "../../../inputs/OnOffSwitch";
+import {PuckOwned, PuckOwnedGroup} from "../../base/controls/PuckOwnership";
+import {runAs} from "../../base/writes/writeSource";
+import {DomainError} from "../../functions/BaseFunctionGraph";
 import {EVOLUTE_TRACE_MODES, EvoluteTraceMode} from "../../../learning/model";
 import type {LessonActionRegistry} from "../../base/lesson/LessonActionRegistry";
 import {evolutePoint, type Vec2} from "../../../bezeg/impl/curve/curvature";
@@ -38,9 +41,9 @@ export const EVOLUTE_T_DEFAULT = 0.75;
  * circle) plus the evolute point E as a row, the two "no point" sentences as notes, and the trace and the normal in the legend.
  */
 export type EvoluteIds = {
-    param: CurvatureIds['param']; row: CurvatureIds['row'] | 'point'; note: CurvatureIds['note'] | 'noEvolute' | 'undefinedEvolute'; section: never;
+    param: CurvatureIds['param'] | 'evolute-trace'; row: CurvatureIds['row'] | 'point'; note: CurvatureIds['note'] | 'noEvolute' | 'undefinedEvolute'; section: never;
     legend: CurvatureIds['legend'] | 'evolute' | 'normal';
-    action: CurvatureIds['action'];
+    action: CurvatureIds['action'] | 'evolute-normal';
 };
 
 /** Evolute samples farther than this many curve extents from the curve's control box are left out of the watched box: next to an inflection they run off. */
@@ -88,7 +91,16 @@ class CurveEvoluteGraph extends CurvatureOverlayGraph<EvoluteGraphStates> {
     protected override overlayReadoutOnBoard(): boolean { return false; }
 
     protected override parameterBindings(): Readonly<Record<string, ParameterBinding>> {
-        return this.curvatureParameterBindings();
+        return {
+            ...this.curvatureParameterBindings(),
+            'evolute-trace': {
+                read: () => this.state.evoluteTrace,
+                apply: (value: unknown) => {
+                    if (!isEvoluteTraceMode(value)) throw new DomainError(message('evolute_trace_invalid'));
+                    this.setEvoluteTrace(value);
+                },
+            },
+        };
     }
 
     /** The evolute point at the state's parameter, from the curve's points (not through the overlay, whose draw would count as drawn). */
@@ -171,7 +183,16 @@ class CurveEvoluteGraph extends CurvatureOverlayGraph<EvoluteGraphStates> {
         ];
         const marks = this.curveViewMarks();
         return {
-            ...common, parameters: [this.curvatureParameterDeclaration()], legend,
+            ...common, legend,
+            parameters: [this.curvatureParameterDeclaration(), {
+                key: 'evolute-trace' as const, kind: 'choice' as const, label: message('evolute_trace_label'), placement: 'board' as const, puck: true as const,
+                options: [
+                    {value: 'hidden', label: message('evolute_trace_hidden'), short: message('evolute_trace_hidden_short')},
+                    {value: 'to-parameter', label: message('evolute_trace_to_parameter'), short: message('evolute_trace_to_parameter_short')},
+                    {value: 'full', label: message('evolute_trace_full'), short: message('evolute_trace_full_short')},
+                ],
+            }],
+            actions: [...(common.actions ?? []), {id: 'evolute-normal' as const, label: message('evolute_normal_label'), enabled: true, pressed: this.state.evoluteNormalShown, placement: 'board' as const, puck: true as const}],
             readouts: [{id: 'evolute', rows: this.evoluteRows()}],
             notes: this.evoluteNotes(),
             marks,
@@ -228,13 +249,13 @@ class CurveEvoluteGraph extends CurvatureOverlayGraph<EvoluteGraphStates> {
             'to-parameter': t("evolute_trace_to_parameter"),
             'full': t("evolute_trace_full"),
         };
-        return <div className="inspector-group">
-            <ChoiceSelect label={t("evolute_trace_label")} value={this.state.evoluteTrace}
+        return <PuckOwnedGroup params={['evolute-trace', 'evolute-normal']} className="inspector-group">
+            <PuckOwned param="evolute-trace"><ChoiceSelect label={t("evolute_trace_label")} value={this.state.evoluteTrace}
                           options={EVOLUTE_TRACE_MODES.map(mode => ({value: mode, text: labels[mode]}))}
-                          onChange={value => { if (isEvoluteTraceMode(value)) this.setEvoluteTrace(value); }}/>
-            <OnOffSwitch checked={this.state.evoluteNormalShown} label={t("evolute_normal_label")}
-                         onChange={checked => this.setEvoluteNormalShown(checked)}/>
-        </div>;
+                          onChange={value => { if (isEvoluteTraceMode(value)) this.setEvoluteTrace(value); }}/></PuckOwned>
+            <PuckOwned param="evolute-normal"><OnOffSwitch checked={this.state.evoluteNormalShown} label={t("evolute_normal_label")}
+                         onChange={checked => this.setEvoluteNormalShown(checked)}/></PuckOwned>
+        </PuckOwnedGroup>;
     }
 
     protected override registerLessonActions(registry: LessonActionRegistry): void {
@@ -247,6 +268,11 @@ class CurveEvoluteGraph extends CurvatureOverlayGraph<EvoluteGraphStates> {
             if (!isEvoluteTraceMode(action.mode)) throw new Error(`The evolute trace must be one of ${EVOLUTE_TRACE_MODES.join(', ')}.`);
             this.setEvoluteTrace(action.mode);
         });
+    }
+
+    override performAction(id: string): void {
+        if (id === 'evolute-normal') runAs('learner', () => this.setEvoluteNormalShown(!this.state.evoluteNormalShown));
+        else super.performAction(id);
     }
 
     setEvoluteTrace(mode: EvoluteTraceMode) {

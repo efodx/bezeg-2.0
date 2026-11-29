@@ -121,10 +121,10 @@ describe('the sampled trace on the board', () => {
             expectTraceIsKernel(graph, OFFSET_DISTANCE_DEFAULT, OFFSET_SAMPLES_DEFAULT);
             act(() => learner(() => graph.setOffsetDistance(0.7)));
             expectTraceIsKernel(graph, 0.7, OFFSET_SAMPLES_DEFAULT);
-            act(() => graph.setOffsetSamples(64));
+            act(() => learner(() => graph.setOffsetSamples(64)));
             expectTraceIsKernel(graph, 0.7, 64);
             expect(graph.trace().dataX!.length).toBe(64);
-            act(() => graph.setOffsetSamples(300));
+            act(() => learner(() => graph.setOffsetSamples(300)));
             expect(graph.trace().dataX!.length).toBe(300);
             const before = graph.trace().dataX!.slice();
             graph.movePoint(1, [0.5, -2]);
@@ -277,7 +277,7 @@ describe('the PH curve kind', () => {
         const {graph, view} = mount();
         try {
             act(() => {
-                learner(() => graph.setOffsetDistance(-0.9)); graph.setOffsetSamples(200); graph.setOffsetCuspsShown(true);
+                learner(() => graph.setOffsetDistance(-0.9)); learner(() => graph.setOffsetSamples(200)); graph.setOffsetCuspsShown(true);
                 graph.setOffsetSpeedPlotShown(true); graph.setOffsetShown(false);
             });
             act(() => graph.setCurveKind('ph'));

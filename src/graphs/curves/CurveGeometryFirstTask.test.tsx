@@ -25,8 +25,6 @@ type Label = () => string;
 const routes: Record<string, () => BaseGraph<BaseGraphState>> = {
     comb: () => new CurveCombGraph(),
     offset: () => new CurveOffsetGraph(),
-    evolute: () => new CurveEvoluteGraph(),
-    envelope: () => new CurveEnvelopeGraph(),
     kinematics: () => new KinematicsGraph(),
     descent: () => new DescentGraph(),
 };
@@ -35,12 +33,10 @@ const routes: Record<string, () => BaseGraph<BaseGraphState>> = {
 const plan: Record<string, {first: Label; later: Label[]}> = {
     // The comb switch and the gain are pucks on the board (task 08): Orodja opens with the count of teeth.
     comb: {first: () => t('comb_count'), later: [() => t('parametric_curve_label')]},
-    // The distance d and the offset switch are pucks on the board (task 08): Orodja opens with the curve choice.
-    offset: {first: () => t('parametric_curve_label'), later: [() => t('offset_cusps_shown'), () => t('offset_samples'), () => t('offset_speed_plot_shown')]},
-    // t is a puck on the board (task 08): Orodja opens with the trace choice.
-    evolute: {first: () => t('evolute_trace_label'), later: [() => t('evolute_normal_label')]},
-    // The line count, the curve switch and t are pucks on the board (task 08): Orodja opens with the family switch.
-    envelope: {first: () => t('envelope_lines_shown'), later: [() => t('envelope_touch_shown')]},
+    // The distance d and the offset switch are pucks on the board (task 08): the sample count is one too: Orodja opens with the curve choice.
+    offset: {first: () => t('parametric_curve_label'), later: [() => t('offset_cusps_shown'), () => t('offset_speed_plot_shown')]},
+    // The evolute has no row here: t, the trace and the normal are all pucks (task 08), so its Edit panel holds only the point editing, which has no named control to lead.
+    // The envelope has no row here either: the line count, the three switches and t are all pucks (task 08), so its Edit panel holds only the point editing.
     // The time and the number fields are pucks on the board (task 08): Orodja keeps the playback buttons first and then the motion list.
     kinematics: {first: () => 'action:play-pause', later: [() => t('kinematics_graph_motion_label')]},
     // The time, the radius and the two switches are pucks on the board (task 08): Orodja keeps the playback buttons first and then the experiment choice.
@@ -97,46 +93,46 @@ describe('curve-curvature pucks', () => {
 });
 
 describe('curve-evolute pucks', () => {
-    // The parameter t is a puck on the board (task 08): there once, and not in Orodja, which keeps the trace choice and the normal switch.
-    test('the parameter t is a puck and Orodja holds no second copy', async () => {
+    // The parameter t, the trace choice and the normal switch are pucks on the board (task 08): there once, and not in Orodja.
+    test('the parameter t, the trace and the normal are pucks and Orodja holds no second copy', async () => {
         mountGraph(new CurveEvoluteGraph());
         await waitUntil(() => document.querySelector('.puck-strip [data-puck-key="curvature-t"]') !== null); // the strip stays hidden without a board layout in this jsdom
         await openTools();
         const root = document.querySelector('#board-card-tools') as HTMLElement;
         const strip = document.querySelector('.puck-strip') as HTMLElement;
-        expect(strip.querySelector('[data-puck-key="curvature-t"]')).not.toBeNull();
-        expect(within(root).queryAllByLabelText(new RegExp(`^${t('curvature_parameter_t')}`))).toEqual([]);
-        expect(within(root).getAllByLabelText(new RegExp(`^${t('evolute_trace_label')}`)).length).toBeGreaterThan(0);
+        for (const key of ['curvature-t', 'evolute-trace', 'evolute-normal']) expect(strip.querySelector(`[data-puck-key="${key}"]`), key).not.toBeNull();
+        for (const label of ['curvature_parameter_t', 'evolute_trace_label', 'evolute_normal_label'] as const) {
+            expect(within(root).queryAllByLabelText(new RegExp(`^${t(label)}`)), label).toEqual([]);
+        }
     });
 });
 
 describe('curve-envelope pucks', () => {
-    // The line count, the curve switch and t are pucks on the board (task 08): there once, and not in Orodja, which keeps the family and touching-line switches.
+    // The line count, the curve switch and t are pucks on the board (task 08): there once, and not in Orodja, and the whole Edit group holds only the help text.
     test('the line count, the curve switch and t are pucks and Orodja holds no second copy', async () => {
         mountGraph(new CurveEnvelopeGraph());
         await waitUntil(() => document.querySelector('.puck-strip [data-puck-key="envelope-t"]') !== null); // the strip stays hidden without a board layout in this jsdom
         await openTools();
         const root = document.querySelector('#board-card-tools') as HTMLElement;
         const strip = document.querySelector('.puck-strip') as HTMLElement;
-        for (const key of ['envelope-t', 'envelope-lines', 'envelope-curve']) expect(strip.querySelector(`[data-puck-key="${key}"]`), key).not.toBeNull();
-        for (const label of ['envelope_line_count', 'envelope_curve_shown', 'envelope_parameter_t'] as const) {
+        for (const key of ['envelope-t', 'envelope-lines', 'envelope-curve', 'envelope-touch', 'envelope-family']) expect(strip.querySelector(`[data-puck-key="${key}"]`), key).not.toBeNull();
+        for (const label of ['envelope_line_count', 'envelope_curve_shown', 'envelope_touch_shown', 'envelope_lines_shown', 'envelope_parameter_t'] as const) {
             expect(within(root).queryAllByLabelText(new RegExp(`^${t(label)}`)), label).toEqual([]);
         }
-        expect(within(root).getAllByLabelText(new RegExp(`^${t('envelope_lines_shown')}`)).length).toBeGreaterThan(0);
     });
 });
 
 describe('curve-offset pucks', () => {
-    // The distance d and the offset switch are pucks on the board (task 08): there once, and not in Orodja, which keeps the curve choice, the cusps, the samples and the plot.
+    // The distance d and the offset switch are pucks on the board (task 08): there once, and not in Orodja, which keeps the curve choice, the cusps and the plot switch.
     test('the distance and the offset switch are pucks and Orodja holds no second copy', async () => {
         mountGraph(new CurveOffsetGraph());
         await waitUntil(() => document.querySelector('.puck-strip [data-puck-key="offset-d"]') !== null); // the strip stays hidden without a board layout in this jsdom
         await openTools();
         const root = document.querySelector('#board-card-tools') as HTMLElement;
         const strip = document.querySelector('.puck-strip') as HTMLElement;
-        for (const key of ['offset-d', 'offset-shown']) expect(strip.querySelector(`[data-puck-key="${key}"]`), key).not.toBeNull();
-        for (const label of ['offset_distance', 'offset_shown'] as const) expect(within(root).queryAllByLabelText(new RegExp(`^${t(label)}`)), label).toEqual([]);
-        expect(within(root).getAllByLabelText(new RegExp(`^${t('offset_samples')}`)).length).toBeGreaterThan(0);
+        for (const key of ['offset-d', 'offset-shown', 'offset-samples']) expect(strip.querySelector(`[data-puck-key="${key}"]`), key).not.toBeNull();
+        for (const label of ['offset_distance', 'offset_shown', 'offset_samples'] as const) expect(within(root).queryAllByLabelText(new RegExp(`^${t(label)}`)), label).toEqual([]);
+        expect(within(root).getAllByLabelText(new RegExp(`^${t('offset_speed_plot_shown')}`)).length).toBeGreaterThan(0);
     });
 });
 

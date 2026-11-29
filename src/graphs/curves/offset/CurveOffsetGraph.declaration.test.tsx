@@ -38,7 +38,7 @@ describe('curve-offset declaration', () => {
         expect(rowValue(current, 'distance')).toBeCloseTo(-0.25, 9);
         expect(rowValue(current, 'cusps')).toBe(0);
         expect(noteIds(current)).toEqual(['approx']);
-        expect(current.parameters?.map(parameter => parameter.key)).toEqual(['offset-d']);
+        expect(current.parameters?.map(parameter => parameter.key)).toEqual(['offset-d', 'offset-samples']);
         expect(legendIds(current)).toContain('offset');
         expect(legendIds(current)).not.toContain('cusps');
         for (const entry of current.legend ?? []) {
@@ -127,6 +127,18 @@ describe('curve-offset declaration', () => {
         const bad = graph.parameters!.write('offset-d', 4, 'learner');
         expect(bad.status).toBe('refused-domain');
         expect(bad.status === 'refused-domain' ? bad.error.message : '').toMatch(/od -3 do 3/);
+        view.unmount();
+    });
+
+    test('the sample count is a range puck: it writes through the arbiter, rounds a morph value and refuses one outside the range', () => {
+        const {graph, declaration, view} = setup();
+        expect(declaration().parameters!.find(parameter => parameter.key === 'offset-samples')).toMatchObject({kind: 'range', placement: 'board', min: 64, max: 512, step: 1});
+        expect(graph.parameters!.read('offset-samples')).toBe(128);
+        act(() => { graph.parameters!.write('offset-samples', 200.4, 'learner'); });
+        expect(graph.state.offsetSamples).toBe(200);
+        const bad = graph.parameters!.write('offset-samples', 10, 'learner');
+        expect(bad.status).toBe('refused-domain');
+        expect(bad.status === 'refused-domain' ? bad.error.message : '').toMatch(/od 64 do 512/);
         view.unmount();
     });
 

@@ -42,12 +42,12 @@ export interface CurveEnvelopeStates extends BaseGraphStates {
 /**
  * The ids this graph declares: the parameter t and the line count (puck parameters, bound in the arbiter), the curve switch (a switch
  * puck), the two read-offs as rows, the collinear sentence as a note, and the legend of the curve, its control points, the family
- * and the highlighted line. The switches of the family and of the highlighted line stay in Orodja.
+ * and the highlighted line. The three switches (family, curve, touching line) are switch pucks.
  */
 export type EnvelopeIds = {
     param: 'envelope-t' | 'envelope-lines'; row: 'lines' | 't'; note: 'collinear'; section: never;
     legend: BaseCurveIds['legend'] | 'family' | 'touch';
-    action: BaseCurveIds['action'] | 'envelope-curve';
+    action: BaseCurveIds['action'] | 'envelope-curve' | 'envelope-touch' | 'envelope-family';
 };
 
 function clampNumber(value: unknown, min: number, max: number, fallback: number): number {
@@ -294,7 +294,9 @@ class CurveEnvelopeGraph extends BaseBezierCurveGraph<CurveEnvelopeStates> {
         const marks = this.curveViewMarks();
         return {
             ...common, parameters, legend,
-            actions: [...(common.actions ?? []), {id: 'envelope-curve', label: message('envelope_curve_shown'), enabled: true, pressed: this.effectiveCurveShown(), placement: 'board', puck: true}],
+            actions: [...(common.actions ?? []), {id: 'envelope-curve', label: message('envelope_curve_shown'), enabled: true, pressed: this.effectiveCurveShown(), placement: 'board', puck: true},
+                {id: 'envelope-touch', label: message('envelope_touch_shown'), enabled: true, pressed: this.state.envelopeTouchShown !== false, placement: 'board', puck: true},
+                {id: 'envelope-family', label: message('envelope_lines_shown'), enabled: true, pressed: this.state.envelopeLinesShown !== false, placement: 'board', puck: true}],
             readouts: [{id: 'envelope', rows: this.readoutRows()}],
             notes: this.readoutNotes(),
             marks, followView: this.watchedBox(marks),
@@ -327,6 +329,8 @@ class CurveEnvelopeGraph extends BaseBezierCurveGraph<CurveEnvelopeStates> {
 
     override performAction(id: string): void {
         if (id === 'envelope-curve') runAs('learner', () => this.setEnvelopeCurveShown(!this.effectiveCurveShown()));
+        else if (id === 'envelope-touch') runAs('learner', () => this.setEnvelopeTouchShown(this.state.envelopeTouchShown === false));
+        else if (id === 'envelope-family') runAs('learner', () => this.setEnvelopeLinesShown(this.state.envelopeLinesShown === false));
         else super.performAction(id);
     }
 
@@ -341,12 +345,12 @@ class CurveEnvelopeGraph extends BaseBezierCurveGraph<CurveEnvelopeStates> {
         return <div className="inspector-group">
             <PuckOwned param="envelope-lines"><Slider min={ENVELOPE_LINES_MIN} max={ENVELOPE_LINES_MAX} step={1} value={this.effectiveCount()} customText={t("envelope_line_count")}
                     onChange={value => this.setEnvelopeLineCount(Math.round(value))}/></PuckOwned>
-            <OnOffSwitch label={t("envelope_lines_shown")} checked={this.state.envelopeLinesShown !== false}
-                         onChange={checked => this.setEnvelopeLinesShown(checked)}/>
+            <PuckOwned param="envelope-family"><OnOffSwitch label={t("envelope_lines_shown")} checked={this.state.envelopeLinesShown !== false}
+                         onChange={checked => this.setEnvelopeLinesShown(checked)}/></PuckOwned>
             <PuckOwned param="envelope-curve"><OnOffSwitch label={t("envelope_curve_shown")} checked={this.effectiveCurveShown()}
                          onChange={checked => this.setEnvelopeCurveShown(checked)}/></PuckOwned>
-            <OnOffSwitch label={t("envelope_touch_shown")} checked={this.state.envelopeTouchShown !== false}
-                         onChange={checked => this.setEnvelopeTouchShown(checked)}/>
+            <PuckOwned param="envelope-touch"><OnOffSwitch label={t("envelope_touch_shown")} checked={this.state.envelopeTouchShown !== false}
+                         onChange={checked => this.setEnvelopeTouchShown(checked)}/></PuckOwned>
             <PuckOwned param="envelope-t"><Slider min={0} max={1} step={0.01} value={this.effectiveT()} customText={t("envelope_parameter_t")}
                     onChange={value => this.setEnvelopeT(value)}/></PuckOwned>
             <p className="inspector-help">{t("envelope_help")}</p>

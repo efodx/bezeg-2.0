@@ -80,11 +80,11 @@ export interface CurveOffsetStates extends BaseGraphStates {
 /**
  * The ids this graph declares: the distance d (a puck parameter, bound in the arbiter), the switch of the sampled offset (a switch
  * puck), the distance and the cusp count as rows, the approximation and exactness sentences as notes, and the legend of the curve,
- * its control points, the dashed offset and the cusp markers. The cusp switch, the sample count, the curve kind and the speed
- * factor plot stay in Orodja.
+ * its control points, the dashed offset and the cusp markers. The sample count is a range puck too. The cusp switch, the curve kind
+ * and the speed factor switch with its plot stay in Orodja.
  */
 export type OffsetIds = {
-    param: 'offset-d'; row: 'distance' | 'cusps'; note: 'approx' | 'exact'; section: never;
+    param: 'offset-d' | 'offset-samples'; row: 'distance' | 'cusps'; note: 'approx' | 'exact'; section: never;
     legend: BaseCurveIds['legend'] | 'offset' | 'cusps';
     action: BaseCurveIds['action'] | 'offset-shown';
 };
@@ -340,6 +340,16 @@ class CurveOffsetGraph extends BaseCurveGraph<CurveOffsetStates> {
                     this.setOffsetDistance(value);
                 },
             },
+            // A sweep or a morph writes between whole numbers: the value is rounded, only a value outside the range is refused.
+            'offset-samples': {
+                read: () => this.effectiveSamples(),
+                apply: (value: unknown) => {
+                    if (typeof value !== 'number' || !Number.isFinite(value) || value < OFFSET_SAMPLES_MIN || value > OFFSET_SAMPLES_MAX) {
+                        throw new DomainError(message('offset_samples_refused', {value0: String(OFFSET_SAMPLES_MIN), value1: String(OFFSET_SAMPLES_MAX)}));
+                    }
+                    this.setOffsetSamples(Math.round(value));
+                },
+            },
         };
     }
 
@@ -400,6 +410,7 @@ class CurveOffsetGraph extends BaseCurveGraph<CurveOffsetStates> {
         const common = this.commonCurveDeclaration();
         const parameters: ParameterDeclaration<OffsetIds['param']>[] = [
             {key: 'offset-d', kind: 'range', label: message('offset_d_name'), symbol: 'd', placement: 'board', min: OFFSET_DISTANCE_MIN, max: OFFSET_DISTANCE_MAX, step: 0.01, maxDecimals: 2},
+            {key: 'offset-samples', kind: 'range', label: message('offset_samples_name'), placement: 'board', min: OFFSET_SAMPLES_MIN, max: OFFSET_SAMPLES_MAX, step: 1, maxDecimals: 0},
         ];
         const cuspsDrawn = this.state.offsetCuspsShown && (this.overlay?.cuspCount() ?? 0) > 0;
         const legend: LegendEntry<OffsetIds>[] = [
@@ -465,8 +476,8 @@ class CurveOffsetGraph extends BaseCurveGraph<CurveOffsetStates> {
             <p className="inspector-help">{t("offset_help")}</p>
             <p className="inspector-help">{t("offset_local_note")}</p>
             <OnOffSwitch label={t("offset_cusps_shown")} checked={this.state.offsetCuspsShown} onChange={checked => this.setOffsetCuspsShown(checked)}/>
-            <Slider min={OFFSET_SAMPLES_MIN} max={OFFSET_SAMPLES_MAX} step={1} value={this.effectiveSamples()} customText={t("offset_samples")}
-                    onChange={value => this.setOffsetSamples(Math.round(value))}/>
+            <PuckOwned param="offset-samples"><Slider min={OFFSET_SAMPLES_MIN} max={OFFSET_SAMPLES_MAX} step={1} value={this.effectiveSamples()} customText={t("offset_samples")}
+                    onChange={value => this.setOffsetSamples(Math.round(value))}/></PuckOwned>
             <OnOffSwitch label={t("offset_speed_plot_shown")} checked={this.state.offsetSpeedPlotShown}
                          onChange={checked => this.setOffsetSpeedPlotShown(checked)}/>
             {this.state.offsetSpeedPlotShown && <SpeedFactorPlot controller={this.plot} fontSize={this.displaySettings.fontSize}/>}

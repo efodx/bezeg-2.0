@@ -57,7 +57,7 @@ describe('curve-evolute declaration', () => {
             expect(drawn, entry.id).toBeDefined();
             expect(drawn!.visible, entry.id).toBe(true);
         }
-        expect(current.parameters?.map(parameter => parameter.key)).toEqual(['curvature-t']);
+        expect(current.parameters?.map(parameter => parameter.key)).toEqual(['curvature-t', 'evolute-trace']);
         view.unmount();
     });
 
@@ -105,6 +105,30 @@ describe('curve-evolute declaration', () => {
         expect(graph.state.curvatureT).toBe(0.25);
         const result = graph.parameters!.write('curvature-t', 1.5, 'learner');
         expect(result.status).toBe('refused-domain');
+        view.unmount();
+    });
+
+    test('the trace is a choice puck: it writes through the arbiter and refuses an unknown mode', () => {
+        const {graph, declaration, view} = setup();
+        const puck = declaration().parameters!.find(parameter => parameter.key === 'evolute-trace');
+        expect(puck).toMatchObject({kind: 'choice', placement: 'board', puck: true});
+        expect(puck!.kind === 'choice' ? puck!.options.map(option => option.value) : []).toEqual(['hidden', 'to-parameter', 'full']);
+        expect(graph.parameters!.read('evolute-trace')).toBe('full');
+        act(() => { graph.parameters!.write('evolute-trace', 'hidden', 'learner'); });
+        expect(graph.state.evoluteTrace).toBe('hidden');
+        expect((declaration().legend ?? []).map(entry => entry.id)).not.toContain('evolute');
+        expect(graph.parameters!.write('evolute-trace', 'nope', 'learner').status).toBe('refused-domain');
+        view.unmount();
+    });
+
+    test('the normal is a switch puck: pressed while drawn, its action flips it and the legend entry follows', () => {
+        const {graph, declaration, view} = setup();
+        const action = () => declaration().actions!.find(entry => entry.id === 'evolute-normal')!;
+        expect(action()).toMatchObject({placement: 'board', puck: true, pressed: true});
+        act(() => graph.performAction('evolute-normal'));
+        expect(graph.state.evoluteNormalShown).toBe(false);
+        expect(action().pressed).toBe(false);
+        expect((declaration().legend ?? []).map(entry => entry.id)).not.toContain('normal');
         view.unmount();
     });
 

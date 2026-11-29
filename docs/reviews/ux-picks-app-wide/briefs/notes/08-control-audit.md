@@ -144,3 +144,22 @@ HANDOFF
 - DONE: U3, U4, tests, inventory, tsc, lint, build, smoke-lesson (cn, c1, c2, g1, g1-symmetric), graph-check contract/golden/declaration/probe/fuzz pass for g1-symmetric.
 - UNVERIFIED: `src/graphs/base/GraphSceneReload.test.tsx:113` (shared, not edited) FAILS: it expects `.tools input[type=range]` count = all G1 betas; now b 1 is a puck, so it sees 1 (needs `defaults.length - 1`, slider index 0 is b 2 = `betas()[1]`). Needs the handler's call (brief: shared tests only get runAs wraps). graph-check spline-c1 probe ran on a wrong route (valueWidthDrift null known).
 - NEXT: handler decides/fixes GraphSceneReload; commit U3+U4.
+
+### U5
+
+**Puck decisions (re-checked against the lesson text).**
+- curve-envelope `Premica pri t in dotikališče`: puck (switch action `envelope-touch`). Ask: `curveGeometryGuidedLessons.ts:1242` ("preklapljaj ... Premica pri t in dotikališče"). Orodja twin in `PuckOwned`; frame `envelope-explore` uses it.
+- curve-evolute `Sled evolute` (choice puck `evolute-trace`, segments Skrita / Do t / Cela) and `Normala v točki` (switch action `evolute-normal`): real ask is `:831` ("preklapljaj sled in normalo"), not the inventory's evidence lines 703/759 (an objective and a scene state). The Orodja group is `PuckOwnedGroup` (no empty group); frame `evolute-explore` uses both.
+- curve-offset `Število vzorcev vzporednice`: range puck `offset-samples` (64..512, step 1; the arbiter binding rounds a morph or sweep value, refuses outside the range). Asks `:1028`, `:1033`. Frame `offset-explore` uses it. No `morph: false` needed (rounding, no throw).
+- curve-offset `Graf faktorja hitrosti`: reclassed to keep. The only ask (`:1016`, "poišči graf faktorja hitrosti") finds a plot the scene action already switched on, and the plot itself is drawn in Orodja next to its switch.
+
+**Reworded lesson text** (sl, en in lockstep): `:831` "V kartici Orodja preklapljaj sled in normalo" -> "Preklapljaj krmilnika Sled evolute in Normala v točki"; `:1242` "krmilnik Krivulja in stikali Premice ter Premica pri t in dotikališče v kartici Orodja" -> "krmilnika Krivulja ter Premica pri t in dotikališče in stikalo Premice v kartici Orodja"; `:1028`, `:1033` "krmilnikom Število vzorcev vzporednice v kartici Orodja" -> "krmilnikom Število vzorcev" (new puck label; the Orodja label key `offset_samples` is unchanged for the old copy).
+
+**Shared tests.** `src/graphs/curves/CurveGeometryFirstTask.test.tsx` (names these graphs): the plan lists lose the moved controls (offset samples, envelope touching switch), the evolute row leaves `routes` (its Edit panel now holds only unnamed point-editing buttons, nothing to lead; the evolute puck test asserts t, trace and normal as pucks with no Orodja copy), the offset/envelope puck tests list the new keys. Intent kept: first task leads the Edit panel, pucks exist once. Own-graph tests: `CurveEvoluteGraphReal.test.tsx` reads the trace and normal through the arbiter and declaration (pucks do not render in jsdom there); offset Real tests wrap `setOffsetSamples` in `runAs('learner')`.
+
+**Tests.** New: envelope touch puck, evolute trace and normal pucks, offset samples puck (declaration tests); red with the keys renamed (6 red), green restored. Inventory: 4 entries removed, 1 reclassed, regenerated, audit test green.
+
+HANDOFF
+- DONE / UNVERIFIED / NEXT: see the report to the handler.
+- U5 follow-up: curve-envelope `Premice` is now a switch puck too (action `envelope-family`, `PuckOwned`, legend follows; the first-task test drops the envelope row, its Edit panel holds only help text). Inventory entry removed, regenerated, audit test green.
+- `:1242` reworded again (sl/en): "preklapljaj krmilnike Premice, Krivulja ter Premica pri t in dotikališče." / "switch the Lines, Curve and Line at t and touching point controls." (no Orodja mention left).

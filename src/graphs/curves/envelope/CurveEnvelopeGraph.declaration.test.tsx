@@ -78,6 +78,34 @@ describe('curve-envelope declaration', () => {
         view.unmount();
     });
 
+    test('the touching-line switch puck is pressed while it is drawn and its action flips it; the legend entry follows', () => {
+        const {graph, declaration, view} = setup();
+        const pressed = () => declaration().actions!.find(action => action.id === 'envelope-touch')!.pressed;
+        expect(declaration().actions!.find(action => action.id === 'envelope-touch')).toMatchObject({placement: 'board', puck: true});
+        expect(pressed()).toBe(true);
+        act(() => graph.performAction('envelope-touch'));
+        expect(graph.state.envelopeTouchShown).toBe(false);
+        expect(pressed()).toBe(false);
+        expect((declaration().legend ?? []).map(entry => entry.id)).not.toContain('touch');
+        act(() => graph.performAction('envelope-touch'));
+        expect(pressed()).toBe(true);
+        view.unmount();
+    });
+
+    test('the family switch puck is pressed while the lines are drawn and its action flips it; the legend entry follows', () => {
+        const {graph, declaration, view} = setup();
+        const pressed = () => declaration().actions!.find(action => action.id === 'envelope-family')!.pressed;
+        expect(declaration().actions!.find(action => action.id === 'envelope-family')).toMatchObject({placement: 'board', puck: true});
+        expect(pressed()).toBe(true);
+        act(() => graph.performAction('envelope-family'));
+        expect(graph.state.envelopeLinesShown).toBe(false);
+        expect(pressed()).toBe(false);
+        expect((declaration().legend ?? []).map(entry => entry.id)).not.toContain('family');
+        act(() => graph.performAction('envelope-family'));
+        expect(pressed()).toBe(true);
+        view.unmount();
+    });
+
     test('the legend lists the family and the touching line only while they are switched on', () => {
         const {declaration, view, graph} = setup(linesShown(false));
         expect((declaration().legend ?? []).map(entry => entry.id)).not.toContain('family');

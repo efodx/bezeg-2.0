@@ -131,16 +131,16 @@ describe('Preset round trip and Reset', () => {
         const {graph, view} = mount();
         try {
             act(() => {
-                learner(() => graph.setOffsetDistance(-0.8)); graph.setOffsetSamples(200); graph.setOffsetCuspsShown(true);
+                learner(() => graph.setOffsetDistance(-0.8)); learner(() => graph.setOffsetSamples(200)); graph.setOffsetCuspsShown(true);
                 graph.setOffsetSpeedPlotShown(true); graph.setOffsetShown(false);
             });
             act(() => graph.saveCurrentPreset('mine'));
-            act(() => { learner(() => graph.setOffsetDistance(1)); graph.setOffsetSamples(64); graph.setOffsetCuspsShown(false); graph.setOffsetShown(true); });
+            act(() => { learner(() => graph.setOffsetDistance(1)); learner(() => graph.setOffsetSamples(64)); graph.setOffsetCuspsShown(false); graph.setOffsetShown(true); });
             await settle(() => graph.selectPreset('mine'));
             expect(graph.state).toMatchObject({offsetD: -0.8, offsetSamples: 200, offsetCuspsShown: true, offsetSpeedPlotShown: true, offsetShown: false});
             expect(graph.offset()).toBeDefined();
             expect(graph.offset()!.cuspCount()).toBe(2);
-            expect(screen.getByRole('slider', {name: t('offset_samples')})).toHaveValue('200');
+            expect(graph.parameters!.read('offset-samples')).toBe(200); // the sample count is a board puck, read through the arbiter
         } finally { view.unmount(); }
     });
 
@@ -159,7 +159,7 @@ describe('Preset round trip and Reset', () => {
             await settle(() => graph.selectPreset('wild'));
             expect(graph.trace().dataX).toEqual(shown);
             expect(graph.state.offsetD).toBe(distance);
-            act(() => graph.setState({offsetD: NaN, offsetSamples: 100.4}));
+            act(() => learner(() => graph.setState({offsetD: NaN, offsetSamples: 100.4})));
             expect(graph.trace().dataX).toEqual(offsetTrace(OFFSET_PARABOLA_POINTS, OFFSET_DISTANCE_DEFAULT, 100).x);
         } finally { view.unmount(); }
     });
