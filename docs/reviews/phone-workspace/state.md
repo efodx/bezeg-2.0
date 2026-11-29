@@ -12,7 +12,9 @@ Handler: phone prototypes side session, started 2026-11-29 by board workspace ha
 
 ## Next
 
-Slice 3a: host, boundary and layout function, top bar, and removal of PlaybackSlot and useGraphAdjacentPlayback.
+- Slice 3a is running (brief `briefs/3a.md`). The phone presenter is gated by `?phone=1` until 3d makes it the default and removes `PlaybackSlot` and `useGraphAdjacentPlayback`.
+- Real-phone use of the prototype logged `UntaggedWriteError` ("view" changed outside any write source; `viewAdapter.ts:29` via `setBoundingBox`). Step 3 must tag view writes caused by board resize, refit and pan; the 3a worker was told. Prototype log: `phone-proto/.command-logs/dev-4490.log`. The 4490 server was restarted with `npm --prefix <phone-proto> run start -- --port 4490 --strictPort --host 127.0.0.1`.
+- Task 10 slice F (dead phone CSS) belongs to this stream at 3g; handler 17 handed it over on 2026-11-29. Handler 17 does not touch GraphHost, the playback slot or `src/workspace/phone/`.
 
 ## For the owner
 

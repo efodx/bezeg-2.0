@@ -19,7 +19,7 @@ A phone layout designed for phones, built as a second presenter over the same de
    - **3d. Lesson.** The Razlaga tab holds the frame text, the used controls, the highlighted readouts and any opened Orodja section. A fixed Nazaj/Naprej row. The "⋯" menu holds Skrij, Končaj and Ponastavi pogled; the last needs a view-reset action on the view director. Povrni appears when the graph differs from the frame. Criteria 2 and 5.
    - **3e. English, keyboard, 320 px and 200 % text.** Criteria 6, 7 and 12 (catalogs).
    - **3f. Phone checks and fuzzer.** Restore or replace every row of the skipped-check table, and add `just fuzz --phone`. Criteria 10 and 11.
-   - **3g. Closeout.** Update the architecture, capabilities and controls docs; look at phone panel screenshots at 360×740; seek a real-phone check. Criterion 12.
+   - **3g. Closeout.** Remove the phone CSS the old inspector layout left: task 10 slice F, handed to this task by board workspace handler 17 on 2026-11-29 (see `10-closeout.md` "Slices"). The phone presenter becomes the default in 3d, which makes that CSS dead. Update the architecture, capabilities and controls docs; look at phone panel screenshots at 360×740; seek a real-phone check. Criterion 12.
 
 ## Acceptance
 
