@@ -1,6 +1,6 @@
 # Parameter semantics and sweep fixes
 
-**Status:** planned 2026-11-29, not started. One owner question is open ([O1](#owner-question)).
+**Status:** slices 1 to 3 implemented 2026-11-30 (commits `00a98d87a`, `683b78ed4`, `5e9800356` before the publish rebase); D is deferred. O1 was settled by the owner on 2026-11-29: the sweep is removed (B2).
 **Source:** [master review of 29 November 2026](../reviews/master-review-2026-11-29/review.md), spec findings 1 to 5 and the two standards items on Coons and card clearance. Every finding was rechecked against the code at `799f3bb15`; none is fixed on master at `cbca8e75a`.
 **Coordination:** agreed with the phone presenter stream ([phone graph workspace](phone-graph-workspace.md), task 09 step 3) on 2026-11-29. [File ownership](#file-ownership) records the split.
 
@@ -58,7 +58,7 @@ Two more items come from the review's standards section: the Coons corner warnin
 
 **C1.** A standalone body component `StatusBody` in `src/workspace/` renders `GraphDeclaration.status`, in the manner of `ReadoutsBody`. It keeps the announcement behaviour the old panel had (a polite live region; a warning tone is not announced more than once per change).
 
-**C2.** `BoardCards` renders `StatusBody` on the desktop. Placement is at the top of the Odčitki card, above the readout groups, so a warning sits next to the values it qualifies. The phone presenter renders the same component at the top of the Razlaga tab in a lesson and of the Parametri tab while exploring; that wiring belongs to the phone stream.
+**C2.** The desktop renders `StatusBody` at the top of the Odčitki card, above the readout groups, so a warning sits next to the values it qualifies. A card shows only the lines with an outcome, tone `warning` or `success`, chosen by `outcomeStatusLines` in `StatusBody.tsx`. About 20 graphs also declare untoned lines; they are guidance sentences that Orodja already shows as help text, and the browser check of 2026-11-30 found the card repeating them (one with untypeset `z^n = w`). They stay out of the card. The phone presenter renders the same component at the top of the Razlaga tab in a lesson and of the Parametri tab while exploring; that wiring belongs to the phone stream.
 
 **C3.** The Coons lesson smoke test asserts the visible status text at each step again, with the mismatch warning at step 6.
 
@@ -102,4 +102,4 @@ Both streams publish to master. This work rebases onto `origin/master` before ea
 
 ## Owner question
 
-**O1. The complex argument sweep.** The spec removes the sweep from both polar pucks (B2). The alternative keeps it: the sweep leases both keys and rotates about the modulus it started with. The modulus would then not drift, but the displayed value would still flicker between nearby grid values (for example 1.00 and 1.03) during the sweep, because w stays on the 0.05 grid. Removing the sweep is the smaller change and shows nothing misleading. The work proceeds with B2 unless the owner prefers the alternative.
+**O1. The complex argument sweep.** The spec removes the sweep from both polar pucks (B2). The alternative keeps it: the sweep leases both keys and rotates about the modulus it started with. The modulus would then not drift, but the displayed value would still flicker between nearby grid values (for example 1.00 and 1.03) during the sweep, because w stays on the 0.05 grid. Removing the sweep is the smaller change and shows nothing misleading. Owner, 2026-11-29: keep B2.
