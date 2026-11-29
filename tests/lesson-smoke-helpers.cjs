@@ -198,6 +198,8 @@ async function openInspectorTab(page, section) {
 
 // Orodja opens folded when the board is laid out; unfold it so its panels can be operated.
 async function openToolsCard(page) {
+    // Before the first settled layout Orodja shows unfolded and may then fold to fit: read and click its fold only once settled.
+    await page.locator('[data-board-cards-layer][data-board-settled]').waitFor({state: 'attached'});
     const fold = page.locator('#board-card-tools .board-card-fold');
     if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
     await expect(fold).toHaveAttribute('aria-expanded', 'true');

@@ -434,7 +434,7 @@ export function BoardCards({graph, host, highlight: highlightOverride, whenReady
   }, [lessonActive, measureLive, shown.length]);
   return <NotesDisclosureContext.Provider value={notesDisclosure}>
     {measureLayer}
-    <div ref={layerRef} className="board-cards-layer" data-board-cards-layer="">
+    <div ref={layerRef} className="board-cards-layer" data-board-cards-layer="" data-board-settled={final ? "" : undefined}>
       <PreviewHost graph={graph} width={board.w} height={board.h} frame={frame}>
       {ghost &&<div className="board-card-ghost" data-board-drop-target="" aria-hidden="true"
         style={{width: ghost.w, height: ghost.h, transform: `translate(${ghost.x}px, ${ghost.y}px)`}}/>}
