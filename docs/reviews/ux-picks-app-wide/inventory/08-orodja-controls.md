@@ -7,11 +7,11 @@ Demonstrations scanned: 138; undeclared: waves; entries: 604; report-only: 45.
 | Class | Entries |
 | --- | ---: |
 | keep: data editor | 147 |
-| keep: decided, see note | 7 |
+| keep: decided, see note | 8 |
 | keep: no lesson step or chapter prompt asks the learner to set it | 391 |
 | keep: setup chooser | 54 |
 | violation: lesson asks for it (should be a puck) | 2 |
-| violation: own readout | 3 |
+| violation: own readout | 2 |
 
 
 ## analysis

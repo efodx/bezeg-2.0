@@ -6,12 +6,12 @@
   "undeclared": 1,
   "controls": 604,
   "byClass": {
-   "keep: setup chooser": 54,
    "keep: data editor": 147,
+   "keep: decided, see note": 8,
    "keep: no lesson step or chapter prompt asks the learner to set it": 391,
-   "keep: decided, see note": 7,
-   "violation: own readout": 3,
-   "violation: lesson asks for it (should be a puck)": 2
+   "keep: setup chooser": 54,
+   "violation: lesson asks for it (should be a puck)": 2,
+   "violation: own readout": 2
   },
   "reportOnly": 45
  },
@@ -2522,8 +2522,8 @@
    "marker": "ReadoutHeading",
    "labelKey": "inspector_reveals",
    "source": "src/graphs/functions/BaseFunctionGraph.tsx:587",
-   "cls": "violation: own readout",
-   "note": "orphan heading: BaseFunctionGraph.workspaceEdit prints the Razkritja heading while every reveal button inside is a puck (PuckOwned); one shared change",
+   "cls": "keep: decided, see note",
+   "note": "not orphaned: the reveal inside is a plain button, not a puck, so BaseFunctionGraph keeps the heading (revealPucks() is empty for fourier-series; task 08 audit U1)",
    "decided": true
   },
   {
