@@ -8,11 +8,15 @@ Nothing of the old workspace paths or the prototype scaffolding remains, and the
 
 ## Steps
 
-1. Remove the old tools column layout, per-graph readout and legend render paths, the undeclared-graph fallback of task 04, the visible-points fit, and the parity tool with its golden recordings.
+1. Remove the old tools column layout, per-graph readout and legend render paths, and the parity tool with its golden recordings. The undeclared-graph fallback of task 04 and the visible-points fit stay: waves was skipped in task 08 (owner, 2026-11-29) and stays undeclared, and surface graphs and declared graphs without marks still use the fit (handler 16, from the [triage](../../reviews/ux-picks-app-wide/briefs/notes/10-triage.md)).
 2. Search for leftovers: pick flags, the param registry mirror, `setRaw`, prototype storage keys, inline Slovenian UI text outside the catalogs.
 3. Documentation: architecture, capabilities, DESIGN.md, the controls catalogue, the smoke checklist, GLOSSARY entries for new domain terms (puck, board card, sweep, if they count as domain vocabulary), localization table for new Slovenian terms.
 4. Full checks: `just check`, the full smoke checklist (shared shell, workspace and lesson runtime all changed), fuzzer at the spec's seed counts, probe table on the pilots against the `master` baseline from task 01.
 5. Retire the reference: stop the 4460 preview and its watchdog; the `ux-picks` branch and worktree stay or go as the owner decides (unlink the `node_modules` junction with PowerShell before removing the worktree).
+
+## Slices (handler 16, 2026-11-29)
+
+Order from the triage: A extract `normalise`/`renderDeclaration` from `parity.ts` into a neutral helper (35 importers); B delete the parity tool, recordings, goldens and graph-check rows, with docs; C remove the `data-declared-panel` duplicates from the 59 graph files by family (the marker and `declared` prop stay for waves); D waves-only cleanup of the fallback/fit comments and the `StaticToolsCard` test fallback; E leftover greps and `just check-localization`; F phone CSS waits for task 09. `src/DemonstrationsOpeningPrototype.tsx` belongs to another stream and stays.
 
 ## Acceptance
 
