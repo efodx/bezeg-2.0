@@ -43,7 +43,7 @@ const sliderRow = page => page.evaluate(() => {
     const handle = document.querySelector('[data-phone="lesson-uses"] [data-param-key] [role="slider"]');
     if (!handle) return undefined;
     const row = handle.closest('[data-param-key]');
-    const r = handle.getBoundingClientRect(); const track = (handle.parentElement || handle).getBoundingClientRect();
+    const r = handle.getBoundingClientRect(); const _track = (handle.parentElement || handle).getBoundingClientRect();
     return {key: row.getAttribute('data-param-key'), now: handle.getAttribute('aria-valuenow'), x: r.x + r.width / 2, y: r.y + r.height / 2, left: row.getBoundingClientRect().left, right: row.getBoundingClientRect().right};
 });
 const nextUntil = async (page, predicate, max = 40) => {
@@ -94,7 +94,7 @@ const nextUntil = async (page, predicate, max = 40) => {
             check(Math.hypot(moved[0] - p.cx, moved[1] - p.cy) > 1e-3, `${tag}: touch drag moved board point ${p.id} (${p.cx.toFixed(2)},${p.cy.toFixed(2)}) -> (${moved[0].toFixed(2)},${moved[1].toFixed(2)})`);
             check(!!(await page.$(ph('restore'))), `${tag}: Povrni appears after the board-point edit`);
             await tap(page, ph('restore')); await sleep(900); if (await page.$(ph('restore'))) { log('first tap after a touch drag produced no click; tapping again'); await tap(page, ph('restore')); await sleep(900); }
-            const back = await pointAt(); if (!back) log('no draggable point after Povrni'); else { back.cx = back.cx; }
+            const back = await pointAt(); if (!back) log('no draggable point after Povrni');
             check(!!back && Math.hypot(back.cx - p.cx, back.cy - p.cy) < 1e-3 && !(await page.$(ph('restore'))), `${tag}: Povrni restores the point (${back && back.cx.toFixed(2)},${back && back.cy.toFixed(2)})`);
         } else log(`${tag}: no frame with a draggable board point found`);
         // A tap on the board does not lower the sheet.

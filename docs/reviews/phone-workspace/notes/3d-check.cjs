@@ -76,9 +76,9 @@ async function bodyLines(page) {
         const first = await snapshot(page);
         const rows = [first];
         log(`${tag} start`, JSON.stringify(first)); await page.screenshot({path: `${SHOTS}/${tag.replace(/[ ]/g, '-')}-frame0.png`});
-        const tapShots = [];
+        const _tapShots = [];
         let presses = 0;
-        const finish = first.next;
+        const _finish = first.next;
         for (;;) {
             const before = await snapshot(page);
             if (/Končaj|Finish|Done/i.test(before.next) && presses > 0) break;
