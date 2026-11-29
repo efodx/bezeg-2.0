@@ -65,6 +65,7 @@ Not known yet. The trial's figure (about 50k context and 5 minutes per graph in 
 - No demonstration renders its own readout, legend, or range, count, choice or toggle control; controls left in Orodja by decision are listed by the inventory.
 - `just check` passes after every round; the fuzzer passes 5 seeds per route; a `just shot` sweep of every route, free and lesson, at 1440×900 shows no page error.
 - Mathematics untouched: no geometry edit in a lane's diff (checked by search per lane; the reviewer's sample confirms).
+- **Owner, 2026-11-29: waves (L39) is skipped.** Its conversion (reverted by `dcc29de52`) put wide content under the lesson cards: in lesson mode the free column between the lesson card and Odčitki is about 470 px at 1440, and the view director's 2.2 zoom-out limit cannot fit it. Asked how lesson mode should make room, the owner answered: "If the problem is only for this lesson, simply skip it". Waves stays undeclared on its old workspace, and its 4 inventory entries remain listed as known exceptions. User impact: none; the waves routes and lessons are unchanged. Task 08 is complete with this exception.
 
 ## Lane table
 
@@ -111,7 +112,7 @@ Computed by `docs/reviews/ux-picks-app-wide/inventory/08-partition.cjs` into `08
 | 13 | L35 | prob-simulation | graph files + `randomnessAreaGuidedLessons +4` | not started |
 | 13 | L36 | projective-pascal, projective-pole-polar | graph files + `projectiveConicsGuidedLessons` | not started |
 | 13 | L37 | recursion-cobweb | graph files + `recursionCobwebGuidedLessons` | not started |
-| 14 | L39 | waves | graph files + `wavesGuidedLessons, wavesSamplingGuidedLessons` | not started |
+| 14 | L39 | waves | graph files + `wavesGuidedLessons, wavesSamplingGuidedLessons` | skipped (owner, 2026-11-29) |
 | 14 | L42 | conic-focal, geometric-series | graph files + `schoolFunctionGraphsBatchCGuidedLessons` | not started |
 | 14 | L43 | interp-hermite, interp-lagrange ; interp-runge, interp-subdivision | graph files + `interpolationGuidedLessons` | not started |
 | 15 | L44 | spline-c1, spline-c2, spline-cn ; spline-g1, spline-g1-symmetric, spline-parameterization | graph files + `splineGuidedLessons` | not started |

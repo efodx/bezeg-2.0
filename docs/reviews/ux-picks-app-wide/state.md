@@ -20,7 +20,7 @@ Present state only; rewritten in place at every handoff, about 8 KB at most. Pla
 
 ## Task status
 
-- 01-07 on master. 08: every lane landed and published except L39 waves (reverted by `dcc29de52`; revert the revert once the owner decides the lesson-mode room, then re-record the waves golden). 09, 10 not started.
+- 01-07 on master. 08 complete: every lane landed and published; L39 waves skipped by the owner (2026-11-29). 09, 10 not started.
 - Decisions in force: text is a catalog `Message` or `FormattedValue`; per-family fragments (ADR 0066); points are rows and legend only; display switches are actions with `pressed`; 3D boards: no view director, camera in Orodja; tables/lists and auxiliary views stay in Orodja by decision (contract frozen in 08).
 
 ## Task 08 closing (branch `board-workspace-2`)
@@ -37,8 +37,7 @@ Present state only; rewritten in place at every handoff, about 8 KB at most. Pla
 
 ## For the owner
 
-- **Task 08 reported ready except L39 waves (2026-11-29).** Waiting on the lesson-mode room question below; then L39, and his go-ahead for tasks 09/10. Handler 16 decided U8 (linear-map mode picker stays in Orodja; dropdown puck kind is a task 10 candidate).
-
-- **Lesson-mode room (asked 2026-11-27; L39 waves held on it):** in lesson mode the free column between the lesson card and Odčitki (~470 px at 1440) needs more zoom-out than the director's 2.2 limit (`fitIntent.ts:32,55-60`, `viewDirector.ts:465-467`), so wide content sits under cards (prob-simulation, every waves step). The rounds 1-10 sweep fixed growth, fourier-coefficients and logistic-map by widening each graph's own window (20-35 % smaller plots in free mode too); growth data still fills ~1/3 of the width in lessons. Choice: per-graph widening, raise/adapt the 2.2 cap in lesson mode, narrow Odčitki, or a taller board / strip beside the card (a long prompt at 1280x720 scrolls behind "Več vsebine").
+- **Task 08 complete (2026-11-29).** Owner answered the lesson-mode room question: "If the problem is only for this lesson, simply skip it". L39 waves is skipped (recorded in the 08 task file Acceptance); waves stays undeclared; do not revert the revert. prob-simulation stays as it is. Handler 16 decided U8 (linear-map mode picker stays in Orodja; dropdown puck kind is a task 10 candidate). Next: tasks 09/10 need the owner's go-ahead (stage sign-off); asked 2026-11-29.
+- Lesson-mode room, settled for now by skipping waves: the free lesson column (~470 px at 1440) is narrower than the director's 2.2 zoom-out limit allows for wide content (`fitIntent.ts:32,55-60`, `viewDirector.ts:465-467`); prob-simulation's content still sits partly under the cards. If a later lesson hits it, ask the owner again.
 - Smaller: a "Reset layout" button (not in the spec; `resetAll` exists); inversion's board chip repeats the first Odčitki row; a table readout kind (task 10 candidate); puck +/- buttons are 22 px (the CountSetter smoke guarded 38/44 px; task 09).
 - Daily scheduled run 2026-11-28: failed on the `sequence` parity golden; later master pushes (from `27afa61bc` on) are green, so it is repaired.
