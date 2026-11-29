@@ -31,7 +31,7 @@ Prefer a fresh browser session/origin for preset checks. Use a uniquely named `s
 | Check | Actions and expected observation |
 | --- | --- |
 | Entry and graph families | Open `/bezeg-2.0`, follow the demonstrations link, then open `bezier`, `rational`, `spline-c1`, and `ph-cubic` by catalog ID. Each displays its expected heading, visible curve/board, and usable inspector. Account for PH auxiliary boards as intentional. |
-| Point and slider response | On polynomial Bézier, drag a free control point and observe the point and curve move. On `decasteljau`, change the parameter slider and observe its value and construction update. Record actual before/after behavior. |
+| Point and slider response | On polynomial Bézier, drag a free control point and observe the point and curve move. On `decasteljau`, change the parameter puck (the slider in the board's puck strip) and observe its value and construction update. Record actual before/after behavior. |
 | Family-specific controls | Change one rational weight and observe the curve respond. On PH, open the generating-point editor and confirm its auxiliary board and controls are usable. |
 | Navigation and lifecycle | Navigate from a polynomial route to PH and back, twice. Boards and controls remain usable; no duplicate workspace or unexpected auxiliary board remains. Recheck one edit after returning. |
 | Language retains scene | Edit and select an eligible Bézier curve; switch SL to EN and back. Labels change while the edited points, selection, and board persist. Restore the initial language if the session is shared. |

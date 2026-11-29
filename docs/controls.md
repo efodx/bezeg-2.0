@@ -4,7 +4,7 @@ Read this before adding a control to a graph or lesson panel. Use an entry below
 
 ## Which control
 
-Start from the value the student changes, not from the widget.
+Start from the value the student changes, not from the widget. On a declared graph the default for a parameter the student explores is a [puck](#puck) on the board (range, count, choice or toggle); the rows below name the control a `placement: "tools"` parameter renders in Orodja, and what stays in Orodja by decision: example pickers, scene-rebuilding modes, rarely changed settings, data editors, tables and auxiliary views. The undeclared waves graph keeps these controls in its old workspace.
 
 | The value is | Use | Not |
 | --- | --- | --- |
