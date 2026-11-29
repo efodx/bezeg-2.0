@@ -6,7 +6,8 @@
 // where React put it, positioned by custom properties set here from the layout's board rectangle. Swapping presenters changes
 // only those properties and this subtree, so the board, the scene and playback are never remounted or restarted. The board's
 // size change goes through the existing GraphSession resize observer, the view's one tagged resize path.
-import {useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent} from 'react';
+import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent} from 'react';
+import {createPortal} from 'react-dom';
 import {Link, useLocation} from 'react-router-dom';
 import {setLanguage, useLanguage, useT, type Language} from '../../localization';
 import {findDemonstration} from '../../demonstrations';
@@ -16,6 +17,10 @@ import type {WorkspaceCardHost} from '../presenter/cardHost';
 import type {PresentedGraph} from '../presenter/cardSpecs';
 import {useViewDirector} from '../presenter/useViewDirector';
 import {phoneLayout, type PhoneLayoutInput, type Rect, type SafeArea, type SheetHeight} from './phoneLayout';
+import {PhoneSheet, type SheetTab} from './PhoneSheet';
+import {PhoneReadouts, PhoneTools} from './PhoneTabPanels';
+import {PhoneParameterList} from './params/PhoneParameterList';
+import {DEFAULT_SHEET_VIEW, readSheetView, writeSheetView, type SheetTabId, type SheetView} from './sheetState';
 import './phone.css';
 
 interface Environment {width: number; height: number; safeArea: SafeArea; textScale: number}
@@ -41,8 +46,18 @@ export function PhonePresenter({graph, host}: {graph: PresentedGraph; host: Work
     const root = useRef<HTMLDivElement>(null);
     const probe = useRef<HTMLDivElement>(null);
     const [environment, setEnvironment] = useState<Environment>(() => measure(null));
-    const [sheet] = useState<SheetHeight>('half'); // slice 3b makes it a state the handle changes
     useSyncExternalStore(graph.store.subscribe, () => graph.store.getVersion());
+    const lessonActive = host.lesson.active;
+    // The exploring tab and height are stored (P4); a lesson keeps its own, unstored view (the lesson slice gives it Razlaga).
+    const [exploring, setExploring] = useState<SheetView>(readSheetView);
+    const [lessonView, setLessonView] = useState<SheetView>(DEFAULT_SHEET_VIEW);
+    const view = lessonActive ? lessonView : exploring;
+    const setView = lessonActive ? setLessonView : setExploring;
+    const sheet = view.height;
+    useEffect(() => { writeSheetView(exploring); }, [exploring]);
+    const setHeight = useCallback((height: SheetHeight) => setView(previous => ({...previous, height})), [setView]);
+    // Choosing a tab at peek raises the sheet to half so the tab shows something.
+    const setTab = useCallback((tab: string) => setView(previous => ({tab: tab as SheetTabId, height: previous.height === 'peek' ? 'half' : previous.height})), [setView]);
 
     useLayoutEffect(() => {
         const update = () => setEnvironment(previous => {
@@ -55,9 +70,12 @@ export function PhonePresenter({graph, host}: {graph: PresentedGraph; host: Work
         return () => { window.removeEventListener('resize', update); window.removeEventListener('orientationchange', update); };
     }, []);
 
-    const lessonActive = host.lesson.active;
     const layout = useMemo(() => phoneLayout({...environment, sheet, lesson: lessonActive} satisfies PhoneLayoutInput),
         [environment, sheet, lessonActive]);
+    const tops = useMemo(() => {
+        const top = (height: SheetHeight) => phoneLayout({...environment, sheet: height, lesson: lessonActive}).sheet.y;
+        return {peek: top('peek'), half: top('half'), full: top('full')};
+    }, [environment, lessonActive]);
 
     // The stage is the presenter's parent: it becomes the fixed window layer, and the board rectangle goes to it as properties.
     const {x, y, width, height} = layout.board;
@@ -81,12 +99,30 @@ export function PhonePresenter({graph, host}: {graph: PresentedGraph; host: Work
     useViewDirector({graph, host: host.view, geometry, boardSize: {w: width, h: height}, frameTick: host.view?.frameTick ?? 0,
         marks: declaration?.marks, followView: declaration?.followView, dragging: false});
 
+    // The top bar comes first in the document (focus order: top bar, board, sheet): it is portalled into a host placed before the board.
+    const [barHost, setBarHost] = useState<HTMLElement | null>(null);
+    useLayoutEffect(() => {
+        const stage = root.current?.parentElement;
+        if (!stage) return undefined;
+        const element = document.createElement('div');
+        element.className = 'phone-top-bar-host';
+        stage.insertBefore(element, stage.firstChild);
+        setBarHost(element);
+        return () => { element.remove(); setBarHost(null); };
+    }, []);
+
+    // Extension point: the lesson slice adds Razlaga here (and its stored view stays out of `exploring`).
+    const tabs: SheetTab[] = [
+        {id: 'params', label: t('phone_tab_parameters'), content: <PhoneParameterList graph={graph}/>},
+        {id: 'readouts', label: t('shell_card_readouts'), content: <PhoneReadouts graph={graph} host={host}/>},
+        {id: 'tools', label: t('shell_card_tools'), content: <PhoneTools graph={graph} host={host}/>},
+    ];
+    const tab = tabs.some(entry => entry.id === view.tab) ? view.tab : tabs[0].id;
+
     return <div ref={root} className="phone-presenter" data-phone="root">
         <div ref={probe} className="phone-safe-probe" aria-hidden="true"/>
-        <TopBar rect={layout.topBar} host={host} t={t}/>
-        <section className="phone-sheet" data-phone="sheet" aria-labelledby="phone-sheet-heading" style={cssRect(layout.sheet)}>
-            <h2 id="phone-sheet-heading">{t('phone_sheet_heading')}</h2>
-        </section>
+        {barHost && createPortal(<TopBar rect={layout.topBar} host={host} t={t}/>, barHost)}
+        <PhoneSheet rect={layout.sheet} landscape={layout.landscape} height={sheet} tops={tops} onHeight={setHeight} tabs={tabs} tab={tab} onTab={setTab}/>
         {layout.nav && <div className="phone-nav" data-phone="nav" style={cssRect(layout.nav)}/>}
     </div>;
 }
@@ -140,7 +176,7 @@ function MoreMenu({host, t}: {host: WorkspaceCardHost; t: ReturnType<typeof useT
 
     return <div className="phone-menu-wrap">
         <button ref={button} type="button" className="phone-menu-button" aria-haspopup="menu" aria-expanded={open}
-            aria-label={t('phone_more_actions')} title={t('phone_more_actions')} onClick={() => open ? close(true) : setOpen(true)}>
+            data-phone="more-button" aria-label={t('phone_more_actions')} title={t('phone_more_actions')} onClick={() => open ? close(true) : setOpen(true)}>
             <span aria-hidden="true">⋯</span>
         </button>
         {open && <div ref={menu} className="phone-menu" role="menu" aria-label={t('phone_more_actions')} onKeyDown={onKeyDown}>

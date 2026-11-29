@@ -5776,5 +5776,10 @@ export const en: Record<keyof typeof sl, string> = {
     "preset_entry_refused_default_shown": "The Preset could not be loaded, so the default figure is shown: {value0}.",
     "phone_more_actions": "More actions",
     "phone_sheet_heading": "Graph controls",
+    "phone_sheet_handle": "Height of the controls sheet",
+    "phone_sheet_taller": "Taller sheet",
+    "phone_sheet_shorter": "Shorter sheet",
+    "phone_sheet_tabs": "Control tabs",
+    "phone_tab_parameters": "Parameters",
     ...fragmentEn,
 };

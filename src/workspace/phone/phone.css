@@ -37,6 +37,27 @@ html:has(.is-phone-presenter), html:has(.is-phone-presenter) body { overflow: hi
 .phone-menu [role="menuitemradio"][aria-checked="true"]::before { content: "✓ "; }
 .phone-menu [role^="menuitem"]:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
 .phone-menu [role="group"] { border-top: 1px solid var(--workspace-rule, #c9c4ae); margin-top: 4px; padding-top: 4px; display: flex; flex-direction: column; }
-.phone-sheet { border-top: 1px solid var(--workspace-rule, #c9c4ae); overflow: auto; padding: 8px 12px; }
-.phone-sheet h2 { margin: 0; font-size: 1rem; }
+.phone-top-bar-host { display: contents; }
+.phone-top-bar-host > .phone-top-bar { pointer-events: auto; }
+
+/* The sheet: handle row, tab list, scrolling panels. Moving it during a drag is a transform only (PhoneSheet). */
+.phone-sheet { display: flex; flex-direction: column; overflow: hidden; border-top: 1px solid var(--workspace-rule, #c9c4ae); border-radius: 12px 12px 0 0; box-shadow: 0 -3px 10px rgba(0, 0, 0, .12); }
+.phone-sheet.is-panel { border-top: 0; border-left: 1px solid var(--workspace-rule, #c9c4ae); border-radius: 0; box-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+    .phone-sheet:not(.is-dragging):not(.is-panel) { transition: top .15s ease-out, height .15s ease-out; }
+}
+.phone-handle-row { flex: none; display: flex; align-items: stretch; height: 44px; }
+.phone-handle { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab; border-radius: 8px; }
+.phone-handle > span { width: 48px; height: 5px; border-radius: 3px; background: var(--workspace-rule, #8c8770); }
+.phone-handle:focus-visible, .phone-sheet-step:focus-visible, .phone-tabs [role="tab"]:focus-visible, .phone-subtabs [role="tab"]:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
+.phone-sheet .phone-sheet-step { flex: none; width: 44px; min-height: 44px; border: 0; border-radius: 8px; box-shadow: none; background: none; color: inherit; font-size: 1rem; line-height: 1; padding: 0; }
+.phone-sheet .phone-sheet-step[aria-disabled="true"] { opacity: .35; }
+.phone-tabs { flex: none; display: flex; height: 2.75rem; overflow-x: auto; border-bottom: 1px solid var(--workspace-rule, #c9c4ae); }
+.phone-tabs [role="tab"], .phone-subtabs [role="tab"] { flex: 1 1 auto; min-width: 0; padding: 0 10px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; box-shadow: none; background: none; color: inherit; font: inherit; font-size: .9rem; font-weight: 600; white-space: nowrap; }
+.phone-tabs [role="tab"][aria-selected="true"], .phone-subtabs [role="tab"][aria-selected="true"] { border-bottom-color: currentColor; }
+.phone-subtabs { display: flex; min-height: 44px; margin-bottom: 8px; border-bottom: 1px solid var(--workspace-rule, #c9c4ae); }
+.phone-panels { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 8px 12px; }
+.phone-panel[hidden] { display: none; }
+.phone-card { margin-bottom: 12px; }
+.phone-card > h3 { margin: 0 0 4px; font-size: 1rem; }
 .phone-nav { border-top: 1px solid var(--workspace-rule, #c9c4ae); }

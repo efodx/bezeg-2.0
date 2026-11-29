@@ -80,7 +80,11 @@ export function DemonstrationWorkspace(props: {
     const switchButton = useRef<HTMLButtonElement>(null);
     const closePicker = (restoreFocus = true) => {
         setPickerOpen(false);
-        if (restoreFocus) requestAnimationFrame(() => switchButton.current?.focus({preventScroll: true}));
+        // The phone presenter hides the header button: focus returns to the top bar's "⋯" button that opened the picker.
+        if (restoreFocus) requestAnimationFrame(() => {
+            const visible = switchButton.current && switchButton.current.getClientRects().length > 0;
+            (visible ? switchButton.current : document.querySelector<HTMLElement>('[data-phone="more-button"]') ?? switchButton.current)?.focus({preventScroll: true});
+        });
     };
     const selectDemonstration = (entry: Demonstration, startLesson: boolean) => {
         closePicker(entry.path === pathname && (!startLesson || lessonOpen));

@@ -5775,5 +5775,10 @@ export const sl = {
     "preset_entry_refused_default_shown": "Prednastavitve ni mogoče naložiti, zato je prikazana privzeta slika: {value0}.",
     "phone_more_actions": "Več dejanj",
     "phone_sheet_heading": "Nadzor grafa",
+    "phone_sheet_handle": "Višina plošče z nadzorom",
+    "phone_sheet_taller": "Višja plošča",
+    "phone_sheet_shorter": "Nižja plošča",
+    "phone_sheet_tabs": "Zavihki nadzora",
+    "phone_tab_parameters": "Parametri",
     ...fragmentSl,
 } as const;
