@@ -34,7 +34,7 @@ Present state only; rewritten in place at every handoff, about 8 KB at most. Pla
 
 ## For the owner
 
-- Owner, 2026-11-29: keep the `ux-picks` branch (and worktree); keep the 4460 preview running until the phone spec is written; a Fable worker drafts `docs/specs/phone-graph-workspace.md` (task 09 step 1) for his sign-off. Still running in task 10: fuzzer + probe table worker (`briefs/notes/10-fuzz-probe.md`).
+- Owner, 2026-11-29: keep the `ux-picks` branch (and worktree); keep the 4460 preview running until the phone spec is written; the phone spec draft is `docs/specs/phone-graph-workspace.md` (`3e4af552f`, O1-O5 open). Owner, 2026-11-29: "Go ahead" with the step 2 prototypes: side session "Phone prototypes handler 1" (id d35160f6, branch `phone-proto`, worktree `.claude/worktrees/phone-proto`, preview tailnet :4490, state `docs/reviews/phone-proto/state.md`, prompt `.command-logs/h16-phone-proto-prompt.md`) builds A/B/C and reports to the owner and here. Still running in task 10: fuzzer + probe table worker (`briefs/notes/10-fuzz-probe.md`).
 
 - Follow-ups found in slice C (not regressions, the content was only in the hidden panels): Coons' declared corner status (`coons_corners_met` / mismatch) is rendered by no card; Euler/Notable per-row "zunaj pogleda" text is not in the declaration.
 - Lesson-mode room, settled for now by skipping waves: the free lesson column (~470 px at 1440) is narrower than the director's 2.2 zoom-out limit allows for wide content (`fitIntent.ts:32,55-60`, `viewDirector.ts:465-467`); prob-simulation's content still sits partly under the cards. Ask again if a later lesson hits it.
