@@ -197,6 +197,10 @@ function retainedHomeFromSearch(search: string, demonstrationId: DemonstrationId
 
 // Session ownership depends on definition identity. Re-resolving a route during a
 // graph update must reuse the merged definition rather than restart its session.
+/** Controls the retained exploration prompt of a lesson asks the learner to change (frame `uses`; A9). Prompts are declared elsewhere, so only lessons listed here. */
+const retainedExplorationUses: Readonly<Record<string, readonly string[]>> = {
+    taylor: ['taylor-center', 'taylor-x', 'taylor-degree'],
+};
 const retainedLessonCache = new WeakMap<LessonDefinition, Map<string, LessonDefinition>>();
 function addRetainedExploration(lesson: LessonDefinition, home: ReturnType<typeof getRetainedExampleHome>): LessonDefinition {
     if (!home || home[5] !== 'lesson') return lesson;
@@ -219,6 +223,7 @@ function addRetainedExploration(lesson: LessonDefinition, home: ReturnType<typeo
             kind: 'observation',
             title: words('Razišči še to opažanje', 'Explore this observation'),
             prompt,
+            ...(retainedExplorationUses[home[3]] ? {declare: {uses: retainedExplorationUses[home[3]]}} : {}),
         });
     }
     if (frames.length === (first.frames?.length ?? 0)) return lesson;

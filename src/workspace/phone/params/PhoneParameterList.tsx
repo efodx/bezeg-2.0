@@ -1,7 +1,7 @@
 // The phone presenter's parameter rows (task 09 slice 3c): full-width rows for a graph's declared parameters, rendered by the
 // sheet's Parametri tab and the lesson's Razlaga tab. They read and write through the graph's arbiter as the puck does (key by
 // key, `learner`), keep the puck's roles, names, value text, refusals and typed entry, and drag relative to the finger (fineness.ts).
-import {useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore} from 'react';
+import {useCallback, useEffect, useId, useReducer, useRef, useState, useSyncExternalStore} from 'react';
 import type {KeyboardEvent, PointerEvent as ReactPointerEvent} from 'react';
 import {createPortal} from 'react-dom';
 import type BaseGraph from '../../../graphs/base/BaseGraph';
@@ -15,6 +15,7 @@ import {currentLanguage, renderMessage, useLanguage, useT} from '../../../locali
 import type {Message} from '../../../localization';
 import {formatRange, parseEntry, snapValue, type EntryResult} from '../../pucks/pucksModel';
 import {PuckSymbol, bareName, spokenName} from '../../pucks/puckSymbol';
+import {parseDecimal} from '../../../inputs/NumberInput';
 import {dragDelta} from './fineness';
 import './phoneParams.css';
 
@@ -58,9 +59,15 @@ function RowLabel({label, symbol}: {label: Message; symbol?: string}) {
 
 const Notice = ({text}: {text?: string}) => <div className="phone-param-notice" role="status" aria-live="polite">{text}</div>;
 
+/** A locked row says why, as the desktop puck does (`puck_locked`); the control points at it with aria-describedby. */
+const LockText = ({id, locked}: {id: string; locked: boolean}) => {
+    const t = useT();
+    return locked ? <div className="phone-param-lock" id={id} data-phone-lock="">{t('puck_locked')}</div> : null;
+};
+
 /** The value as a text field: a tap selects it, Enter or leaving commits it through the puck's parse and refusal, Escape reverts. */
 function ValueField(props: {spoken: string; shown: string; unit?: string; parse(text: string): EntryResult | {ok: false; reason: 'number' | 'range' | 'whole'}; refuse(reason: 'number' | 'range' | 'whole'): string;
-    commit(value: number): void; hold(): () => void; inputMode: 'decimal' | 'numeric'; onNotice(text: string | undefined): void}) {
+    commit(value: number): void; hold(): () => void; inputMode: 'decimal' | 'numeric'; readOnly?: boolean; onNotice(text: string | undefined): void}) {
     const t = useT();
     const [text, setText] = useState<string | null>(null);
     const release = useRef<() => void>();
@@ -74,7 +81,7 @@ function ValueField(props: {spoken: string; shown: string; unit?: string; parse(
         finish();
     };
     useEffect(() => () => release.current?.(), []);
-    return <input className="phone-param-value" inputMode={props.inputMode} autoComplete="off" enterKeyHint="done" value={text ?? props.shown}
+    return <input className="phone-param-value" inputMode={props.inputMode} autoComplete="off" enterKeyHint="done" readOnly={props.readOnly} value={text ?? props.shown}
         aria-label={t('puck_entry_label', {value0: props.spoken})} size={Math.max(4, props.shown.length + (props.unit?.length ?? 0) + 1)}
         onFocus={event => { event.currentTarget.select(); setText(props.shown); release.current = props.hold(); }}
         onChange={event => setText(event.target.value)}
@@ -94,6 +101,7 @@ function RangeRow({graph, parameter}: {graph: Graph; parameter: RangeParameter})
     const {value, write, hold, refusal} = useNumberParameter(graph, parameter.key);
     const [notice, setNotice] = useState<string | undefined>();
     const [finger, setFinger] = useState<{x: number; y: number} | null>(null);
+    const lockId = useId();
     const trackRef = useRef<HTMLDivElement>(null);
     const drag = useRef<Drag>();
     const latest = useRef(value);
@@ -157,7 +165,7 @@ function RangeRow({graph, parameter}: {graph: Graph; parameter: RangeParameter})
         <div className="phone-param-head">
             <RowLabel label={parameter.label} symbol={parameter.symbol}/>
             <span className="phone-param-field">
-                <ValueField spoken={spoken} shown={fmt(value)} unit={unit} inputMode="decimal" parse={text => parseEntry(text, parameter)} refuse={refuse}
+                <ValueField spoken={spoken} shown={fmt(value)} unit={unit} inputMode="decimal" readOnly={locked} parse={text => parseEntry(text, parameter)} refuse={refuse}
                     commit={commit} hold={hold} onNotice={setNotice}/>{unit && <span className="phone-param-unit">{unit}</span>}
             </span>
         </div>
@@ -165,7 +173,7 @@ function RangeRow({graph, parameter}: {graph: Graph; parameter: RangeParameter})
             <button type="button" className="phone-param-step" aria-label={stepLabel('puck_decrease')} aria-disabled={locked || value <= parameter.min || undefined}
                 onClick={() => { if (!locked) step(-parameter.step); }}>−</button>
             <div ref={trackRef} className="phone-param-track" role="slider" tabIndex={0} aria-label={spoken} aria-orientation="horizontal"
-                aria-valuemin={parameter.min} aria-valuemax={parameter.max} aria-valuenow={value} aria-valuetext={valueText} aria-disabled={locked || undefined}
+                aria-valuemin={parameter.min} aria-valuemax={parameter.max} aria-valuenow={value} aria-valuetext={valueText} aria-disabled={locked || undefined} aria-describedby={locked ? lockId : undefined}
                 onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}
                 onBlur={endDrag} onKeyDown={onKeyDown}>
                 <span className="phone-param-fill" style={{transform: `scaleX(${fraction})`}}/>
@@ -175,6 +183,7 @@ function RangeRow({graph, parameter}: {graph: Graph; parameter: RangeParameter})
                 onClick={() => { if (!locked) step(parameter.step); }}>+</button>
         </div>
         <Notice text={noticeText}/>
+        <LockText id={lockId} locked={locked}/>
         {finger && createPortal(<div className="phone-param-bubble" aria-hidden="true" style={{left: finger.x, top: Math.max(8, finger.y - 72)}}>{valueText}</div>, document.body)}
     </div>;
 }
@@ -183,18 +192,45 @@ function CountRow({graph, parameter}: {graph: Graph; parameter: CountParameter})
     const t = useT();
     useLanguage();
     const language = currentLanguage();
-    const {value, write, refusal} = useNumberParameter(graph, parameter.key);
+    const {value, write, hold, refusal} = useNumberParameter(graph, parameter.key);
     const latest = useRef(value);
     useEffect(() => { latest.current = value; });
     const spoken = spokenName(renderMessage(parameter.label), parameter.symbol);
     const locked = parameter.locked === true;
+    const lockId = useId();
     const fmt = (n: number) => formatNumber(n, language, 0);
+    const [entry, setEntry] = useState<string | null>(null);
+    const [notice, setNotice] = useState<string | undefined>();
+    const inputRef = useRef<HTMLInputElement>(null);
+    const bodyRef = useRef<HTMLDivElement>(null);
+    const refocus = useRef(false);
+    const release = useRef<() => void>();
     const commit = (next: number) => {
         const bounded = Math.min(parameter.max, Math.max(parameter.min, next));
         if (bounded === latest.current) return;
         const previous = latest.current;
         latest.current = bounded;
+        setNotice(undefined);
         if (!write(bounded)) latest.current = previous;
+    };
+    const openEntry = (text: string) => { if (locked) return; release.current = hold(); setNotice(undefined); setEntry(text); };
+    const closeEntry = (focusBody: boolean) => { release.current?.(); release.current = undefined; refocus.current = focusBody; setEntry(null); };
+    useEffect(() => () => release.current?.(), []);
+    useEffect(() => {
+        if (entry !== null) { const input = inputRef.current; if (input && document.activeElement !== input) { input.focus(); input.select(); } }
+        else if (refocus.current) { refocus.current = false; bodyRef.current?.focus(); }
+    }, [entry === null]); // eslint-disable-line react-hooks/exhaustive-deps
+    // As the puck: a typed whole number inside the range commits through the same write; anything else is refused with its reason.
+    const submit = () => {
+        if (entry === null) return;
+        const parsed = parseDecimal(entry);
+        if (!Number.isFinite(parsed)) { setNotice(t('puck_refuse_number', {value0: fmt(parameter.min)})); return; }
+        if (!Number.isInteger(parsed) || parsed < parameter.min || parsed > parameter.max) {
+            setNotice(t('puck_refuse_whole', {value0: fmt(parameter.min), value1: fmt(parameter.max)}));
+            return;
+        }
+        commit(parsed);
+        closeEntry(true);
     };
     const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         if (locked || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -202,6 +238,8 @@ function CountRow({graph, parameter}: {graph: Graph; parameter: CountParameter})
         if (key === 'ArrowUp' || key === 'ArrowRight') commit(latest.current + 1);
         else if (key === 'ArrowDown' || key === 'ArrowLeft') commit(latest.current - 1);
         else if (key === 'Home' || key === 'End') commit(key === 'Home' ? parameter.min : parameter.max);
+        else if (key === 'Enter') openEntry(fmt(latest.current));
+        else if (/^[0-9\-−]$/.test(key)) openEntry(key);
         else return;
         event.preventDefault();
     };
@@ -210,12 +248,22 @@ function CountRow({graph, parameter}: {graph: Graph; parameter: CountParameter})
         <div className="phone-param-control">
             <button type="button" className="phone-param-step" aria-label={t('puck_decrease', {value0: spoken})} aria-disabled={locked || value <= parameter.min || undefined}
                 onClick={() => { if (!locked) commit(latest.current - 1); }}>−</button>
-            <div className="phone-param-count" role="spinbutton" tabIndex={0} aria-label={spoken} aria-valuemin={parameter.min} aria-valuemax={parameter.max}
-                aria-valuenow={value} aria-valuetext={fmt(value)} aria-disabled={locked || undefined} onKeyDown={onKeyDown}>{fmt(value)}</div>
+            {entry !== null
+                ? <input ref={inputRef} className="phone-param-count phone-param-count-input" inputMode="numeric" autoComplete="off" enterKeyHint="done" value={entry}
+                    aria-label={t('puck_entry_label', {value0: spoken})} aria-invalid={notice !== undefined} onChange={event => setEntry(event.target.value)}
+                    onKeyDown={event => {
+                        if (event.key === 'Enter') { event.preventDefault(); submit(); }
+                        else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setNotice(undefined); closeEntry(true); }
+                    }}
+                    onBlur={() => { if (entry !== null) closeEntry(false); }}/>
+                : <div ref={bodyRef} className="phone-param-count" role="spinbutton" tabIndex={0} aria-label={spoken} aria-valuemin={parameter.min} aria-valuemax={parameter.max}
+                    aria-valuenow={value} aria-valuetext={fmt(value)} aria-disabled={locked || undefined} aria-describedby={locked ? lockId : undefined}
+                    onKeyDown={onKeyDown} onClick={() => openEntry(fmt(latest.current))}>{fmt(value)}</div>}
             <button type="button" className="phone-param-step" aria-label={t('puck_increase', {value0: spoken})} aria-disabled={locked || value >= parameter.max || undefined}
                 onClick={() => { if (!locked) commit(latest.current + 1); }}>+</button>
         </div>
-        <Notice text={refusal}/>
+        <Notice text={notice ?? refusal}/>
+        <LockText id={lockId} locked={locked}/>
     </div>;
 }
 

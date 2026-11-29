@@ -141,4 +141,65 @@ describe('PhoneParameterList', () => {
         expect(release).toHaveBeenCalled();
         expect(document.querySelector('.phone-param-bubble')).toBeNull();
     });
+
+    it('a locked row says why and points its control at the text; it does not write', () => {
+        const lockedRange = {...range, locked: true} as ParameterDeclaration;
+        const lockedCount = {...count, locked: true} as ParameterDeclaration;
+        const {graph, write} = fakeGraph([lockedRange, lockedCount]);
+        render(<PhoneParameterList graph={graph}/>);
+        const locks = document.querySelectorAll('[data-phone-lock]');
+        expect(locks).toHaveLength(2);
+        expect(locks[0]).toHaveTextContent('Zaklenjeno v tem koraku razlage.');
+        expect(screen.getByRole('slider')).toHaveAttribute('aria-describedby', locks[0].id);
+        expect(screen.getByRole('spinbutton')).toHaveAttribute('aria-describedby', locks[1].id);
+        fireEvent.keyDown(screen.getByRole('slider'), {key: 'ArrowRight'});
+        fireEvent.click(screen.getByRole('spinbutton'));
+        fireEvent.keyDown(screen.getByRole('spinbutton'), {key: '5'});
+        expect(write).not.toHaveBeenCalled();
+        expect(screen.queryByLabelText(/./, {selector: 'input.phone-param-count-input'})).toBeNull();
+    });
+
+    it('an unlocked row has no lock text', () => {
+        const {graph} = fakeGraph([range, count]);
+        render(<PhoneParameterList graph={graph}/>);
+        expect(document.querySelector('[data-phone-lock]')).toBeNull();
+    });
+
+    it('count typed entry: tap opens a field, Enter commits as the learner holding the key, a bad entry is refused and Escape reverts', () => {
+        const {graph, write, hold, release} = fakeGraph([count]);
+        render(<PhoneParameterList graph={graph}/>);
+        fireEvent.click(screen.getByRole('spinbutton'));
+        let input = screen.getByRole('textbox');
+        expect(input).toHaveValue('4');
+        expect(hold).toHaveBeenCalledWith('n');
+        fireEvent.change(input, {target: {value: '7'}});
+        fireEvent.keyDown(input, {key: 'Enter'});
+        expect(write).toHaveBeenLastCalledWith('n', 7, 'learner');
+        expect(release).toHaveBeenCalled();
+        expect(screen.getByRole('spinbutton')).toHaveAttribute('aria-valuenow', '7');
+        fireEvent.click(screen.getByRole('spinbutton'));
+        input = screen.getByRole('textbox');
+        fireEvent.change(input, {target: {value: '99'}});
+        fireEvent.keyDown(input, {key: 'Enter'});
+        expect(write).toHaveBeenCalledTimes(1);
+        expect(screen.getByRole('status')).toHaveTextContent('1');
+        expect(screen.getByRole('textbox')).toBeInTheDocument();
+        fireEvent.change(screen.getByRole('textbox'), {target: {value: '2,5'}});
+        fireEvent.keyDown(screen.getByRole('textbox'), {key: 'Enter'});
+        expect(write).toHaveBeenCalledTimes(1);
+        fireEvent.keyDown(screen.getByRole('textbox'), {key: 'Escape'});
+        expect(screen.queryByRole('textbox')).toBeNull();
+        expect(screen.getByRole('spinbutton')).toHaveAttribute('aria-valuenow', '7');
+    });
+
+    it('count typed entry: a digit key on the focused value starts an entry; a refused write shows its refusal', () => {
+        const {graph, write} = fakeGraph([count], [], value => value === 8);
+        render(<PhoneParameterList graph={graph}/>);
+        fireEvent.keyDown(screen.getByRole('spinbutton'), {key: '8'});
+        const input = screen.getByRole('textbox');
+        expect(input).toHaveValue('8');
+        fireEvent.keyDown(input, {key: 'Enter'});
+        expect(write).toHaveBeenLastCalledWith('n', 8, 'learner');
+        expect(screen.getByRole('status')).toHaveTextContent('Stopnja je prevelika.');
+    });
 });

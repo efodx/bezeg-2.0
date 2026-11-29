@@ -1,0 +1,196 @@
+ok   taylor 320x640 exploring: no document horizontal overflow (320 <= 320)
+ok   taylor 320x640 exploring: panels no horizontal overflow (0)
+ok   taylor 320x640 exploring: nothing clipped or outside the window
+    taylor 320x640 exploring: board 320x320 navTop null sheetBottom 640 nav []
+ok   taylor 320x640 exploring: console errors 0
+ok   taylor 360x740 200%text exploring: no document horizontal overflow (360 <= 360)
+ok   taylor 360x740 200%text exploring: panels no horizontal overflow (0)
+ok   taylor 360x740 200%text exploring: nothing clipped or outside the window
+    taylor 360x740 200%text exploring: board 360x328 navTop null sheetBottom 740 nav []
+ok   taylor 360x740 200%text exploring: console errors 0
+ok   taylor 320x640 200%text exploring: no document horizontal overflow (320 <= 320)
+ok   taylor 320x640 200%text exploring: panels no horizontal overflow (0)
+ok   taylor 320x640 200%text exploring: nothing clipped or outside the window
+    taylor 320x640 200%text exploring: board 320x228 navTop null sheetBottom 640 nav []
+ok   taylor 320x640 200%text exploring: console errors 0
+ok   taylor 844x390 exploring: no document horizontal overflow (844 <= 844)
+ok   taylor 844x390 exploring: panels no horizontal overflow (0)
+ok   taylor 844x390 exploring: nothing clipped or outside the window
+    taylor 844x390 exploring: board 506x346 navTop null sheetBottom 390 nav []
+ok   taylor 844x390 exploring: console errors 0
+ok   taylor 640x400 (1280x800 at 200% zoom) exploring: no document horizontal overflow (640 <= 640)
+ok   taylor 640x400 (1280x800 at 200% zoom) exploring: panels no horizontal overflow (0)
+ok   taylor 640x400 (1280x800 at 200% zoom) exploring: nothing clipped or outside the window
+    taylor 640x400 (1280x800 at 200% zoom) exploring: board 320x356 navTop null sheetBottom 400 nav []
+ok   taylor 640x400 (1280x800 at 200% zoom) exploring: console errors 0
+ok   taylor 320x640 lesson: no document horizontal overflow (320 <= 320)
+ok   taylor 320x640 lesson: panels no horizontal overflow (0)
+ok   taylor 320x640 lesson: nothing clipped or outside the window
+    taylor 320x640 lesson: board 320x256 navTop 568 sheetBottom 568 nav [{"w":90,"top":583,"bottom":627,"text":"Nazaj"},{"w":90,"top":583,"bottom":627,"text":"Naprej"}]
+ok   taylor 320x640 lesson: Nazaj/Naprej inside the window
+ok   taylor 320x640 lesson: Nazaj/Naprej equal width 90/90
+ok   taylor 320x640 lesson: console errors 0
+ok   taylor 360x740 200%text lesson: no document horizontal overflow (360 <= 360)
+ok   taylor 360x740 200%text lesson: panels no horizontal overflow (0)
+ok   taylor 360x740 200%text lesson: nothing clipped or outside the window
+    taylor 360x740 200%text lesson: board 360x200 navTop 596 sheetBottom 596 nav [{"w":103,"top":647,"bottom":691,"text":"Nazaj"},{"w":103,"top":647,"bottom":691,"text":"Naprej"}]
+ok   taylor 360x740 200%text lesson: Nazaj/Naprej inside the window
+ok   taylor 360x740 200%text lesson: Nazaj/Naprej equal width 103/103
+ok   taylor 360x740 200%text lesson: console errors 0
+ok   taylor 320x640 200%text lesson: no document horizontal overflow (320 <= 320)
+ok   taylor 320x640 200%text lesson: panels no horizontal overflow (0)
+ok   taylor 320x640 200%text lesson: nothing clipped or outside the window
+    taylor 320x640 200%text lesson: board 320x200 navTop 496 sheetBottom 496 nav [{"w":90,"top":547,"bottom":591,"text":"Nazaj"},{"w":90,"top":547,"bottom":591,"text":"Naprej"}]
+ok   taylor 320x640 200%text lesson: Nazaj/Naprej inside the window
+ok   taylor 320x640 200%text lesson: Nazaj/Naprej equal width 90/90
+ok   taylor 320x640 200%text lesson: console errors 0
+ok   taylor 844x390 lesson: no document horizontal overflow (844 <= 844)
+ok   taylor 844x390 lesson: panels no horizontal overflow (0)
+ok   taylor 844x390 lesson: nothing clipped or outside the window
+    taylor 844x390 lesson: board 506x346 navTop 318 sheetBottom 318 nav [{"w":97,"top":333,"bottom":377,"text":"Nazaj"},{"w":97,"top":333,"bottom":377,"text":"Naprej"}]
+ok   taylor 844x390 lesson: Nazaj/Naprej inside the window
+ok   taylor 844x390 lesson: Nazaj/Naprej equal width 97/97
+ok   taylor 844x390 lesson: console errors 0
+ok   taylor 640x400 (1280x800 at 200% zoom) lesson: no document horizontal overflow (640 <= 640)
+ok   taylor 640x400 (1280x800 at 200% zoom) lesson: panels no horizontal overflow (0)
+ok   taylor 640x400 (1280x800 at 200% zoom) lesson: nothing clipped or outside the window
+    taylor 640x400 (1280x800 at 200% zoom) lesson: board 320x356 navTop 328 sheetBottom 328 nav [{"w":90,"top":343,"bottom":387,"text":"Nazaj"},{"w":90,"top":343,"bottom":387,"text":"Naprej"}]
+ok   taylor 640x400 (1280x800 at 200% zoom) lesson: Nazaj/Naprej inside the window
+ok   taylor 640x400 (1280x800 at 200% zoom) lesson: Nazaj/Naprej equal width 90/90
+ok   taylor 640x400 (1280x800 at 200% zoom) lesson: console errors 0
+    taylor kbd 390x844 exploring: order topbar > board > handle > tabs > panel > body (29 stops)
+ok   taylor kbd 390x844 exploring: group order topbar > board > handle > tabs > panel (expected topbar > board > handle > tabs > panel, board optional)
+ok   taylor kbd 390x844 exploring: every stop visible with a focus indicator
+ok   taylor kbd 390x844 exploring: Enter on the menu button opens the menu
+ok   taylor kbd 390x844 exploring: Escape closes it and returns focus to the button
+ok   taylor kbd 390x844 exploring: arrow key moves the tab ("Parametri" -> "Odčitki")
+ok   taylor kbd 390x844 exploring: handle ArrowUp changes the height (half -> full)
+ok   taylor kbd 390x844 exploring: console errors 0
+    taylor kbd 640x400 exploring: order topbar > board > tabs > panel > body (26 stops)
+ok   taylor kbd 640x400 exploring: group order topbar > board > tabs > panel (expected topbar > board > tabs > panel, board optional)
+ok   taylor kbd 640x400 exploring: every stop visible with a focus indicator
+ok   taylor kbd 640x400 exploring: Enter on the menu button opens the menu
+ok   taylor kbd 640x400 exploring: Escape closes it and returns focus to the button
+ok   taylor kbd 640x400 exploring: arrow key moves the tab ("Parametri" -> "Odčitki")
+ok   taylor kbd 640x400 exploring: console errors 0
+    taylor kbd 390x844 lesson: order topbar > board > handle > tabs > panel > nav > body (35 stops)
+ok   taylor kbd 390x844 lesson: group order topbar > board > handle > tabs > panel > nav (expected topbar > board > handle > tabs > panel > nav, board optional)
+ok   taylor kbd 390x844 lesson: every stop visible with a focus indicator
+ok   taylor kbd 390x844 lesson: Enter on the menu button opens the menu
+ok   taylor kbd 390x844 lesson: Escape closes it and returns focus to the button
+ok   taylor kbd 390x844 lesson: arrow key moves the tab ("Razlaga" -> "Parametri")
+ok   taylor kbd 390x844 lesson: handle ArrowUp changes the height (half -> full)
+ok   taylor kbd 390x844 lesson: Enter on Naprej advances ("Korak 1/8 · del 1/5" -> "Korak 1/8 · del 2/5")
+ok   taylor kbd 390x844 lesson: Space on Nazaj returns ("Korak 1/8 · del 1/5")
+ok   taylor kbd 390x844 lesson: console errors 0
+    taylor kbd 640x400 lesson: order topbar > board > tabs > panel > nav > body (32 stops)
+ok   taylor kbd 640x400 lesson: group order topbar > board > tabs > panel > nav (expected topbar > board > tabs > panel > nav, board optional)
+ok   taylor kbd 640x400 lesson: every stop visible with a focus indicator
+ok   taylor kbd 640x400 lesson: Enter on the menu button opens the menu
+ok   taylor kbd 640x400 lesson: Escape closes it and returns focus to the button
+ok   taylor kbd 640x400 lesson: arrow key moves the tab ("Razlaga" -> "Parametri")
+ok   taylor kbd 640x400 lesson: Enter on Naprej advances ("Korak 1/8 · del 1/5" -> "Korak 1/8 · del 2/5")
+ok   taylor kbd 640x400 lesson: Space on Nazaj returns ("Korak 1/8 · del 1/5")
+ok   taylor kbd 640x400 lesson: console errors 0
+ok   taylor EN 360x740: nav row is English (BackStep 1/8 · part 1/5Next)
+ok   taylor EN 360x740: walked 21 frames, nothing clipped, nav equal width
+ok   taylor EN 360x740: no Slovenian letters in phone chrome
+ok   taylor EN 360x740: console errors 0
+ok   decasteljau 320x640 exploring: no document horizontal overflow (320 <= 320)
+ok   decasteljau 320x640 exploring: panels no horizontal overflow (0)
+ok   decasteljau 320x640 exploring: nothing clipped or outside the window
+    decasteljau 320x640 exploring: board 320x320 navTop null sheetBottom 640 nav []
+ok   decasteljau 320x640 exploring: console errors 0
+ok   decasteljau 360x740 200%text exploring: no document horizontal overflow (360 <= 360)
+ok   decasteljau 360x740 200%text exploring: panels no horizontal overflow (0)
+ok   decasteljau 360x740 200%text exploring: nothing clipped or outside the window
+    decasteljau 360x740 200%text exploring: board 360x328 navTop null sheetBottom 740 nav []
+ok   decasteljau 360x740 200%text exploring: console errors 0
+ok   decasteljau 320x640 200%text exploring: no document horizontal overflow (320 <= 320)
+ok   decasteljau 320x640 200%text exploring: panels no horizontal overflow (0)
+ok   decasteljau 320x640 200%text exploring: nothing clipped or outside the window
+    decasteljau 320x640 200%text exploring: board 320x228 navTop null sheetBottom 640 nav []
+ok   decasteljau 320x640 200%text exploring: console errors 0
+ok   decasteljau 844x390 exploring: no document horizontal overflow (844 <= 844)
+ok   decasteljau 844x390 exploring: panels no horizontal overflow (0)
+ok   decasteljau 844x390 exploring: nothing clipped or outside the window
+    decasteljau 844x390 exploring: board 506x346 navTop null sheetBottom 390 nav []
+ok   decasteljau 844x390 exploring: console errors 0
+ok   decasteljau 640x400 (1280x800 at 200% zoom) exploring: no document horizontal overflow (640 <= 640)
+ok   decasteljau 640x400 (1280x800 at 200% zoom) exploring: panels no horizontal overflow (0)
+ok   decasteljau 640x400 (1280x800 at 200% zoom) exploring: nothing clipped or outside the window
+    decasteljau 640x400 (1280x800 at 200% zoom) exploring: board 320x356 navTop null sheetBottom 400 nav []
+ok   decasteljau 640x400 (1280x800 at 200% zoom) exploring: console errors 0
+ok   decasteljau 320x640 lesson: no document horizontal overflow (320 <= 320)
+ok   decasteljau 320x640 lesson: panels no horizontal overflow (0)
+ok   decasteljau 320x640 lesson: nothing clipped or outside the window
+    decasteljau 320x640 lesson: board 320x256 navTop 568 sheetBottom 568 nav [{"w":90,"top":583,"bottom":627,"text":"Nazaj"},{"w":90,"top":583,"bottom":627,"text":"Naprej"}]
+ok   decasteljau 320x640 lesson: Nazaj/Naprej inside the window
+ok   decasteljau 320x640 lesson: Nazaj/Naprej equal width 90/90
+ok   decasteljau 320x640 lesson: console errors 0
+ok   decasteljau 360x740 200%text lesson: no document horizontal overflow (360 <= 360)
+ok   decasteljau 360x740 200%text lesson: panels no horizontal overflow (0)
+ok   decasteljau 360x740 200%text lesson: nothing clipped or outside the window
+    decasteljau 360x740 200%text lesson: board 360x200 navTop 596 sheetBottom 596 nav [{"w":103,"top":647,"bottom":691,"text":"Nazaj"},{"w":103,"top":647,"bottom":691,"text":"Naprej"}]
+ok   decasteljau 360x740 200%text lesson: Nazaj/Naprej inside the window
+ok   decasteljau 360x740 200%text lesson: Nazaj/Naprej equal width 103/103
+ok   decasteljau 360x740 200%text lesson: console errors 0
+ok   decasteljau 320x640 200%text lesson: no document horizontal overflow (320 <= 320)
+ok   decasteljau 320x640 200%text lesson: panels no horizontal overflow (0)
+ok   decasteljau 320x640 200%text lesson: nothing clipped or outside the window
+    decasteljau 320x640 200%text lesson: board 320x200 navTop 496 sheetBottom 496 nav [{"w":90,"top":547,"bottom":591,"text":"Nazaj"},{"w":90,"top":547,"bottom":591,"text":"Naprej"}]
+ok   decasteljau 320x640 200%text lesson: Nazaj/Naprej inside the window
+ok   decasteljau 320x640 200%text lesson: Nazaj/Naprej equal width 90/90
+ok   decasteljau 320x640 200%text lesson: console errors 0
+ok   decasteljau 844x390 lesson: no document horizontal overflow (844 <= 844)
+ok   decasteljau 844x390 lesson: panels no horizontal overflow (0)
+ok   decasteljau 844x390 lesson: nothing clipped or outside the window
+    decasteljau 844x390 lesson: board 506x346 navTop 318 sheetBottom 318 nav [{"w":97,"top":333,"bottom":377,"text":"Nazaj"},{"w":97,"top":333,"bottom":377,"text":"Naprej"}]
+ok   decasteljau 844x390 lesson: Nazaj/Naprej inside the window
+ok   decasteljau 844x390 lesson: Nazaj/Naprej equal width 97/97
+ok   decasteljau 844x390 lesson: console errors 0
+ok   decasteljau 640x400 (1280x800 at 200% zoom) lesson: no document horizontal overflow (640 <= 640)
+ok   decasteljau 640x400 (1280x800 at 200% zoom) lesson: panels no horizontal overflow (0)
+ok   decasteljau 640x400 (1280x800 at 200% zoom) lesson: nothing clipped or outside the window
+    decasteljau 640x400 (1280x800 at 200% zoom) lesson: board 320x356 navTop 328 sheetBottom 328 nav [{"w":90,"top":343,"bottom":387,"text":"Nazaj"},{"w":90,"top":343,"bottom":387,"text":"Naprej"}]
+ok   decasteljau 640x400 (1280x800 at 200% zoom) lesson: Nazaj/Naprej inside the window
+ok   decasteljau 640x400 (1280x800 at 200% zoom) lesson: Nazaj/Naprej equal width 90/90
+ok   decasteljau 640x400 (1280x800 at 200% zoom) lesson: console errors 0
+    decasteljau kbd 390x844 exploring: order topbar > board > handle > tabs > panel > body (36 stops)
+ok   decasteljau kbd 390x844 exploring: group order topbar > board > handle > tabs > panel (expected topbar > board > handle > tabs > panel, board optional)
+ok   decasteljau kbd 390x844 exploring: every stop visible with a focus indicator
+ok   decasteljau kbd 390x844 exploring: Enter on the menu button opens the menu
+ok   decasteljau kbd 390x844 exploring: Escape closes it and returns focus to the button
+ok   decasteljau kbd 390x844 exploring: arrow key moves the tab ("Parametri" -> "Odčitki")
+ok   decasteljau kbd 390x844 exploring: handle ArrowUp changes the height (half -> full)
+ok   decasteljau kbd 390x844 exploring: console errors 0
+    decasteljau kbd 640x400 exploring: order topbar > board > tabs > panel > body (33 stops)
+ok   decasteljau kbd 640x400 exploring: group order topbar > board > tabs > panel (expected topbar > board > tabs > panel, board optional)
+ok   decasteljau kbd 640x400 exploring: every stop visible with a focus indicator
+ok   decasteljau kbd 640x400 exploring: Enter on the menu button opens the menu
+ok   decasteljau kbd 640x400 exploring: Escape closes it and returns focus to the button
+ok   decasteljau kbd 640x400 exploring: arrow key moves the tab ("Parametri" -> "Odčitki")
+ok   decasteljau kbd 640x400 exploring: console errors 0
+    decasteljau kbd 390x844 lesson: order topbar > board > handle > tabs > panel > nav > body (23 stops)
+ok   decasteljau kbd 390x844 lesson: group order topbar > board > handle > tabs > panel > nav (expected topbar > board > handle > tabs > panel > nav, board optional)
+ok   decasteljau kbd 390x844 lesson: every stop visible with a focus indicator
+ok   decasteljau kbd 390x844 lesson: Enter on the menu button opens the menu
+ok   decasteljau kbd 390x844 lesson: Escape closes it and returns focus to the button
+ok   decasteljau kbd 390x844 lesson: arrow key moves the tab ("Razlaga" -> "Parametri")
+ok   decasteljau kbd 390x844 lesson: handle ArrowUp changes the height (half -> full)
+ok   decasteljau kbd 390x844 lesson: Enter on Naprej advances ("Korak 1/7 · del 1/2" -> "Korak 1/7 · del 2/2")
+ok   decasteljau kbd 390x844 lesson: Space on Nazaj returns ("Korak 1/7 · del 1/2")
+ok   decasteljau kbd 390x844 lesson: console errors 0
+    decasteljau kbd 640x400 lesson: order topbar > board > tabs > panel > nav > body (20 stops)
+ok   decasteljau kbd 640x400 lesson: group order topbar > board > tabs > panel > nav (expected topbar > board > tabs > panel > nav, board optional)
+ok   decasteljau kbd 640x400 lesson: every stop visible with a focus indicator
+ok   decasteljau kbd 640x400 lesson: Enter on the menu button opens the menu
+ok   decasteljau kbd 640x400 lesson: Escape closes it and returns focus to the button
+ok   decasteljau kbd 640x400 lesson: arrow key moves the tab ("Razlaga" -> "Parametri")
+ok   decasteljau kbd 640x400 lesson: Enter on Naprej advances ("Korak 1/7 · del 1/2" -> "Korak 1/7 · del 2/2")
+ok   decasteljau kbd 640x400 lesson: Space on Nazaj returns ("Korak 1/7 · del 1/2")
+ok   decasteljau kbd 640x400 lesson: console errors 0
+ok   decasteljau EN 360x740: nav row is English (BackStep 1/7 · part 1/2Next)
+ok   decasteljau EN 360x740: walked 18 frames, nothing clipped, nav equal width
+ok   decasteljau EN 360x740: no Slovenian letters in phone chrome
+ok   decasteljau EN 360x740: console errors 0

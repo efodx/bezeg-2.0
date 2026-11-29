@@ -3,7 +3,7 @@
 //
 // The sheet's rectangle comes from the layout. A handle drag moves only the sheet's visual position (a transform); the resting height,
 // and so the layout, the board rectangle and the view director's refit, change once, when the pointer is released.
-import {useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode} from 'react';
+import {useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode} from 'react';
 import {useT} from '../../localization';
 import type {Rect, SheetHeight} from './phoneLayout';
 import {nearestHeight, shiftHeight} from './sheetState';
@@ -39,6 +39,10 @@ interface TabListProps {
 /** The tab pattern: one tab in the tab order, arrows (and Home/End) move focus and select. */
 export function TabList({label, items, selected, onSelect, idFor, className}: TabListProps) {
     const list = useRef<HTMLDivElement>(null);
+    // A tab row that does not fit (enlarged text, a narrow window) scrolls sideways: the chosen tab is kept in view.
+    useEffect(() => {
+        list.current?.querySelector<HTMLElement>(`[id="${idFor(selected)}"]`)?.scrollIntoView?.({block: 'nearest', inline: 'nearest'});
+    }, [selected, idFor]);
     const onKeyDown = (event: KeyboardEvent) => {
         const at = items.findIndex(item => item.id === selected);
         const target = event.key === 'ArrowRight' ? (at + 1) % items.length : event.key === 'ArrowLeft' ? (at - 1 + items.length) % items.length
