@@ -22,8 +22,9 @@ Present state only; rewritten in place at every handoff, about 8 KB at most. Pla
 ## Task status
 
 - 01-08 on master. 08 is complete. L39 waves was skipped by the owner (2026-11-29: "If the problem is only for this lesson, simply skip it"), so waves stays undeclared on the old workspace; do not revert the revert.
-- 10 is done except slice F (phone CSS, waits for 09). Status and evidence are in `docs/tasks/ux-picks-app-wide/10-closeout.md`, "Status".
-- 09 step 1 (spec draft) is done; step 2 (prototypes) is running in a side session. Owner, 2026-11-29: "Go straight to task 10", then "Go ahead" with the prototypes.
+- 10 is done; slice F (phone CSS) was handed to task 09 step 3 (handler 17, 2026-11-29). Evidence: `docs/tasks/ux-picks-app-wide/10-closeout.md`, "Status".
+- 09: the owner picked B (bottom sheet) and left O2-O5 to the phone session (master `2848c70c3`). Step 3 slices 3a-3g run in the separate phone stream: worktree `.claude/worktrees/phone-workspace`, state note `docs/reviews/phone-workspace/state.md`, session "Phone prototypes handler 1". It owns GraphHost's phone switch, `src/workspace/phone/` and the phone CSS; this stream stays out of them.
+- **This stream has no assigned slice left.** Next work is whatever the owner picks from "Follow-ups" or "For the owner" below.
 - Decisions in force:
   - text is a catalog `Message` or `FormattedValue`;
   - per-family fragments (ADR 0066);
@@ -35,17 +36,13 @@ Present state only; rewritten in place at every handoff, about 8 KB at most. Pla
 
 ## Where things are (branch `board-workspace-2`)
 
-- **Master:** `14c80840b` (handler 17, 2026-11-29): the phone spec draft, fuzz/probe results, task 10 status and the handler 16 handoff are all on master. The work branch was rebased onto it, so nothing is ahead. `origin/board-workspace-2` still points at the pre-rebase `895555169` and cannot take a plain push; master is the record, never force. Watch CI with `gh run list --branch master --limit 1` and `gh run watch <id> --exit-status`.
+- **Master:** `2848c70c3` plus this note (handler 17). `origin/board-workspace-2` is stale at the pre-rebase `895555169`; master is the record, never force.
 - **Publish:**
   - `just publish --background --recipe <runtime|tooling|docs> --base <full origin/master sha> --commits <id,id,...>`. The ids are comma-separated. Git refuses `$(...)` in this worktree, so get the sha first.
   - Then run `just publish --wait --timeout 7200` in the background.
   - `git add -u` misses new files: check `git status` for `??`.
 - **Checks:** lane-focused checks miss the real-graph shared tests (`src/graphs/base/*.graphs.test.tsx`) and the lesson smokes, so run the full `just check` for big diffs.
-- **Phone prototypes (task 09 step 2):** side session "Phone prototypes handler 1" (id d35160f6).
-  - Branch `phone-proto`, worktree `.claude/worktrees/phone-proto`, state note `docs/reviews/phone-proto/state.md`.
-  - Its preview is on the tailnet at `http://desktop-a0j72sv.tail2032db.ts.net:4490/bezeg-2.0/analysis/taylor?phone=a|b|c` (also `bezier/decasteljau`; `&learn=1`, `&metrics=1`).
-  - It messages the owner when lanes A/B/C have content, writes `docs/reviews/phone-proto/REPORT.md`, and waits for his O1-O5 choice.
-  - Next for the stream after his choice: update `docs/specs/phone-graph-workspace.md`, cut step 3 into slices, then do task 10 slice F with it.
+- **Phone stream:** session "Phone prototypes handler 1" runs task 09 step 3 (see Task status). Prototype report: `.claude/worktrees/phone-proto/docs/reviews/phone-proto/REPORT.md` (local branch, not pushed).
 - **Stream B** ("Board workspace lane B handler 4") is idle. If it sends ids, pick them with `sh .command-logs/h13-pick.sh <id>`; on an inventory totals conflict run `node .command-logs/h16-inventory-totals.cjs`.
 - **Servers:**
   - 4474: production preview of this worktree's `build/` (rebuilt at 444b4a855's code).
@@ -61,7 +58,7 @@ Present state only; rewritten in place at every handoff, about 8 KB at most. Pla
 
 ## For the owner
 
-- **Phone prototypes:** wait for the prototypes session's message, then choose O1-O5 (`docs/specs/phone-graph-workspace.md`, "Owner decisions").
+- **Asked 2026-11-29 (handler 17):** which follow-up, if any, this stream takes next, or whether it stops while the phone stream runs.
 - **Not rendered by any card:** Coons' declared corner status and the Euler/Notable per-row "zunaj pogleda" text. Both were only in the hidden panels, so they are not regressions.
 - **Lesson-mode room** is settled for now by skipping waves. prob-simulation's content still sits partly under the cards. Ask again if a later lesson hits it.
 - **Smaller:**

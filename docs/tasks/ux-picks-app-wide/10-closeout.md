@@ -20,7 +20,7 @@ Order from the triage: A extract `normalise`/`renderDeclaration` from `parity.ts
 
 ## Status (handler 16, 2026-11-29)
 
-Done except slice F (phone CSS, waits for task 09). Evidence:
+Done. Slice F (phone CSS) moved to task 09 step 3 on 2026-11-29 (handler 17), so the phone stream alone owns the phone CSS; it removes the dead rules when its presenter replaces them. Evidence:
 - **Steps 1-2:** slices A-E on master (`d1801252d`, `d5dad79e0`, `b21300371`, `58f125b40`); the source-diff review found no learner-visible loss (`.command-logs/h16-slice-C-review.md`, local); the leftover greps found nothing.
 - **Step 3:** docs in `18f63d4b5`, including a dated breaking-change entry in `docs/capabilities.md`.
 - **Step 4:**
