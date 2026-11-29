@@ -37,3 +37,17 @@ Settle and glides/Back are within the spec limits (settle limit 900, Back within
 - Board pan did not move the board on several routes (nopan), as on master; point drag not found on transformations (skip).
 - 1024x768 throttle and Taylor/phase portrait pilot throttle were only run at 1440x900.
 - Probe noise: one rerun at 1440x900 only; the throttled flicker and the point-drag long tasks were not rerun.
+
+## Follow-up (worker h16, probe2): puck drag and Taylor lesson walk cause
+Logs: `.command-logs/h16-probe2-{n,t}.{log,json}` (normal / 4x), `h16-probe2-loaf*.log` (long-animation-frame walk), `h16-probe2-prof*.log` (CPU profile of next7/10/12). Scratch: `h16-loaf.cjs`, `h16-prof.cjs`.
+
+Probe: `sliderDrag` now falls back to the first visible `.puck-strip [role=slider]` (`via: 'puck'` in the json); the flicker sampler also reads puck `aria-valuenow`. Not verified that the puck value changed during the drag (flicker 0 only).
+
+Puck drag (p95/max ms, long tasks), 1440x900 normal | 4x throttle: Taylor 16.8/16.8, 0 | 33.4/83.4, 6; transformations 16.7/16.8, 0 | 16.8/33.4, 0; phase portrait 16.7/16.8, 0 | 33.3/50, 3; Taylor lesson route 16.7/16.8, 0 | 33.4/66.7, 9. Throttled limits 40/100: all ok (long tasks reported only). Only throttled failure outside the lesson walk: phase-portrait point drag p95 49.9 (limit 40). Normal run: 12 failed checks, all lesson walk.
+
+Lesson walk cause (not fixed, no app code changed):
+- Each long task is the whole Next step run synchronously inside one `DIV.onclick` handler (LoAF: a single script, 52-112 ms, renderStart at the end of it, nothing else >25 ms in the following 1.6 s; typeset/fit run later as separate small tasks). Steps with a long task: next1,5,7,8,10,12.
+- CPU profile of that click: about 40-60 ms is forced layout (`scrollWidth`/`offsetWidth`/`getBoundingClientRect` self time 45-60 ms on next7): (a) JSXGraph `updateSize` via `updateRendererLabels` -> `update` (17-19 ms; per-label HTML-text size reads after DOM writes) and (b) lesson-card `fitFormulaRows` overflow reads `Ue` (`scrollWidth > clientWidth`, 13-20 ms; the effect that calls it runs after MathJax) plus React commit reads (3-6 ms). Remainder: curve replot (`_plotRecursive_v2`, `_RDPfindSplit`), `getDimensions`, MathJax `fontSize`. Forced layouts cost more now since the document holds the card, strip and lesson DOM; master had the same reads against a lighter page.
+- Settle 355-454 ms vs 88-102: jumps went 2 -> 0 and glides stay 1, so the board now glides to the new view (about 300 ms) where master snapped. That is the view director working, not a stall; the 937 ms throttled next7 is that glide stretched by the 4x-slowed 100+ ms click task.
+- No master build was run for a side-by-side profile, so the layout-cost attribution to the added DOM is inference.
+- Proposed fix (not small enough to apply blind): batch the label-size reads (htmlTextClipping-style skip of `updateSize` for unchanged text) and defer `fitFormulaRows` reads to one rAF after the commit; re-probe lesson walk afterwards.
