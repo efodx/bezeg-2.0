@@ -18,25 +18,60 @@ Present state only; rewritten in place at every handoff, about 8 KB at most. Pla
 - Owner, 2026-11-22: never end a turn with nothing running and nothing asked.
 - **Owner, 2026-11-27:** two parallel lane streams (A here, B per `lane-b.md`); standing permission to wrap untagged writes in any shared test in `runAs('learner', ...)` with values unchanged; worker HANDOFF 175k; Opus workers for recipe-less lanes L29, L53, L55, L58; tough choices may go to a Fable advisor (Agent `Plan`, model `fable`, effort `high`); owner-reserved decisions still go to him.
 
+
 ## Task status
 
-- 01-08 on master. 08 complete; L39 waves skipped by the owner (2026-11-29: "If the problem is only for this lesson, simply skip it"): waves stays undeclared on the old workspace, do not revert the revert. 09 phones deferred (owner, 2026-11-29: "Go straight to task 10"). 10 in progress.
-- Decisions in force: text is a catalog `Message` or `FormattedValue`; per-family fragments (ADR 0066); points are rows and legend only; display switches are actions with `pressed`; 3D boards: no view director, camera in Orodja; tables/lists and auxiliary views stay in Orodja by decision (contract frozen in 08); U8 linear-map "Način prikaza" stays in Orodja (choice puck cap 4, 7 modes).
+- 01-08 on master. 08 is complete. L39 waves was skipped by the owner (2026-11-29: "If the problem is only for this lesson, simply skip it"), so waves stays undeclared on the old workspace; do not revert the revert.
+- 10 is done except slice F (phone CSS, waits for 09). Status and evidence are in `docs/tasks/ux-picks-app-wide/10-closeout.md`, "Status".
+- 09 step 1 (spec draft) is done; step 2 (prototypes) is running in a side session. Owner, 2026-11-29: "Go straight to task 10", then "Go ahead" with the prototypes.
+- Decisions in force:
+  - text is a catalog `Message` or `FormattedValue`;
+  - per-family fragments (ADR 0066);
+  - points are rows and legend only;
+  - display switches are actions with `pressed`;
+  - 3D boards: no view director, camera in Orodja;
+  - tables/lists and auxiliary views stay in Orodja;
+  - U8 linear-map "Način prikaza" stays in Orodja (choice puck cap 4).
 
-## Task 10 closeout (branch `board-workspace-2`)
+## Where things are (branch `board-workspace-2`)
 
-- Plan: `docs/tasks/ux-picks-app-wide/10-closeout.md` (step 1 reworded: the undeclared fallback and the visible-points fit stay for waves and surface graphs; "Slices" A-F). Triage: `briefs/notes/10-triage.md`.
-- **Master:** `c4fbde41c` (CI green). On the branch, unpublished: A+B `d1801252d` + `d5dad79e0` (parity tool, 245 recordings and goldens removed; helper `src/graphs/base/declare/declarationRender.ts`), `858ad8e27` (task 10 plan). Slice C is **uncommitted** in the worktree (~400 files): old `data-declared-panel` readout/legend panels removed from 59 graph files; graph, lesson (`src/learning/content`) and smoke tests repointed to the declaration (helpers `declaredReading.testutil.ts`, `compgeo/declaredText.ts`, `projective/projectiveReading.testutil.ts`, `learning/content/lessonReading.testutil.ts`, smoke `h.readoutRow` in `tests/lesson-smoke-helpers.cjs`). Briefs: `briefs/10-slice-C.md`, `briefs/10-slice-C-lessons.md`; worker notes `.command-logs/h16-slice-C-*.md`, `h16-smoke-repoint.md`. Review of the source diff: no P1/P2 (`.command-logs/h16-slice-C-review.md`). Checks so far: all family units, lesson tests, tsc, lint, check-localization, smoke-built guided-lessons + lesson-graph-access green. Handler 16 runs full `just check` (`.command-logs/h16-check3.log`); then stage slice C (use `git add -A -- src tests docs/reviews/ux-picks-app-wide/inventory` plus explicit new files; check `git status` for untracked new files), commit, publish A+B+C+plan as one runtime batch, watch CI.
-- D+E done by handler 16: 30 orphaned catalog keys removed (sl/en lockstep, each proved unused); no stale "until task 08" comments; no pick flags, registry mirror, `setRaw` or prototype keys. Left, as their own small slices if wanted: `StaticToolsCard` (test-only fallback in `DemonstrationWorkspace.tsx` when `boardOverlay` is absent; 5 test files mount the workspace) and the written-but-unread `status` SettledReadout fields in ~20 graphs. Next: steps 3-5 of the task (docs, full checks incl. full smoke checklist and fuzzer, retire the 4460 reference: its branch/worktree is the owner's call). F (phone CSS) waits for task 09.
-- Publish: `just publish --background --recipe runtime --base <full origin/master sha> --commits <id,id,...>` (comma-separated; git refuses `$(...)` here: get the sha first), `just publish --wait --timeout 7200` in the background, then `gh run watch <id> --exit-status`. Lane focused checks miss real-graph shared tests (`src/graphs/base/*.graphs.test.tsx`) and lesson smokes; for big diffs run full `just check`.
-- **Stream B** ("Board workspace lane B handler 4", `lane-b.md`) is idle after the 08 audit. If it sends ids, pick with `sh .command-logs/h13-pick.sh <id>`; on an inventory totals conflict run `node .command-logs/h16-inventory-totals.cjs`; never pick merges.
-- **Owed:** extrema poster anti-aliasing differs intermittently in batches; linear-map poster lost its a1/a2 caption; 22 px puck buttons (task 09).
+- **Master:** `799f3bb15` (CI green) plus a background publish handler 16 started at handoff. It covers `3e4af552f` (phone spec draft), `e83bf4536` and `e304f91ce` (fuzz/probe results; the probe drags pucks), `6b2c0d449` (reverted walk fixes, recorded) and `444b4a855` (task 10 status), plus this note.
+  - Check `just publish --status` first. If it failed, fix and republish.
+  - Then watch CI with `gh run list --branch master --limit 1` and `gh run watch <id> --exit-status`.
+- **Publish:**
+  - `just publish --background --recipe <runtime|tooling|docs> --base <full origin/master sha> --commits <id,id,...>`. The ids are comma-separated. Git refuses `$(...)` in this worktree, so get the sha first.
+  - Then run `just publish --wait --timeout 7200` in the background.
+  - `git add -u` misses new files: check `git status` for `??`.
+- **Checks:** lane-focused checks miss the real-graph shared tests (`src/graphs/base/*.graphs.test.tsx`) and the lesson smokes, so run the full `just check` for big diffs.
+- **Phone prototypes (task 09 step 2):** side session "Phone prototypes handler 1" (id d35160f6).
+  - Branch `phone-proto`, worktree `.claude/worktrees/phone-proto`, state note `docs/reviews/phone-proto/state.md`.
+  - Its preview is on the tailnet at `http://desktop-a0j72sv.tail2032db.ts.net:4490/bezeg-2.0/analysis/taylor?phone=a|b|c` (also `bezier/decasteljau`; `&learn=1`, `&metrics=1`).
+  - It messages the owner when lanes A/B/C have content, writes `docs/reviews/phone-proto/REPORT.md`, and waits for his O1-O5 choice.
+  - Next for the stream after his choice: update `docs/specs/phone-graph-workspace.md`, cut step 3 into slices, then do task 10 slice F with it.
+- **Stream B** ("Board workspace lane B handler 4") is idle. If it sends ids, pick them with `sh .command-logs/h13-pick.sh <id>`; on an inventory totals conflict run `node .command-logs/h16-inventory-totals.cjs`.
+- **Servers:**
+  - 4474: production preview of this worktree's `build/` (rebuilt at 444b4a855's code).
+  - 4460: the ux-picks reference, under the watchdog `Desktop/bezeg-ux-picks/keep-vite.ps1`. The owner keeps that branch and worktree.
+  - 4483: dev server, when up.
+
+## Follow-ups (not regressions; small slices if the owner wants them)
+
+- **Taylor lesson walk:** each Next click is one 50-65 ms synchronous task, mostly forced layout. Settle is 355-454 ms, within the 900 ms limit; the longer settle is the intended glide. The two measured fixes barely helped and were reverted. A real fix targets the React commit reads and curve replot in the Next click (`briefs/notes/10-fuzz-probe.md`).
+- **Under 4x throttle:** the phase-portrait point drag has p95 49.9 ms (limit 40).
+- **Kept from task 10:** `StaticToolsCard` (test-only fallback when `boardOverlay` is absent) and the written-but-unread `status` SettledReadout fields in about 20 graphs.
+- **Owed:** extrema poster anti-aliasing varies between batches; the linear-map poster lost its a1/a2 caption; 22 px puck buttons (task 09).
 
 ## For the owner
 
-- Owner, 2026-11-29: keep the `ux-picks` branch (and worktree); keep the 4460 preview running until the phone spec is written; the phone spec draft is `docs/specs/phone-graph-workspace.md` (`3e4af552f`, O1-O5 open). Owner, 2026-11-29: "Go ahead" with the step 2 prototypes: side session "Phone prototypes handler 1" (id d35160f6, branch `phone-proto`, worktree `.claude/worktrees/phone-proto`, preview tailnet :4490, state `docs/reviews/phone-proto/state.md`, prompt `.command-logs/h16-phone-proto-prompt.md`) builds A/B/C and reports to the owner and here. Still running in task 10: fuzzer + probe table worker (`briefs/notes/10-fuzz-probe.md`).
-
-- Follow-ups found in slice C (not regressions, the content was only in the hidden panels): Coons' declared corner status (`coons_corners_met` / mismatch) is rendered by no card; Euler/Notable per-row "zunaj pogleda" text is not in the declaration.
-- Lesson-mode room, settled for now by skipping waves: the free lesson column (~470 px at 1440) is narrower than the director's 2.2 zoom-out limit allows for wide content (`fitIntent.ts:32,55-60`, `viewDirector.ts:465-467`); prob-simulation's content still sits partly under the cards. Ask again if a later lesson hits it.
-- Smaller: a "Reset layout" button (not in the spec; `resetAll` exists); inversion's board chip repeats the first Odčitki row; a table readout kind and a dropdown puck kind (task 10 candidates); de Boor's t puck shows raw `state.t` while its range follows the domain; bisection's Orodja opens folded at 1440x900.
-- Daily scheduled run 2026-11-28 failed on a parity golden; every master push since `27afa61bc` is green.
+- **Phone prototypes:** wait for the prototypes session's message, then choose O1-O5 (`docs/specs/phone-graph-workspace.md`, "Owner decisions").
+- **Not rendered by any card:** Coons' declared corner status and the Euler/Notable per-row "zunaj pogleda" text. Both were only in the hidden panels, so they are not regressions.
+- **Lesson-mode room** is settled for now by skipping waves. prob-simulation's content still sits partly under the cards. Ask again if a later lesson hits it.
+- **Smaller:**
+  - a "Reset layout" button;
+  - inversion's board chip repeats the first Odčitki row;
+  - table readout kind and dropdown puck kind;
+  - de Boor's t puck shows raw `state.t`;
+  - bisection's Orodja opens folded at 1440x900;
+  - the Odčitki card grip does not move with ArrowRight;
+  - library search is not typo-tolerant.
+- **Daily scheduled run:** 2026-11-28 failed on a parity golden (parity is now removed). Every master push since `27afa61bc` is green.
