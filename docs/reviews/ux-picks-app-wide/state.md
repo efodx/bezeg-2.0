@@ -24,7 +24,7 @@ Present state only; rewritten in place at every handoff, about 8 KB at most. Pla
 - 01-08 on master. 08 is complete. L39 waves was skipped by the owner (2026-11-29: "If the problem is only for this lesson, simply skip it"), so waves stays undeclared on the old workspace; do not revert the revert.
 - 10 is done; slice F (phone CSS) was handed to task 09 step 3 (handler 17, 2026-11-29). Evidence: `docs/tasks/ux-picks-app-wide/10-closeout.md`, "Status".
 - 09: the owner picked B (bottom sheet) and left O2-O5 to the phone session (master `2848c70c3`). Step 3 slices 3a-3g run in the separate phone stream: worktree `.claude/worktrees/phone-workspace`, state note `docs/reviews/phone-workspace/state.md`, session "Phone prototypes handler 1". It owns GraphHost's phone switch, `src/workspace/phone/` and the phone CSS; this stream stays out of them.
-- **Follow-up order (handler 17, owner "coordinate with that stream and decide", 2026-11-29):** done: typo-tolerant library search (`1f63912e7`), keyboard grip pickup (`a627cb05d`); the inversion chip hiding in that commit broke the lesson smoke T5 (in the lesson the Odčitki row is not visible, the chip is the only visible state sentence) and was restored in `3b52e1a0c` — hide it only where the row is visible, or leave it; de Boor t puck already formatted (no change); bisection Orodja fold comes from the shared two-open budget, contents correct (no change). Linear-map poster caption restored, poster-only (clips sweep a₁) (`5e02f5332`, CI green). (f) phase-portrait profiled, no change (see Follow-ups). Nothing is left before phone slice 3d. After 3d: (e)+(f) together, the workspace re-render per edit (Taylor Next click, first drag) (the phone stream owns DemonstrationWorkspace.tsx and lesson navigation until then). Dropped: "Reset layout" button (new control). Phone stream says only (e) conflicts; it reads PuckStrip.tsx, cardSpecs.tsx, BoardCards.tsx and pucksModel.ts: tell it before changing their exports.
+- **Follow-up order (handler 17, owner "coordinate with that stream and decide", 2026-11-29):** done: typo-tolerant library search (`1f63912e7`), keyboard grip pickup (`a627cb05d`); the inversion chip hiding in that commit broke the lesson smoke T5 (in the lesson the Odčitki row is not visible, the chip is the only visible state sentence) and was restored in `3b52e1a0c` — hide it only where the row is visible, or leave it; de Boor t puck already formatted (no change); bisection Orodja fold comes from the shared two-open budget, contents correct (no change). Linear-map poster caption restored, poster-only (clips sweep a₁) (`5e02f5332`, CI green). (e) Taylor and (f) phase-portrait were measured on production after phone 3d; two fixes (readouts rect-read gate, caption layout cache) gave no reliable gain and were reverted (see Follow-ups). **The follow-up list this stream could do is exhausted.** Dropped: "Reset layout" button (new control). Phone stream says only (e) conflicts; it reads PuckStrip.tsx, cardSpecs.tsx, BoardCards.tsx and pucksModel.ts: tell it before changing their exports.
 - Decisions in force:
   - text is a catalog `Message` or `FormattedValue`;
   - per-family fragments (ADR 0066);
@@ -36,7 +36,7 @@ Present state only; rewritten in place at every handoff, about 8 KB at most. Pla
 
 ## Where things are (branch `board-workspace-2`)
 
-- **Master:** `2848c70c3` plus this note (handler 17). `origin/board-workspace-2` is stale at the pre-rebase `895555169`; master is the record, never force.
+- **Master:** `cbca8e75a` and later (phone stream publishes too) plus this note (handler 17). `origin/board-workspace-2` is stale at the pre-rebase `895555169`; master is the record, never force.
 - **Publish:**
   - `just publish --background --recipe <runtime|tooling|docs> --base <full origin/master sha> --commits <id,id,...>`. The ids are comma-separated. Git refuses `$(...)` in this worktree, so get the sha first.
   - Then run `just publish --wait --timeout 7200` in the background.
@@ -45,20 +45,21 @@ Present state only; rewritten in place at every handoff, about 8 KB at most. Pla
 - **Phone stream:** session "Phone prototypes handler 1" runs task 09 step 3 (see Task status). Prototype report: `.claude/worktrees/phone-proto/docs/reviews/phone-proto/REPORT.md` (local branch, not pushed).
 - **Stream B** ("Board workspace lane B handler 4") is idle. If it sends ids, pick them with `sh .command-logs/h13-pick.sh <id>`; on an inventory totals conflict run `node .command-logs/h16-inventory-totals.cjs`.
 - **Servers:**
-  - 4474: production preview of this worktree's `build/` (rebuilt at 444b4a855's code).
+  - 4474: production preview of this worktree's `build/`; stopped. Start with `node node_modules/vite/bin/vite.js preview --port 4474 --strictPort --host 127.0.0.1` (the `npx` form exits 127 here) after `just build`.
   - 4460: the ux-picks reference, under the watchdog `Desktop/bezeg-ux-picks/keep-vite.ps1`. The owner keeps that branch and worktree.
   - 4483: dev server, when up.
 
 ## Follow-ups (not regressions; small slices if the owner wants them)
 
-- **Taylor lesson walk:** each Next click is one 50-65 ms synchronous task, mostly forced layout. Settle is 355-454 ms, within the 900 ms limit; the longer settle is the intended glide. The two measured fixes barely helped and were reverted. A real fix targets the React commit reads and curve replot in the Next click (`briefs/notes/10-fuzz-probe.md`).
-- **Under 4x throttle:** the phase-portrait point drag has p95 49.9 ms (limit 40). Handler 17 profiled it (`briefs/notes/h17-w3.md`): only the first drag per load is slow, and the cost is the workspace React re-render per edit (ReadoutsBody, BoardCards, DemonstrationWorkspace, GraphHost), the same root as the Taylor walk. Do it with (e) after phone slice 3d, measured on a production preview, not dev.
+- **Taylor lesson walk:** each Next click is one 57-112 ms synchronous task; settle 406-414 ms (limit 900). Production profile (handler 17, `.command-logs/h17-w5/`): about 40 ms is `BaseGraph` morphStep/setBoundingBox/replaceScene, React about 11 ms, lesson math-fit about 3 ms. Four measured fixes so far gave nothing. A real fix is in shared `BaseGraph` scene replacement; treat it as its own slice with the real-graph shared tests.
+- **Phase-portrait drag under 4x throttle:** p95 50-67 ms on every drag (limit 40); the "first drag only" result was a script bug. Production profile: `seedCaptionOffset` about 40%, `syncBoard` about 30%, React about 6%. A readouts rect-read gate (patch `.command-logs/h17-w5/readouts-gate.patch`) and a per-update caption layout cache (`.command-logs/h17-w6/ab.log`) were measured A/B and gave no reliable gain: p95 sits on frame-quantised 50/66.7 ms steps. Relaxing the throttled limit or rethinking caption placement is an owner call.
 - **Kept from task 10:** `StaticToolsCard` (test-only fallback when `boardOverlay` is absent) and the written-but-unread `status` SettledReadout fields in about 20 graphs.
 - **Owed:** extrema poster flips between two captures (sha 94b539… vs 479d6d…, ~660 px sub-pixel shift on the parabola); handler 17's worker could not reproduce it in ~25 runs, and a second present in one capture always gives 479d (`briefs/notes/h17-w4.md`). 22 px puck buttons (task 09).
 
 ## For the owner
 
-- **Memory, 2026-11-29 (handler 17):** twice the machine ran low on memory and Claude Code stopped the 4483 dev server and publish waits; the detached publishes kept running. Owner: "Resume and free memory" (restart waits; stop only this stream's stale servers). The 4472/4474 previews are stopped; 4483 is down. Master `5e02f5332`, CI green.
+- **Memory, 2026-11-29 (handler 17):** twice the machine ran low on memory and Claude Code stopped the 4483 dev server and publish waits; the detached publishes kept running. Owner: "Resume and free memory" (restart waits; stop only this stream's stale servers). The 4472/4474 previews are stopped; 4483 is down.
+- **Asked 2026-11-29 (handler 17):** the follow-up list is exhausted; what should this stream do next, or should it stop while the phone stream finishes task 09?
 - **Not rendered by any card:** Coons' declared corner status and the Euler/Notable per-row "zunaj pogleda" text. Both were only in the hidden panels, so they are not regressions.
 - **Lesson-mode room** is settled for now by skipping waves. prob-simulation's content still sits partly under the cards. Ask again if a later lesson hits it.
 - **Smaller:**
