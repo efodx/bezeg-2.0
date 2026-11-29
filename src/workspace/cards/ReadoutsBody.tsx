@@ -1,11 +1,12 @@
 import {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {formatNumber} from '../../analysis/format';
 import {currentLanguage, isMessageNumber, renderMessage, useT, type Message, type MessageNumber} from '../../localization';
-import type {FormattedValue, FormulaDeclaration, LegendEntry, ReadoutGroup, ReadoutNote, ReadoutRow} from '../../graphs/base/declare/graphDeclaration';
+import type {FormattedValue, FormulaDeclaration, LegendEntry, ReadoutGroup, ReadoutNote, ReadoutRow, StatusLine} from '../../graphs/base/declare/graphDeclaration';
 import {LiveReadout, SettledReadout} from '../../graphs/base/controls/LiveReadout';
 import {bareName} from '../pucks/puckSymbol';
 import {useIsMeasurePass, useNotesDisclosure} from './MeasurePass';
 import {Swatch, type DrawnObject} from './Swatch';
+import {StatusBody} from './StatusBody';
 import {Tex} from './Tex';
 import './cards.css';
 
@@ -106,6 +107,8 @@ export interface ReadoutsBodyProps {
     formula?: FormulaDeclaration;
     groups: readonly ReadoutGroup[];
     notes?: readonly ReadoutNote[];
+    /** The declared status lines, shown at the top above the groups. */
+    status?: readonly StatusLine[];
     /** The lesson frame's highlighted row and note ids. */
     highlight?: readonly string[];
     /** The graph's legend: a row with `legend` shows that entry's swatch, taking its colour from `drawnObject`. */
@@ -164,6 +167,7 @@ export function ReadoutsBody(props: ReadoutsBodyProps) {
         row?.scrollIntoView?.({block: 'nearest'});
     }, [highlightKey]);
     return <div className="ws-readouts" ref={root}>
+        <StatusBody lines={props.status}/>
         {props.formula && <div className="ws-formula" data-card-row="" data-formula="">
             <span className="ws-formula-label">{renderMessage(props.formula.label)}</span>
             <Tex tex={props.formula.tex} className="ws-formula-tex"/>

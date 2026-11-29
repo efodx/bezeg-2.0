@@ -7,6 +7,7 @@ import type {BaseGraphState} from '../../graphs/base/BaseGraph';
 import type {Anchor} from '../layout/boardLayout';
 import {LegendBody, isLegendHidden, shownLegendEntries} from '../cards/LegendBody';
 import {ReadoutsBody} from '../cards/ReadoutsBody';
+import {outcomeStatusLines} from '../cards/StatusBody';
 import {SectionBody} from '../cards/SectionBody';
 
 export type PresentedGraph = BaseGraph<BaseGraphState>;
@@ -61,11 +62,12 @@ export function buildCardSpecs(graph: PresentedGraph, declaration: GraphDeclarat
 
   const groups = declaration.readouts ?? [];
   const notes = declaration.notes ?? [];
-  if (groups.some(group => group.rows.length > 0) || declaration.formula || notes.length > 0) {
+  const status = outcomeStatusLines(declaration.status);
+  if (groups.some(group => group.rows.length > 0) || declaration.formula || notes.length > 0 || status.length > 0) {
     specs.push({
       id: READOUTS_ID, title: message('shell_card_readouts'), priority: PRIORITY.readouts, defaultAnchor: 'tr', defaultOrder: 0,
-      shape: `${declaration.formula ? 'formula' : ''};${groups.map(group => `${group.id}:${group.rows.map(row => row.id).join(',')}`).join('|')};${notes.map(note => note.id).join(',')}`,
-      body: <ReadoutsBody formula={declaration.formula} groups={groups} notes={notes} highlight={highlight} legend={legend} drawnObject={drawnObject}/>,
+      shape: `${declaration.formula ? 'formula' : ''};${groups.map(group => `${group.id}:${group.rows.map(row => row.id).join(',')}`).join('|')};${notes.map(note => note.id).join(',')};${status.map(line => `${line.id}${line.tone ?? ''}`).join(',')}`,
+      body: <ReadoutsBody formula={declaration.formula} groups={groups} notes={notes} status={status} highlight={highlight} legend={legend} drawnObject={drawnObject}/>,
     });
   }
 

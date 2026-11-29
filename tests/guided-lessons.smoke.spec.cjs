@@ -2475,8 +2475,11 @@ const conicFocal = {
 };
 
 // Coons patch: the shown-surface select differs along the lesson. Per step 1..7: S, Lc, Ld, S, S, S (one corner moved, linked corners off), S.
-// The corner status (met at every step but 6, mismatch there) is a declared status line that no card renders yet, so it is not checked here (task 10 follow-up).
+// The corner status (met at every step but 6, mismatch there) is the declared status at the top of the Odčitki card; its text is read at every step (SL and EN walks).
 const COONS_SHOWN = ['s', 'lc', 'ld', 's', 's', 's', 's'];
+const COONS_MET = /^(Vse štiri robne krivulje se stikajo v vogalih\.|All four boundary curves meet at the corners\.)$/;
+const COONS_MISMATCH = /^(Vogal \(u, v\) = .+: krajišči sta narazen za .+\.|Corner \(u, v\) = .+: the end points are .+ apart\.)$/;
+const COONS_NO_INTERPOLATION = /^(Coonsova ploskev S ne interpolira robnih krivulj: .+|The Coons patch S does not interpolate the boundary curves: .+)$/;
 const coonsPatch = {
     id: 'patch-coons',
     path: `${BASE}/patches/coons`,
@@ -2485,6 +2488,18 @@ const coonsPatch = {
     minFrames: 16, // the SL and EN walks visit 16 frames (prediction and reveal per guided step, calculation frames on steps 4 and 5)
     stepProbe: async (page, ctx, step, label) => {
         await expect.poll(() => page.getByRole('radiogroup', {name: /^(Ploskev|Surface)$/}).getByRole('radio', {checked: true}).innerText().then(s => s.trim().toLowerCase()), {message: `Coons shown surface at ${label}`}).toBe(COONS_SHOWN[step - 1]);
+        await h.readoutRow(page, 'centre'); // unfolds the Odčitki card
+        const status = page.locator('#board-card-readouts [data-status-line]');
+        if (step === 6) {
+            await expect.poll(() => status.evaluateAll(lines => lines.map(line => line.getAttribute('data-status-line'))), {message: `Coons corner status ids at ${label}`})
+                .toEqual([expect.stringMatching(/^corner-/), 'no-interpolation']);
+            const texts = (await status.allInnerTexts()).map(text => text.replace(/^!\s*/, '').trim());
+            expect(texts[0], `Coons mismatch text at ${label}`).toMatch(COONS_MISMATCH);
+            expect(texts[1], `Coons no-interpolation text at ${label}`).toMatch(COONS_NO_INTERPOLATION);
+        } else {
+            await expect.poll(() => status.evaluateAll(lines => lines.map(line => line.getAttribute('data-status-line'))), {message: `Coons corner status at ${label}`}).toEqual(['corners']);
+            expect((await status.first().innerText()).replace(/^✓\s*/, '').trim(), `Coons met text at ${label}`).toMatch(COONS_MET);
+        }
     },
 };
 

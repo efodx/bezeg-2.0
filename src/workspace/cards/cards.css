@@ -84,3 +84,12 @@
 .board-card .ws-actions .btn:hover { border-color: var(--board-ink-quiet); background: var(--board-tint); }
 @media (pointer: coarse) { .board-card .ws-group-title, .board-card .ws-more, .board-card .ws-actions .btn { min-height: 44px; } }
 @media (prefers-reduced-motion: reduce) { .board-card .ws-group-title, .board-card .ws-group-title::after { transition: none; } }
+
+/* Declared status lines (StatusBody), at the top of Odčitki. Tone has a mark besides its colour: a check for success, an exclamation mark for a warning. */
+.ws-status { display: flex; flex-direction: column; gap: 4px; }
+.ws-status-line { display: flex; align-items: baseline; gap: 6px; margin: 0; padding: 1px 9px; font-size: .8125rem; line-height: 1.4; color: var(--board-ink-quiet); overflow-wrap: anywhere; }
+.ws-status-line.is-success { color: var(--board-accent); }
+.ws-status-line.is-warning { color: #8a4a35; }
+.ws-status-mark { flex: none; display: inline-block; width: 1.1em; text-align: center; font-weight: 700; }
+.ws-status-line.is-warning .ws-status-mark { border: 1.5px solid currentColor; border-radius: 50%; width: 1.05em; height: 1.05em; line-height: 1; font-size: .75rem; }
+.ws-status + :is(.ws-formula, .ws-group, .ws-notes) { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--board-rule); }
