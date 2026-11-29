@@ -181,7 +181,6 @@ function TopBar({rect, host, t, director, onHide, onExit}: {rect: Rect; host: Wo
     </header>;
 }
 
-/** The "⋯" menu button pattern: Escape closes and returns focus to the button, arrows move, Tab and a press outside close; no overlay. */
 /** The lesson title as an accessible name: TeX delimiters dropped. */
 const plainTitle = (title: string) => title.replace(/\\[()[\]]/g, '');
 
@@ -192,6 +191,7 @@ function MenuHeading({title}: {title: string}) {
     return <div ref={ref} className="phone-menu-heading" role="presentation" data-phone="menu-heading">{title}</div>;
 }
 
+/** The "⋯" menu button pattern: Escape closes and returns focus to the button, arrows move, Tab and a press outside close; no overlay. */
 function MoreMenu({host, t, director, onHide, onExit}: {host: WorkspaceCardHost; t: ReturnType<typeof useT>} & MenuContext) {
     const {language, locked} = useLanguage();
     const [open, setOpen] = useState(false);
