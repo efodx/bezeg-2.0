@@ -43,7 +43,7 @@ ok   taylor 360x740 200% text: sheet does not overlap board (board bottom 416, s
 ok   taylor 360x740 200% text: sheet within window
 ok   taylor 360x740 200% text: no horizontal overflow (0, 0)
 ok   taylor 360x740: 200% handle row and tabs not clipped {"bad":[],"tabsTall":88,"textFits":true}
-ok   taylor 360x740: no console errors 
+ok   taylor 360x740: no console errors
 ok   taylor 390x844 initial: board rect equals layout ({"x":0,"y":44,"w":390,"h":422,"b":466,"r":390} vs {"x":0,"y":44,"w":390,"h":422})
 ok   taylor 390x844 initial: sheet does not overlap board (board bottom 466, sheet top 466, left 0)
 ok   taylor 390x844 initial: sheet within window
@@ -86,7 +86,7 @@ ok   taylor 390x844 200% text: sheet does not overlap board (board bottom 510, s
 ok   taylor 390x844 200% text: sheet within window
 ok   taylor 390x844 200% text: no horizontal overflow (0, 0)
 ok   taylor 390x844: 200% handle row and tabs not clipped {"bad":[],"tabsTall":88,"textFits":true}
-ok   taylor 390x844: no console errors 
+ok   taylor 390x844: no console errors
 ok   taylor 320x640 initial: board rect equals layout ({"x":0,"y":44,"w":320,"h":320,"b":364,"r":320} vs {"x":0,"y":44,"w":320,"h":320})
 ok   taylor 320x640 initial: sheet does not overlap board (board bottom 364, sheet top 364, left 0)
 ok   taylor 320x640 initial: sheet within window
@@ -129,7 +129,7 @@ ok   taylor 320x640 200% text: sheet does not overlap board (board bottom 316, s
 ok   taylor 320x640 200% text: sheet within window
 ok   taylor 320x640 200% text: no horizontal overflow (0, 0)
 ok   taylor 320x640: 200% handle row and tabs not clipped {"bad":[],"tabsTall":88,"textFits":true}
-ok   taylor 320x640: no console errors 
+ok   taylor 320x640: no console errors
 ok   taylor 844x390 initial: board rect equals layout ({"x":0,"y":44,"w":506,"h":346,"b":390,"r":506} vs {"x":0,"y":44,"w":506,"h":346})
 ok   taylor 844x390 initial: sheet does not overlap board (board bottom 390, sheet top 0, left 506)
 ok   taylor 844x390 initial: sheet within window
@@ -142,7 +142,7 @@ ok   taylor 844x390 after tabs: board rect equals layout ({"x":0,"y":44,"w":506,
 ok   taylor 844x390 after tabs: sheet does not overlap board (board bottom 390, sheet top 0, left 506)
 ok   taylor 844x390 after tabs: sheet within window
 ok   taylor 844x390 after tabs: no horizontal overflow (0, 0)
-ok   taylor 844x390: no console errors 
+ok   taylor 844x390: no console errors
 ok   decasteljau 360x740 initial: board rect equals layout ({"x":0,"y":44,"w":360,"h":370,"b":414,"r":360} vs {"x":0,"y":44,"w":360,"h":370})
 ok   decasteljau 360x740 initial: sheet does not overlap board (board bottom 414, sheet top 414, left 0)
 ok   decasteljau 360x740 initial: sheet within window
@@ -185,7 +185,7 @@ ok   decasteljau 360x740 200% text: sheet does not overlap board (board bottom 4
 ok   decasteljau 360x740 200% text: sheet within window
 ok   decasteljau 360x740 200% text: no horizontal overflow (0, 0)
 ok   decasteljau 360x740: 200% handle row and tabs not clipped {"bad":[],"tabsTall":88,"textFits":true}
-ok   decasteljau 360x740: no console errors 
+ok   decasteljau 360x740: no console errors
 ok   decasteljau 390x844 initial: board rect equals layout ({"x":0,"y":44,"w":390,"h":422,"b":466,"r":390} vs {"x":0,"y":44,"w":390,"h":422})
 ok   decasteljau 390x844 initial: sheet does not overlap board (board bottom 466, sheet top 466, left 0)
 ok   decasteljau 390x844 initial: sheet within window
@@ -228,7 +228,7 @@ ok   decasteljau 390x844 200% text: sheet does not overlap board (board bottom 5
 ok   decasteljau 390x844 200% text: sheet within window
 ok   decasteljau 390x844 200% text: no horizontal overflow (0, 0)
 ok   decasteljau 390x844: 200% handle row and tabs not clipped {"bad":[],"tabsTall":88,"textFits":true}
-ok   decasteljau 390x844: no console errors 
+ok   decasteljau 390x844: no console errors
 ok   decasteljau 320x640 initial: board rect equals layout ({"x":0,"y":44,"w":320,"h":320,"b":364,"r":320} vs {"x":0,"y":44,"w":320,"h":320})
 ok   decasteljau 320x640 initial: sheet does not overlap board (board bottom 364, sheet top 364, left 0)
 ok   decasteljau 320x640 initial: sheet within window
@@ -271,7 +271,7 @@ ok   decasteljau 320x640 200% text: sheet does not overlap board (board bottom 3
 ok   decasteljau 320x640 200% text: sheet within window
 ok   decasteljau 320x640 200% text: no horizontal overflow (0, 0)
 ok   decasteljau 320x640: 200% handle row and tabs not clipped {"bad":[],"tabsTall":88,"textFits":true}
-ok   decasteljau 320x640: no console errors 
+ok   decasteljau 320x640: no console errors
 ok   decasteljau 844x390 initial: board rect equals layout ({"x":0,"y":44,"w":506,"h":346,"b":390,"r":506} vs {"x":0,"y":44,"w":506,"h":346})
 ok   decasteljau 844x390 initial: sheet does not overlap board (board bottom 390, sheet top 0, left 506)
 ok   decasteljau 844x390 initial: sheet within window
@@ -284,5 +284,5 @@ ok   decasteljau 844x390 after tabs: board rect equals layout ({"x":0,"y":44,"w"
 ok   decasteljau 844x390 after tabs: sheet does not overlap board (board bottom 390, sheet top 0, left 506)
 ok   decasteljau 844x390 after tabs: sheet within window
 ok   decasteljau 844x390 after tabs: no horizontal overflow (0, 0)
-ok   decasteljau 844x390: no console errors 
+ok   decasteljau 844x390: no console errors
 ```
