@@ -380,7 +380,7 @@ function validateGeneratedPreviews(catalogDemonstrations, options = {}) {
         const demonstration = demonstrationsById.get(id);
         const capture = capturesById.get(id);
         assertMotionPosterCamera(demonstration, capture, motion);
-        if (previewCapture.isRecipeAligned(id) &&
+        if (previewCapture.isRecipeAligned(id) && !recipes[id].caption &&
             (motion.samples?.[0]?.capture?.sha256 !== capturesById.get(id).sha256 || motion.samples?.at(-1)?.capture?.sha256 !== capturesById.get(id).sha256)) {
             throw new Error(`Motion loop does not return to its recipe poster: ${id}`);
         }

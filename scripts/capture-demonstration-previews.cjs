@@ -286,6 +286,18 @@ async function presentBoard(boardLocator, demonstration, recipe, configuration =
                         });
                     };
                     [...axisGridObjects].forEach(includeContextDependents);
+                    // A poster-only caption for a graph whose board no longer carries the line (it is a declared readout row now): one idempotent overlay in the frame's bottom-left corner.
+                    if (options.caption) {
+                        let caption = container.querySelector('[data-capture-caption]');
+                        if (!caption) {
+                            caption = document.createElement('div');
+                            caption.dataset.captureCaption = '1';
+                            container.appendChild(caption);
+                        }
+                        caption.textContent = options.caption;
+                        caption.style.cssText = 'position:absolute;left:10px;bottom:8px;z-index:5;pointer-events:none;padding:3px 8px;border-radius:4px;' +
+                            'background:#fffdf5;color:#2b2b2b;font:italic ' + options.captureTextSize + 'px/' + options.captureTextLineHeight + ' "Latin Modern Math", "STIX Two Text", Georgia, serif;white-space:nowrap;';
+                    }
                     let applyTextPolicy;
                     if (options.text) {
                         const applyText = new Function('return (' + options.applyCaptureTextSource + ')')();
@@ -589,6 +601,7 @@ async function presentBoard(boardLocator, demonstration, recipe, configuration =
                     captureConstructionStrokeScale,
                     keepCoordinateContext: demonstrations.coordinateContextPolicy(demonstration) === 'retain',
                     text: captureTextPolicy(recipe),
+                    caption: configuration.posterCaption ? recipe.caption : undefined,
                     applyCaptureTextSource: applyCaptureText.toString(),
                 });
 
@@ -737,7 +750,7 @@ async function main() {
                     await document.fonts.ready;
                 });
 
-                const scene = await presentBoard(boardLocator, demonstration, recipe);
+                const scene = await presentBoard(boardLocator, demonstration, recipe, {posterCaption: true});
                 // Convexity deliberately reveals the derivative conclusion at the motion payoff;
                 // its poster shows the geometric comparison first.
                 // (extrema: the capture-text policy decides its text; no conclusion row is forced visible.)
@@ -851,6 +864,8 @@ async function main() {
         // recaptures that id's poster and clip in fresh contexts, up to twice; the equality itself is never loosened.
         const activeMotions = () => diagnosticMotions || motions;
         for (const id of activeMotions().map(motion => motion.id)) {
+            // A poster caption (the board no longer draws the line) is the only difference between poster and clip frames, and a swept clip leaves its poster state, so the equality does not apply.
+            if (recipes[id]?.caption) continue;
             if (!previewCapture.isRecipeAligned(id)) continue;
             for (let retry = 0; ; retry++) {
                 const motion = activeMotions().find(m => m.id === id);

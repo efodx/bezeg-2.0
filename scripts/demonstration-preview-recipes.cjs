@@ -339,12 +339,16 @@ const captureText = {
     // Linear map (B8f): the basis vector, the eigen and discriminant tags stay; the other readouts are values the motion shows.
     // monotone-triangulation: the vertex names v1, v2, ... sit under the point glyphs, the square and the ring of the marked vertices (as monotone-partition): Remove.
     'monotone-triangulation': {keep: [], strip: []},
-    'linear-map': {keep: [/^a₁ = /, /^[τδ]$/, /^Δ = 0$/], strip: []},
+    'linear-map': {keep: [/^[τδ]$/, /^Δ = 0$/], strip: []},
     // Plane geometry (B8g): the collinearity sentences go; the inscribed-angle readout keeps its values without symbols or words.
     'euler-line': {keep: [], strip: []},
     'simson-line': {keep: [], strip: []},
     'inscribed-angle': {keep: [/°/], strip: [/∠[A-Z]{3} = /g, /središčni kot = /]},
 };
+
+// Poster-only captions: the board no longer draws these lines (they are Odčitki rows), so the capture overlays them.
+// linear-map: the image columns of example A, asserted exactly by the column-handle check (2, 1) and (-1, 1).
+const posterCaptions = {'linear-map': 'a₁ = (2, 1), a₂ = (−1, 1)'};
 
 const recipes = Object.fromEntries(Object.entries(targets).map(([id, [intent, actions, window]]) => [id, {
     id, intent, actions, checkpoint: actions.length ? 'after-explicit-setup' : 'keep-default',
@@ -353,6 +357,7 @@ const recipes = Object.fromEntries(Object.entries(targets).map(([id, [intent, ac
     annotations: captureText[id] ? 'capture-text-policy' : surfaceCameras[id] ? 'retain-surface-view-native-labels'
         : id.startsWith('rational') || id === 'farin' ? 'retain-weight-text-hide-point-names' : 'hide-point-names-retain-concept-text',
     ...(captureText[id] ? {text: captureText[id]} : {}),
+    ...(posterCaptions[id] ? {caption: posterCaptions[id]} : {}),
 }]));
 
 function sameCamera(a, b, tolerance = 1e-9) {

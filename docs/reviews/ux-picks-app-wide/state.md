@@ -24,7 +24,7 @@ Present state only; rewritten in place at every handoff, about 8 KB at most. Pla
 - 01-08 on master. 08 is complete. L39 waves was skipped by the owner (2026-11-29: "If the problem is only for this lesson, simply skip it"), so waves stays undeclared on the old workspace; do not revert the revert.
 - 10 is done; slice F (phone CSS) was handed to task 09 step 3 (handler 17, 2026-11-29). Evidence: `docs/tasks/ux-picks-app-wide/10-closeout.md`, "Status".
 - 09: the owner picked B (bottom sheet) and left O2-O5 to the phone session (master `2848c70c3`). Step 3 slices 3a-3g run in the separate phone stream: worktree `.claude/worktrees/phone-workspace`, state note `docs/reviews/phone-workspace/state.md`, session "Phone prototypes handler 1". It owns GraphHost's phone switch, `src/workspace/phone/` and the phone CSS; this stream stays out of them.
-- **This stream has no assigned slice left.** Next work is whatever the owner picks from "Follow-ups" or "For the owner" below.
+- **Follow-up order (handler 17, owner "coordinate with that stream and decide", 2026-11-29):** done: typo-tolerant library search (`1f63912e7`), keyboard grip pickup (`a627cb05d`); the inversion chip hiding in that commit broke the lesson smoke T5 (in the lesson the Odčitki row is not visible, the chip is the only visible state sentence) and was restored in `3b52e1a0c` — hide it only where the row is visible, or leave it; de Boor t puck already formatted (no change); bisection Orodja fold comes from the shared two-open budget, contents correct (no change). Next: (f) phase-portrait drag p95, (g) extrema/linear-map posters. After phone slice 3d: (e) Taylor Next-click cost (the phone stream owns DemonstrationWorkspace.tsx and lesson navigation until then). Dropped: "Reset layout" button (new control). Phone stream says only (e) conflicts; it reads PuckStrip.tsx, cardSpecs.tsx, BoardCards.tsx and pucksModel.ts: tell it before changing their exports.
 - Decisions in force:
   - text is a catalog `Message` or `FormattedValue`;
   - per-family fragments (ADR 0066);
@@ -52,13 +52,13 @@ Present state only; rewritten in place at every handoff, about 8 KB at most. Pla
 ## Follow-ups (not regressions; small slices if the owner wants them)
 
 - **Taylor lesson walk:** each Next click is one 50-65 ms synchronous task, mostly forced layout. Settle is 355-454 ms, within the 900 ms limit; the longer settle is the intended glide. The two measured fixes barely helped and were reverted. A real fix targets the React commit reads and curve replot in the Next click (`briefs/notes/10-fuzz-probe.md`).
-- **Under 4x throttle:** the phase-portrait point drag has p95 49.9 ms (limit 40).
+- **Under 4x throttle:** the phase-portrait point drag has p95 49.9 ms (limit 40). Handler 17 profiled it (`briefs/notes/h17-w3.md`): only the first drag per load is slow, and the cost is the workspace React re-render per edit (ReadoutsBody, BoardCards, DemonstrationWorkspace, GraphHost), the same root as the Taylor walk. Do it with (e) after phone slice 3d, measured on a production preview, not dev.
 - **Kept from task 10:** `StaticToolsCard` (test-only fallback when `boardOverlay` is absent) and the written-but-unread `status` SettledReadout fields in about 20 graphs.
 - **Owed:** extrema poster anti-aliasing varies between batches; the linear-map poster lost its a1/a2 caption; 22 px puck buttons (task 09).
 
 ## For the owner
 
-- **Asked 2026-11-29 (handler 17):** which follow-up, if any, this stream takes next, or whether it stops while the phone stream runs.
+- **Memory, 2026-11-29 (handler 17):** the machine ran low on memory and Claude Code stopped the 4483 dev server and the publish wait; the detached publish of `a627cb05d` kept running. Check `just publish --status`.
 - **Not rendered by any card:** Coons' declared corner status and the Euler/Notable per-row "zunaj pogleda" text. Both were only in the hidden panels, so they are not regressions.
 - **Lesson-mode room** is settled for now by skipping waves. prob-simulation's content still sits partly under the cards. Ask again if a later lesson hits it.
 - **Smaller:**

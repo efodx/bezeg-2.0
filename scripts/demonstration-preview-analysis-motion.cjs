@@ -56,8 +56,8 @@ function observeBoard(page, xValues) {
             if (o.point1 && o.point2) line.ends = [o.point1, o.point2].map(p => ({x: finite(p.X()), y: finite(p.Y())}));
             return line;
         });
-        const readouts = Object.fromEntries([...document.querySelectorAll('[data-readout]')]
-            .map(e => [e.dataset.readout, e.querySelector('dd')?.textContent?.trim() ?? '']));
+        const readouts = Object.fromEntries([...document.querySelectorAll('[data-readout], [data-card-readout]')]
+            .map(e => [e.dataset.readout ?? e.dataset.cardReadout, e.querySelector('dd')?.textContent?.trim() ?? '']));
         const reveals = Object.fromEntries([...document.querySelectorAll('[data-revealed]')]
             .map(e => [e.dataset.action, e.getAttribute('data-revealed')]));
         // A toggle puck reveals as its old data-action toggle did: key show-x reads as toggle-x.
