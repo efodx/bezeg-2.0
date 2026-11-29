@@ -11,7 +11,15 @@ A phone layout designed for phones, built as a second presenter over the same de
 1. **Spec with the owner** (`docs/specs/phone-graph-workspace.md`): what a phone shows while exploring and while following a lesson; how parameters are changed (pucks and any phone-specific control); where lesson text and navigation sit so the graph stays in view while a step changes it; which cards exist and how they open. Inputs: the prototype's phone findings in the state note (tap-catcher over the pucks, about 1.5 lines of lesson text above the navigation, coarse touch scrub, chips with one card open, "⋯" menu in the lesson head, pan arrows hidden in lessons) and [the guardrail on smaller screens](../../guardrails.md#independent-study-and-classroom-teaching).
 1a. **Existing phone specs:** `docs/specs/mobile-graph-playback.md` and `docs/specs/lesson-mobile-controls.md` describe today's phone behaviour. The new spec says which parts it keeps and marks the rest superseded.
 2. **Prototypes** of two or three arrangements on a preview for the owner to choose from, as in the UX challenge.
-3. **Implementation** of the chosen design as a presenter; no phone-only branch inside graph code.
+   Done 2026-11-29. The owner chose B, the bottom sheet, and the spec records O1 to O5 ([decisions](../../specs/phone-graph-workspace.md#owner-decisions)). Prototype B's code is a reference only: `src/workspace/phone-proto/b/` and the shared harness on the local branch `phone-proto` (never pushed; worktree `.claude/worktrees/phone-proto`).
+3. **Implementation** of the chosen design as a presenter; no phone-only branch inside graph code. Slices, in order; the numbers are the spec's acceptance criteria:
+   - **3a. Host, boundary and layout.** The phone presenter mounts in `src/workspace/phone/`, chosen by the phone query in the workspace host. The board is moved without a remount across the boundary. The pure layout function (P3) and its unit tests cover both orientations and the three sheet heights. Top bar with "⋯" (O4b). Remove `PlaybackSlot` and `useGraphAdjacentPlayback`. Criteria 8, 9, and 3 for the board share.
+   - **3b. The sheet.** Three heights; a handle operated by drag, ▴/▾ and arrow keys; the board refits when the sheet comes to rest; tabs Parametri, Odčitki (with Legenda and section cards) and Orodja; the right-hand panel in landscape. Criteria 3, 6 and 7 for the sheet.
+   - **3c. Parameter rows.** A relative-drag range row with − and + and typed entry, with a unit test on the fineness mapping; count, choice and toggle rows; De Casteljau Play/Pause/Reset beside `t`. Criteria 1 and 4.
+   - **3d. Lesson.** The Razlaga tab holds the frame text, the used controls, the highlighted readouts and any opened Orodja section. A fixed Nazaj/Naprej row. The "⋯" menu holds Skrij, Končaj and Ponastavi pogled; the last needs a view-reset action on the view director. Povrni appears when the graph differs from the frame. Criteria 2 and 5.
+   - **3e. English, keyboard, 320 px and 200 % text.** Criteria 6, 7 and 12 (catalogs).
+   - **3f. Phone checks and fuzzer.** Restore or replace every row of the skipped-check table, and add `just fuzz --phone`. Criteria 10 and 11.
+   - **3g. Closeout.** Update the architecture, capabilities and controls docs; look at phone panel screenshots at 360×740; seek a real-phone check. Criterion 12.
 
 ## Acceptance
 

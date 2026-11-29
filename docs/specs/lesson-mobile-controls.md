@@ -1,5 +1,7 @@
 # Compact lesson controls
 
+**Superseded in part (2026-11-29)** by the [phone graph workspace](phone-graph-workspace.md#existing-phone-specs): panel layout, footer placement and hide actions. Kept: 44 px targets, equal Nazaj/Naprej columns, no reading spacer, the hidden supplemental prompt and the check matrix.
+
 ## Scope and acceptance
 
 Refine the existing guided lesson, preserving its cream/green identity and all scene, route and preset behavior. Source: owner browser comments on `/spline/c2spline?learn=1`, 2026-10-25, at 502 × 672.

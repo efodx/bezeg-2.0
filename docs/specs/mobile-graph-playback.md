@@ -1,6 +1,7 @@
 # Playback controls within reach of the graph on phones
 
 **Status:** implemented 2026-11-10 in [Controls](../tasks/feature-streams/controls.md) step 6; evidence and limitations in [the task file](../tasks/mobile-graph-playback/graph-adjacent-controls.md#completion-evidence).
+**Superseded in part (2026-11-29)** by the [phone graph workspace](phone-graph-workspace.md#existing-phone-specs): the playback row after the board, its board sizing rule, the companion disclosure and the inspector statements. The goal, acceptance 2 to 5 and the 700 px / 500 px boundary are kept.
 **Reported:** 2026-10-20
 **Related:** [workspace usability](tools-usability-redesign.md), [lesson graph access](lesson-graph-access.md), [guardrails](../guardrails.md).
 
