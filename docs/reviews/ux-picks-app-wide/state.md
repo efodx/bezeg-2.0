@@ -35,9 +35,7 @@ Present state only; rewritten in place at every handoff, about 8 KB at most. Pla
 
 ## Where things are (branch `board-workspace-2`)
 
-- **Master:** `799f3bb15` (CI green) plus a background publish handler 16 started at handoff. It covers `3e4af552f` (phone spec draft), `e83bf4536` and `e304f91ce` (fuzz/probe results; the probe drags pucks), `6b2c0d449` (reverted walk fixes, recorded) and `444b4a855` (task 10 status), plus this note.
-  - Check `just publish --status` first. If it failed, fix and republish.
-  - Then watch CI with `gh run list --branch master --limit 1` and `gh run watch <id> --exit-status`.
+- **Master:** `14c80840b` (handler 17, 2026-11-29): the phone spec draft, fuzz/probe results, task 10 status and the handler 16 handoff are all on master. The work branch was rebased onto it, so nothing is ahead. `origin/board-workspace-2` still points at the pre-rebase `895555169` and cannot take a plain push; master is the record, never force. Watch CI with `gh run list --branch master --limit 1` and `gh run watch <id> --exit-status`.
 - **Publish:**
   - `just publish --background --recipe <runtime|tooling|docs> --base <full origin/master sha> --commits <id,id,...>`. The ids are comma-separated. Git refuses `$(...)` in this worktree, so get the sha first.
   - Then run `just publish --wait --timeout 7200` in the background.
