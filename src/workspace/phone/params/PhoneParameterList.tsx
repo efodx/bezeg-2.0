@@ -10,10 +10,10 @@ import type {ActionDeclaration, ChoiceParameter, CountParameter, RangeParameter,
 import {PlaybackButtons, playbackBlocks} from '../../../graphs/base/controls/PlaybackButtons';
 import {hasPuckLiveValues} from '../../../graphs/base/controls/PuckOwnership';
 import {formatNumber} from '../../../analysis/format';
-import {stepKeyDelta} from '../../../inputs/stepKeys';
+import {stepKeyMove} from '../../../inputs/stepKeys';
 import {currentLanguage, renderMessage, useLanguage, useT} from '../../../localization';
 import type {Message} from '../../../localization';
-import {formatRange, parseEntry, snapValue, type EntryResult} from '../../pucks/pucksModel';
+import {entryDecimalsOf, formatRange, parseEntry, snapValue, stepRange, type EntryResult} from '../../pucks/pucksModel';
 import {PuckSymbol, bareName, spokenName} from '../../pucks/puckSymbol';
 import {parseDecimal} from '../../../inputs/NumberInput';
 import {dragDelta} from './fineness';
@@ -124,7 +124,8 @@ function RangeRow({graph, parameter}: {graph: Graph; parameter: RangeParameter})
         setNotice(undefined);
         if (!write(next)) latest.current = previous;
     };
-    const step = (delta: number) => commit(snapValue(latest.current + delta, parameter));
+    const step = (direction: 1 | -1, size: 'step' | 'big' = 'step') => commit(stepRange(latest.current, parameter, direction, size));
+    const entryText = (v: number) => formatNumber(v, language, entryDecimalsOf(parameter));
     const refuse = (reason: 'number' | 'range' | 'whole') => reason === 'number'
         ? t('puck_refuse_number', {value0: fmt(snapValue(parameter.min + span / 2, parameter))})
         : t('puck_refuse_range', {value0: fmt(parameter.min), value1: fmt(parameter.max)});
@@ -141,6 +142,7 @@ function RangeRow({graph, parameter}: {graph: Graph; parameter: RangeParameter})
         if (!d) return;
         if (!d.moved && Math.abs(event.clientX - d.startX) < DRAG_THRESHOLD) return;
         d.moved = true;
+        // A drag clamps at the ends even on a cyclic range: wrapping under a finger would jump the value from one end to the other.
         d.raw = Math.min(parameter.max, Math.max(parameter.min, d.raw + dragDelta(event.clientX - d.lastX, span, d.trackWidth, window.innerWidth)));
         d.lastX = event.clientX;
         commit(snapValue(d.raw, parameter));
@@ -157,8 +159,8 @@ function RangeRow({graph, parameter}: {graph: Graph; parameter: RangeParameter})
 
     const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         if (locked || event.altKey || event.ctrlKey || event.metaKey) return;
-        const delta = stepKeyDelta(event, parameter.step, parameter.bigStep, true);
-        if (delta !== undefined) { event.preventDefault(); step(delta); }
+        const move = stepKeyMove(event, true);
+        if (move) { event.preventDefault(); step(move.direction, move.size); }
         else if (event.key === 'Home' || event.key === 'End') { event.preventDefault(); commit(event.key === 'Home' ? parameter.min : parameter.max); }
     };
     const stepLabel = (key: 'puck_decrease' | 'puck_increase') => t(key, {value0: spoken});
@@ -167,13 +169,13 @@ function RangeRow({graph, parameter}: {graph: Graph; parameter: RangeParameter})
         <div className="phone-param-head">
             <RowLabel label={parameter.label} symbol={parameter.symbol}/>
             <span className="phone-param-field">
-                <ValueField spoken={spoken} shown={fmt(value)} unit={unit} inputMode="decimal" readOnly={locked} parse={text => parseEntry(text, parameter)} refuse={refuse}
+                <ValueField spoken={spoken} shown={entryText(value)} unit={unit} inputMode="decimal" readOnly={locked} parse={text => parseEntry(text, parameter)} refuse={refuse}
                     commit={commit} hold={hold} onNotice={setNotice}/>{unit && <span className="phone-param-unit">{unit}</span>}
             </span>
         </div>
         <div className="phone-param-control">
-            <button type="button" className="phone-param-step" aria-label={stepLabel('puck_decrease')} aria-disabled={locked || value <= parameter.min || undefined}
-                onClick={() => { if (!locked) step(-parameter.step); }}>−</button>
+            <button type="button" className="phone-param-step" aria-label={stepLabel('puck_decrease')} aria-disabled={locked || (!parameter.cyclic && value <= parameter.min) || undefined}
+                onClick={() => { if (!locked) step(-1); }}>−</button>
             <div ref={trackRef} className="phone-param-track" role="slider" tabIndex={0} aria-label={spoken} aria-orientation="horizontal"
                 aria-valuemin={parameter.min} aria-valuemax={parameter.max} aria-valuenow={value} aria-valuetext={valueText} aria-disabled={locked || undefined} aria-describedby={locked ? lockId : undefined}
                 onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}
@@ -181,8 +183,8 @@ function RangeRow({graph, parameter}: {graph: Graph; parameter: RangeParameter})
                 <span className="phone-param-fill" style={{transform: `scaleX(${fraction})`}}/>
                 <span className="phone-param-thumb" style={{left: `${fraction * 100}%`}}/>
             </div>
-            <button type="button" className="phone-param-step" aria-label={stepLabel('puck_increase')} aria-disabled={locked || value >= parameter.max || undefined}
-                onClick={() => { if (!locked) step(parameter.step); }}>+</button>
+            <button type="button" className="phone-param-step" aria-label={stepLabel('puck_increase')} aria-disabled={locked || (!parameter.cyclic && value >= parameter.max) || undefined}
+                onClick={() => { if (!locked) step(1); }}>+</button>
         </div>
         <Notice text={noticeText}/>
         <LockText id={lockId} locked={locked}/>
