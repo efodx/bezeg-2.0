@@ -12,9 +12,17 @@ Task 09 step 3 is complete on master. The spec is `docs/specs/phone-graph-worksp
 
 ## Current (2026-11-30, phone workspace handler 2)
 
-On master before this handler: 3g as a64654988; polish and range semantics as d85d76f55 (its CI failed once on `curve-ownership.smoke.spec.cjs:318`, two extra axis tick labels on the PH child board; the same test passed on the next run, so it is recorded as a flake). This handler: StatusBody in the phone sheet as 7085ec914 (status lines at the top of Razlaga in a lesson and of Parametri while exploring; Odčitki leaves them out via `buildCardSpecs(..., {withStatus: false})`; `PhoneStatus.test.tsx`; the Coons smoke row checks the status on the 390 px walk too). Published as aa5258b41, CI green and deployed. The controls-sweep fix (95dfe8e8f) follows with the tooling recipe.
+On master before this handler: 3g as a64654988; polish and range semantics as d85d76f55 (its CI failed once on `curve-ownership.smoke.spec.cjs:318`, two extra axis tick labels on the PH child board; the same test passed on the next run, so it is recorded as a flake). This handler: StatusBody in the phone sheet as 7085ec914 (status lines at the top of Razlaga in a lesson and of Parametri while exploring; Odčitki leaves them out via `buildCardSpecs(..., {withStatus: false})`; `PhoneStatus.test.tsx`; the Coons smoke row checks the status on the 390 px walk too). Published as aa5258b41, CI green and deployed. The controls-sweep fix is on master as f72129366 (95dfe8e8f, 313c765e8, f72129366).
 
 What remains is owner-only or small: the real-phone check (Open 1), and asking the owner whether to touch shared code for the polish round's two partial items (the green fill on the shared Slider, fix 7; the lesson summary order, fix 14). Smaller gaps are under Open 4. Master-review was told of the `buildCardSpecs` option by message.
+
+## For the owner (asked 2026-11-30 by handler 2)
+
+1. Fix 7 (critique): Orodja's sliders (for example "Hitrost animacije") use the shared `Slider` look, while the phone's Parametri rows have a green fill and a round thumb. Unifying them means changing the shared `Slider.tsx`, which the desktop uses too.
+2. Fix 14: on the first Taylor frame the muted lead paragraph (the lesson summary, which the shared GuidedLesson renders first) sits above the bold step heading. Reordering it changes every lesson on every presenter.
+3. Report, not a question: formula strings (`latex` fields) carry English words in `	ext{...}` that Slovenian lessons show as is, for example "for all t between c and x" in `src/learning/content/analysisGuidedLessons.ts:2002`; about 8 lesson files have such words. It belongs to the lesson content owners.
+
+With the owner's answers, the stream needs at most one small slice per "yes"; with "no" to both, it is finished apart from the real-phone check. Handler 2 launched no successor (only owner decisions remain).
 
 ## Polish round (owner 2026-11-30: "Looks okay! You can do a round of improvement using /impeccable")
 
