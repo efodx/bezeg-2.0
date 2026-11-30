@@ -26,7 +26,7 @@ const VIEWPORTS = {desktop: {width: 1440, height: 900}, present: {width: 1440, h
 
 /** Runs in the page: detector hits and the blocks of the open inspector tab. */
 function inspect() {
-    const root = document.querySelector('#inspector-content') ?? document.querySelector('#workspace-inspector');
+    const root = document.querySelector('#inspector-content');
     const visible = el => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && s.display !== 'none'; };
     const name = el => (el.getAttribute('aria-label') || el.textContent || el.className || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 60);
     const hits = [];
@@ -137,16 +137,24 @@ async function sweepRoute(browser, demonstration, view, state) {
             await page.getByRole('button', {name: /Predstavitveni način|Presentation mode/}).click();
             await page.getByRole('button', {name: /Odpri orodja|Open tools/}).click();
         }
-        await page.waitForSelector('#workspace-inspector', {timeout: 30000});
-        // The inspector scrolls inside a fixed height; let it grow so a crop shows a whole block. Widths are unchanged.
-        await page.addStyleTag({content: '.workspace-inspector{height:auto !important;max-height:none !important;overflow:visible !important} #inspector-content{overflow:visible !important;flex:none !important;height:auto !important;max-height:none !important} .demonstration-workspace{align-items:start !important}'});
-        const tabs = page.locator('.inspector-tabs button');
+        if (view === 'phone') { await page.setViewportSize({width: viewport.width, height: 2400}); await page.locator('#phone-tab-tools').click(); } // the sheet's Orodja tab; on desktop the card sits on the board
+        await page.waitForSelector('#inspector-content', {state: 'attached', timeout: 30000});
+        // The Orodja card (or phone sheet) scrolls inside a fixed height; let it grow so a crop shows a whole block. Widths are unchanged.
+        await page.addStyleTag({content: '#board-card-tools,.phone-sheet,.phone-panel{height:auto !important;max-height:none !important;overflow:visible !important;clip-path:none !important} #board-card-tools [data-card-body]{overflow:visible !important;height:auto !important;max-height:none !important} #inspector-content{overflow:visible !important;flex:none !important;height:auto !important;max-height:none !important}'});
+        // Uredi, Prikaz and Shrani are icon buttons in the card head; the phone sheet has none of them.
+        // A folded card (Taylor opens with Orodja folded) hides its content: unfold it.
+        await page.evaluate(() => { const fold = document.querySelector('#board-card-tools .board-card-fold'); if (fold?.getAttribute('aria-expanded') === 'false') fold.click(); });
+        await page.waitForTimeout(300);
+        const tabs = page.locator('#board-card-tools .tools-head-button');
         const count = Math.max(1, await tabs.count());
         for (let tab = 0; tab < count; tab++) {
             if (await tabs.count()) await tabs.nth(tab).click();
-            await page.evaluate(() => { for (const details of document.querySelectorAll('#workspace-inspector details')) details.open = true; });
+            await page.evaluate(() => { for (const details of document.querySelectorAll('#inspector-content details')) details.open = true; });
             await page.waitForTimeout(250);
-            const result = await page.evaluate(inspect);
+            let result = await page.evaluate(inspect);
+            // The grown card is positioned absolutely and adds no page height: make the viewport tall enough for every crop.
+            const needed = Math.ceil(Math.max(0, ...result.blocks.map(block => block.y + block.height)) + 24);
+            if (needed > page.viewportSize().height) { await page.setViewportSize({width: viewport.width, height: Math.min(needed, 6000)}); await page.waitForTimeout(250); result = await page.evaluate(inspect); }
             for (const found of result.hits) state.hits.push({route, view, tab, ...found});
             for (const block of result.blocks) {
                 const key = `${view}|${block.signature}`;

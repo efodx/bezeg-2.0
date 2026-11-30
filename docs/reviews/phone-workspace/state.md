@@ -29,7 +29,7 @@ What remains is owner-only or small: the real-phone check (Open 1), and asking t
 1. **Real phone check:** not done. Emulated Chrome drops the first tap after a touch drag; confirm on a device. The owner has the live link.
 2. **Fuzzer findings for the master-review session (its fix B):** on complex-multiplication, `complex-w-argument` drifts when the modulus changes; on counting, `counting-n` follows `counting-k` (designed coupling, which the fuzzer doesn't model); on linear-program, `lp-sweep` moves after a refused entry. De Casteljau seed 8 failed I5 once and wasn't reproducible.
 3. Shared range semantics (00eff8825) and StatusBody (7085ec914) are done on the phone; the fuzzer notes from the master-review session: the complex coupling is a designed 0.05 grid, counting k ≤ n is designed, and the lp-sweep drift was not reproducible.
-4. Smaller gaps: the lock text reads "v tem koraku razlage" while exploring (the same wording as on the desktop); "Bližnjice" doesn't exist; `scripts/controls-sweep/fresh-visit.cjs` queries the removed `#workspace-inspector`; the fuzzer has no Play/Pause action; non-Chromium browsers are untested.
+4. Smaller gaps: the lock text reads "v tem koraku razlage" while exploring (the same wording as on the desktop); "Bližnjice" doesn't exist; the controls-sweep scripts now target the Orodja card (`briefs/gap-1-controls-sweep.md`; on the phone `fresh-visit` records 0 controls, since Orodja's Uredi is hidden on load), but `scripts/guided-example-control-steps.cjs:50` and `scripts/lesson-crawl/crawl.cjs:164` still query the removed `#workspace-inspector` and fail (board workspace stream's to fix or hand back); the fuzzer has no Play/Pause action; non-Chromium browsers are untested.
 
 ## Housekeeping
 

@@ -2,7 +2,7 @@
 // (docs/controls.md, "Look at a screenshot of the panel before calling it done").
 //
 //   node scripts/controls-sweep/shot.cjs <out.png> <route> [--port 4324] [--width 1440] [--height 900]
-//                                        [--selector "#workspace-inspector"] [--eval "<js run in the page first>"] [--present]
+//                                        [--selector "#board-card-tools"] [--eval "<js run in the page first>"] [--present]
 //
 // <route> has no leading slash (Git Bash rewrites "/x" into a Windows path): bezier/curve, inversion, curve-geometry/descent.
 // A width under 700 uses a touch context. --present switches the workspace to Presentation mode and opens its tools.
@@ -21,8 +21,9 @@ function option(name, fallback) {
     if (!out || route === undefined || out.startsWith('--')) throw new Error('usage: shot.cjs <out.png> <route> [options]');
     const width = Number(option('width', '1440'));
     const height = Number(option('height', '900'));
-    const selector = option('selector', '#workspace-inspector');
+    const selector = option('selector', '#board-card-tools');
     const touch = width < 700;
+    const target = touch && !option('selector') ? '#inspector-content' : selector; // a phone has no card
     const browser = await chromium.launch();
     try {
         const context = await browser.newContext({viewport: {width, height}, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce'});
@@ -33,7 +34,8 @@ function option(name, fallback) {
             await page.getByRole('button', {name: /Predstavitveni način|Presentation mode/}).click();
             await page.getByRole('button', {name: /Odpri orodja|Open tools/}).click();
         }
-        await page.waitForSelector(selector, {timeout: 30000});
+        if (touch && !option('selector')) await page.locator('#phone-tab-tools').click(); // no card on a phone: the sheet's Orodja tab
+        await page.waitForSelector(target, {timeout: 30000});
         await page.waitForTimeout(600);
         const script = option('eval');
         if (script) {
@@ -42,7 +44,7 @@ function option(name, fallback) {
             await page.waitForTimeout(500);
         }
         fs.mkdirSync(path.dirname(path.resolve(out)), {recursive: true});
-        await page.locator(selector).first().screenshot({path: path.resolve(out)});
+        await page.locator(target).first().screenshot({path: path.resolve(out)});
         console.log('wrote', out);
     } finally {
         await browser.close();

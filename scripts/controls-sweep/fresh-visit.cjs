@@ -46,8 +46,8 @@ const collect = () => {
     return n.replace(/\s+/g, ' ').trim().slice(0, 80);
   };
   const roleOf = el => el.getAttribute('role') || (el.tagName === 'INPUT' ? 'input:' + el.type : el.tagName.toLowerCase());
-  const insp = document.querySelector('#workspace-inspector');
   const content = document.querySelector('#inspector-content');
+  const insp = document.querySelector('#board-card-tools') ?? content; // desktop: the Orodja card; phone: the (hidden) Orodja tab of the sheet
   const edit = document.querySelector('#inspector-edit');
   const ir = insp.getBoundingClientRect(), cr = content.getBoundingClientRect();
   const clipTop = Math.max(0, cr.top), clipBot = Math.min(innerHeight, cr.bottom);
@@ -90,6 +90,9 @@ const results = {};
         await page.waitForSelector('#inspector-edit', {state: 'attached', timeout: 30000});
         await page.waitForSelector('#jgbox svg, #jgbox canvas', {timeout: 30000}).catch(() => { rec.noBoardSvg = true; });
         await page.waitForTimeout(2000);
+        // A folded Orodja card hides its content: unfold it so the first view is what a visitor who opens it sees.
+        await page.evaluate(() => { const fold = document.querySelector('#board-card-tools .board-card-fold'); if (fold?.getAttribute('aria-expanded') === 'false') fold.click(); });
+        await page.waitForTimeout(300);
         Object.assign(rec, await page.evaluate(collect));
         await page.screenshot({path: path.join(out, 'shots', r.id.replace(/\//g, '__') + '-' + v + '.png')});
       } catch (e) { rec.error = String(e).slice(0, 200); }
