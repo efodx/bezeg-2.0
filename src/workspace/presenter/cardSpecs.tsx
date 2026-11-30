@@ -52,8 +52,11 @@ export function lessonCardSpec(): CardSpec {
   return {id: LESSON_ID, title: message('shell_card_lesson'), priority: Infinity, defaultAnchor: 'tl', defaultOrder: -1, shape: 'lesson', body: null};
 }
 
-/** The cards the declaration asks for in the graph's current state, in a fixed order (readouts, legend, sections). */
-export function buildCardSpecs(graph: PresentedGraph, declaration: GraphDeclaration, highlight: readonly string[]): CardSpec[] {
+/**
+ * The cards the declaration asks for in the graph's current state, in a fixed order (readouts, legend, sections).
+ * `withStatus: false` leaves the status lines out of the readouts card, for a presenter that shows them elsewhere (the phone sheet).
+ */
+export function buildCardSpecs(graph: PresentedGraph, declaration: GraphDeclaration, highlight: readonly string[], {withStatus = true}: {withStatus?: boolean} = {}): CardSpec[] {
   const specs: CardSpec[] = [];
   const legend = declaration.legend ?? [];
   const drawnObject = (id: string) => graph.drawnObject(id);
@@ -62,7 +65,7 @@ export function buildCardSpecs(graph: PresentedGraph, declaration: GraphDeclarat
 
   const groups = declaration.readouts ?? [];
   const notes = declaration.notes ?? [];
-  const status = outcomeStatusLines(declaration.status);
+  const status = withStatus ? outcomeStatusLines(declaration.status) : [];
   if (groups.some(group => group.rows.length > 0) || declaration.formula || notes.length > 0 || status.length > 0) {
     specs.push({
       id: READOUTS_ID, title: message('shell_card_readouts'), priority: PRIORITY.readouts, defaultAnchor: 'tr', defaultOrder: 0,

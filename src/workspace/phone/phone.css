@@ -75,6 +75,14 @@ html:has(.is-phone-presenter), html:has(.is-phone-presenter) body { overflow: hi
 .phone-panels { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 8px 12px; }
 .phone-panel[hidden] { display: none; }
 .phone-card { margin-bottom: 12px; }
+/* The outcome status lines (StatusBody) at the top of Razlaga or Parametri, set off from what follows. */
+/* The sheet is not a board card, so the board roles StatusBody's tones use are bound here, to the same shell roles (boardTokens.css). */
+.phone-status {
+    --board-ink-quiet: var(--bezeg-shell-ink-secondary, #526152);
+    --board-accent: var(--bezeg-shell-action, #244c37);
+    --board-rule: var(--bezeg-shell-rule, #d6dccb);
+    margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid var(--board-rule);
+}
 .phone-card > h3 { margin: 0 0 4px; font-size: 1rem; }
 .phone-nav { border-top: 1px solid var(--workspace-rule, #c9c4ae); }
 

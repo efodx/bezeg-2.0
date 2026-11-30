@@ -2480,26 +2480,31 @@ const COONS_SHOWN = ['s', 'lc', 'ld', 's', 's', 's', 's'];
 const COONS_MET = /^(Vse štiri robne krivulje se stikajo v vogalih\.|All four boundary curves meet at the corners\.)$/;
 const COONS_MISMATCH = /^(Vogal \(u, v\) = .+: krajišči sta narazen za .+\.|Corner \(u, v\) = .+: the end points are .+ apart\.)$/;
 const COONS_NO_INTERPOLATION = /^(Coonsova ploskev S ne interpolira robnih krivulj: .+|The Coons patch S does not interpolate the boundary curves: .+)$/;
+// The corner status lines: in the desktop's Odčitki card, on the phone at the top of Razlaga (docs/specs/parameter-semantics-and-sweep-fixes.md, C3).
+async function coonsStatusProbe(page, step, label) {
+    const status = page.locator('#board-card-readouts [data-status-line], [data-phone="status"] [data-status-line]');
+    if (step === 6) {
+        await expect.poll(() => status.evaluateAll(lines => lines.map(line => line.getAttribute('data-status-line'))), {message: `Coons corner status ids at ${label}`})
+            .toEqual([expect.stringMatching(/^corner-/), 'no-interpolation']);
+        const texts = (await status.allInnerTexts()).map(text => text.replace(/^!\s*/, '').trim());
+        expect(texts[0], `Coons mismatch text at ${label}`).toMatch(COONS_MISMATCH);
+        expect(texts[1], `Coons no-interpolation text at ${label}`).toMatch(COONS_NO_INTERPOLATION);
+    } else {
+        await expect.poll(() => status.evaluateAll(lines => lines.map(line => line.getAttribute('data-status-line'))), {message: `Coons corner status at ${label}`}).toEqual(['corners']);
+        expect((await status.first().innerText()).replace(/^✓\s*/, '').trim(), `Coons met text at ${label}`).toMatch(COONS_MET);
+    }
+}
 const coonsPatch = {
     id: 'patch-coons',
     path: `${BASE}/patches/coons`,
     titles: {sl: 'Coonsova ploskev iz štirih robnih krivulj', en: 'The Coons patch from four boundary curves'},
     steps: 7,
     minFrames: 16, // the SL and EN walks visit 16 frames (prediction and reveal per guided step, calculation frames on steps 4 and 5)
+    phoneProbe: (page, step, label) => coonsStatusProbe(page, step, label), // the 390 px walk reads the status lines on the phone too
     stepProbe: async (page, ctx, step, label) => {
         await expect.poll(() => page.getByRole('radiogroup', {name: /^(Ploskev|Surface)$/}).getByRole('radio', {checked: true}).innerText().then(s => s.trim().toLowerCase()), {message: `Coons shown surface at ${label}`}).toBe(COONS_SHOWN[step - 1]);
         await h.readoutRow(page, 'centre'); // unfolds the Odčitki card
-        const status = page.locator('#board-card-readouts [data-status-line]');
-        if (step === 6) {
-            await expect.poll(() => status.evaluateAll(lines => lines.map(line => line.getAttribute('data-status-line'))), {message: `Coons corner status ids at ${label}`})
-                .toEqual([expect.stringMatching(/^corner-/), 'no-interpolation']);
-            const texts = (await status.allInnerTexts()).map(text => text.replace(/^!\s*/, '').trim());
-            expect(texts[0], `Coons mismatch text at ${label}`).toMatch(COONS_MISMATCH);
-            expect(texts[1], `Coons no-interpolation text at ${label}`).toMatch(COONS_NO_INTERPOLATION);
-        } else {
-            await expect.poll(() => status.evaluateAll(lines => lines.map(line => line.getAttribute('data-status-line'))), {message: `Coons corner status at ${label}`}).toEqual(['corners']);
-            expect((await status.first().innerText()).replace(/^✓\s*/, '').trim(), `Coons met text at ${label}`).toMatch(COONS_MET);
-        }
+        await coonsStatusProbe(page, step, label);
     },
 };
 
@@ -2862,6 +2867,7 @@ for (const row of LESSONS) {
             }
             const overflowing = [];
             const walk = await walkFrames(page, row, async label => {
+                if (row.phoneProbe) await row.phoneProbe(page, stepNumber(label), label);
                 const blocks = lesson.locator('.guided-lesson-worked-example, .guided-lesson-notation');
                 if (await blocks.count() === 0) return;
                 const {scrollWidth, innerWidth} = await page.evaluate(() => ({

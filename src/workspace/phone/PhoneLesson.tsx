@@ -8,7 +8,7 @@ import {LessonCardBody} from '../cards/LessonCardBody';
 import {ReadoutsBody} from '../cards/ReadoutsBody';
 import type {WorkspaceCardHost, ToolsSection} from '../presenter/cardHost';
 import type {PresentedGraph} from '../presenter/cardSpecs';
-import {PhoneTools} from './PhoneTabPanels';
+import {PhoneStatus, PhoneTools} from './PhoneTabPanels';
 import {PhoneParameterList} from './params/PhoneParameterList';
 
 const NO_IDS: readonly string[] = [];
@@ -41,6 +41,7 @@ export function PhoneLessonPanel({graph, host, toolsHere}: {graph: PresentedGrap
         .filter(group => group.rows.length > 0);
     const notes = (declaration?.notes ?? []).filter(note => marked.size === 0 || marked.has(note.id));
     return <div className="phone-lesson">
+        {!complete && <PhoneStatus graph={graph}/>}
         <div data-phone="lesson-text" className="phone-lesson-text"><LessonCardBody slot={host.lesson.slot}/></div>
         {controller?.graphDiffers && !complete && <div className="phone-lesson-restore">
             <button type="button" data-phone="restore" title={t('guided_lesson_restore_title')} onClick={controller.restore}>

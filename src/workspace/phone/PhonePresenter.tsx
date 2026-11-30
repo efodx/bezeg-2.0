@@ -19,7 +19,7 @@ import type {PresentedGraph} from '../presenter/cardSpecs';
 import {useViewDirector} from '../presenter/useViewDirector';
 import {phoneLayout, type PhoneLayoutInput, type Rect, type SafeArea, type SheetHeight} from './phoneLayout';
 import {PhoneSheet, type SheetTab} from './PhoneSheet';
-import {PhoneReadouts, PhoneTools} from './PhoneTabPanels';
+import {PhoneReadouts, PhoneStatus, PhoneTools} from './PhoneTabPanels';
 import {PhoneParameterList} from './params/PhoneParameterList';
 import {frameNeeds, PhoneLessonPanel, PhoneNavRow} from './PhoneLesson';
 import type {ViewDirector} from '../view/viewDirector';
@@ -124,6 +124,7 @@ export function PhonePresenter({graph, host}: {graph: PresentedGraph; host: Work
     const tabs: SheetTab[] = [
         ...(lessonActive ? [{id: 'lesson', label: t('guided_lesson_explanation'), content: <PhoneLessonPanel graph={graph} host={host} toolsHere={lessonTab}/>}] : []),
         {id: 'params', label: t('phone_tab_parameters'), content: <>
+            {!lessonActive && <PhoneStatus graph={graph}/>}
             <PhoneParameterList graph={graph}/>
             {!lessonActive && <PhoneViewControls host={host}/>}
         </>},
