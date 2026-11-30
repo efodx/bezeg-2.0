@@ -6,6 +6,17 @@ import type {DeBoorTriangle} from "../../../bezeg/impl/curve/bspline";
 import {constructionLevelColor, constructionLevelDash, GraphPalette} from "../../styles/GraphPalette";
 import {clampParameter, ControlPoint, deBoorReadoutLines, entryPoint} from "./bsplineDeBoorModel";
 
+/** Below this smaller board side (px) the readout is drawn in the compact size and wrapped inside the board. */
+export const READOUT_COMPACT_BELOW = 500;
+const READOUT_COMPACT_FONT = 11;
+const READOUT_MARGIN = 8;
+
+/** The readout's font size and maximum width (px) for a board of this pixel size: a small board gets a small font and a wrapped block that stays inside. */
+export function readoutLayout(boardWidth: number, boardHeight: number, fontSize: number): {fontSize: number; maxWidth: number} {
+    const compact = Math.min(boardWidth, boardHeight) < READOUT_COMPACT_BELOW;
+    return {fontSize: compact ? Math.min(fontSize, READOUT_COMPACT_FONT) : fontSize, maxWidth: Math.max(80, boardWidth - 2 * READOUT_MARGIN)};
+}
+
 interface SceneSettings {
     board: Board;
     /** Read lazily: the scene state is the only copy of the data; the model curve is rebuilt from it by {@link DeBoorScene.sync}. */
@@ -139,8 +150,8 @@ export class DeBoorScene {
         this.readoutElement = this.create<Text>('text', [
             () => box()[0] + 0.02 * (box()[2] - box()[0]),
             () => box()[1] - 0.02 * (box()[1] - box()[3]),
-            () => this.readoutText().split("\n").join("<br>"),
-        ], {anchorX: 'left', anchorY: 'top', fixed: true, highlight: false, useMathJax: false, fontSize: () => this.settings.fontSize(),
+            () => `<div style="max-width:${this.readoutSize().maxWidth}px">${this.readoutText().split("\n").join("<br>")}</div>`,
+        ], {anchorX: 'left', anchorY: 'top', fixed: true, highlight: false, useMathJax: false, fontSize: () => this.readoutSize().fontSize,
             strokeColor: GraphPalette.label});
 
         // A released scene's point may still receive an event: it must not write the state of its successor.
@@ -153,6 +164,10 @@ export class DeBoorScene {
         this.stopLanguageUpdates = onLanguageChange(() => {
             if (!this.disposed && this.board.renderer) this.board.update();
         });
+    }
+
+    private readoutSize(): {fontSize: number; maxWidth: number} {
+        return readoutLayout(this.board.canvasWidth, this.board.canvasHeight, this.settings.fontSize());
     }
 
     /** The readout lines as one text, up to the revealed level. */

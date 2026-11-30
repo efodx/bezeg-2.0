@@ -6,6 +6,7 @@ import {MemoryRouter} from 'react-router-dom';
 import {afterEach, beforeAll, describe, expect, test, vi} from 'vitest';
 import DeBoorGraph, {DEBOOR_ANIMATION_ID} from './DeBoorGraph';
 import {GraphHost} from '../../base/GraphHost';
+import {readoutLayout} from './DeBoorScene';
 import {basisAll} from '../../../bezeg/impl/curve/bspline';
 import {setLanguage} from '../../../localization';
 import {AnimationScheduler} from '../../../learning/runtime/animation';
@@ -468,6 +469,22 @@ describe('Reset, scenes, language and disposal', () => {
         act(() => graph.importPresetData(weighted));
         expect(graph.exportPresetData()).not.toHaveProperty('weights');
         expect(graph.exportPresetData()).toEqual(graph.defaultPreset());
+        view.unmount();
+    });
+
+    test('the board readout is compact and wrapped inside a small board and keeps its size on a large one', () => {
+        expect(readoutLayout(1100, 700, 20)).toEqual({fontSize: 20, maxWidth: 1084});
+        expect(readoutLayout(360, 400, 20)).toEqual({fontSize: 11, maxWidth: 344});
+        expect(readoutLayout(844, 300, 20)).toEqual({fontSize: 11, maxWidth: 828});
+        expect(readoutLayout(360, 400, 9).fontSize).toBe(9);
+        const {graph, view} = mount();
+        show(graph, 0.5, 1);
+        const board = graph.liveBoard() as unknown as {canvasWidth: number; canvasHeight: number};
+        const readout = graph.sceneOf().readout() as unknown as {plaintext: string};
+        Object.defineProperty(board, 'canvasWidth', {value: 360, configurable: true});
+        Object.defineProperty(board, 'canvasHeight', {value: 400, configurable: true});
+        act(() => setLanguage('en'));
+        expect(readout.plaintext).toContain('max-width:344px');
         view.unmount();
     });
 

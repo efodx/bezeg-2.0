@@ -163,6 +163,19 @@ test('initialization draws e^x about 0 with T_1 at x = 1 and the error bound hid
     expect(caption(graph)).toEqual([]); // the numbers, the bound and the key live in the declared rows and legend
 });
 
+test('the label of c sits above the x-axis, off the row of the axis tick labels, and stays anchored at x = c', () => {
+    const graph = makeGraph();
+    const [center, pointX] = axisPoints(graph);
+    const label = center.attributes.label;
+    expect(resolve(label.anchorY)).toBe('bottom');
+    expect(resolve(label.anchorX)).toBe('right');
+    expect(resolve(label.offset)[1]).toBeGreaterThan(0);
+    // the label of x keeps below the axis, so the two never share a side when c and x are close
+    expect(resolve(pointX.attributes.label.offset)[1]).toBeLessThan(0);
+    apply(graph, parameter('taylor-center', 0.5));
+    expect(at(center)).toEqual([0.5, 0]);
+});
+
 test('f is a solid line and T_n a dashed line, the error a vertical segment at x between T_n(x) and f(x), distinguishable by pattern and not only colour', () => {
     const graph = makeGraph();
     const [f, polynomial] = functionGraphs(graph);

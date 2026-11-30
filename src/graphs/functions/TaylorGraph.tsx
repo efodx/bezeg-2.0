@@ -323,7 +323,7 @@ export class TaylorGraph extends BaseFunctionGraph<TaylorModel> {
 
         // c and x are dragged along the x-axis, projected onto the example's grid and range; a value the model still refuses puts the point back.
         this.pointCenter = this.axisPoint({
-            x: model().center, name: "$$c$$", placement: "below-left", color: GraphPalette.primaryCurve, step: CENTER_GRID,
+            x: model().center, name: "$$c$$", placement: "above-left", color: GraphPalette.primaryCurve, step: CENTER_GRID,
             min: () => view().example.centerMin, max: () => view().example.centerMax, write: value => this.setCenter(value, {syncScene: false}),
         });
         this.pointX = this.axisPoint({
