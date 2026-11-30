@@ -254,7 +254,9 @@ abstract class BaseGraph<S extends BaseGraphState, D = unknown, Scene = unknown>
         morphStep: apply => {
             // New objects fade in and vanished ones fade out as a ghost (task 07 slice 3b); the board is read once the host has drawn the step.
             const pending = this.sceneRevealer().begin();
-            if (this.lessonMorph) this.lessonMorph.step(apply); else apply();
+            this.inBoardBatch(() => {
+                if (this.lessonMorph) this.lessonMorph.step(apply); else apply();
+            });
             if (pending) this.requestRender(() => pending.commit());
         },
         isAvailable: () => this.graphSession?.isReady === true,
@@ -1265,6 +1267,27 @@ abstract class BaseGraph<S extends BaseGraphState, D = unknown, Scene = unknown>
     boardUpdate() {
         if (!this.graphSession?.isAlive || !this.hasBoard) return;
         this.board.update();
+    }
+
+    /**
+     * Runs `work` (a whole lesson step) as one board update batch: the board's own updates inside it (view box changes,
+     * point moves, `boardUpdate`) are deferred and the board is fully redrawn once when it ends, also when `work` throws.
+     * A batch the board was already in belongs to its owner and is left to it; code inside `work` that ends the batch
+     * itself (`unsuspendUpdate`) just redraws earlier.
+     */
+    protected inBoardBatch(work: () => void): void {
+        if (!this.hasBoard || !this.graphSession?.isAlive) {
+            work();
+            return;
+        }
+        const board = this.board as Board & {isSuspendedUpdate?: boolean};
+        const owned = board.isSuspendedUpdate !== true && typeof board.suspendUpdate === "function";
+        if (owned) board.suspendUpdate();
+        try {
+            work();
+        } finally {
+            if (owned && board.isSuspendedUpdate === true && this.board === board && this.graphSession?.isAlive) board.unsuspendUpdate();
+        }
     }
 
     getGraphCommandsArea() {
