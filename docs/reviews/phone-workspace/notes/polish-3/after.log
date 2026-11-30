@@ -1,0 +1,37 @@
+unit: failed (1) in 149.6s (test slot 1/2 alone, 10 workers); revision 6377c7914f4889f674b527e87bf87e1493f25629; dirty; log .command-logs\2026-11-30T05-24-46-286Z-26208-d57e76c7.log
+
+Recent output:
+
+> bezeg-2.0@2.0.0 test
+> vitest --run src/workspace/phone src/inputs/Slider.test.tsx src/learning/runtime
+
+
+ RUN  v5.0.4 C:/Users/1337Hacker/Desktop/bezeg-2.0/.claude/worktrees/phone-workspace
+
+ ❯ |dom| src/workspace/phone/PhoneLesson.test.tsx (10 tests | 1 failed) 11307ms
+   ❯ the lesson on the phone presenter (10)
+     × puts the lesson summary after the step heading on the phone, and keeps the desktop order 364ms
+Not implemented: Window's scrollTo() method
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |dom| src/workspace/phone/PhoneLesson.test.tsx > the lesson on the phone presenter > puts the lesson summary after the step heading on the phone, and keeps the desktop order
+TypeError: Cannot read properties of null (reading 'compareDocumentPosition')
+ ❯ src/workspace/phone/PhoneLesson.test.tsx:93:28
+     91|         const deskHeading = desktop.container.querySelector('.guided-l…
+     92|         const deskSummary = desktop.container.querySelector('.guided-l…
+     93|         expect(deskSummary.compareDocumentPosition(deskHeading) & Node…
+       |                            ^
+     94|     });
+     95|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 29 passed (30)
+      Tests  1 failed | 547 passed (548)
+   Start at  06:24:47
+   Duration  148.44s (tests 88%, transform 4%, environment 4%, import 3%, setup 1%)
+
+
+error: recipe `unit` failed on line 26 with exit code 1
