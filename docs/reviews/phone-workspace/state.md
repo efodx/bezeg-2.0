@@ -10,6 +10,10 @@ Task 09 step 3 is complete on master. The spec is `docs/specs/phone-graph-worksp
 - Slices on master: 3a 8270f81f8; 3b and 3c 2ad8aa97d; 3d 4ce6f200c; 3e ad7cbe69e; 3f (default, playback slot removed, phone checks restored, `just fuzz --phone`) 7af63d867, where CI passed and the site deployed; 3g (dead phone CSS, also task 10 slice F; leftovers; docs; a Presentation-narrow smoke spec) is in this commit's publish batch.
 - Architecture: "Phone presenter" section in `docs/current-architecture.md`; also `capabilities.md` and `controls.md`.
 
+## Handoff (2026-11-30, end of the first phone handler)
+
+On master: 3g as a64654988; the polish round and the shared range semantics as d85d76f55. CI for d85d76f55 hadn't started at handoff, so check it first with `just ci d85d76f55`. Next slice: StatusBody in the phone sheet (see the semantics bullet below). After that, only the real-phone check (the owner's) and the smaller gaps under Open remain. For the polish round's two partial items, the green fill on the shared Slider and the lesson summary order, ask the owner whether to touch shared code.
+
 ## Polish round (owner 2026-11-30: "Looks okay! You can do a round of improvement using /impeccable")
 
 - The impeccable skill is a file, not a tool: `C:\Users\1337Hacker\.claude\skills\impeccable\SKILL.md`, with its context launcher at `scripts/impeccable`. The work is a refinement (identity kept), in Operate and Read mode.
