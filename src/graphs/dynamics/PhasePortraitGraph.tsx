@@ -461,6 +461,9 @@ export class PhasePortraitGraph extends BaseGraph<PhasePortraitGraphState, Phase
         if (this.scene.objectCount() === 0) this.buildScene();
         this.applyView();
         this.placeHandles();
+        // A cancelled touch can skip the board's "up"; a hold outlives the drag only until the next update outside drag mode.
+        if (this.handleHeld && this.board.mode !== this.board.BOARD_MODE_DRAG) this.handleHeld = false;
+        if (!this.handleHeld) this.resolveCaptionOffsets();
         this.board.update();
         this.status.report(this.statusText());
         this.notifyHost();
@@ -585,7 +588,7 @@ export class PhasePortraitGraph extends BaseGraph<PhasePortraitGraphState, Phase
             this.seedHandles.push(handle);
             if (i === 0) this.drawnElements.set("seeds", handle);
             this.wireDrag(handle, () => this.dragSeed(i, handle));
-            this.pixelText(() => handle.X(), () => handle.Y(), () => this.seedCaptionOffset(i, handle)[0], () => this.seedCaptionOffset(i, handle)[1],
+            this.pixelText(() => handle.X(), () => handle.Y(), () => this.storedCaptionOffset(i)[0], () => this.storedCaptionOffset(i)[1],
                 () => t("phase_graph_cap_seed", {value0: String(i + 1)}), GraphPalette.controlPoint,
                 () => this.seedShown(i));
         }
@@ -730,7 +733,7 @@ export class PhasePortraitGraph extends BaseGraph<PhasePortraitGraphState, Phase
         const key = [ux, uy, left, top, this.board.canvasWidth, this.legendRows.length, ...shown.flatMap(({handle}) => [handle.X(), handle.Y()]), this.derived().centre.join()].join("|");
         if (key === this.seedBoxCache.key) return this.seedBoxCache.boxes;
         const boxes = shown.map(({handle, index}) => {
-            const [dx, dy] = this.seedCaptionOffset(index, handle);
+            const [dx, dy] = this.storedCaptionOffset(index);
             const width = SEED_CAPTION_DRAWN_CHAR_PX * t("phase_graph_cap_seed", {value0: String(index + 1)}).length;
             const x0 = (handle.X() - left) * ux + dx;
             const yMid = (top - handle.Y()) * uy - dy;
@@ -761,7 +764,7 @@ export class PhasePortraitGraph extends BaseGraph<PhasePortraitGraphState, Phase
      * The pixel offset of the caption of a seed: the first of the four corners around the seed (up right, up left, down right, down
      * left) whose text box stays clear of the seed's trajectory and of the equilibrium caption, else the clearest one.
      */
-    private seedCaptionOffset(index: number, handle: JXG.Point): readonly [number, number] {
+    seedCaptionOffset(index: number, handle: JXG.Point, stack: ReturnType<PhasePortraitGraph["stackBoxes"]> = this.stackBoxes()): readonly [number, number] {
         const orbit = this.derived().orbits[index];
         const {ux, uy} = this.scaleOf();
         const width = SEED_CAPTION_CHAR_PX * t("phase_graph_cap_seed", {value0: String(index + 1)}).length;
@@ -779,7 +782,7 @@ export class PhasePortraitGraph extends BaseGraph<PhasePortraitGraphState, Phase
         // The legend and the column captions are obstacles too (their boxes, in px from the handle, y up).
         const hx = (sx - this.scaleOf().left) * ux;
         const hy = (this.scaleOf().top - sy) * uy;
-        for (const [x0, y0, x1, y1] of this.stackBoxes()) {
+        for (const [x0, y0, x1, y1] of stack) {
             for (let px = x0; px <= x1; px += 8) for (let py = y0; py <= y1; py += 8) obstacles.push([px - hx, hy - py]);
         }
         const half = SEED_CAPTION_HEIGHT_PX / 2;
@@ -801,6 +804,33 @@ export class PhasePortraitGraph extends BaseGraph<PhasePortraitGraphState, Phase
         return best;
     }
 
+    /**
+     * The seed captions' stored offsets. While a handle is held they stay as last resolved (the stacking is not recomputed per
+     * pointer move); they are resolved again on release and by every other update (`syncBoard`, a changed scale).
+     */
+    private captionOffsets: Array<readonly [number, number]> = [];
+    private captionScaleKey = "";
+    private handleHeld = false;
+
+    private captionScaleKeyNow(): string {
+        const {ux, uy, left, top} = this.scaleOf();
+        return [ux, uy, left, top, this.board.canvasWidth, this.board.canvasHeight].join("|");
+    }
+
+    private resolveCaptionOffsets(): void {
+        if (!this.hasBoard) return;
+        const stack = this.stackBoxes();
+        this.captionOffsets = this.seedHandles.map((handle, index) => (this.seedShown(index) ? this.seedCaptionOffset(index, handle, stack) : [10, 10 + SEED_CAPTION_HEIGHT_PX / 2] as const));
+        this.captionScaleKey = this.captionScaleKeyNow();
+        this.seedBoxCache = {key: "", boxes: []};
+    }
+
+    /** The stored offset of a seed caption (read only; resolved here only before the first resolve or after a scale change while no handle is held). */
+    storedCaptionOffset(index: number): readonly [number, number] {
+        if (this.captionOffsets.length !== this.seedHandles.length || (!this.handleHeld && this.captionScaleKey !== this.captionScaleKeyNow())) this.resolveCaptionOffsets();
+        return this.captionOffsets[index] ?? [10, 10 + SEED_CAPTION_HEIGHT_PX / 2];
+    }
+
     private movingFor(index: number): Vec2 {
         const orbit = this.derived().orbits[index];
         return orbit ? this.movingPoint(orbit) : this.derived().centre;
@@ -818,8 +848,18 @@ export class PhasePortraitGraph extends BaseGraph<PhasePortraitGraphState, Phase
     private wireDrag(handle: JXG.Point, onDrag: () => void): void {
         const board = this.board;
         const releaseCursor = bindMovablePointCursor(handle, board);
+        const hold = () => { this.handleHeld = true; };
+        // Release: the stacking is resolved once for the final positions.
+        const release = () => {
+            if (!this.handleHeld) return;
+            this.handleHeld = false;
+            this.resolveCaptionOffsets();
+            this.board.update();
+        };
+        handle.on("down", hold);
         handle.on("drag", onDrag);
-        this.scene.listen(() => { handle.off("drag", onDrag); releaseCursor(); });
+        board.on("up", release);
+        this.scene.listen(() => { handle.off("down", hold); handle.off("drag", onDrag); board.off("up", release); this.handleHeld = false; releaseCursor(); });
     }
 
     /** Drag only: the seed snaps to the nearest grid point inside the range (typed values are refused instead, see `editSeed`). */
