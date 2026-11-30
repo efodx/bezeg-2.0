@@ -1,0 +1,2 @@
+smoke build: passed in 4.9s; revision f326ee4ade3a196f0169420b198a5f69c1ff36c0; dirty; log .command-logs\2026-11-30T01-49-22-096Z-40112-6785fa76.log; warnings present (see log)
+smoke: passed in 10.7s (test slot 1/2, 5 workers); revision f326ee4ade3a196f0169420b198a5f69c1ff36c0; dirty; reusing build from revision f326ee4ade3a196f0169420b198a5f69c1ff36c0 (dirty at build time); log .command-logs\2026-11-30T01-49-28-050Z-40112-14d1416a.log
