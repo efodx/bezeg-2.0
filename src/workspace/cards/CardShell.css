@@ -52,6 +52,18 @@
 .board-card .board-card-button:hover { background: var(--board-tint); color: var(--board-ink); }
 .board-card .board-card-button:focus-visible, .board-card > button.board-card-more:focus-visible { outline: 3px solid var(--board-focus); outline-offset: -3px; }
 .board-card-actions { display: contents; }
+/* Reset's place stays when it is not offered, so the chevron never moves. */
+.board-card .board-card-reset-slot { flex: none; width: 28px; height: 28px; pointer-events: none; }
+/* The label of the icon under the pointer or keyboard focus takes the title's place; the box clips anything outside the card. */
+.board-card-head { position: relative; }
+.board-card-hint {
+    position: absolute; left: 30px; top: 0; bottom: 0; display: flex; align-items: center; max-width: calc(100% - 150px); padding: 0 6px 0 2px; overflow: hidden;
+    white-space: nowrap; text-overflow: ellipsis; background: var(--board-surface); pointer-events: none;
+    font-size: .75rem; line-height: 1.2; font-weight: 650; letter-spacing: .02em; color: var(--board-ink);
+}
+.board-card-head[data-hint] .board-card-title { visibility: hidden; }
+/* A cut card with more below fades its last lines out; the overflow bar names the rest. */
+.board-card--cut [data-more] {-webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent); }
 .board-card .board-card-grip { width: 22px; cursor: grab; touch-action: none; color: color-mix(in srgb, var(--board-ink-quiet) 70%, transparent); }
 .board-card .board-card-fold svg { transition: transform .15s ease; }
 .board-card .board-card-fold[aria-expanded="false"] svg { transform: rotate(-90deg); }
@@ -77,6 +89,8 @@
 @media (pointer: coarse) {
     .board-card-head { min-height: 44px; }
     .board-card .board-card-button { width: 44px; height: 44px; }
+    .board-card .board-card-reset-slot { width: 44px; height: 44px; }
+    .board-card-hint { left: 36px; max-width: calc(100% - 220px); }
     .board-card .board-card-grip { width: 32px; }
     .board-card .board-card-button::after { content: none; }
     .board-card > button.board-card-more { height: 44px; min-height: 0; }

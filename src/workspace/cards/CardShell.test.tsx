@@ -92,6 +92,54 @@ describe('CardShell', () => {
     expect(host.querySelector('.board-card-reset')).not.toBeNull();
   });
 
+  it('keeps reset\'s place in the head when it is not offered, so the fold button never shifts', () => {
+    const show = (resettable: boolean) => act(() => {
+      root.render(createElement(CardShell, {id: 'readouts', title: message('shell_card_readouts'), rect: {x: 0, y: 0, w: 200, h: 120}, folded: false, resettable, ...handlers}, 'x'));
+    });
+    const slots = () => Array.from(q<HTMLElement>('.board-card-head').children).map(child => child.className);
+    show(false);
+    const without = slots();
+    expect(without).toContain('board-card-reset-slot');
+    show(true);
+    const withReset = slots();
+    expect(withReset.length).toBe(without.length);
+    expect(withReset.indexOf('board-card-button board-card-fold')).toBe(without.indexOf('board-card-button board-card-fold'));
+  });
+
+  it('names a head icon on keyboard focus and on hover', () => {
+    render();
+    const reset = q<HTMLElement>('.board-card-reset');
+    expect(host.querySelector('.board-card-hint')).toBeNull();
+    fire(reset, 'mouseover');
+    expect(q<HTMLElement>('.board-card-hint').textContent).toBe(reset.getAttribute('aria-label'));
+    fire(q<HTMLElement>('.board-card-head'), 'mouseout');
+    act(() => { q<HTMLElement>('.board-card-head').dispatchEvent(new MouseEvent('mouseleave')); });
+    const matches = Element.prototype.matches; // jsdom has no :focus-visible; a keyboard focus matches it
+    vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, selector: string) { return selector === ':focus-visible' ? true : matches.call(this, selector); });
+    act(() => { q<HTMLElement>('.board-card-fold').focus(); });
+    expect(host.querySelector('.board-card-hint')).not.toBeNull();
+    act(() => { q<HTMLElement>('.board-card-fold').blur(); });
+    expect(host.querySelector('.board-card-hint')).toBeNull();
+  });
+
+  it('fades and offers the overflow bar only while the cut body really overflows', () => {
+    const sizes = {client: 100, scroll: 300};
+    const client = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(() => sizes.client);
+    const scroll = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => sizes.scroll);
+    const show = () => act(() => {
+      root.render(createElement(CardShell, {id: 'readouts', title: message('shell_card_readouts'), rect: {x: 0, y: 0, w: 200, h: 130}, folded: false, cut: 100, ...handlers}, createElement('p', null, 'telo')));
+    });
+    show();
+    expect(q<HTMLElement>('.board-card-body').hasAttribute('data-more')).toBe(true);
+    expect(host.querySelector('.board-card-more')).not.toBeNull();
+    sizes.scroll = 100; // the content fits what the layout kept
+    act(() => { q<HTMLElement>('.board-card-body').dispatchEvent(new Event('scroll')); });
+    expect(q<HTMLElement>('.board-card-body').hasAttribute('data-more')).toBe(false);
+    expect(host.querySelector('.board-card-more')).toBeNull();
+    client.mockRestore();
+    scroll.mockRestore();
+  });
+
   it('hands the focus to the fold button when a reset takes the reset button away', () => {
     const show = (resettable: boolean) => act(() => {
       root.render(createElement(CardShell, {id: 'readouts', title: message('shell_card_readouts'), rect: {x: 0, y: 0, w: 200, h: 120}, folded: false, resettable, ...handlers}, 'x'));

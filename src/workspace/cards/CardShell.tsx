@@ -83,6 +83,45 @@ export function CardShell({id, title, rect, folded, cut = null, onFold, onReset,
   const [said, setSaid] = useState('');
   const reduced = usePrefersReducedMotion();
   const name = renderMessage(title);
+  // Head icons name themselves on keyboard focus as well as hover: the label takes the title's place (the card clips anything outside it).
+  const [hint, setHint] = useState('');
+  const hintOf = (target: EventTarget | null) => (target as HTMLElement | null)?.closest?.('button.board-card-button')?.getAttribute('aria-label') ?? '';
+  // Whether the body has more below what it shows: only then are the fade and the overflow bar of a cut card true.
+  const [overflow, setOverflow] = useState<{more: boolean; fits: boolean}>({more: false, fits: false});
+  useEffect(() => {
+    const el = body.current;
+    if (!el || cut === null) return undefined;
+    // The scroller is the body, or a body that scrolls a part of itself marks that part `data-card-scroll` (the lesson's reading text).
+    let marked: HTMLElement | null = null;
+    const measureOverflow = () => {
+      const scroller = el.querySelector<HTMLElement>('[data-card-scroll]') ?? el;
+      if (marked && marked !== scroller) marked.removeAttribute('data-more');
+      marked = scroller;
+      const fits = scroller.clientHeight > 0 && scroller.scrollHeight <= scroller.clientHeight + 1;
+      const more = !fits && scroller.clientHeight > 0 && scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1;
+      scroller.toggleAttribute('data-more', more);
+      setOverflow(previous => previous.more === more && previous.fits === fits ? previous : {more, fits});
+    };
+    measureOverflow();
+    el.addEventListener('scroll', measureOverflow, {passive: true, capture: true});
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measureOverflow) : null;
+    const watch = () => {
+      observer?.disconnect();
+      observer?.observe(el);
+      if (el.firstElementChild) observer?.observe(el.firstElementChild);
+      const inner = el.querySelector('[data-card-scroll]');
+      if (inner) { observer?.observe(inner); if (inner.firstElementChild) observer?.observe(inner.firstElementChild); }
+    };
+    watch();
+    const mutations = typeof MutationObserver === 'function' ? new MutationObserver(() => { watch(); measureOverflow(); }) : null;
+    mutations?.observe(el, {childList: true, subtree: true, attributes: true, attributeFilter: ['data-card-scroll']});
+    return () => {
+      el.removeEventListener('scroll', measureOverflow, {capture: true});
+      observer?.disconnect();
+      mutations?.disconnect();
+      marked?.removeAttribute('data-more');
+    };
+  }, [cut, folded, children]);
 
   const update = (next: Drag | null) => { dragRef.current = next; setDrag(next); };
   const toBoard = (clientX: number, clientY: number): BoardPoint => {
@@ -227,12 +266,20 @@ export function CardShell({id, title, rect, folded, cut = null, onFold, onReset,
   return (
     <div ref={root} className={classes} data-card-id={id} style={style}
          {...(measure ? {} : {id: `board-card-${id}`, role, 'aria-label': label ?? name})}>
-      <div className="board-card-head" data-card-head
+      <div className="board-card-head" data-card-head data-hint={hint ? '' : undefined}
+           onMouseOver={event => setHint(hintOf(event.target))} onMouseLeave={() => setHint('')}
+           onFocus={event => {
+             let visible = true;
+             try { visible = (event.target as HTMLElement).matches(':focus-visible'); } catch { /* no :focus-visible: show */ }
+             setHint(visible ? hintOf(event.target) : '');
+           }} onBlur={() => setHint('')}
            onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerCancel}>
         <button type="button" className="board-card-button board-card-grip" aria-label={t('shell_grip', {value0: name})}
                 onKeyDown={onGripKeyDown} onBlur={onGripBlur}><GripIcon/></button>
         <h3 className="board-card-title">{name}</h3>
         {headActions && <span className="board-card-actions" data-card-action>{headActions}</span>}
+        {hint && <span className="board-card-hint" aria-hidden="true">{hint}</span>}
+        {!resettable && <span className="board-card-reset-slot" aria-hidden="true"/>}
         {resettable && <button type="button" className="board-card-button board-card-reset" aria-label={t('shell_reset', {value0: name})}
                 onClick={event => {
                   // The button leaves once nothing is stored: a focus it holds goes to its neighbour first, so a keyboard user keeps their place.
@@ -244,7 +291,7 @@ export function CardShell({id, title, rect, folded, cut = null, onFold, onReset,
                 onClick={() => onFold(!folded)}><Chevron/></button>
       </div>
       {(!folded || keepMounted) && <div ref={body} className="board-card-body" data-card-body hidden={folded || undefined}>{children}</div>}
-      {!folded && cut !== null && <button type="button" className="board-card-more" onClick={scrollMore}>{t('shell_more')}</button>}
+      {!folded && cut !== null && !overflow.fits && <button type="button" className="board-card-more" onClick={scrollMore}>{t('shell_more')}</button>}
       {rect && <div className="board-card-status" role="status" aria-live="polite">{said}</div>}
     </div>
   );

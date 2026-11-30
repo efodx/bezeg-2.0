@@ -2,6 +2,10 @@
 .board-card:has(.tools-body) .board-card-body { overflow-y: auto; overscroll-behavior: contain; padding: 0; }
 .tools-body { min-width: 0; color: var(--workspace-ink, var(--bezeg-shell-ink)); }
 .tools-body .tools { max-height: none; overflow: visible; }
+/* A section the graph leaves empty draws no row: it would stand as a blank band between two rules. */
+.tools-body .list-group-item:empty { display: none; }
+/* The last control's note ends clear of the fade at the foot of a cut card. */
+.board-card .tools-body { padding-bottom: 14px; }
 .tools-body[data-declared] [data-declared-panel] { display: none; }
 /* Uredi, Prikaz, Shrani in the head: the shown panel's icon takes the dark fill. A folded card shows no panel, so none is filled. */
 .board-card .board-card-button.tools-head-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
