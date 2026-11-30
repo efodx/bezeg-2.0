@@ -25,9 +25,10 @@ html:has(.is-phone-presenter), html:has(.is-phone-presenter) body { overflow: hi
 }
 .phone-top-bar, .phone-sheet, .phone-nav { position: absolute; box-sizing: border-box; background: var(--workspace-panel, #fffdf5); }
 .phone-top-bar { display: flex; align-items: center; gap: 4px; padding: 0 4px; border-bottom: 1px solid var(--workspace-rule, #c9c4ae); }
-.phone-back { flex: 0 1 auto; min-width: 44px; max-width: 45%; display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: inherit; text-decoration: none; font-weight: 600; }
-.phone-back-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.phone-title { flex: 1 1 0; min-width: 0; margin: 0; font-size: 1rem; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+/* The back control is a chevron button (its name is visually hidden), so the title keeps the bar's width. */
+.phone-back { flex: none; width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; color: inherit; text-decoration: none; }
+.phone-back:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
+.phone-title { flex: 1 1 0; min-width: 0; margin: 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; padding-left: 2px; }
 .phone-menu-wrap { position: relative; flex: none; display: flex; align-self: stretch; }
 .phone-top-bar .phone-menu-button { min-width: 44px; min-height: 44px; padding: 0 6px; overflow: hidden; border: 0; border-radius: 8px; box-shadow: none; background: none; color: inherit; font-size: 1.5rem; line-height: 1; }
 .phone-menu {
@@ -37,7 +38,11 @@ html:has(.is-phone-presenter), html:has(.is-phone-presenter) body { overflow: hi
 .phone-menu [role^="menuitem"] { min-height: 44px; padding: 0 12px; border: 0; background: none; color: inherit; text-align: left; font: inherit; }
 .phone-menu [role="menuitemradio"][aria-checked="true"]::before { content: "✓ "; }
 .phone-menu [role^="menuitem"]:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
-.phone-menu [role="group"] { border-top: 1px solid var(--workspace-rule, #c9c4ae); margin-top: 4px; padding-top: 4px; display: flex; flex-direction: column; }
+/* Sections of the menu (lesson actions, view, language) are told apart by a rule and a quiet label for the language choice. */
+.phone-menu .phone-menu-section { display: flex; flex-direction: column; }
+.phone-menu .phone-menu-section + .phone-menu-section, .phone-menu .phone-menu-heading + .phone-menu-section { border-top: 1px solid var(--workspace-rule, #c9c4ae); margin-top: 4px; padding-top: 4px; }
+.phone-menu .phone-menu-label { padding: 6px 12px 0; font-size: .8rem; font-weight: 700; letter-spacing: .02em; color: var(--workspace-ink-soft, #55625a); }
+.phone-menu [role^="menuitem"]:active { background: color-mix(in srgb, var(--workspace-canvas-deep, #e8e3cd) 65%, transparent); }
 .phone-top-bar-host { display: contents; }
 .phone-top-bar-host > .phone-top-bar { pointer-events: auto; }
 
@@ -49,14 +54,24 @@ html:has(.is-phone-presenter), html:has(.is-phone-presenter) body { overflow: hi
 }
 .phone-handle-row { flex: none; display: flex; align-items: stretch; height: 44px; }
 .phone-handle { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; touch-action: none; cursor: grab; border-radius: 8px; }
-.phone-handle > span { width: 48px; height: 5px; border-radius: 3px; background: var(--workspace-rule, #8c8770); }
+.phone-handle > span { width: 48px; height: 5px; border-radius: 3px; background: var(--workspace-ink-soft, #55625a); opacity: .75; }
 .phone-handle:focus-visible, .phone-sheet-step:focus-visible, .phone-tabs [role="tab"]:focus-visible, .phone-subtabs [role="tab"]:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
-.phone-sheet .phone-sheet-step { flex: none; width: 44px; min-height: 44px; border: 0; border-radius: 8px; box-shadow: none; background: none; color: inherit; font-size: 1rem; line-height: 1; padding: 0; }
-.phone-sheet .phone-sheet-step[aria-disabled="true"] { opacity: .35; }
+/* The step arrows are drawn chevrons on a visible rounded target; the one that cannot go further is dashed and faint, not a tinted box. */
+.phone-sheet .phone-sheet-step { position: relative; flex: none; width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; box-shadow: none; background: transparent; color: var(--workspace-ink, #1d2a24); padding: 0; }
+.phone-sheet .phone-sheet-step::before { content: ""; position: absolute; inset: 4px 2px; border: 1px solid var(--workspace-ink-soft, #55625a); border-radius: 8px; }
+.phone-sheet .phone-sheet-step:last-child { margin-right: 6px; }
+.phone-sheet .phone-sheet-step svg { position: relative; }
+.phone-sheet .phone-sheet-step[aria-disabled="true"] { opacity: .4; background: transparent; cursor: default; }
+.phone-sheet .phone-sheet-step[aria-disabled="true"]::before { border-style: dashed; }
+.phone-sheet .phone-sheet-step:not([aria-disabled="true"]):active::before { background: color-mix(in srgb, var(--workspace-canvas-deep, #e8e3cd) 80%, transparent); }
 .phone-tabs { flex: none; display: flex; height: 2.75rem; overflow-x: auto; border-bottom: 1px solid var(--workspace-rule, #c9c4ae); }
 .phone-tabs [role="tab"], .phone-subtabs [role="tab"] { flex: 1 0 auto; min-width: 0; padding: 0 10px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; box-shadow: none; background: none; color: inherit; font: inherit; font-size: .9rem; font-weight: 600; white-space: nowrap; }
 .phone-tabs [role="tab"][aria-selected="true"], .phone-subtabs [role="tab"][aria-selected="true"] { border-bottom-color: currentColor; }
-.phone-subtabs { display: flex; min-height: 44px; margin-bottom: 8px; border-bottom: 1px solid var(--workspace-rule, #c9c4ae); }
+/* Orodja's own tabs are a segmented control inside the panel, so they do not read as a second row of sheet tabs. */
+.phone-subtabs { display: flex; gap: 2px; padding: 2px; min-height: 44px; box-sizing: border-box; margin: 6px 0 10px; border: 1px solid var(--workspace-rule, #c9c4ae); border-radius: 10px; background: color-mix(in srgb, var(--workspace-canvas-deep, #e8e3cd) 45%, transparent); }
+.phone-subtabs [role="tab"] { flex: 1 1 0; border-bottom: 0; border-radius: 8px; font-size: .875rem; font-weight: 600; }
+.phone-subtabs [role="tab"][aria-selected="true"] { background: var(--bezeg-shell-action, #244c37); color: var(--bezeg-shell-on-action, #fff); }
+.phone-subtabs [role="tab"]:focus-visible { outline-offset: 2px; }
 .phone-panels { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 8px 12px; }
 .phone-panel[hidden] { display: none; }
 .phone-card { margin-bottom: 12px; }
@@ -73,15 +88,20 @@ html:has(.is-phone-presenter), html:has(.is-phone-presenter) body { overflow: hi
 .phone-lesson-text .guided-lesson-reading { overflow: visible; max-height: none; padding: 0; }
 .phone-lesson-text .guided-lesson-reading h3 { margin: 0 0 4px; font-size: 1rem; }
 .phone-lesson-text .guided-lesson-footer { margin-top: 8px; }
-.phone-lesson-restore { display: flex; justify-content: flex-end; position: sticky; top: -8px; z-index: 2; margin: 0 -12px; padding: 4px 12px; background: var(--workspace-panel, #fffdf5); }
-.phone-lesson-restore button { min-height: 44px; min-width: 44px; padding: 0 16px; }
+/* Povrni is a quiet inline chip in the flow of the page, never a band that rests over the prose. */
+.phone-lesson-restore { display: flex; justify-content: flex-start; margin: 4px 0 0; }
+.phone-lesson-restore button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 12px 0 8px; border: 0; border-radius: 8px; background: none; box-shadow: none; font: inherit; font-weight: 600; color: var(--bezeg-shell-action, #244c37); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.phone-lesson-restore button:focus-visible { outline: 3px solid var(--bezeg-shell-focus, #456db0); outline-offset: -3px; }
 .phone-lesson-uses { margin-top: 8px; }
 .phone-lesson .phone-card { margin-top: 12px; }
 
 .phone-nav { display: flex; align-items: center; gap: 8px; padding: 0 12px; }
 .phone-nav-button { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 4px; font: inherit; font-weight: 600; line-height: 1.15; overflow-wrap: break-word; font-size: min(1rem, 6vw); }
 .phone-nav-button:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
-.phone-nav-counter { flex: 0 1 auto; max-width: 34%; font-size: min(.8rem, 5vw); line-height: 1.2; text-align: center; }
+.phone-nav-counter { flex: 0 1 auto; max-width: 34%; display: flex; flex-direction: column; align-items: center; font-size: min(.9375rem, 5vw); line-height: 1.25; text-align: center; color: var(--workspace-ink, #1d2a24); font-variant-numeric: tabular-nums; }
+.phone-nav-step { font-weight: 700; }
+.phone-nav-sep { display: none; }
+.phone-nav-part { font-size: .875em; color: var(--workspace-ink-soft, #55625a); }
 .phone-nav-single { flex: 1 1 auto; }
 
 .phone-menu .phone-menu-heading { padding: 8px 12px 4px; font-weight: 700; max-width: 18rem; overflow-wrap: anywhere; }
@@ -91,9 +111,38 @@ html:has(.is-phone-presenter), html:has(.is-phone-presenter) body { overflow: hi
 
 /* Nazaj/Naprej as the desktop lesson draws them: Naprej the primary action in the app's green, Nazaj a plain secondary; a disabled one is faint and dashed. */
 .phone-nav .phone-nav-button { min-height: 48px; padding: 4px; font-size: min(1rem, 6vw); overflow-wrap: break-word; border: 1px solid var(--workspace-rule, #8c8770); border-radius: 8px; background: transparent; color: inherit; box-shadow: none; cursor: pointer; }
-.phone-nav .phone-nav-button.phone-nav-primary, .phone-nav .phone-nav-button.phone-nav-single {
+.phone-nav .phone-nav-button.phone-nav-primary {
     border-color: var(--bezeg-shell-action, #244c37); background: var(--bezeg-shell-action, #244c37); color: var(--bezeg-shell-on-action, #fff); font-weight: 700;
 }
 .phone-nav .phone-nav-button:disabled { opacity: .45; border-style: dashed; cursor: not-allowed; background: transparent; color: inherit; }
 .phone-nav .phone-nav-button.phone-nav-primary:disabled { background: var(--bezeg-shell-action, #244c37); color: var(--bezeg-shell-on-action, #fff); }
 .phone-nav .phone-nav-button:focus-visible { outline: 3px solid var(--bezeg-shell-focus, #456db0); outline-offset: 2px; }
+
+/* Touch: a tap leaves no hover tint behind. The shared workspace rule tints every button on :hover, which a finger keeps until the next tap, so the
+   presenter puts the resting background back unless the device really hovers, and a press shows the tint only while it lasts. Selected and
+   primary controls name their own resting fill in --phone-rest. */
+.phone-nav-primary { --phone-rest: var(--bezeg-shell-action, #244c37); }
+.phone-subtabs [role="tab"][aria-selected="true"] { --phone-rest: var(--bezeg-shell-action, #244c37); }
+.phone-param-segment[aria-checked="true"] { --phone-rest: var(--workspace-accent, #5b7f3a); }
+.demonstration-workspace.is-phone-presenter button[aria-pressed="true"] { --phone-rest: var(--bezeg-control-selected-surface, #19372f); }
+@media (hover: none) {
+    .demonstration-workspace.is-phone-presenter :is(button, .btn):hover:not(:active) { background: var(--phone-rest, transparent); }
+}
+
+/* Orodja inside the sheet: the same row look as Parametri. Headings take the sheet's ink, sliders the green thumb and soft track, the exact-value box the
+   row's field look. */
+.phone-sheet .phone-panels :is(h3, h4, h5, h6, legend, .card-title) { color: var(--workspace-ink, #1d2a24); }
+.phone-sheet .slider-field .slider-label > label { font-size: 1rem; font-weight: 600; color: var(--workspace-ink, #1d2a24); }
+.phone-sheet .slider-field .slider-label .number-input input[type], .phone-sheet .slider-field .slider-label output {
+    box-sizing: border-box; min-height: 44px; padding: 0 8px; border: 1px solid var(--workspace-rule, #c9c4ae); border-radius: 8px; background: transparent; color: inherit;
+    font: inherit; font-variant-numeric: tabular-nums; text-align: right;
+}
+.phone-sheet .slider-field .slider-label output { display: inline-flex; align-items: center; font-size: 1rem; }
+.phone-sheet .slider-field .form-range { --range-thumb-bg: var(--workspace-accent, #5b7f3a); }
+.phone-sheet .slider-field .form-range::-webkit-slider-runnable-track { height: 6px; border: 0; background: var(--workspace-rule, #c9c4ae); }
+.phone-sheet .slider-field .form-range::-moz-range-track { height: 6px; border: 0; background: var(--workspace-rule, #c9c4ae); }
+.phone-sheet .slider-field .form-range::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -8px; border: 2px solid var(--workspace-panel, #fffdf5); }
+.phone-sheet .slider-field .form-range::-moz-range-thumb { width: 22px; height: 22px; border: 2px solid var(--workspace-panel, #fffdf5); }
+
+/* Odčitki: the function row and the notes sit in the same column as the labels of rows that carry a swatch. */
+.phone-sheet .ws-readouts:has(.ws-swatch) :is(.ws-formula-label, .ws-notes) { padding-left: 22px; }

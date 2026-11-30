@@ -60,6 +60,12 @@ export function TabList({label, items, selected, onSelect, idFor, className}: Ta
     </div>;
 }
 
+/** The sheet's step arrows: a drawn chevron, not a text glyph, so it reads at a glance at any text size. */
+function Chevron({down}: {down?: boolean}) {
+    return <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d={down ? 'M4 7.5l6 6 6-6' : 'M4 12.5l6-6 6 6'}
+        fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+}
+
 export const sheetTabId = (id: string) => `phone-tab-${id}`;
 export const sheetPanelId = (id: string) => `phone-panel-${id}`;
 
@@ -111,9 +117,9 @@ export function PhoneSheet({rect, landscape, height, tops, onHeight, tabs, tab, 
                 onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={event => endDrag(event, true)}
                 onPointerCancel={event => endDrag(event, false)} onKeyDown={onHandleKeyDown}><span aria-hidden="true"/></div>
             <button type="button" className="phone-sheet-step" data-phone="sheet-shorter" aria-label={t('phone_sheet_shorter')}
-                aria-disabled={height === 'peek' || undefined} onClick={() => onHeight(shiftHeight(height, -1))}><span aria-hidden="true">▾</span></button>
+                aria-disabled={height === 'peek' || undefined} onClick={() => onHeight(shiftHeight(height, -1))}><Chevron down/></button>
             <button type="button" className="phone-sheet-step" data-phone="sheet-taller" aria-label={t('phone_sheet_taller')}
-                aria-disabled={height === 'full' || undefined} onClick={() => onHeight(shiftHeight(height, 1))}><span aria-hidden="true">▴</span></button>
+                aria-disabled={height === 'full' || undefined} onClick={() => onHeight(shiftHeight(height, 1))}><Chevron/></button>
         </div>}
         <TabList label={t('phone_sheet_tabs')} className="phone-tabs" selected={tab} onSelect={onTab} idFor={sheetTabId}
             items={tabs.map(entry => ({id: entry.id, label: entry.label, controls: sheetPanelId(entry.id), dataPhone: `tab-${entry.id}`}))}/>

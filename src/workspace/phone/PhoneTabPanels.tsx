@@ -4,21 +4,21 @@ import {useT, renderMessage} from '../../localization';
 import {PuckOwnershipContext} from '../../graphs/base/controls/PuckOwnership';
 import {ToolsBody} from '../cards/ToolsBody';
 import {puckItems, puckOwnedKeys} from '../pucks/PuckStrip';
-import {buildCardSpecs, type PresentedGraph} from '../presenter/cardSpecs';
+import {buildCardSpecs, READOUTS_ID, type PresentedGraph} from '../presenter/cardSpecs';
 import type {WorkspaceCardHost, ToolsSection} from '../presenter/cardHost';
 import {TabList} from './PhoneSheet';
 
 const NO_STRINGS: readonly string[] = [];
 const TOOL_SECTIONS: readonly ToolsSection[] = ['edit', 'display', 'save'];
 
-/** Odčitki: the readouts body, then Legenda and the section cards, each under its own heading. */
+/** Odčitki: the readouts body, then Legenda and the section cards, each under its own heading (the readouts' own would repeat the tab's name). */
 export function PhoneReadouts({graph, host}: {graph: PresentedGraph; host: WorkspaceCardHost}) {
     const declaration = graph.getDeclaration();
     const highlight = host.lesson.active ? host.frame?.highlight ?? NO_STRINGS : NO_STRINGS;
     const cards = declaration ? buildCardSpecs(graph, declaration, highlight) : [];
     return <>
         {cards.map(card => <section key={card.id} className="phone-card" data-phone={`card-${card.id}`}>
-            <h3>{renderMessage(card.title)}</h3>
+            {card.id !== READOUTS_ID && <h3>{renderMessage(card.title)}</h3>}
             {card.body}
         </section>)}
     </>;

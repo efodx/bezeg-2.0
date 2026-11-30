@@ -173,10 +173,11 @@ function TopBar({rect, host, t, director, onHide, onExit}: {rect: Rect; host: Wo
     const returnContext = readDemonstrationReturnContext(location.state);
     const demonstration = findDemonstration(location.pathname);
     return <header className="phone-top-bar" data-phone="top-bar" style={cssRect(rect)}>
-        <Link className="phone-back" to={returnContext?.location ?? '/bezeg-2.0/demonstrations'} state={withoutBezierHandoff(location.state)}>
-            <span aria-hidden="true">‹&nbsp;</span><span className="phone-back-label">{t('demonstrations')}</span>
+        <Link className="phone-back" to={returnContext?.location ?? '/bezeg-2.0/demonstrations'} state={withoutBezierHandoff(location.state)} title={t('demonstrations')}>
+            <svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12.5 4l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+            <span className="visually-hidden">{t('demonstrations')}</span>
         </Link>
-        <h1 className="phone-title">{demonstration?.workspaceTitle ?? 'Bezeg'}</h1>
+        <h1 className="phone-title" title={demonstration?.workspaceTitle}>{demonstration?.workspaceTitle ?? 'Bezeg'}</h1>
         <MoreMenu host={host} t={t} director={director} onHide={onHide} onExit={onExit}/>
     </header>;
 }
@@ -234,12 +235,17 @@ function MoreMenu({host, t, director, onHide, onExit}: {host: WorkspaceCardHost;
         </button>
         {open && <div ref={menu} className="phone-menu" role="menu" aria-label={controller ? plainTitle(controller.title) : t('phone_more_actions')} onKeyDown={onKeyDown}>
             {controller && <MenuHeading title={controller.title}/>}
-            {controller && onHide && <button type="button" role="menuitem" data-phone="menu-hide" onClick={act(onHide)}>{t('hide_lesson_short')}</button>}
-            {controller && <button type="button" role="menuitem" data-phone="menu-exit" onClick={act(onExit)}>{t('exit_lesson_short')}</button>}
-            {director && <button type="button" role="menuitem" data-phone="menu-reset-view" onClick={act(() => director.resetView())}>{t('phone_view_reset')}</button>}
-            {controller?.hasChapter && <button type="button" role="menuitem" data-phone="menu-chapter" onClick={act(controller.returnToChapter)}>{t('chapter_return')}</button>}
-            {host.switchDemonstration && <button type="button" role="menuitem" onClick={() => { close(false); host.switchDemonstration?.(); }}>{t('library_switch')}</button>}
-            <div role="group" aria-label={t('language')}>
+            {controller && <div role="none" className="phone-menu-section">
+                {onHide && <button type="button" role="menuitem" data-phone="menu-hide" onClick={act(onHide)}>{t('hide_lesson_short')}</button>}
+                <button type="button" role="menuitem" data-phone="menu-exit" onClick={act(onExit)}>{t('exit_lesson_short')}</button>
+                {controller.hasChapter && <button type="button" role="menuitem" data-phone="menu-chapter" onClick={act(controller.returnToChapter)}>{t('chapter_return')}</button>}
+            </div>}
+            {(director || host.switchDemonstration) && <div role="none" className="phone-menu-section">
+                {director && <button type="button" role="menuitem" data-phone="menu-reset-view" onClick={act(() => director.resetView())}>{t('phone_view_reset')}</button>}
+                {host.switchDemonstration && <button type="button" role="menuitem" onClick={() => { close(false); host.switchDemonstration?.(); }}>{t('library_switch')}</button>}
+            </div>}
+            <div role="group" aria-label={t('language')} className="phone-menu-section">
+                <span className="phone-menu-label" aria-hidden="true">{t('language')}</span>
                 {(['sl', 'en'] as const).map(code => <button key={code} type="button" role="menuitemradio" aria-checked={language === code}
                     aria-disabled={locked || undefined} lang={code} onClick={() => { if (!locked) choose(code); }}>
                     {code === 'sl' ? 'Slovenščina' : 'English'}

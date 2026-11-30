@@ -43,7 +43,10 @@ export function PhoneLessonPanel({graph, host, toolsHere}: {graph: PresentedGrap
     return <div className="phone-lesson">
         <div data-phone="lesson-text" className="phone-lesson-text"><LessonCardBody slot={host.lesson.slot}/></div>
         {controller?.graphDiffers && !complete && <div className="phone-lesson-restore">
-            <button type="button" data-phone="restore" title={t('guided_lesson_restore_title')} onClick={controller.restore}>{t('guided_lesson_restore')}</button>
+            <button type="button" data-phone="restore" title={t('guided_lesson_restore_title')} onClick={controller.restore}>
+                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4.5 8a6 6 0 1 1-.6 4.2M4.5 3.5V8H9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                <span>{t('guided_lesson_restore')}</span>
+            </button>
         </div>}
         {!complete && uses.length > 0 && <div className="phone-lesson-uses" data-phone="lesson-uses"><PhoneParameterList graph={graph} keys={uses}/></div>}
         {!complete && showsReadouts && declaration && <section className="phone-card" data-phone="lesson-readouts">
@@ -55,16 +58,23 @@ export function PhoneLessonPanel({graph, host, toolsHere}: {graph: PresentedGrap
     </div>;
 }
 
+/** The counter's own words, set on two lines: the step bold, the part under it. The text, separator included, is unchanged. */
+function Counter({text}: {text: string}) {
+    const at = text.indexOf(' · ');
+    if (at < 0) return <>{text}</>;
+    return <><span className="phone-nav-step">{text.slice(0, at)}</span><span className="phone-nav-sep">{' · '}</span><span className="phone-nav-part">{text.slice(at + 3)}</span></>;
+}
+
 /** The fixed row under the sheet: Nazaj and Naprej of equal width around the step counter. On the closing card only the exit remains. */
 export function PhoneNavRow({host, style, onNavigate, onExit}: {host: WorkspaceCardHost; style: CSSProperties; onNavigate: (go: () => void) => void; onExit: () => void}) {
     const t = useT();
     const controller = host.lesson.controller;
     return <nav className="phone-nav" data-phone="nav" style={style} aria-label={t('guided_lesson_navigation')}>
-        {controller?.complete ? <button type="button" className="phone-nav-button phone-nav-single" data-phone="next" onClick={onExit}>{t('finish_lesson_short')}</button> : <>
+        {controller?.complete ? <button type="button" className={`phone-nav-button phone-nav-single${controller.hasChapter ? '' : ' phone-nav-primary'}`} data-phone="next" onClick={onExit}>{t('finish_lesson_short')}</button> : <>
             <button type="button" className="phone-nav-button" data-phone="prev" aria-label={t('guided_lesson_previous_frame_accessible')}
                 disabled={!controller || controller.atFirst} onClick={() => controller && onNavigate(controller.back)}>{t('guided_lesson_previous_frame_short')}</button>
             <div className="phone-nav-counter" data-phone="counter" role="status" aria-live="polite">
-                {controller ? t('guided_lesson_counter', {value0: controller.stepIndex + 1, value1: controller.stepCount, value2: controller.frameIndex + 1, value3: controller.frameCount}) : ''}
+                {controller ? <Counter text={t('guided_lesson_counter', {value0: controller.stepIndex + 1, value1: controller.stepCount, value2: controller.frameIndex + 1, value3: controller.frameCount})}/> : ''}
             </div>
             <button type="button" className="phone-nav-button phone-nav-primary" data-phone="next" aria-label={controller?.atLast ? t('finish_lesson_accessible') : t('guided_lesson_next_frame_accessible')}
                 disabled={!controller} onClick={() => controller && onNavigate(controller.next)}>{controller?.atLast ? t('finish_lesson_short') : t('guided_lesson_next_frame_short')}</button>

@@ -44,3 +44,10 @@
 .phone-param-count { cursor: text; }
 .phone-param-count-input { box-sizing: border-box; font: inherit; text-align: center; border: 1px solid var(--workspace-rule, #c9c4ae); border-radius: 8px; background: transparent; color: inherit; }
 .phone-param-count:focus-visible, .phone-param-track:focus-visible, .phone-param-value:focus-visible, .phone-param-step:focus-visible, .phone-param-segment:focus-visible, .phone-param-switch:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+
+/* Adjacent switches read as one list: no box per row, a hairline between rows and one at each end of the run. */
+.phone-param--toggle { padding: 0; }
+.phone-param--toggle + .phone-param--toggle { margin-top: -4px; }
+.phone-param--toggle .phone-param-switch { min-height: 48px; padding: 0 4px; border: 0; border-top: 1px solid var(--workspace-rule, #c9c4ae); border-radius: 0; }
+.phone-param--toggle:not(:has(+ .phone-param--toggle)) .phone-param-switch { border-bottom: 1px solid var(--workspace-rule, #c9c4ae); }
+.phone-param--toggle .phone-param-switch:focus-visible { outline-offset: -3px; }
