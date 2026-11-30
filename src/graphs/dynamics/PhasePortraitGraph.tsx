@@ -653,10 +653,25 @@ export class PhasePortraitGraph extends BaseGraph<PhasePortraitGraphState, Phase
             const place = () => columnRows.slice(index + 1).filter(other => other.visible()).reduce((sum, other) => sum + linesOf(other.text(), board.canvasWidth, this.compactLegend), 0);
             this.scene.own(board.create("text", [
                 () => { const {left, ux} = this.scaleOf(); return left + 10 / ux; },
-                () => { const {bottom, uy} = this.scaleOf(); return bottom + (10 + place() * legendPitchPx(this.compactLegend)) / uy; },
+                () => { const {bottom, uy} = this.scaleOf(); return bottom + (10 + this.puckClearancePx() + place() * legendPitchPx(this.compactLegend)) / uy; },
                 () => row.text(),
             ], {strokeColor: row.color, fontSize: legendFontPx(this.compactLegend), anchorX: "left", anchorY: "bottom", fixed: true, highlight: false, withLabel: false, visible: row.visible, cssStyle: LEGEND_BACKDROP}));
         });
+    }
+
+    /**
+     * The height (px) of the puck strip that covers the bottom left of the board, so the bottom stack of captions starts above it
+     * instead of printing under the sliders. Read from the strip's rectangle on every layout; 0 when it is not over the stack's corner.
+     */
+    private puckClearancePx(): number {
+        if (!this.hasBoard) return 0;
+        const container = this.board.containerObj as HTMLElement | undefined;
+        const strip = container?.closest("[class*='board-stage'], .workspace-graph")?.querySelector<HTMLElement>("[data-puck-strip]");
+        if (!container || !strip) return 0;
+        const board = container.getBoundingClientRect();
+        const rect = strip.getBoundingClientRect();
+        if (rect.width === 0 || rect.left > board.left + 24 || rect.top >= board.bottom || rect.top <= board.top) return 0;
+        return Math.max(0, Math.min(board.height / 2, board.bottom - rect.top + 6));
     }
 
     /** Whether the legend is set small: decided once per build from the board's width (the font of a text is fixed at its creation). */
@@ -675,7 +690,8 @@ export class PhasePortraitGraph extends BaseGraph<PhasePortraitGraphState, Phase
             const lines = shown.reduce((sum, row) => sum + linesOf(row.text(), width, this.compactLegend), 0);
             const wide = Math.min(Math.max(...shown.map(row => row.text().length * legendCharPx(this.compactLegend))), width - 20) + 10;
             const tall = 10 + lines * legendPitchPx(this.compactLegend);
-            return fromTop ? [0, 0, wide + 10, tall] : [0, height - tall, wide + 10, height];
+            const lift = fromTop ? 0 : this.puckClearancePx();
+            return fromTop ? [0, 0, wide + 10, tall] : [0, height - tall - lift, wide + 10, height - lift];
         };
         return [boxOf(this.legendRows, true), boxOf(this.columnRows, false)].filter((box): box is readonly [number, number, number, number] => box !== undefined);
     }

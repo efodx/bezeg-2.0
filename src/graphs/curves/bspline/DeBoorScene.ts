@@ -4,6 +4,8 @@ import {PointImpl} from "../../../bezeg/impl/point/point-impl";
 import {JXGBSplineCurve} from "../object/JXGBSplineCurve";
 import type {DeBoorTriangle} from "../../../bezeg/impl/curve/bspline";
 import {constructionLevelColor, constructionLevelDash, GraphPalette} from "../../styles/GraphPalette";
+import {BOARD_TEXT_STYLE} from "../../styles/BoardText";
+import {LEGEND_BACKDROP} from "../../legend/legendBackdrop";
 import {clampParameter, ControlPoint, deBoorReadoutLines, entryPoint} from "./bsplineDeBoorModel";
 
 /** Below this smaller board side (px) the readout is drawn in the compact size and wrapped inside the board. */
@@ -152,7 +154,7 @@ export class DeBoorScene {
             () => box()[1] - 0.02 * (box()[1] - box()[3]),
             () => `<div style="max-width:${this.readoutSize().maxWidth}px">${this.readoutText().split("\n").join("<br>")}</div>`,
         ], {anchorX: 'left', anchorY: 'top', fixed: true, highlight: false, useMathJax: false, fontSize: () => this.readoutSize().fontSize,
-            strokeColor: GraphPalette.label});
+            strokeColor: GraphPalette.label, cssStyle: BOARD_TEXT_STYLE + LEGEND_BACKDROP});
 
         // A released scene's point may still receive an event: it must not write the state of its successor.
         this.curve.getJxgPoints().forEach(point => point.on('drag', () => {

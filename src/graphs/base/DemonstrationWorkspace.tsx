@@ -287,7 +287,7 @@ export function DemonstrationWorkspace(props: {
                         return <button key={action} data-navigation={action} aria-label={label} title={label} onClick={() => props.navigate(action)}>{text}</button>;
                     })}
                 </div>}
-                <p className="workspace-gesture-hint">{demonstration?.view === 'surface' ? t("surface_gesture_hint") : t("pan_shift_drag_zoom_shift_mouse_wheel")}</p>
+                <p className={demonstration?.view === 'surface' ? "workspace-gesture-hint workspace-gesture-hint--surface" : "workspace-gesture-hint"}>{demonstration?.view === 'surface' ? t("surface_gesture_hint") : t("pan_shift_drag_zoom_shift_mouse_wheel")}</p>
             </div>
         </section>
         <LearningPrompt key={pathname} pathname={pathname}/>

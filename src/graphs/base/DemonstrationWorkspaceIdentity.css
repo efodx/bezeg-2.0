@@ -134,3 +134,6 @@
     .demonstration-workspace .workspace-toolbar .workspace-gesture-hint { margin: 0 0 0 auto; }
     .demonstration-workspace.lesson-open .chapter-activity-context { display: none; }
 }
+
+/* The 3D drag hint is the only instruction for rotating the view: 12 px (the 11.5 px default read small) in the quiet board ink (about 6.6:1 on the cream toolbar). */
+.workspace-gesture-hint.workspace-gesture-hint--surface { font-size: 12px; color: var(--board-ink-quiet, #526152); }

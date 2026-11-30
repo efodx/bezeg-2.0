@@ -719,7 +719,25 @@ export default abstract class BaseFunctionGraph<M extends object> extends BaseGr
         const point = this.own(this.board.create("point", [config.x, config.position(config.x)], config.attributes)) as JXG.Point;
         bindMovablePointCursor(point, this.board);
         const bound = (value: number | (() => number)) => typeof value === "function" ? value() : value;
+        // End-stop cue: while the cursor is beyond the allowed range the point stays at the end and its outline turns ochre and thickens,
+        // so the refusal to follow the cursor reads as a limit, not a fault.
+        const resting = {
+            strokeColor: String(point.getAttribute?.("strokecolor") ?? GraphPalette.pointOutline),
+            highlightStrokeColor: String(point.getAttribute?.("highlightstrokecolor") ?? GraphPalette.pointOutline),
+            strokeWidth: Number(point.getAttribute?.("strokewidth") ?? 1),
+        };
+        let stopped = false;
+        const setEndStop = (next: boolean) => {
+            if (next === stopped) return;
+            stopped = next;
+            point.setAttribute?.(next
+                ? {strokeColor: GraphPalette.endStop, highlightStrokeColor: GraphPalette.endStop, strokeWidth: Math.max(2, resting.strokeWidth + 1.5)}
+                : resting);
+        };
+        point.on("up", () => setEndStop(false));
         point.on("drag", () => {
+            const rawX = point.X();
+            setEndStop(Number.isFinite(rawX) && (rawX > bound(config.max) + config.step / 2 || rawX < bound(config.min) - config.step / 2));
             const x = Math.min(bound(config.max), Math.max(bound(config.min), Math.round(point.X() / config.step) * config.step + 0));
             if (!Number.isFinite(x)) return;
             const rounded = cleanNumber(x);

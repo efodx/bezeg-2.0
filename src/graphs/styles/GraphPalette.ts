@@ -17,6 +17,8 @@ export const GraphPalette = {
     /** The one element a cool-coloured family is read against: a rust red, chosen by the owner over amber and dark ink (2026-11-14). */
     emphasis: "#a8503c",
     constructionLevels: ["#98a494", "#bf8542", "#7186a2", "#8d7d9d", "#6d8a7d", "#b27863"] as const,
+    /** The outline of a dragged point that the cursor has pulled past its allowed range (the shell's ochre): an end stop, not an error. */
+    endStop: "#b88a43",
     axis: "#788477",
     tick: "#b7c1b5",
     label: "#4d594f",

@@ -1,3 +1,5 @@
+import {readFileSync} from "node:fs";
+import {resolve} from "node:path";
 import {JSXGraph} from "jsxgraph";
 import {afterEach, describe, expect, it} from "vitest";
 import {applyBoardTextDefaults, BOARD_FONT_FAMILY, BOARD_TEXT_STYLE} from "./BoardText";
@@ -46,5 +48,15 @@ describe("board text face", () => {
         expect(family).toMatch(/^"?Literata/);
         expect(family).not.toMatch(/arial/i);
         JSXGraph.freeBoard(board);
+    });
+});
+
+describe("board text halo", () => {
+    const css = readFileSync(resolve(__dirname, "../../App.css"), "utf8");
+
+    it("gives HTML and SVG board text a halo in the board background colour, and the drag infobox a readable ink", () => {
+        expect(css).toMatch(/#jgbox \.JXGtext\s*\{[^}]*text-shadow:[^}]*--workspace-panel/);
+        expect(css).toMatch(/#jgbox svg text\s*\{[^}]*paint-order:\s*stroke[^}]*stroke:\s*var\(--workspace-panel/);
+        expect(css).toMatch(/#jgbox \.JXGinfobox\s*\{[^}]*color:\s*var\(--board-ink-quiet/);
     });
 });

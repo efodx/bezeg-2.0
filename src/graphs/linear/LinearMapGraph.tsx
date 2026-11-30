@@ -895,7 +895,7 @@ export class LinearMapGraph extends BaseFunctionGraph<LinearMapState> {
         fixedPoint(() => 0, () => 0, "$$O$$", "below-left", colors.square, squareShown);
         fixedPoint(() => view().square[2][0], () => view().square[2][1], "$$A(e_1+e_2)$$", "above-right", colors.square, squareShown,
             () => squareShown() && !probeShown());
-        fixedPoint(() => PROBE_POINT[0], () => PROBE_POINT[1], "$$p$$", aside(PROBE_POINT, () => view().probeImage, "below-right", "above-left"), colors.sourceCurve, probeShown);
+        fixedPoint(() => PROBE_POINT[0], () => PROBE_POINT[1], "$$p$$", aside(PROBE_POINT, () => view().probeImage, "below-right", "below-right"), colors.sourceCurve, probeShown);
         fixedPoint(() => view().probeImage[0], () => view().probeImage[1], () => squareShown() ? "$$Ap=A(e_1+e_2)$$" : "$$Ap$$", "above-right",
             colors.imageHandle, probeShown);
 

@@ -3,6 +3,7 @@ import {DomainError, gridValue, mathTextHtml} from './BaseFunctionGraph';
 import {LinearFunctionGraph} from './LinearFunctionGraph';
 import {LessonAction} from '../../learning/model';
 import {message, setLanguage} from '../../localization';
+import {GraphPalette} from '../styles/GraphPalette';
 import {beginAppFigureExport} from '../base/export/FigureExportOperation';
 
 const DEFAULT_BOX = [-6, 8, 6, -4];
@@ -172,6 +173,29 @@ test('function graph points use the pointer for movable hover and leave fixed ho
     const fixedPoint = board.objectsList.at(-1)!;
     fixedPoint.handlers.over();
     expect(board.containerObj.style.cursor).toBe('default');
+});
+
+test('a sliding point shows an ochre end stop while the cursor is beyond its range and drops it inside and on release', () => {
+    const graph = new SlidingPointGraph();
+    const board = fakeBoard();
+    graph.installBoard(board);
+    graph.createSlidingPoint();
+    const point = board.objectsList.at(-1)!;
+
+    point.x = 1;
+    point.handlers.drag();
+    expect(point.setAttribute).not.toHaveBeenCalled();
+    point.x = 5; // the range is [-2, 2]: the cursor is 3 beyond the end
+    point.handlers.drag();
+    expect(point.setAttribute).toHaveBeenLastCalledWith(expect.objectContaining({strokeColor: GraphPalette.endStop}));
+    expect(point.x).toBe(2); // the point itself stays at the end
+    point.x = 1;
+    point.handlers.drag();
+    expect(point.setAttribute).toHaveBeenLastCalledWith(expect.objectContaining({strokeColor: GraphPalette.pointOutline}));
+    point.x = -9;
+    point.handlers.drag();
+    point.handlers.up();
+    expect(point.setAttribute).toHaveBeenLastCalledWith(expect.objectContaining({strokeColor: GraphPalette.pointOutline}));
 });
 
 describe('mathTextHtml', () => {

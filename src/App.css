@@ -159,6 +159,21 @@
         0 0 3px var(--workspace-panel, #fffdf5), 0 0 4px var(--workspace-panel, #fffdf5);
 }
 
+/* SVG board text (axis numbers and plain labels drawn as <text>) takes the same halo as a stroke painted under the glyphs; text-shadow
+   does not apply to SVG text. */
+#jgbox svg text {
+    paint-order: stroke fill;
+    stroke: var(--workspace-panel, #fffdf5);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+}
+
+/* The coordinates that follow a dragged point (JSXGraph's infobox): the default grey (#bbb) reads below 3:1 on the board. */
+#jgbox .JXGinfobox {
+    color: var(--board-ink-quiet, #526152) !important;
+    fill: var(--board-ink-quiet, #526152) !important;
+}
+
 :root {
     --tools-transition-time: 0.1s;
     --tools-transition-function: ease-out;
