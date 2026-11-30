@@ -79,6 +79,23 @@ describe('the lesson on the phone presenter', () => {
         expect(phone('nav').getAttribute('style')).toContain('height');
     });
 
+    it('puts the lesson summary after the step heading on the phone', async () => {
+        await open();
+        const text = phone('lesson-text');
+        const heading = text.querySelector('h3')!;
+        const summary = text.querySelector('.guided-lesson-summary')!;
+        expect(heading.compareDocumentPosition(summary) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it('keeps the summary before the step heading where no controller is registered, as on the desktop', async () => {
+        const {graph} = mountGraph(graphFactories.taylor());
+        await waitForPucks();
+        const {container} = render(<MemoryRouter><GuidedLesson lesson={lesson} capabilities={(graph as never as {getLessonCapabilities(): never}).getLessonCapabilities()} onClose={() => undefined} presentation="card"/></MemoryRouter>);
+        const heading = container.querySelector('.guided-lesson-reading h3')!;
+        const summary = container.querySelector('.guided-lesson-summary')!;
+        expect(summary.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
     it('Naprej and Nazaj keep the sheet height, return to Razlaga from another tab, and drive the lesson session', async () => {
         await open();
         const before = phone('counter').textContent;

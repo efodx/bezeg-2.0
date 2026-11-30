@@ -791,6 +791,9 @@ export function GuidedLesson(props: {
     const completionHeading = isComplete && <CompletionHeading ref={completionHeadingRef} tabIndex={-1} className="guided-lesson-completion-title">
         {t('guided_lesson_complete')}
     </CompletionHeading>;
+    // The first frame's lead. On the phone (the only presenter that registers a controller) it follows the step heading.
+    const summary = !isExploring && !isComplete && snapshot.stepIndex === 0 && snapshot.frameIndex === 0 && <p className="guided-lesson-summary" data-card-row="" data-card-lines="" data-tex={localized(props.lesson.summary, language)}>{localized(props.lesson.summary, language)}</p>;
+    const summaryAfterHeading = registerController !== undefined;
     const sectionStyle = {...panelDrag.style, '--guided-lesson-max-height': `${availablePanelHeight}px`} as React.CSSProperties;
     // The card's home is the tools column beside the graph (below the graph on one-column screens), so it never
     // covers the board. It leaves that home only when the learner drags it.
@@ -815,9 +818,10 @@ export function GuidedLesson(props: {
         </div>
         {exitError && !exitRequested && <p role="alert">{t('guided_lesson_exit_restore_error')}</p>}
         <div className="guided-lesson-reading" data-card-scroll="" ref={readingRef} onScroll={asCard && !props.cardFolded ? event => { readingPosition.current.panel = event.currentTarget.scrollTop; } : undefined}>
-        {!isExploring && !isComplete && snapshot.stepIndex === 0 && snapshot.frameIndex === 0 && <p className="guided-lesson-summary" data-card-row="" data-card-lines="" data-tex={localized(props.lesson.summary, language)}>{localized(props.lesson.summary, language)}</p>}
+        {!summaryAfterHeading && summary}
         {!isComplete && !isExploring && <div className="guided-lesson-frame" key={frame.id}>
             <h3 data-card-row="">{localized(frame.title, language)}</h3>
+            {summaryAfterHeading && summary}
             {frame.body && <p data-card-row="" data-card-lines="" data-tex={localized(frame.body, language)}>{localized(frame.body, language)}</p>}
             {frame.notation?.map((formula, index) => <div className="guided-lesson-notation" key={index} data-card-row="" data-tex={localized(formula, language)} role="region" tabIndex={0} aria-label={t('guided_lesson_formula_region')}>{localized(formula, language)}</div>)}
             {frame.kind === 'calculation' && frame.workedExample && <div className="guided-lesson-worked-example" data-card-row="">

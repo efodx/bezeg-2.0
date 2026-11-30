@@ -23,6 +23,16 @@ test('the slider has a labelled number field that commits in-range values and th
     expect(field.value).toBe('0,8');
 });
 
+test('the range exposes its position as --slider-fill for the phone sheet, and follows the value', () => {
+    const fill = () => (screen.getByLabelText('t') as HTMLInputElement).style.getPropertyValue('--slider-fill');
+    const {rerender} = render(<Slider customText="t" min={2} max={6} value={2} onChange={() => {}}/>);
+    expect(fill()).toBe('0%');
+    rerender(<Slider customText="t" min={2} max={6} value={3} onChange={() => {}}/>);
+    expect(fill()).toBe('25%');
+    rerender(<Slider customText="t" min={2} max={6} value={6} onChange={() => {}}/>);
+    expect(fill()).toBe('100%');
+});
+
 test('a typed value outside the range is explained and not committed', () => {
     const onChange = vi.fn();
     render(<Slider customText="t" min={0} max={1} value={0.5} onChange={onChange}/>);

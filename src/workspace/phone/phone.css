@@ -147,8 +147,10 @@ html:has(.is-phone-presenter), html:has(.is-phone-presenter) body { overflow: hi
 }
 .phone-sheet .slider-field .slider-label output { display: inline-flex; align-items: center; font-size: 1rem; }
 .phone-sheet .slider-field .form-range { --range-thumb-bg: var(--workspace-accent, #5b7f3a); }
-.phone-sheet .slider-field .form-range::-webkit-slider-runnable-track { height: 6px; border: 0; background: var(--workspace-rule, #c9c4ae); }
+/* The green fill left of the thumb: Slider.tsx sets --slider-fill (the value's position as a percentage) on the range. */
+.phone-sheet .slider-field .form-range::-webkit-slider-runnable-track { height: 6px; border: 0; background: linear-gradient(to right, var(--workspace-accent, #5b7f3a) var(--slider-fill, 0%), var(--workspace-rule, #c9c4ae) var(--slider-fill, 0%)); }
 .phone-sheet .slider-field .form-range::-moz-range-track { height: 6px; border: 0; background: var(--workspace-rule, #c9c4ae); }
+.phone-sheet .slider-field .form-range::-moz-range-progress { height: 6px; background: var(--workspace-accent, #5b7f3a); border-radius: 3px; }
 .phone-sheet .slider-field .form-range::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -8px; border: 2px solid var(--workspace-panel, #fffdf5); }
 .phone-sheet .slider-field .form-range::-moz-range-thumb { width: 22px; height: 22px; border: 2px solid var(--workspace-panel, #fffdf5); }
 

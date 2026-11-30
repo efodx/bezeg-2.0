@@ -106,6 +106,7 @@ export default function Slider(props: SliderProps) {
             {bounds && <span className="slider-bound" aria-hidden="true">{bounds.min}</span>}
             <Form.Range id={id} aria-describedby={joinIds(props.help && `${id}-help`, unavailableReason && `${id}-reason`, props.describedBy)} min={props.min}
                     max={props.max} value={props.value} disabled={props.disabled} aria-disabled={unavailableReason !== undefined ? true : undefined}
+                    style={{'--slider-fill': `${props.max > props.min ? Math.min(100, Math.max(0, (props.value - props.min) / (props.max - props.min) * 100)) : 0}%`} as React.CSSProperties}
                     step={step} aria-valuetext={props.valueText ? props.valueText(props.value) : show(props.value)}
                     onKeyDown={e => {
                         // An arrow is the browser's own one step; the big step is ours so that every control shares it.
