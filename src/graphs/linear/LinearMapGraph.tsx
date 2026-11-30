@@ -890,9 +890,10 @@ export class LinearMapGraph extends BaseFunctionGraph<LinearMapState> {
         const near = (u: Vec2, v: Vec2) => Math.max(Math.abs(u[0] - v[0]), Math.abs(u[1] - v[1])) < 1;
         const aside = (source: Vec2, image: () => Vec2, usual: LabelPlacement, crowded: LabelPlacement) =>
             () => near(source, image()) ? crowded : usual;
-        fixedPoint(() => 1, () => 0, "$$e_1$$", aside([1, 0], () => view().a1, "below-right", "below-left"), colors.sourcePoint, squareShown);
+        fixedPoint(() => 1, () => 0, "$$e_1$$", aside([1, 0], () => view().a1, "above-right", "above-right"), colors.sourcePoint, squareShown);
         fixedPoint(() => 0, () => 1, "$$e_2$$", aside([0, 1], () => view().a2, "above-left", "left"), colors.sourcePoint, squareShown);
-        fixedPoint(() => 0, () => 0, "$$O$$", "below-left", colors.square, squareShown);
+        // O and e1 sit above the x axis: below it they would share the row of the tick numbers (the -2 tick at 1024 x 768).
+        fixedPoint(() => 0, () => 0, "$$O$$", "above-left", colors.square, squareShown);
         fixedPoint(() => view().square[2][0], () => view().square[2][1], "$$A(e_1+e_2)$$", "above-right", colors.square, squareShown,
             () => squareShown() && !probeShown());
         fixedPoint(() => PROBE_POINT[0], () => PROBE_POINT[1], "$$p$$", aside(PROBE_POINT, () => view().probeImage, "below-right", "below-right"), colors.sourceCurve, probeShown);

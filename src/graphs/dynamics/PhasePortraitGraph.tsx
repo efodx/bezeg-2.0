@@ -742,7 +742,7 @@ export class PhasePortraitGraph extends BaseGraph<PhasePortraitGraphState, Phase
 
     /** The screen boxes of the seed captions shown (an axis number under one is not written); kept per frame, as every tick asks. */
     private seedBoxCache: {key: string; boxes: ReadonlyArray<readonly [number, number, number, number]>} = {key: "", boxes: []};
-    private seedBoxes(): ReadonlyArray<readonly [number, number, number, number]> {
+    seedBoxes():ReadonlyArray<readonly [number, number, number, number]> {
         if (!this.hasBoard) return [];
         const {ux, uy, left, top} = this.scaleOf();
         const shown = this.seedHandles.map((handle, index) => ({handle, index})).filter(({index}) => this.seedShown(index));
@@ -780,7 +780,8 @@ export class PhasePortraitGraph extends BaseGraph<PhasePortraitGraphState, Phase
      * The pixel offset of the caption of a seed: the first of the four corners around the seed (up right, up left, down right, down
      * left) whose text box stays clear of the seed's trajectory and of the equilibrium caption, else the clearest one.
      */
-    seedCaptionOffset(index: number, handle: JXG.Point, stack: ReturnType<PhasePortraitGraph["stackBoxes"]> = this.stackBoxes()): readonly [number, number] {
+    seedCaptionOffset(index: number, handle: JXG.Point, stack: ReturnType<PhasePortraitGraph["stackBoxes"]> = this.stackBoxes(),
+                      placed: ReturnType<PhasePortraitGraph["stackBoxes"]> = []): readonly [number, number] {
         const orbit = this.derived().orbits[index];
         const {ux, uy} = this.scaleOf();
         const width = SEED_CAPTION_CHAR_PX * t("phase_graph_cap_seed", {value0: String(index + 1)}).length;
@@ -798,16 +799,21 @@ export class PhasePortraitGraph extends BaseGraph<PhasePortraitGraphState, Phase
         // The legend and the column captions are obstacles too (their boxes, in px from the handle, y up).
         const hx = (sx - this.scaleOf().left) * ux;
         const hy = (this.scaleOf().top - sy) * uy;
-        for (const [x0, y0, x1, y1] of stack) {
+        // The captions already placed (screen boxes, like the stacks) are obstacles too.
+        for (const [x0, y0, x1, y1] of [...stack, ...placed]) {
             for (let px = x0; px <= x1; px += 8) for (let py = y0; py <= y1; py += 8) obstacles.push([px - hx, hy - py]);
         }
         const half = SEED_CAPTION_HEIGHT_PX / 2;
         const corners: ReadonlyArray<readonly [number, number]> = [
             [10, 10 + half], [-10 - width, 10 + half], [10, -10 - half], [-10 - width, -10 - half],
         ];
-        let best = corners[0];
+        // A corner whose box meets a caption already placed is used only when every corner does.
+        const meetsPlaced = (corner: readonly [number, number]): boolean => placed.some(([x0, y0, x1, y1]) =>
+            corner[0] < x1 - hx && x0 - hx < corner[0] + width && corner[1] - half < hy - y0 && hy - y1 < corner[1] + half);
+        const free = corners.filter(corner => !meetsPlaced(corner));
+        let best = (free.length > 0 ? free : corners)[0];
         let bestClearance = -1;
-        for (const corner of corners) {
+        for (const corner of free.length > 0 ? free : corners) {
             let clearance = Infinity;
             for (const [px, py] of obstacles) {
                 const gapX = Math.max(corner[0] - px, 0, px - (corner[0] + width));
@@ -833,10 +839,25 @@ export class PhasePortraitGraph extends BaseGraph<PhasePortraitGraphState, Phase
         return [ux, uy, left, top, this.board.canvasWidth, this.board.canvasHeight].join("|");
     }
 
+    /** The offsets of all seed captions, placed one after the other: each also avoids the captions placed before it. */
+    freshCaptionOffsets(): Array<readonly [number, number]> {
+        const stack = this.stackBoxes();
+        const {ux, uy, left, top} = this.scaleOf();
+        const placed: Array<readonly [number, number, number, number]> = [];
+        return this.seedHandles.map((handle, index) => {
+            if (!this.seedShown(index)) return [10, 10 + SEED_CAPTION_HEIGHT_PX / 2] as const;
+            const offset = this.seedCaptionOffset(index, handle, stack, placed);
+            const width = SEED_CAPTION_CHAR_PX * t("phase_graph_cap_seed", {value0: String(index + 1)}).length;
+            const x0 = (handle.X() - left) * ux + offset[0];
+            const yMid = (top - handle.Y()) * uy - offset[1];
+            placed.push([x0, yMid - SEED_CAPTION_HEIGHT_PX / 2, x0 + width, yMid + SEED_CAPTION_HEIGHT_PX / 2]);
+            return offset;
+        });
+    }
+
     private resolveCaptionOffsets(): void {
         if (!this.hasBoard) return;
-        const stack = this.stackBoxes();
-        this.captionOffsets = this.seedHandles.map((handle, index) => (this.seedShown(index) ? this.seedCaptionOffset(index, handle, stack) : [10, 10 + SEED_CAPTION_HEIGHT_PX / 2] as const));
+        this.captionOffsets = this.freshCaptionOffsets();
         this.captionScaleKey = this.captionScaleKeyNow();
         this.seedBoxCache = {key: "", boxes: []};
     }
