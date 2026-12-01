@@ -210,7 +210,9 @@ test('preset rows can be renamed, overwritten with the current state, and delete
 });
 
 async function fitState(page) {
-    return page.locator('#jgbox').evaluate(container => {
+    return page.locator('#jgbox').evaluate(async container => {
+        // Fit is queued on an animation frame even when reduced motion makes the view jump.
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         const board = Object.values(window.JXG?.boards || {}).find(candidate => candidate.container === container.id || candidate.containerObj === container);
         const points = board.objectsList.filter(object => window.JXG.isPoint(object) && object.visPropCalc.visible)
             .map(point => [point.coords.usrCoords[1], point.coords.usrCoords[2]]);
