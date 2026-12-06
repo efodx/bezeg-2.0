@@ -1,7 +1,0 @@
-Starting production preview from C:\Users\1337Hacker\Desktop\bezeg-2.0\.claude\worktrees\phone-workspace at http://127.0.0.1:4472/bezeg-2.0; checkout revision 6377c7914f4889f674b527e87bf87e1493f25629 (dirty); build revision 6377c7914f4889f674b527e87bf87e1493f25629 (dirty at build time); log .command-logs\2026-11-30T05-23-09-091Z-35548-e3facfd3.log
-preview: failed (4294967295) in 319.4s; revision 6377c7914f4889f674b527e87bf87e1493f25629; dirty; reusing build from revision 6377c7914f4889f674b527e87bf87e1493f25629 (dirty at build time); log .command-logs\2026-11-30T05-23-09-091Z-35548-e3facfd3.log
-
-Recent output:
-Production smoke preview: http://127.0.0.1:4472/bezeg-2.0
-
-error: recipe `preview` failed on line 78 with exit code -1
