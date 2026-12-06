@@ -29,7 +29,8 @@ test('a window that narrows to 390x844 during Presentation keeps a usable graph,
     const before = await progress.textContent();
     const next = lesson.locator('.guided-lesson-nav-next').first();
     await next.scrollIntoViewIfNeeded();
-    await expect(next).toBeInViewport({ratio: 1});
+    // Fractional CSS pixels can leave a subpixel sliver outside the viewport after scrolling.
+    await expect(next, 'Next is essentially fully visible').toBeInViewport({ratio: 0.99});
     await next.click();
     await expect(progress).not.toHaveText(before ?? '');
     const box = await page.locator('#jgbox').boundingBox();
