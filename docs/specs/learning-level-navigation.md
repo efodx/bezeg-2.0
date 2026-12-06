@@ -1,6 +1,6 @@
 # Learning level navigation
 
-Confirmed with the owner on 2026-12-06. Bezeg serves learners at school foundations, secondary school, and university levels. Each level gives learners an appropriate starting point and a route to shared material they need to review. See [the decision to share chapters and Demonstrations](../adr/0061-learning-levels-share-content.md).
+Confirmed with the owner on 2026-12-06. Bezeg serves learners at school foundations, secondary school, and university levels. Each level gives learners an appropriate starting point and a route to shared material they need to review. See [the decision to share chapters and Demonstrations](../adr/0068-learning-levels-share-content.md).
 
 ## Acceptance criteria
 
