@@ -1,5 +1,6 @@
 const {test, expect} = require('@playwright/test');
 const h = require('./lesson-smoke-helpers.cjs');
+const {changeHeaderLanguage} = require('./settings-smoke-helpers.cjs');
 h.failOnRuntimeErrors();
 
 const chapter = '/bezeg-2.0/learn/bezier-curves';
@@ -265,7 +266,7 @@ test('reading at 390px and enlarged text retains local formula overflow and dire
     await page.goto(chapter);
     await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
     for (const language of ['sl', 'en']) {
-        await page.locator('#bezeg-language').selectOption(language);
+        await changeHeaderLanguage(page, language);
         await page.evaluate(async () => {
             await window.MathJax?.startup?.promise;
             await window.MathJax?.typesetPromise?.([document.querySelector('.chapter-article')]);

@@ -13,6 +13,7 @@ import {ChapterSectionHeading} from './ChapterSectionHeading';
 import {linkedParagraph} from './chapter/linkedParagraph';
 import {observeChapterInlineMath} from './chapter/inlineMathLayout';
 import {useChapterDocumentTitle} from './chapter/useChapterDocumentTitle';
+import {hasMaturaReturn, chapterReadingPath, MATURA_PATH_RETURN} from './maturaReturn';
 import './ChapterPage.css';
 import './LearningPage.css';
 
@@ -50,7 +51,7 @@ export function ChapterPage() {
     const scrollAnchor = useRef<SectionScrollAnchor>({sectionId: 'motivation', top: 0});
 
     useEffect(() => {
-        const restored = restoreGuidedExampleReading(`${location.pathname}${location.hash}`) || chapterActivityVisit.restoreReading('motivation');
+        const restored = restoreGuidedExampleReading(chapterReadingPath(location.pathname, location.search, location.hash)) || chapterActivityVisit.restoreReading('motivation');
         const hash = location.hash.slice(1);
         const invocation = location.state && typeof location.state === 'object' ? location.state.chapterReadingInvocation : undefined;
         const sourceActivity = invocation && typeof invocation === 'object' && invocation.v === 1
@@ -73,7 +74,7 @@ export function ChapterPage() {
         }
     // Hash navigation remains directly addressable; language changes retain the stable section identity.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [location.hash]);
+    }, [location.hash, location.search]);
 
     useEffect(() => {
         let frame = 0;
@@ -106,7 +107,7 @@ export function ChapterPage() {
         };
         const settle = () => {
             if (disposed) return;
-            if (!languageChanged && restoreGuidedExampleReading(`${location.pathname}${location.hash}`)) return;
+            if (!languageChanged && restoreGuidedExampleReading(chapterReadingPath(location.pathname, location.search, location.hash))) return;
             restoreAnchor();
         };
         let stopMathLayout: (() => void) | undefined;
@@ -116,7 +117,7 @@ export function ChapterPage() {
             settle();
         }, settle);
         return () => { disposed = true; stopMathLayout?.(); };
-    }, [language, location.hash, location.pathname]);
+    }, [language, location.hash, location.pathname, location.search]);
 
     const state = location.state && typeof location.state === 'object' ? location.state as Record<string, unknown> : {};
     const requestedGraphId = state.chapterGraphId;
@@ -133,6 +134,9 @@ export function ChapterPage() {
             <article className="chapter-article" ref={articleRef}>
                 <header className="chapter-heading">
                     <ChapterTrail chapterId="bezier-curves"/>
+                    {hasMaturaReturn(location.search) && <div className="chapter-matura-return"><Link to={MATURA_PATH_RETURN}>
+                        <span aria-hidden="true">←</span>{language === 'sl' ? 'Nazaj na ponovitev za maturo' : 'Back to Matura revision'}
+                    </Link></div>}
                     {graphReturnPath && <div className="chapter-graph-return">
                         <Link to={graphReturnPath} state={{...state, chapterRestore: true}}><span aria-hidden="true">←</span>{language === 'sl' ? 'Nazaj na graf' : 'Back to your graph'}</Link>
                         {!graphReturnIsMemory && <p role="note">{language === 'sl' ? 'Po ponovnem nalaganju prejšnjega stanja grafa ni bilo mogoče obnoviti; prikaz se bo odprl z začetnimi nastavitvami.' : 'The earlier graph state could not be restored after reload; the demonstration will open with its default settings.'}</p>}

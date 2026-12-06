@@ -258,9 +258,9 @@ export function DemonstrationWorkspace(props: {
             onRequestFold={requestLessonFold}
             cardFolded={lessonCardFolded}
             chapterOwner={lessonOwner ? {
-                returnPath: guidedLessonReturnPath(lessonOwner),
+                returnPath: guidedLessonReturnPath(lessonOwner, search),
                 returnLabel: t('chapter_return'),
-                onReturn: () => navigateRoute(guidedLessonReturnPath(lessonOwner), {state: forwardedState}),
+                onReturn: () => navigateRoute(guidedLessonReturnPath(lessonOwner, search), {state: forwardedState}),
             } : undefined}
             onModeChange={setLessonMode}
             onClose={() => {

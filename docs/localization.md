@@ -1,6 +1,6 @@
 # Localization
 
-Slovenian is the default, with English available from the header. Choice is browser-local and persists separately from Presets. Language switching preserves board, scene and selection. Exports lock the selected language across the capture.
+Slovenian is the default, with English available from the header’s Settings dropdown and the first-visit level chooser. Choice is browser-local and persists separately from the learning level and Presets. Language switching preserves board, scene and selection. Exports lock the selected language across the capture.
 
 ## Contributor workflow
 

@@ -66,6 +66,9 @@
 .chapter-graph-return > a { display: inline-flex; min-height: 42px; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid var(--bezeg-shell-control-rule); border-radius: 8px; background: var(--chapter-paper); color: var(--chapter-link); font-weight: 700; text-decoration: none; transition: background-color .15s ease-out, border-color .15s ease-out; }
 .chapter-graph-return > a:hover { border-color: var(--bezeg-shell-control-rule-hover); background: var(--bezeg-shell-control-hover); }
 .chapter-graph-return p { max-width: var(--chapter-measure); margin: 8px 0 0; color: var(--chapter-muted); font-size: .88rem; line-height: 1.5; }
+.chapter-matura-return { margin: 14px 0 18px; }
+.chapter-matura-return > a { display: inline-flex; min-height: 42px; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid var(--bezeg-shell-control-rule); border-radius: 8px; background: var(--chapter-paper); color: var(--chapter-link); font-weight: 700; line-height: 1.35; text-decoration: none; transition: background-color .15s ease-out, border-color .15s ease-out; }
+.chapter-matura-return > a:hover { border-color: var(--bezeg-shell-control-rule-hover); background: var(--bezeg-shell-control-hover); }
 
 /* Sections: more space above a heading than below it, one hairline between sections. */
 .chapter-section { padding: 44px 0 30px; scroll-margin-top: 20px; border-bottom: 1px solid var(--chapter-border); }

@@ -26,7 +26,14 @@
 .demonstrations-page h1 { overflow-wrap: anywhere; margin: 0 0 clamp(10px, .26em, 16px); font-family: var(--bezeg-font-display); font-size: var(--bezeg-type-page); font-weight: var(--bezeg-type-display-weight); letter-spacing: var(--bezeg-type-page-tracking); line-height: var(--bezeg-type-page-leading); }
 .demonstrations-catalog-intro p { margin: 0; color: var(--bezeg-shell-ink-secondary); font-size: 18px; line-height: 1.5; }
 .demonstrations-catalog-intro > span { display: block; margin-top: 10px; color: var(--bezeg-shell-ink-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
+.demonstrations-level-start { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--bezeg-shell-rule); }
+.demonstrations-level-start > p { max-width: 62ch; margin: 0 0 8px; color: var(--bezeg-shell-ink-secondary); line-height: 1.55; }
+.demonstrations-level-start > div { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.demonstrations-level-start a { display: inline-flex; min-height: 44px; align-items: center; gap: 5px; color: var(--bezeg-shell-action); font-weight: 700; text-underline-offset: .2em; }
+.demonstrations-level-start a:first-child { padding: 0 16px; border-radius: 8px; background: var(--bezeg-shell-action); color: var(--bezeg-shell-on-action); text-decoration: none; box-shadow: var(--bezeg-shell-shadow-action); }
+.demonstrations-level-start a:first-child:hover { background: var(--bezeg-shell-action-hover); }
 @media (max-width: 700px) {
     .demonstrations-page { min-height: calc(100dvh - 64px); padding: 24px 16px 32px; }
     .demonstrations-catalog-intro p { max-width: 32rem; font-size: 16px; }
+    .demonstrations-level-start > div { align-items: flex-start; flex-direction: column; gap: 2px; }
 }

@@ -1,4 +1,5 @@
 const {test, expect} = require('@playwright/test');
+const {useLearningLevel} = require('./settings-smoke-helpers.cjs');
 const demonstrations = require('./smoke-catalog.cjs');
 const familyById = new Map(demonstrations.families.map(family => [family.id, family]));
 const demonstrationByChoiceName = new Map(demonstrations.map(demonstration =>
@@ -18,6 +19,7 @@ async function drawnEntries(choices) {
 }
 
 async function openEnglish(page, pathname) {
+    await useLearningLevel(page);
     await page.addInitScript(() => localStorage.setItem('bezeg-2.0:bezeg-language', 'en'));
     await page.goto(pathname, {waitUntil: 'domcontentloaded'});
 }
@@ -29,7 +31,7 @@ test('the homepage owns the starting carousel and its actions lead to the select
     await expect(page.getByText('Change a point or parameter. Observe the shape. Understand the connection.')).toBeVisible();
     const shortcut = page.getByRole('link', {name: /All demonstrations/});
     await expect(shortcut).toHaveAttribute('href', '/bezeg-2.0/demonstrations');
-    await expect(page.getByRole('main').getByRole('link', {name: /All learning content/})).toHaveAttribute('href', '/bezeg-2.0/learn');
+    await expect(page.getByRole('main').getByRole('link', {name: /All learning content/})).toHaveAttribute('href', '/bezeg-2.0/learn?topics=all');
 
     const opening = page.getByRole('region', {name: 'A selection of demonstrations'});
     await expect(opening).toBeVisible();
@@ -96,6 +98,7 @@ test('the homepage owns the starting carousel and its actions lead to the select
 test('the homepage fits the target widths in Slovenian and English', async ({page}) => {
     await openEnglish(page, '/bezeg-2.0/');
     const slPage = await page.context().newPage();
+    await useLearningLevel(slPage);
     await slPage.addInitScript(() => localStorage.removeItem('bezeg-2.0:bezeg-language'));
     try {
         await slPage.goto('/bezeg-2.0/', {waitUntil: 'domcontentloaded'});

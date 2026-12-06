@@ -1,4 +1,5 @@
 const {test, expect} = require('@playwright/test');
+const {changeHeaderLanguage} = require('./settings-smoke-helpers.cjs');
 
 const editingCases = ['rational/base', 'bezier/decasteljau'].flatMap(route =>
     [false, true].map(scrolled => ({route, scrolled})));
@@ -89,7 +90,7 @@ for (const {route, scrolled} of editingCases) {
         for (const language of ['sl', 'en']) {
             // The header language select is the desktop's; inside the phone boundary the language is in the "more" menu.
             await page.setViewportSize({width: 1440, height: 1000});
-            await page.locator('#bezeg-language').selectOption(language);
+            await changeHeaderLanguage(page, language);
             const modes = page.locator('.curve-editing-mode-buttons');
             await expect(modes.locator('button[aria-pressed="true"]')).toHaveCount(1);
             for (const width of [1440, 390]) {

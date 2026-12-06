@@ -8,12 +8,14 @@ import {isGuidedLessonAvailable} from './learning/runtime/lessonAvailability';
 import * as lessonCatalog from './learning/runtime/lessonAvailability';
 import {setLanguage, t} from './localization';
 import {resetVisitDemonstrationIds} from './homeDemonstrationPool';
+import {setLearningLevel} from './learning/levelPreference';
 
 // Routes only hand a controller factory to GraphHost; mounting a real board is not what this suite checks.
 vi.mock('./graphs/base/GraphHost', () => ({__esModule: true, GraphHost: () => <p>Opened Bézier graph</p>}));
 
 beforeEach(() => {
     setLanguage('sl');
+    setLearningLevel('university');
     resetVisitDemonstrationIds(openingIds);
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
     vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);

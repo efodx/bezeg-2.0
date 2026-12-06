@@ -6,6 +6,7 @@ import {getDemonstrationCatalog} from './demonstrations';
 import {POSTER_PENDING} from './demonstrationPosterPending';
 import {isGuidedLessonAvailable} from './learning/runtime/lessonAvailability';
 import {setLanguage, t} from './localization';
+import {setLearningLevel} from './learning/levelPreference';
 
 vi.mock('./graphs/base/GraphRoute', () => ({__esModule: true, GraphRoute: () => <p>Opened Bézier graph</p>}));
 // Registered routes load their real graph module; these tests cover catalog navigation, so the loader resolves a stub at once.
@@ -18,7 +19,10 @@ vi.mock('./learning/runtime/lessonAvailability', async () => {
     return {...actual, isGuidedLessonAvailable: vi.fn(actual.isGuidedLessonAvailable)};
 });
 
-beforeEach(() => {setLanguage('sl');});
+beforeEach(() => {
+    setLanguage('sl');
+    setLearningLevel('university');
+});
 
 test('a demonstration without a reviewed lesson retains graph entry and omits lesson entry', () => {
     vi.mocked(isGuidedLessonAvailable).mockImplementation(id => id !== 'bernstein');

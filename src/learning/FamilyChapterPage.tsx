@@ -15,6 +15,7 @@ import {restoreGuidedExampleReading} from './chapter/guidedExampleReading';
 import {linkedParagraph} from './chapter/linkedParagraph';
 import {observeChapterInlineMath} from './chapter/inlineMathLayout';
 import {useChapterDocumentTitle} from './chapter/useChapterDocumentTitle';
+import {hasMaturaReturn, chapterReadingPath, MATURA_PATH_RETURN} from './maturaReturn';
 import './ChapterPage.css';
 import './LearningPage.css';
 
@@ -53,7 +54,7 @@ function ChapterReading({chapter}: {chapter: FamilyChapter}) {
         let frame = 0;
         const settle = () => {
             if (disposed) return;
-            const returnPath = `${location.pathname}${location.hash}`;
+            const returnPath = chapterReadingPath(location.pathname, location.search, location.hash);
             if (restoredPath.current !== returnPath) {
                 restoredPath.current = returnPath;
                 if (restoreGuidedExampleReading(returnPath)) return;
@@ -73,7 +74,7 @@ function ChapterReading({chapter}: {chapter: FamilyChapter}) {
             schedule();
         }, schedule);
         return () => { disposed = true; stopMathLayout?.(); window.cancelAnimationFrame(frame); };
-    }, [chapter, language, location.hash, location.pathname]);
+    }, [chapter, language, location.hash, location.pathname, location.search]);
 
     useEffect(() => {
         if (!location.hash) {
@@ -90,6 +91,9 @@ function ChapterReading({chapter}: {chapter: FamilyChapter}) {
             <article className="chapter-article" ref={articleRef}>
                 <header className="chapter-heading">
                     <ChapterTrail chapterId={chapter.id}/>
+                    {hasMaturaReturn(location.search) && <div className="chapter-matura-return"><Link to={MATURA_PATH_RETURN}>
+                        <span aria-hidden="true">←</span>{language === 'sl' ? 'Nazaj na ponovitev za maturo' : 'Back to Matura revision'}
+                    </Link></div>}
                     <h1 id="chapter-title" tabIndex={-1}>{chapter.title[language]}</h1>
                     <p className="chapter-purpose">{chapter.purpose[language]}</p>
                     <div className="chapter-prerequisites"><strong>{language === 'sl' ? 'Predznanje' : 'Prerequisites'}</strong><p>{chapter.prerequisites[language]}</p>

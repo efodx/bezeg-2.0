@@ -1,11 +1,13 @@
 import React, {useContext, useEffect, useMemo, useRef, useState} from 'react';
-import {useLocation, useNavigate} from 'react-router-dom';
+import {Link, useLocation, useNavigate} from 'react-router-dom';
 import {getDemonstrationCatalog} from './demonstrations';
 import type {FamilyId} from './demonstrations';
 import {DemonstrationCollection} from './DemonstrationCollection';
 import {createDemonstrationReturnContext, readDemonstrationReturnContext} from './demonstrationNavigation';
 import {SiteContext} from './graphs/context/react/SiteContext';
-import {useT} from './localization';
+import {useLanguage, useT} from './localization';
+import {allTopicsPath, learningLevelGuidance} from './learning/learningLevelGuidance';
+import {useLearningLevel} from './learning/levelPreference';
 import './DemonstrationsPage.css';
 
 function readFilters(search: string, families: readonly {id: FamilyId}[]) {
@@ -19,11 +21,15 @@ function readFilters(search: string, families: readonly {id: FamilyId}[]) {
 
 export function DemonstrationsPage() {
     const t = useT();
+    const {language} = useLanguage();
+    const level = useLearningLevel();
     const {setFullScreen} = useContext(SiteContext).fullScreen;
     const location = useLocation();
     const navigate = useNavigate();
     useEffect(() => {setFullScreen(false);}, [setFullScreen]);
     const {demonstrations, families} = getDemonstrationCatalog();
+    const guidance = level ? learningLevelGuidance[level] : undefined;
+    const startingDemonstration = guidance && demonstrations.find(demonstration => demonstration.id === guidance.demonstration);
     const filters = useMemo(() => readFilters(location.search, families), [families, location.search]);
     const [queryDraft, setQueryDraft] = useState(filters.query);
     const queryLocationKey = useRef(location.key);
@@ -103,6 +109,14 @@ export function DemonstrationsPage() {
                 <p>{t('explore_by_topic')}</p>
                 <span>{t('catalog_summary', {value0: families.length, value1: demonstrations.length})}</span>
             </div>
+            {guidance && <div className="demonstrations-level-start">
+                <p>{guidance.description[language]}</p>
+                <div>
+                    <Link to={guidance.path}>{guidance.title[language]}<span aria-hidden="true"> →</span></Link>
+                    {startingDemonstration && <Link to={startingDemonstration.path}>{language === 'sl' ? `Začni z: ${startingDemonstration.catalogTitle}` : `Start with: ${startingDemonstration.catalogTitle}`}<span aria-hidden="true"> →</span></Link>}
+                    <Link to={allTopicsPath}>{language === 'sl' ? 'Vse učne teme' : 'All learning topics'}<span aria-hidden="true"> →</span></Link>
+                </div>
+            </div>}
         </header>
         <DemonstrationCollection topic={filters.topic} query={queryDraft} onTopicChange={topicChange}
             onQueryChange={queryChange} onClearQuery={clearQuery} onSelect={prepareReturn} getNavigationState={navigationState}/>

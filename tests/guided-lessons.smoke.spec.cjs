@@ -42,6 +42,7 @@
  */
 const {test, expect} = require('@playwright/test');
 const h = require('./lesson-smoke-helpers.cjs');
+const {changeHeaderLanguage} = require('./settings-smoke-helpers.cjs');
 
 const {lessonPanel, nextButton, backButton, exitButton, exitAndConfirm, learnButton, expectLessonIdentity, boardStats, settle, progress,
     stepNumber, isFinishing, advance, back, advanceToStep, stepToCompletion, noHorizontalOverflow} = h;
@@ -2949,7 +2950,7 @@ test.describe('Shared lesson runtime', () => {
                 await advanceToStep(page, 2);
                 const label = await progress(page);
                 const scene = await boardStats(page);
-                await page.locator('#bezeg-language').selectOption('en');
+                await changeHeaderLanguage(page, 'en');
                 await expectLessonIdentity(page, row.titles.en);
                 await expect(exitButton(page)).toBeVisible();
                 // "Korak 2 od 5 · Okvir 1 od 3" -> "Step 2/5 · Frame 1 of 3": same numbers, new language.

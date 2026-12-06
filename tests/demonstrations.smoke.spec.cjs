@@ -1,4 +1,5 @@
 const {test, expect} = require('@playwright/test');
+const {useLearningLevel} = require('./settings-smoke-helpers.cjs');
 const demonstrations = require('./smoke-catalog.cjs');
 const h = require('./lesson-smoke-helpers.cjs');
 const catalogEntries = demonstrations.families.flatMap(family => family.demonstrations);
@@ -8,6 +9,7 @@ const TEXT_SCENE_IDS = ['counting-tree'];
 const NO_POINT_SURFACE_IDS = ['solids'];
 
 async function openEnglish(page, pathname) {
+    await useLearningLevel(page);
     await page.addInitScript(() => localStorage.setItem('bezeg-2.0:bezeg-language', 'en'));
     await page.goto(pathname, {waitUntil: 'domcontentloaded'});
 }

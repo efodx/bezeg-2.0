@@ -1,5 +1,6 @@
 const {test, expect} = require('@playwright/test');
 const h = require('./lesson-smoke-helpers.cjs');
+const {changeHeaderLanguage, useLearningLevel} = require('./settings-smoke-helpers.cjs');
 h.failOnRuntimeErrors();
 
 const chapters = ['foundations', 'bezier-curves', 'rational-curves', 'splines', 'b-splines', 'interpolation', 'ph-curves', 'parametrization', 'curve-geometry', 'kinematics', 'mechanical-curves', 'bezier-patches', 'advanced-bezier', 'linear-maps', 'complex-maps', 'isometries', 'convexity-hulls', 'triangulations-voronoi', 'sweep-algorithms', 'triangle-geometry', 'analytic-lines', 'circle-geometry', 'projective-conics', 'functions-and-calculus', 'school-function-graphs', 'trigonometry', 'analysis', 'solids', 'recursion', 'phase-portraits', 'numerical-methods', 'level-sets', 'fourier-series', 'waves', 'combinatorics', 'probability', 'randomness'];
@@ -19,8 +20,9 @@ const patchSections = [
 ];
 
 test('Learn opens chapters whose Guided examples return to their owning section', async ({page}) => {
+    await useLearningLevel(page);
     await h.useLanguage(page, 'sl');
-    await page.goto('/bezeg-2.0/learn');
+    await page.goto('/bezeg-2.0/learn?topics=all');
     await expect(page.locator('.learning-family')).toHaveCount(chapters.length);
     expect(await page.locator('.learning-family').evaluateAll(families => families.map(family => family.id))).toEqual(chapters);
     await expect(page.locator('.learning-lessons')).toHaveCount(0);
@@ -54,6 +56,7 @@ test('Learn opens chapters whose Guided examples return to their owning section'
 });
 
 test('Demonstrations catalog guidance opens the chapter-owned example while graph entry remains free exploration', async ({page}) => {
+    await useLearningLevel(page);
     await h.useLanguage(page, 'en');
     await page.goto('/bezeg-2.0/demonstrations');
     await page.locator('#demonstration-card-decasteljau-lesson').click();
@@ -102,7 +105,7 @@ for (const chapter of chapters) {
         await expect(page).toHaveURL(new RegExp(`#${firstSection}$`));
         await page.reload();
         await expect(page.locator(`#${firstSection}`)).toBeInViewport();
-        await page.locator('#bezeg-language').selectOption('en');
+        await changeHeaderLanguage(page, 'en');
         await expect(page.locator('h1')).not.toHaveText(heading);
         if (chapter === 'bezier-patches') {
             expect(await page.locator('.chapter-section h2').allTextContents()).toEqual(patchSections.map(([, , en]) => en));
@@ -138,7 +141,7 @@ for (const chapter of chapters) {
         expect(overflow).toBe(false);
         if (chapter === 'bezier-patches') {
             for (const language of ['en', 'sl']) {
-                await page.locator('#bezeg-language').selectOption(language);
+                await changeHeaderLanguage(page, language);
                 await expect(page.locator('.chapter-section h2').first()).toHaveText(patchSections[0][language === 'sl' ? 1 : 2]);
                 await expect(page.locator('mjx-container').first()).toBeVisible();
                 await expect(page.locator('mjx-merror, .mjx-merror')).toHaveCount(0);

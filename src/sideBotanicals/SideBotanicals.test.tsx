@@ -3,6 +3,7 @@ import {vi} from 'vitest';
 import {render} from '@testing-library/react';
 import {MemoryRouter, Route, Routes} from 'react-router-dom';
 import App from '../App';
+import {setLearningLevel} from '../learning/levelPreference';
 import {FamilyChapterPage} from '../learning/FamilyChapterPage';
 import {fitToGutter, showsSideBotanicals} from './SideBotanicals';
 import {gutterWidths} from './gutters';
@@ -20,6 +21,7 @@ function setViewport(width: number, matches: boolean) {
 /** jsdom has no layout: the marked column reports a centred box of this width (px), or the given edges. */
 let column: number | {left: number; right: number} = 1100;
 beforeEach(() => {
+    setLearningLevel('university');
     column = 1100;
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
         if (!this.hasAttribute('data-content-column')) return new DOMRect();

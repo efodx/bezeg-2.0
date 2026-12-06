@@ -32,6 +32,7 @@ import {familyChapters} from '../content/familyChapters';
 import {chapterOwnedDemonstration, chapterOwnerRows} from '../content/chapterOwnedLessons';
 import {GUIDED_LESSON_AVAILABLE_IDS} from '../runtime/lessonAvailability';
 import {getRetainedExampleForLegacyOwner, retainedExampleHomes} from './retainedExamples';
+import {hasMaturaReturn, MATURA_RETURN_SEARCH} from '../maturaReturn';
 
 export type GuidedLessonOwner = Readonly<{chapterId: string; sectionId: string}>;
 
@@ -151,8 +152,8 @@ export function resolveGuidedLessonOwner(search: string, id: DemonstrationId): G
     return primaryOwner(id);
 }
 
-export function guidedLessonReturnPath(owner: GuidedLessonOwner): string {
-    return `/bezeg-2.0/learn/${owner.chapterId}#${owner.sectionId}`;
+export function guidedLessonReturnPath(owner: GuidedLessonOwner, sourceSearch = ''): string {
+	return `/bezeg-2.0/learn/${owner.chapterId}${hasMaturaReturn(sourceSearch) ? MATURA_RETURN_SEARCH : ''}#${owner.sectionId}`;
 }
 
 export function guidedLessonLaunchPath(id: DemonstrationId, requested = getGuidedLessonOwner(id)): string {

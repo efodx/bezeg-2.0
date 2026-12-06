@@ -1,6 +1,10 @@
 import React, {useEffect, useRef} from 'react';
 import {Link, useLocation} from 'react-router-dom';
-import {useLanguage} from '../localization';
+import {useLanguage, useT} from '../localization';
+import {levelNames, useLearningLevel} from './levelPreference';
+import {allTopicsPath, learningLevelChapterIds, learningLevelGuidance} from './learningLevelGuidance';
+import {maturaCurriculum, maturaRefresher} from './maturaCurriculum';
+import {MATURA_RETURN_SEARCH} from './maturaReturn';
 import {demonstrationPreviewAssets} from '../demonstrationPreviewAssets';
 import type {DemonstrationId} from '../demonstrations';
 import {learningChapters} from './learningChapters';
@@ -80,16 +84,65 @@ const exampleCount = (count: number, language: LessonLanguage) => countLabel(cou
 
 export function LearningPage() {
     const {language} = useLanguage();
+    const t = useT();
+    const level = useLearningLevel();
     const location = useLocation();
     const mainRef = useRef<HTMLElement>(null);
     useTypesetMath(mainRef, language);
+    const search = new URLSearchParams(location.search);
+    const maturaPath = search.get('path') === 'matura';
+    const allTopics = search.get('topics') === 'all' || (Boolean(location.hash) && !maturaPath);
     useEffect(() => {
+        if (maturaPath) {
+            const section = document.getElementById(location.hash.slice(1));
+            if (section) section.scrollIntoView();
+            else window.scrollTo(0, 0);
+            return;
+        }
         const topic = document.getElementById(location.hash.slice(1));
         if (topic && learningChapters.some(chapter => `#${chapter.id}` === location.hash)) topic.scrollIntoView();
         else window.scrollTo(0, 0);
-    }, [location.hash]);
+    }, [location.hash, maturaPath]);
 
-    const totals = learningChapters.reduce((sum, chapter) => {
+    const visibleChapterIds = level && !allTopics ? learningLevelChapterIds[level] : undefined;
+    const visibleChapters = visibleChapterIds ? learningChapters.filter(chapter => visibleChapterIds.includes(chapter.id)) : learningChapters;
+    const visibleStrands = learningStrands.map(strand => ({...strand, chapters: strand.chapters.filter(id => visibleChapters.some(chapter => chapter.id === id))}))
+        .filter(strand => strand.chapters.length > 0);
+
+    if (maturaPath) return <main className="learning-page" ref={mainRef}>
+        <div className="learning-page-inner" data-content-column>
+            <header className="learning-heading learning-matura-heading">
+                <h1>{learningLevelGuidance.secondary.title[language]}</h1>
+                <p className="learning-lead">{language === 'sl'
+                    ? 'Urejena pot skozi šolsko usmerjene teme v Bezegu. Ponovi povezane vsebine in odpri vodene primere ob grafu.'
+                    : 'An ordered route through school-aligned topics available in Bezeg. Review connected material and open guided examples alongside the graph.'}</p>
+                <p className="learning-counts">{language === 'sl'
+                    ? 'Izbor tem za ponovitev; ne pokriva celotne mature.'
+                    : 'A selection for revision; it does not cover the whole matura.'}</p>
+                <Link className="learning-open learning-start" to={allTopicsPath}>{language === 'sl' ? 'Vse teme' : 'All topics'}<span aria-hidden="true"> →</span></Link>
+            </header>
+            {maturaRefresher && <section className="learning-matura-refresher" id="matura-refresher" aria-labelledby="matura-refresher-title">
+                <h2 id="matura-refresher-title">{language === 'sl' ? 'Kratek medpredmetni uvod' : 'A short cross-level refresher'}</h2>
+                <p>{language === 'sl'
+                    ? 'Pred grafi funkcij ponovi, kako funkcija vsakemu dovoljenemu vhodu priredi en izhod. To je univerzitetno poglavje o funkcijah in računu; razdelek o funkcijah kot pravilih z domeno je dovolj za to pot.'
+                    : 'Before working with function graphs, review how a function assigns one output to each allowed input. This is a university-level Functions and calculus chapter; its section on functions as rules with a domain is enough for this path.'}</p>
+                <Link className="learning-read" to={`/bezeg-2.0/learn/${maturaRefresher.chapterId}${MATURA_RETURN_SEARCH}#${maturaRefresher.sectionId}`}>
+                    {language === 'sl' ? 'Odpri kratko ponovitev' : 'Open the short refresher'}<span aria-hidden="true"> →</span>
+                </Link>
+            </section>}
+            {maturaCurriculum.map((strand, strandIndex) => <section className="learning-matura-strand" id={strand.id} key={strand.id} aria-labelledby={`matura-strand-${strand.id}`}>
+                <h2 id={`matura-strand-${strand.id}`}>{strand.title[language]}</h2>
+                <ol start={maturaCurriculum.slice(0, strandIndex).reduce((count, item) => count + item.sections.length, 1)}>
+                    {strand.sections.map(section => <li key={`${section.chapterId}#${section.sectionId}`}>
+                        <Link to={`/bezeg-2.0/learn/${section.chapterId}${MATURA_RETURN_SEARCH}#${section.sectionId}`}>{section.title[language]}</Link>
+                        {section.note && <p className="learning-matura-note">{section.note[language]}</p>}
+                    </li>)}
+                </ol>
+            </section>)}
+        </div>
+    </main>;
+
+    const totals = visibleChapters.reduce((sum, chapter) => {
         const outline = chapterOutline(chapter.id, language);
         return {sections: sum.sections + outline.length, examples: sum.examples + outline.reduce((total, section) => total + section.examples, 0)};
     }, {sections: 0, examples: 0});
@@ -97,16 +150,21 @@ export function LearningPage() {
     return <main className="learning-page" ref={mainRef}>
         <div className="learning-page-inner" data-content-column>
             <header className="learning-heading">
-                <h1>{language === 'sl' ? 'Uči se z branjem in raziskovanjem' : 'Learn through reading and exploration'}</h1>
-                <p className="learning-lead">{language === 'sl'
-                    ? 'Preberi razdelek, odpri vodeni primer ob grafu in se vrni k branju. Vrstni red je le predlog; vsako poglavje lahko odpreš samostojno.'
-                    : 'Read a section, open its guided example on the graph, then return to reading. The order is only a suggestion; any chapter opens on its own.'}</p>
+                <h1>{allTopics && language === 'sl' ? 'Vse teme za učenje' : allTopics ? 'All learning topics' : language === 'sl' ? 'Uči se z branjem in raziskovanjem' : 'Learn through reading and exploration'}</h1>
+                <p className="learning-lead">{level && !allTopics
+                    ? (language === 'sl' ? `Začetne teme za ${t(levelNames[level])}. Vrstni red je le predlog; vsako poglavje lahko odpreš samostojno.` : `Starting topics for ${t(levelNames[level])}. The order is only a suggestion; any chapter opens on its own.`)
+                    : language === 'sl'
+                        ? 'Preberi razdelek, odpri vodeni primer ob grafu in se vrni k branju. Vrstni red je le predlog; vsako poglavje lahko odpreš samostojno.'
+                        : 'Read a section, open its guided example on the graph, then return to reading. The order is only a suggestion; any chapter opens on its own.'}</p>
                 <p className="learning-counts">{chapterCount(learningChapters.length, language)} · {sectionCount(totals.sections, language)} · {exampleCount(totals.examples, language)}</p>
-                <Link className="learning-open learning-start" to="/bezeg-2.0/learn/foundations">
-                    {language === 'sl' ? 'Začni pri osnovah' : 'Start with Foundations'}<span aria-hidden="true"> →</span>
-                </Link>
+                {level && <div className="learning-start-actions">
+                    {level === 'secondary' && !allTopics && <Link className="learning-open" to={learningLevelGuidance.secondary.path}>{learningLevelGuidance.secondary.title[language]}<span aria-hidden="true"> →</span></Link>}
+                    <Link className="learning-open" to={allTopics ? '/bezeg-2.0/learn' : allTopicsPath}>
+                        {allTopics ? (language === 'sl' ? 'Začetne teme' : 'Starting topics') : (language === 'sl' ? 'Vse teme' : 'All topics')}<span aria-hidden="true"> →</span>
+                    </Link>
+                </div>}
             </header>
-            {learningStrands.map(strand => <section className="learning-strand" key={strand.id} aria-labelledby={`strand-${strand.id}`}>
+            {visibleStrands.map(strand => <section className="learning-strand" key={strand.id} aria-labelledby={`strand-${strand.id}`}>
                 <h2 id={`strand-${strand.id}`}>{strand.title[language]}</h2>
                 <ol className="learning-path" start={learningChapters.findIndex(chapter => chapter.id === strand.chapters[0]) + 1}>
                     {strand.chapters.map(chapterId => {

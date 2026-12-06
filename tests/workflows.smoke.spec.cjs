@@ -1,4 +1,5 @@
 const {test, expect} = require('@playwright/test');
+const {changeHeaderLanguage} = require('./settings-smoke-helpers.cjs');
 
 function bezierInspector(page) {
     return page.locator('.workspace-inspector');
@@ -46,10 +47,6 @@ async function showPresetTools(inspector) {
     return presetArea;
 }
 
-async function setLanguage(page, language) {
-    await page.locator('#bezeg-language').selectOption(language);
-}
-
 test('switching SL → EN → SL keeps edited Bézier geometry and curve selection', async ({page}) => {
     await page.addInitScript(() => localStorage.setItem('bezeg-2.0:bezeg-language', 'sl'));
     await page.goto('/bezeg-2.0/bezier/curve', {waitUntil: 'domcontentloaded'});
@@ -69,7 +66,7 @@ test('switching SL → EN → SL keeps edited Bézier geometry and curve selecti
     const editedGeometry = await geometrySignature(page);
     expect(editedGeometry).not.toBe(initialGeometry);
 
-    await setLanguage(page, 'en');
+    await changeHeaderLanguage(page, 'en');
     await expect(page.locator('.workspace-heading h1')).toHaveText('Bézier curve');
     await expect(inspector.locator('.curve-selection button[aria-pressed="true"]')).toHaveCount(1);
     await expect(x).toHaveValue('0.75');
@@ -77,7 +74,7 @@ test('switching SL → EN → SL keeps edited Bézier geometry and curve selecti
     expect((await visibleCurvePaths(page)).length).toBeGreaterThan(0);
     await expect.poll(() => geometrySignature(page)).toBe(editedGeometry);
 
-    await setLanguage(page, 'sl');
+    await changeHeaderLanguage(page, 'sl');
     await expect(page.locator('.workspace-heading h1')).toHaveText('Bézierjeva krivulja');
     await expect(inspector.locator('.curve-selection button[aria-pressed="true"]')).toHaveCount(1);
     await expect(x).toHaveValue('0,75');

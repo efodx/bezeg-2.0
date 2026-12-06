@@ -10,6 +10,8 @@ Each family owns cheap `registration.ts` metadata, `collections.ts` Preset defin
 
 The Vite base, router and Pages 404 recovery agree on `/bezeg-2.0/`. The history-entry bridge carries allowlisted navigation identifiers in a same-tab one-use record. Reading return holds geometry in memory. [Hosting playbook](github-pages-spa-playbook.md)
 
+The app shell resolves the browser-local learning level before rendering Home, Learn or the Demonstrations catalog. These browsing routes share the same preference, and chapter, section, graph and Guided example URLs stay canonical. Learning paths choose from shared content and carry their own return context. [Learning level navigation](specs/learning-level-navigation.md)
+
 ## Geometry and interactive graphs
 
 Render through the graph adapters in `src/graphs/`. Numerical curve evaluation and cache dependencies live in `src/bezeg/`. Keep geometry testable independently of React and boards. Patch views use the SurfaceView contract and JSXGraph implementation. [Curve ownership](adr/0006-model-input-ownership-before-renderer-migration.md) · [Surface view](adr/0019-jsxgraph-surface-view.md)

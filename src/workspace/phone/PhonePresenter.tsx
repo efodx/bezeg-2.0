@@ -14,6 +14,8 @@ import {useTypesetMath} from '../../learning/useTypesetMath';
 import {findDemonstration} from '../../demonstrations';
 import {readDemonstrationReturnContext} from '../../demonstrationNavigation';
 import {withoutBezierHandoff} from '../../bezierHandoff';
+import {levelNames, useLearningLevel} from '../../learning/levelPreference';
+import {useOpenLearningLevelChooser} from '../../learning/LearningLevelChooserContext';
 import type {WorkspaceCardHost} from '../presenter/cardHost';
 import type {PresentedGraph} from '../presenter/cardSpecs';
 import {useViewDirector} from '../presenter/useViewDirector';
@@ -196,6 +198,8 @@ function MenuHeading({title}: {title: string}) {
 /** The "⋯" menu button pattern: Escape closes and returns focus to the button, arrows move, Tab and a press outside close; no overlay. */
 function MoreMenu({host, t, director, onHide, onExit}: {host: WorkspaceCardHost; t: ReturnType<typeof useT>} & MenuContext) {
     const {language, locked} = useLanguage();
+    const level = useLearningLevel();
+    const openLevelChooser = useOpenLearningLevelChooser();
     const [open, setOpen] = useState(false);
     const button = useRef<HTMLButtonElement>(null);
     const menu = useRef<HTMLDivElement>(null);
@@ -245,6 +249,13 @@ function MoreMenu({host, t, director, onHide, onExit}: {host: WorkspaceCardHost;
                 {director && <button type="button" role="menuitem" data-phone="menu-reset-view" onClick={act(() => director.resetView())}>{t('phone_view_reset')}</button>}
                 {host.switchDemonstration && <button type="button" role="menuitem" onClick={() => { close(false); host.switchDemonstration?.(); }}>{t('library_switch')}</button>}
             </div>}
+            <div role="group" aria-label={t('learning_level')} className="phone-menu-section">
+                <span className="phone-menu-label">{t('learning_level')}</span>
+                <button type="button" role="menuitem" aria-label={`${t('learning_level')}: ${level ? t(levelNames[level]) : t('learning_level_not_selected')}`}
+                    onClick={() => { close(false); openLevelChooser(button.current); }}>
+                    {level ? t(levelNames[level]) : t('learning_level_not_selected')}
+                </button>
+            </div>
             <div role="group" aria-label={t('language')} className="phone-menu-section">
                 <span className="phone-menu-label" aria-hidden="true">{t('language')}</span>
                 {(['sl', 'en'] as const).map(code => <button key={code} type="button" role="menuitemradio" aria-checked={language === code}

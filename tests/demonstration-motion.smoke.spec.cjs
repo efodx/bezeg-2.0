@@ -1,4 +1,5 @@
 const {test, expect} = require('@playwright/test');
+const {useLearningLevel} = require('./settings-smoke-helpers.cjs');
 const demonstrations = require('./smoke-catalog.cjs');
 const clips = demonstrations.filter(demonstration => demonstration.hasMotion).map(demonstration => demonstration.id);
 // Demonstrations without a manifest motion entry keep their still poster; they are exempt from the clip assertions below
@@ -13,6 +14,7 @@ const card = (page, id) => page.locator('#demonstration-card-' + id);
 test.use({reducedMotion: 'no-preference'});
 
 async function openEnglish(page, pathname = '/bezeg-2.0/demonstrations') {
+    await useLearningLevel(page);
     await page.addInitScript(() => localStorage.setItem('bezeg-2.0:bezeg-language', 'en'));
     await page.goto(pathname, {waitUntil: 'domcontentloaded'});
 }

@@ -91,7 +91,7 @@ test('chapter reading navigates between topics and translates without a graph mo
     expect(screen.getByRole('heading', {level: 1})).toHaveTextContent(first.title.en);
     expect(container.querySelector('#jgbox')).toBeNull();
     fireEvent.click(screen.getByRole('link', {name: /All learning content/}));
-    await waitFor(() => expect(screen.getByRole('heading', {level: 1})).toHaveTextContent('Learn through reading'));
+    await waitFor(() => expect(screen.getByRole('heading', {level: 1})).toHaveTextContent('All learning topics'));
     const next = familyChapters.find(chapter => chapter.id === 'rational-curves')!;
     fireEvent.click(within(container.querySelector(`#${next.id}`)!).getByRole('link', {name: 'Read the chapter'}));
     await waitFor(() => expect(screen.getByRole('heading', {level: 1})).toHaveTextContent(next.title.en));
