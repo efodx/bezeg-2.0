@@ -1,21 +1,84 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-24T08:46:27Z",
+  "generatedAt": "2026-12-06T10:53:18Z",
   "title": "Bezeg web shell and homepage",
   "extensions": {
+    "colorMeta": {
+      "canvas": { "role": "neutral", "displayName": "Warm canvas" },
+      "panel": { "role": "neutral", "displayName": "Header and workspace panel" },
+      "preview-panel": { "role": "neutral", "displayName": "Featured preview panel" },
+      "ink": { "role": "neutral", "displayName": "Forest ink" },
+      "ink-secondary": { "role": "neutral", "displayName": "Secondary forest ink" },
+      "label": { "role": "neutral", "displayName": "Category label" },
+      "label-selected": { "role": "neutral", "displayName": "Selected category label" },
+      "action": { "role": "primary", "displayName": "Forest action" },
+      "action-hover": { "role": "primary", "displayName": "Forest action hover" },
+      "on-action": { "role": "neutral", "displayName": "Action text" },
+      "choice-ink": { "role": "neutral", "displayName": "Choice text" },
+      "choice-selected": { "role": "neutral", "displayName": "Selected choice surface" },
+      "rule": { "role": "neutral", "displayName": "Soft divider" },
+      "ochre": { "role": "secondary", "displayName": "Elderflower ochre" },
+      "lesson-ink": { "role": "secondary", "displayName": "Lesson action ink" },
+      "focus": { "role": "tertiary", "displayName": "Keyboard focus" },
+      "header-focus": { "role": "tertiary", "displayName": "Header keyboard focus" }
+    },
     "shadows": [
-      {"name": "shell-card", "value": "0 18px 42px rgb(35 54 42 / 12%), 0 3px 10px rgb(35 54 42 / 5%)", "purpose": "Existing featured preview card."},
-      {"name": "shell-action", "value": "0 3px 8px rgb(31 62 45 / 12%)", "purpose": "Existing graph action link."}
+      { "name": "shell-card", "value": "0 18px 42px rgb(35 54 42 / 12%), 0 3px 10px rgb(35 54 42 / 5%)", "purpose": "Featured previews and workspace cards read as sheets on the paper surface." },
+      { "name": "shell-action", "value": "0 3px 8px rgb(31 62 45 / 12%)", "purpose": "Subtle depth for primary action links." }
+    ],
+    "motion": [
+      { "name": "featured-image-fade", "value": "300ms ease", "purpose": "Cross-fade between featured demonstration artwork; disabled for reduced motion." },
+      { "name": "choice-state", "value": "140ms ease", "purpose": "Transition carousel choice background, border and selection shadow; disabled for reduced motion." }
     ],
     "breakpoints": [
-      {"name": "intro-stack", "value": "820px"},
-      {"name": "preview-stack", "value": "700px"}
+      { "name": "wide-side-botanicals", "value": "1600px" },
+      { "name": "intro-density", "value": "820px" },
+      { "name": "featured-stack", "value": "700px" },
+      { "name": "carousel-copy-compact", "value": "560px" },
+      { "name": "carousel-actions-stack", "value": "480px" },
+      { "name": "carousel-copy-small", "value": "380px" },
+      { "name": "featured-title-small", "value": "360px" }
     ]
   },
-  "components": [],
+  "components": [
+    {
+      "name": "Primary catalog action",
+      "kind": "custom",
+      "refersTo": "button-primary",
+      "description": "The primary route from the homepage introduction into the demonstrations catalog.",
+      "html": "<a class=\"ds-primary-action\" href=\"#\">Explore demonstrations</a>",
+      "css": ".ds-primary-action { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 0 22px; border-radius: 8px; background: var(--bezeg-shell-action); box-shadow: var(--bezeg-shell-shadow-action); color: var(--bezeg-shell-on-action); font: 700 1rem system-ui, sans-serif; text-decoration: none; white-space: nowrap; transition: background-color 150ms ease-out; } .ds-primary-action:hover { background: var(--bezeg-shell-action-hover); } .ds-primary-action:focus-visible { outline: 3px solid var(--bezeg-shell-focus); outline-offset: 3px; }"
+    },
+    {
+      "name": "Selected demonstration choice",
+      "kind": "button",
+      "refersTo": "choice-selected",
+      "description": "A selected carousel choice with a readable label and a visible keyboard focus state.",
+      "html": "<button class=\"ds-choice\" type=\"button\" aria-pressed=\"true\"><span class=\"ds-choice-family\">Geometry</span><strong>Bezier curves</strong></button>",
+      "css": ".ds-choice { display: flex; min-width: 160px; flex-direction: column; gap: 4px; padding: 10px 12px 12px; border: 1px solid var(--bezeg-shell-action); border-radius: 10px; background: var(--bezeg-shell-choice-selected); box-shadow: 0 0 0 1px var(--bezeg-shell-action); color: var(--bezeg-shell-choice-ink); font: inherit; text-align: left; cursor: pointer; transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease; } .ds-choice:hover { border-color: var(--bezeg-shell-choice-rule-hover); background: var(--bezeg-shell-choice-hover); } .ds-choice:focus-visible { outline: 3px solid var(--bezeg-shell-focus); outline-offset: 3px; } .ds-choice-family { color: var(--bezeg-shell-label-selected); font-size: 10px; font-weight: 700; letter-spacing: .08em; line-height: 1.4; text-transform: uppercase; } .ds-choice strong { font-family: var(--bezeg-font-display); font-size: 15.5px; font-weight: var(--bezeg-type-title-weight); line-height: 1.2; }"
+    }
+  ],
   "narrative": {
-    "overview": "Records the incumbent cream, green, and elderflower header/homepage. No replacement visual world or carousel behavior is authorized.",
-    "dos": ["Preserve readable state pairings and visible keyboard focus.", "Retain the approved mathematical previews and elderflower identity."],
-    "donts": ["Do not apply the shell palette to mathematical geometry.", "Do not introduce a pause control in this remediation."]
+    "northStar": "A calm botanical mathematical instrument",
+    "overview": "Bezeg pairs scholarly display typography with a calm mathematical workspace. The elderflower identity, warm cream surfaces, forest-green actions and restrained ochre accents make mathematical exploration feel clear and welcoming. Desktop graph exploration and classroom projection take priority, with essential touch and keyboard workflows on smaller screens.",
+    "keyCharacteristics": [
+      "Self-hosted Literata names pages, chapters, demonstrations and sections; a system sans handles controls, labels and running copy.",
+      "Shell colors frame the workspace while graph geometry keeps its own palette and mathematical grid.",
+      "Cards use quiet borders and soft shadows; Presentation mode keeps flat frames.",
+      "The interface preserves bilingual copy, visible focus and keyboard access."
+    ],
+    "rules": [
+      { "name": "Keep color roles separate", "body": "Use semantic shell roles for interface states, maintain readable foreground/background pairings, and keep graph colors independent from the shell palette.", "section": "colors" },
+      { "name": "Use two typographic voices", "body": "Use Literata for titles and the system sans stack for controls, labels, breadcrumbs, counts and supporting copy.", "section": "typography" },
+      { "name": "Keep depth restrained", "body": "Use the documented soft card and action shadows; keep Presentation frames flat.", "section": "elevation" }
+    ],
+    "dos": [
+      "Use semantic shell roles for new states and verify contrast for their foreground and background pairings.",
+      "Preserve the elderflower identity, mathematical previews, bilingual copy, visible focus and keyboard access."
+    ],
+    "donts": [
+      "Do not apply the shell palette to mathematical geometry.",
+      "Do not introduce marketing claims, replacement artwork, further typography changes, dark mode or new carousel behavior through the design system."
+    ]
   }
 }
