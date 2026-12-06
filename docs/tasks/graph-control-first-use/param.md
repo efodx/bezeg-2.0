@@ -1,6 +1,6 @@
 # Parametrizations control plans
 
-[Full catalogue plan](README.md) · [Source spec and architecture](../../specs/graph-control-first-use.md#fit-with-the-current-architecture)
+[Full catalogue plan](README.md) · [Source spec and architecture](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#fit-with-the-current-architecture)
 
 Make it clear whether a control changes the sampling rule or the number of markers. State what stays fixed during each comparison. Preserve each route's sampling calculation and valid ranges.
 

@@ -1,6 +1,6 @@
 # Control choice: handler state note
 
-Written by handler 3 on 2026-11-14 at the end of the queue. **The queue is complete; no successor was started.** Queue and close-out: [task queue](../../tasks/control-choice/README.md#close-out). Spec: [control choice and composition](../../specs/control-choice-and-composition.md). Findings, closing sweep and open items: [findings.md](findings.md). Catalogue: [docs/controls.md](../../controls.md).
+Written by handler 3 on 2026-11-14 at the end of the queue. **The queue is complete; no successor was started.** Queue and close-out: [task queue](../../tasks/control-choice/README.md#close-out). Spec: [control choice and composition](../../specs/control-choice-and-composition.md). Findings, closing sweep and open items: [findings.md](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/control-choice/findings.md). Catalogue: [docs/controls.md](../../controls.md).
 
 ## Where things are
 

@@ -1,6 +1,6 @@
 # Shared movable-point path (M03)
 
-Source: [shell and label polish, recommendation](../../specs/site-walkthrough-shell-polish.md#recommendation-for-the-shared-movable-point-path-m03-waiting-for-the-owner), approved by the owner on 2026-11-14 (both stages). Inventory: [point inventory](../../reviews/site-walkthrough/point-inventory.md). Session: [polish queue](polish.md).
+Source: [shell and label polish, recommendation](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/site-walkthrough-shell-polish.md#recommendation-for-the-shared-movable-point-path-m03-waiting-for-the-owner), approved by the owner on 2026-11-14 (both stages). Inventory: [point inventory](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/site-walkthrough/point-inventory.md). Session: [polish queue](polish.md).
 
 ## Stage 1: hover cursor (no visual change)
 

@@ -4,7 +4,7 @@ Accepted on 2026-10-31 (task [04](../tasks/linear-maps/04-grid-drawing-measureme
 
 ## Evidence
 
-The benchmark in `scripts/linear-map-benchmark/` (`just linear-map-bench`) draws one JSXGraph board with the source grid, the 26 image grid lines from `gridImage`, the unit square image, two draggable handles, a 4-point Bézier fixture and its image, and optionally a 101-point ellipse. A scripted Playwright mouse drag moves one handle for 240 recorded moves, 5 fresh pages per configuration. The run used a production bundle, Chromium 156 headless, a Ryzen 5 3600 with a GTX 1070, a 1280 × 800 viewport and a 60 Hz frame interval, at commit `a23fa74`. Full results are in [grid-drawing-measurement.md](../reviews/linear-maps/grid-drawing-measurement.md).
+The benchmark in `scripts/linear-map-benchmark/` (`just linear-map-bench`) draws one JSXGraph board with the source grid, the 26 image grid lines from `gridImage`, the unit square image, two draggable handles, a 4-point Bézier fixture and its image, and optionally a 101-point ellipse. A scripted Playwright mouse drag moves one handle for 240 recorded moves, 5 fresh pages per configuration. The run used a production bundle, Chromium 156 headless, a Ryzen 5 3600 with a GTX 1070, a 1280 × 800 viewport and a 60 Hz frame interval, at commit `a23fa74`. Full results are in [grid-drawing-measurement.md](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/linear-maps/grid-drawing-measurement.md).
 
 | Variant | Ellipse | Elements | `board.update` median | p95 (worst run) |
 | --- | --- | --- | --- | --- |

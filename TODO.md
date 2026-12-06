@@ -4,7 +4,7 @@ This list holds ideas from the original Bezeg TODO, curated on 2026-10-11 agains
 
 ## Engineering cleanup
 
-These items continue the [curve ownership refactor](docs/specs/curve-ownership-refactor.md) and the follow-up slices in the [architecture assessment](docs/curve-architecture-deep-dive.md).
+These items continue the [curve ownership refactor](docs/specs/curve-ownership-refactor.md) and the follow-up slices in the [architecture assessment](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/curve-architecture-deep-dive.md).
 
 - [ ] **Stop calling `board.update()` from curve setters.** There are about 40 direct `board.update()` calls (2026-11-07), 11 of them in `src/graphs/curves/object/`, many inside setters on `AbstractJXG*Curve` objects. The owned `GraphSession` should schedule refreshes. (Merges the old "setters should update in `componentDidUpdate`" and "`curve.board.update()` shouldn't be needed" items.)
 - [ ] **Initialize graphs from presets/scenes and remove `initialize()`.** `BaseGraph.initialize()` is still abstract and overridden by each graph. Presets exist, but defaults are still hand-built in code. This belongs to the planned scene/preset-codec migration.
@@ -16,7 +16,7 @@ These items continue the [curve ownership refactor](docs/specs/curve-ownership-r
 ## Dropped or superseded
 
 - *Bézier curves in arbitrary dimension*: superseded by the [Bézier patches](docs/specs/bezier-patches.md) work. `Point` has an optional height, curves evaluate in 3D, and the kernels take rows of any dimension. Nothing above 3D has an educational goal.
-- *Own script/build setup*: completed by the [Vite migration](docs/specs/vite-migration.md).
-- *Move cache state out of the geometry core*: completed by [per-curve geometry versions](docs/reviews/engineering-implementation-history.md); `src/bezeg/cache/GeometryCache.ts` and graph-global cache imports are gone.
+- *Own script/build setup*: completed by the [Vite migration](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/vite-migration.md).
+- *Move cache state out of the geometry core*: completed by [per-curve geometry versions](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/engineering-implementation-history.md); `src/bezeg/cache/GeometryCache.ts` and graph-global cache imports are gone.
 - *Use JavaScript `get`/`set` accessors instead of `getX()`/`setX()`*: low value with broad churn. The original note already doubted it was worth doing. Reconsider only as part of an API redesign.
 - *De Casteljau without the full scheme, drawing the two interpolated lower-degree curves*: implemented as `DecasteljauGraph2` (`/bezier/decasteljau2`). Its helper curves follow the live control points, so the old "add points in De Casteljau 2" request is covered too.

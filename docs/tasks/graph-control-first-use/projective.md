@@ -1,6 +1,6 @@
 # Projective geometry of conics control plans
 
-[Full catalogue plan](README.md) · [Source spec and architecture](../../specs/graph-control-first-use.md#fit-with-the-current-architecture)
+[Full catalogue plan](README.md) · [Source spec and architecture](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#fit-with-the-current-architecture)
 
 Keep the source construction and projected result identifiable. Put exact coordinates and algebra in a named section and keep infinity, degeneracy or undefined status visible when it occurs.
 
@@ -10,7 +10,7 @@ Keep the source construction and projected result identifiable. Put exact coordi
 
 ## Cross-ratio and central projection
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/projective/cross-ratio) · [CrossRatioGraph](../../../src/graphs/projective/CrossRatioGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/projective/cross-ratio) · [CrossRatioGraph](../../../src/graphs/projective/CrossRatioGraph.tsx)
 
 - **First task.** Move one source point or the projection centre and keep the source and image cross-ratios side by side.
 - **Other controls.** Group the exact point coordinates and decimal expansions under precision and calculations.

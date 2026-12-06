@@ -2,7 +2,7 @@
 
 Source: [analytic lines spec](../../specs/analytic-lines-lessons.md), concept contracts L1–L2, and the [batch-wide acceptance gate](../../specs/analytic-lines-lessons.md#batch-wide-acceptance-gate). Graph: `LineGeometryGraph` (task 02), route `/line-geometry`. Depends on 03 (F2b done).
 
-Slices, following the [F3 recipe](../../reviews/feature-streams/families-prep/notes/f3-trig-a.md) of trigonometry Batch A:
+Slices, following the [F3 recipe](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/families-prep/notes/f3-trig-a.md) of trigonometry Batch A:
 
 - **F3**: scene actions on `LineGeometryGraph` (a `LessonAction` union entry), the two lessons with [one-shot lesson text](../../specs/new-lesson-families.md#one-shot-lesson-text--owner-decision-2026-10-31), and the chapter skeleton *Analitična geometrija premice* / *Analytic geometry of lines* owning them (the catalog keeps one lesson per Demonstration, and all five lessons share `line-geometry`); `lesson: false` removed from the row.
 - **F4**: chapter guided examples. **F5**: catalog clip, example cards, Learn thumbnail. **F6**: batch gate, `just check`, smoke in both languages, hosted CI.

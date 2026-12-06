@@ -1,6 +1,6 @@
 # Test consolidation work queue
 
-Status: implemented, 2026-10-25. Source, scope and shared acceptance: [specification](../../specs/test-consolidation.md). These are implementation tasks, ordered by expected priority/gain. All five tasks are implemented; task 3 kept two navigations per lesson after a single traversal measured slower. Final timing (full browser suite 665 s → 370 s wall, 3914 s → 2159 s summed) and the unit run are in [coverage.md](coverage.md) "Final timing". Evidence: [coverage.md](coverage.md).
+Status: implemented, 2026-10-25. Source, scope and shared acceptance: [specification](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/test-consolidation.md). These are implementation tasks, ordered by expected priority/gain. All five tasks are implemented; task 3 kept two navigations per lesson after a single traversal measured slower. Final timing (full browser suite 665 s → 370 s wall, 3914 s → 2159 s summed) and the unit run are in [coverage.md](coverage.md) "Final timing". Evidence: [coverage.md](coverage.md).
 
 | Priority | Task | Dependency |
 | --- | --- | --- |

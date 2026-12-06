@@ -1,6 +1,6 @@
 # Combinatorics control plans
 
-[Full catalogue plan](README.md) · [Source spec and architecture](../../specs/graph-control-first-use.md#fit-with-the-current-architecture)
+[Full catalogue plan](README.md) · [Source spec and architecture](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#fit-with-the-current-architecture)
 
 Keep the problem, one particular outcome and the total number of outcomes distinct. Restrict long listings to a named section while retaining the current page and selection.
 
@@ -10,7 +10,7 @@ Keep the problem, one particular outcome and the total number of outcomes distin
 
 ## Lattice paths and Pascal's triangle
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/combinatorics/lattice-paths) · [LatticePathGraph](../../../src/graphs/combinatorics/LatticePathGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/combinatorics/lattice-paths) · [LatticePathGraph](../../../src/graphs/combinatorics/LatticePathGraph.tsx)
 
 - **First task.** Lead with the selected path and target. Trace two different routes to the same target.
 - **Other controls.** Group grid setup, numerical target entry and list pagination below the route comparison.

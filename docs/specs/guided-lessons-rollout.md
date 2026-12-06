@@ -73,4 +73,4 @@ Use focused runtime/content tests first, then production-browser review for ever
 ## Implementation tasks
 
 - [Build the capability matrix](../tasks/guided-lessons-rollout/build-capability-matrix.md)
-- Historical cohort-specific implementation findings are consolidated in the [lesson implementation history](../reviews/lesson-implementation-history.md#rollout-cohorts-be); the capability matrix remains the single open rollout follow-up.
+- Historical cohort-specific implementation findings are consolidated in the [lesson implementation history](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/lesson-implementation-history.md#rollout-cohorts-be); the capability matrix remains the single open rollout follow-up.

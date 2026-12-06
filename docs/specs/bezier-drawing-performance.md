@@ -1,6 +1,6 @@
 # Faster shared Bézier drawing
 
-Status: scope confirmed; point-only evaluation implemented and verified, but phone acceptance failed. Interview date: 2026-10-08. See [experiment results](../bezier-performance-results.md). A bounded board-phase investigation is in progress; the separate [math evaluation follow-up](bezier-math-evaluation-performance.md) explores whether further exact math-side savings remain. No additional app optimization has been selected.
+Status: scope confirmed; point-only evaluation implemented and verified, but phone acceptance failed. Interview date: 2026-10-08. See [experiment results](../bezier-performance-results.md). A bounded board-phase investigation is in progress; the separate [math evaluation follow-up](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/bezier-math-evaluation-performance.md) explores whether further exact math-side savings remain. No additional app optimization has been selected.
 
 ## Problem and agreed direction
 

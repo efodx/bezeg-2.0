@@ -8,7 +8,7 @@
 
 Concentrate existing mathematical evaluation, trace playback and live model ownership, and preserve mathematical invariants through TypeScript interfaces. Each task must remove knowledge from existing callers rather than add a parallel framework.
 
-The five tasks extend the existing architecture. The completed [architecture deepening backlog](architecture-deepening-backlog.md) remains complete. The separate [lesson-authoring architecture](lesson-authoring-architecture.md) owns shared controls, lesson metadata/adaptation, family registration, owned standalone scenes, and persisted validation/projection. This queue does not duplicate those workstreams.
+The five tasks extend the existing architecture. The completed [architecture deepening backlog](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/architecture-deepening-backlog.md) remains complete. The separate [lesson-authoring architecture](lesson-authoring-architecture.md) owns shared controls, lesson metadata/adaptation, family registration, owned standalone scenes, and persisted validation/projection. This queue does not duplicate those workstreams.
 
 Shared contracts:
 
@@ -90,7 +90,7 @@ Acceptance:
 
 Rejected: a separate model slot on `SceneStore` outside `S`. It needs a second snapshot and replacement path in `BaseGraph.tsx`, the seam Controls steps 7 and 8 change, to protect only what the `replaceState` override already protects. Also rejected: keeping flat fields with a memoized projection, because the memo is the second authority F1 forbids.
 
-Source contracts: [synchronous scene store direction](react-architecture-refactor.md), [graph contracts](graph-contract-deepening.md), and [guardrails](../guardrails.md).
+Source contracts: [synchronous scene store direction](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/react-architecture-refactor.md), [graph contracts](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-contract-deepening.md), and [guardrails](../guardrails.md).
 
 ## 5. Typed conic variants and solver outcomes
 

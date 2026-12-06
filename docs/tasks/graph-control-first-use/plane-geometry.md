@@ -1,6 +1,6 @@
 # Plane geometry control plans
 
-[Full catalogue plan](README.md) · [Source spec and architecture](../../specs/graph-control-first-use.md#fit-with-the-current-architecture)
+[Full catalogue plan](README.md) · [Source spec and architecture](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#fit-with-the-current-architecture)
 
 Start with a defining point or a named construction. Preserve the graph's handling of coincident points, exceptional triangles and unsolvable inputs. Group derived measurements separately from editable givens.
 
@@ -10,7 +10,7 @@ Start with a defining point or a named construction. Preserve the graph's handli
 
 ## Notable points of a triangle
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/triangle-centres) · [NotablePointsGraph](../../../src/graphs/compgeo/NotablePointsGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/triangle-centres) · [NotablePointsGraph](../../../src/graphs/compgeo/NotablePointsGraph.tsx)
 
 - **First task.** Drag one triangle vertex and follow its circumcentre. Keep the active centre named and the triangle visible.
 - **Other controls.** Group other centres and their construction lines together. Put radii, coordinates and exact vertex entry under details.

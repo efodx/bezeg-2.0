@@ -11,7 +11,7 @@ Worktree `.claude/worktrees/studio-repair`, branch `worktree-studio-repair`. The
 
 ## Accepted work
 
-Three commits on this branch, by subject; the spec section [Repair round and workspace character](../../specs/botanical-studio-refinement.md#repair-round-and-workspace-character-2026-11-14) holds measurements, decisions and rejected alternatives.
+Three commits on this branch, by subject; the spec section [Repair round and workspace character](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/botanical-studio-refinement.md#repair-round-and-workspace-character-2026-11-14) holds measurements, decisions and rejected alternatives.
 
 - `fix: workspace width, phone header and Home hero scale after the botanical studio pass`
 - `feat: paper, sheets and an elder branch give the workspace its character back`

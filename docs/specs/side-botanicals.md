@@ -1,6 +1,6 @@
 # Side botanicals
 
-Status: step 1 (artwork and sway) is complete and on `master` (commits `885f1a14`, `b1c8c720`, `13a60d09`, `515d75a0`, `da92d910`, `b27dbc91`). Step 2 (growth on load, without a scroll stage, decision 15: `2b178cd5`, `c003fe30`) and the measured content column (`a4de34a7`) are complete: the owner approved them in a preview on 2026-11-13 (decision 11), and they are published on `master` up to `97cce3fc`. Open: the owner's decision on the playground. Verification: [record](../reviews/side-botanicals/verification.md).
+Status: step 1 (artwork and sway) is complete and on `master` (commits `885f1a14`, `b1c8c720`, `13a60d09`, `515d75a0`, `da92d910`, `b27dbc91`). Step 2 (growth on load, without a scroll stage, decision 15: `2b178cd5`, `c003fe30`) and the measured content column (`a4de34a7`) are complete: the owner approved them in a preview on 2026-11-13 (decision 11), and they are published on `master` up to `97cce3fc`. Open: the owner's decision on the playground. Verification: [record](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/side-botanicals/verification.md).
 
 ## Problem
 
@@ -36,7 +36,7 @@ The owner settled these in a grilling session, then iterated on the artwork in a
 
 ## Acceptance criteria (step 1): met
 
-Checked in a browser on 2026-11-13 except where noted; see the [record](../reviews/side-botanicals/verification.md).
+Checked in a browser on 2026-11-13 except where noted; see the [record](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/side-botanicals/verification.md).
 
 - At 3440×1440 and 2560×1440, the three routes show the branches in both gutters, and they sway. At 1920×1080 the branches show if the gutter allows. At 1280×800 nothing is rendered: no SVG in the DOM.
 - No decoration on any other route, for example a Demonstration route or a lesson. Until 2026-11-14 this also covered chapter reading pages such as `/bezeg-2.0/learn/bezier-curves`; decision 16 now includes them.

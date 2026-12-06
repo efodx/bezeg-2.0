@@ -2,7 +2,7 @@
 
 Status: implemented (lesson-card-layout stream, handler 4, 2026-11-20). Before and after screenshots at 310 px: `.shots/insp/before/` and `.shots/insp/after/` (untracked).
 
-Source: sections 3 and 6 of the [lesson bug crawl triage](../reviews/lesson-bug-crawl/triage.md), assigned to this stream by the owner on 2026-11-20. Rules: [the controls catalogue](../controls.md), [shared graph controls](shared-graph-controls.md) (decision 13: an unavailable control states its reason), [DESIGN.md](../../DESIGN.md#graph-controls).
+Source: sections 3 and 6 of the [lesson bug crawl triage](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/lesson-bug-crawl/triage.md), assigned to this stream by the owner on 2026-11-20. Rules: [the controls catalogue](../controls.md), [shared graph controls](shared-graph-controls.md) (decision 13: an unavailable control states its reason), [DESIGN.md](../../DESIGN.md#graph-controls).
 
 ## Goal
 

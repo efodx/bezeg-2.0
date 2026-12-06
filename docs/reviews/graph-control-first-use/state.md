@@ -1,6 +1,6 @@
 # Graph control first use: stream state
 
-**Finished 2026-11-20 by handler 6.** Every step is done and pushed; there is no successor. The final summary is at the end of this note. Branch `worktree-graph-control-plan-review` in `.claude/worktrees/graph-control-plan-review`. Source: [spec](../../specs/graph-control-first-use.md), [route plans](../../tasks/graph-control-first-use/README.md). Prepared inputs: [source triage](triage-source.md) (138 rows) and [fresh-visit baseline](baseline-fresh-visit.md). Each route's decisions are in its task-page entry, found by its id.
+**Finished 2026-11-20 by handler 6.** Every step is done and pushed; there is no successor. The final summary is at the end of this note. Branch `worktree-graph-control-plan-review` in `.claude/worktrees/graph-control-plan-review`. Source: [spec](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md), [route plans](../../tasks/graph-control-first-use/README.md). Prepared inputs: [source triage](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/graph-control-first-use/triage-source.md) (138 rows) and [fresh-visit baseline](baseline-fresh-visit.md). Each route's decisions are in its task-page entry, found by its id.
 
 ## For the owner
 

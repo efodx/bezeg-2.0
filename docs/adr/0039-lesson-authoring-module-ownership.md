@@ -8,7 +8,7 @@ Accepted for the planned architecture on 2026-11-03. Implementation is unstarted
 
 ## Context
 
-The [lesson-family expansion review](../reviews/lesson-authoring-architecture-2026-11-03.md) found bypassable shared controls, executable ownership discovery through an import cycle, scattered feature registration and unequal persisted-Preset checking. Standalone-scene lifecycle and persistence projection also require repeated caller choreography. Existing GraphSession, SceneReplacement, synchronous SceneStore and family Preset definitions already provide useful owners. Inspected cleanup works; no leak or performance improvement is claimed.
+The [lesson-family expansion review](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/lesson-authoring-architecture-2026-11-03.md) found bypassable shared controls, executable ownership discovery through an import cycle, scattered feature registration and unequal persisted-Preset checking. Standalone-scene lifecycle and persistence projection also require repeated caller choreography. Existing GraphSession, SceneReplacement, synchronous SceneStore and family Preset definitions already provide useful owners. Inspected cleanup works; no leak or performance improvement is claimed.
 
 ## Decision
 

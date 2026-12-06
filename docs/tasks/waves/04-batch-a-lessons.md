@@ -2,7 +2,7 @@
 
 Source: [waves spec](../../specs/waves-sampling-lessons.md), concept contracts WV1–WV2, and the [batch-wide acceptance gate](../../specs/waves-sampling-lessons.md#batch-wide-acceptance-gate). Graph: the waves graph (task 02), route `/functions/waves`. Depends on 03 (F2b done).
 
-Slices, following the [F3 recipe](../../reviews/feature-streams/families-prep/notes/f3-trig-a.md) and the mechanical-curves template commit `3d5e03ad`:
+Slices, following the [F3 recipe](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/families-prep/notes/f3-trig-a.md) and the mechanical-curves template commit `3d5e03ad`:
 
 - **F3**: scene actions on the waves graph (a `LessonAction` union entry `waves` with the spec's `set-mode`, `set-components`, `set-sampling` and `set-time`), the two lessons with [one-shot lesson text](../../specs/new-lesson-families.md#one-shot-lesson-text--owner-decision-2026-10-31), and the chapter skeleton *Valovanje, utripanje in vzorčenje* / *Waves, beats and sampling* owning them; `lesson: false` removed from the row. Also two label items task 03 owes: the sampling wheel labels (true, sample) clear of the arrow tip, and the y-axis title clear of the top tick label.
 - **F4**: chapter guided examples. **F5**: catalog clip, example cards, Learn thumbnail. **F6**: batch gate, the owed browser remeasure of a sinc state change and the split of the error computation from the redraw, the reduced-motion refresh of the Play and speed controls, `just check`, smoke in both languages, hosted CI.

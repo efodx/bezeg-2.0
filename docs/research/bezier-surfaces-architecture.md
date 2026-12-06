@@ -61,7 +61,7 @@ Share the curve algorithms; do not write a parallel surface implementation (owne
 
    The direct bilinear variant and the triangular barycentric recurrence are the only genuinely new recurrences.
 
-The patch types add only net structure (grid or triangular indexing), patch-level caching and normals. Like the target "Geometry" module in [curve-architecture-deep-dive.md](../curve-architecture-deep-dive.md#proposed-target-modules), they stay free of JSXGraph, React and graph-global cache. Location: `src/bezeg/impl/surface/` with API types in `src/bezeg/api/surface/`.
+The patch types add only net structure (grid or triangular indexing), patch-level caching and normals. Like the target "Geometry" module in [curve-architecture-deep-dive.md](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/curve-architecture-deep-dive.md#proposed-target-modules), they stay free of JSXGraph, React and graph-global cache. Location: `src/bezeg/impl/surface/` with API types in `src/bezeg/api/surface/`.
 
 - **Kernel tests:** each extracted kernel gets dimension-parametrised tests (2D results identical to before; 3D results checked against the Bernstein sum). This is the mathematical check that sharing preserved meaning.
 - **`TensorProductBezierSurface`** (degree `(m, n)`, net `(m+1)×(n+1)`):
@@ -102,7 +102,7 @@ Today each graph owns one JSXGraph board through `GraphSession`. Export, Present
 
 | Option | Reuses | New costs | Risks |
 | --- | --- | --- | --- |
-| **A. JSXGraph `View3D` inside the existing board** | `GraphSession`, `BaseGraph`, SVG/PNG figure export, Presentation mode, resize, disposal, styles in `GraphPalette` | 3D adapter objects (`point3d`, `curve3d`, `surface3d`, faces) | Installed 1.14.1 supports filled, depth-ordered faces and shaded surface tiling, with `point3d` drag, orbit/trackball and keyboard rotation. The 1.13.2 `surface3d.F` API change must be accounted for in the spike. The separate 2D upgrade regression gate is tracked in [its review](../reviews/bezier-patches/jsxgraph-upgrade.md) before accepting this option. See [research §4.1](bezier-surfaces.md#41-jsxgraph-3d-historical-192-vs-installed-1141-2026-10-26). |
+| **A. JSXGraph `View3D` inside the existing board** | `GraphSession`, `BaseGraph`, SVG/PNG figure export, Presentation mode, resize, disposal, styles in `GraphPalette` | 3D adapter objects (`point3d`, `curve3d`, `surface3d`, faces) | Installed 1.14.1 supports filled, depth-ordered faces and shaded surface tiling, with `point3d` drag, orbit/trackball and keyboard rotation. The 1.13.2 `surface3d.F` API change must be accounted for in the spike. The separate 2D upgrade regression gate is tracked in [its review](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/bezier-patches/jsxgraph-upgrade.md) before accepting this option. See [research §4.1](bezier-surfaces.md#41-jsxgraph-3d-historical-192-vs-installed-1141-2026-10-26). |
 | **B. three.js (lazy-loaded chunk)** | Workspace shell, lessons, Presets | Second render lifecycle beside `GraphSession`; own export, labels/MathJax, hit testing, Presentation sizing; new dependency | Splits ownership (two renderers); WebGL export and classroom PC quirks; bundle size |
 | **C. Custom SVG projection** (painter's sort per quad) | Pure-math ownership direction from the deep dive; SVG export | Projection, depth sort, hit testing, drag, labels | More code owned by Bezeg; quality limits for intersecting surfaces |
 

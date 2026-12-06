@@ -1,6 +1,6 @@
 # Site walkthrough queue: design (package C)
 
-Source spec: [site walkthrough design](../../specs/site-walkthrough-design.md). State note: [state](../../reviews/site-walkthrough/design/state.md).
+Source spec: [site walkthrough design](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/site-walkthrough-design.md). State note: [state](../../reviews/site-walkthrough/design/state.md).
 
 | # | Slice | Intake | State |
 | --- | --- | --- | --- |

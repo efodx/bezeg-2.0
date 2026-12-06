@@ -1,6 +1,6 @@
 # Maps of the plane control plans
 
-[Full catalogue plan](README.md) · [Source spec and architecture](../../specs/graph-control-first-use.md#fit-with-the-current-architecture)
+[Full catalogue plan](README.md) · [Source spec and architecture](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#fit-with-the-current-architecture)
 
 Keep source and image visually distinct. Preserve prediction-before-reveal flows where they already exist. Retain matrix entries in their mathematical rows and columns and complex coordinates in their own axes.
 
@@ -10,7 +10,7 @@ Keep source and image visually distinct. Preserve prediction-before-reveal flows
 
 ## Linear map
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/linear-map) · [LinearMapGraph](../../../src/graphs/linear/LinearMapGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/linear-map) · [LinearMapGraph](../../../src/graphs/linear/LinearMapGraph.tsx)
 
 - **First task.** Move a basis vector and watch the image of the unit square. Keep a named matrix example nearby.
 - **Other controls.** Group exact matrix cells in their original two-by-two grid and keep optional test shapes together.

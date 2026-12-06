@@ -1,6 +1,6 @@
 # Bézier patches (Bézierjeve krpe)
 
-Status: complete and deployed. Tasks01–14 are complete, including [tensor](../reviews/bezier-patches/tensor-geometry.md) and [triangular geometry acceptance](../reviews/bezier-patches/triangular-geometry.md). [ADR0018](../adr/0018-three-surface-view-adapter.md) selects Three for patch views after [completed prototype measurements](../reviews/bezier-patches/renderer-measurements.md). Task07 shipped the surface adapter and `patch-tensor` at `/bezeg-2.0/patches/tensor`; task08 the triangular workspace; task09 `patch-decasteljau` and `patch-derivatives`; task10 `patch-subdivision`, `patch-joins` and the teapot capstone ([evidence](../reviews/bezier-patches/subdivision-joins.md)). The surface lesson runtime is complete ([evidence](../reviews/bezier-patches/surface-lesson-runtime.md)); the bilingual chapter, eleven authored examples and all six motion clips are integrated; [task14](../tasks/bezier-patches/14-integrated-acceptance.md) records completed integrated browser, CI and hosted acceptance. Sources:
+Status: complete and deployed. Tasks01–14 are complete, including [tensor](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/bezier-patches/tensor-geometry.md) and [triangular geometry acceptance](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/bezier-patches/triangular-geometry.md). [ADR0018](../adr/0018-three-surface-view-adapter.md) selects Three for patch views after [completed prototype measurements](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/bezier-patches/renderer-measurements.md). Task07 shipped the surface adapter and `patch-tensor` at `/bezeg-2.0/patches/tensor`; task08 the triangular workspace; task09 `patch-decasteljau` and `patch-derivatives`; task10 `patch-subdivision`, `patch-joins` and the teapot capstone ([evidence](../reviews/bezier-patches/subdivision-joins.md)). The surface lesson runtime is complete ([evidence](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/bezier-patches/surface-lesson-runtime.md)); the bilingual chapter, eleven authored examples and all six motion clips are integrated; [task14](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/bezier-patches/14-integrated-acceptance.md) records completed integrated browser, CI and hosted acceptance. Sources:
 - [teaching research](../research/bezier-surfaces.md): mathematics, lesson outline, misconceptions, library facts;
 - [architecture research](../research/bezier-surfaces-architecture.md): layer-by-layer requirements.
 
@@ -161,7 +161,7 @@ The chapter is prerequisite-linked to Bézier curves and is placed after the cur
 
 Slovenian is the default. `sl.ts` and `en.ts` stay in lockstep with typed keys.
 
-**Terminology.** Decided 2026-10-26: the owner chose the family name and delegated the rest after a source search. Use these terms consistently in UI, chapter, lessons and the glossary. The canonical term list is the [localization table](../localization.md#approved-mathematical-terminology); this table keeps the sources and reasoning. Two conventions apply:
+**Terminology.** Decided 2026-10-26: the owner chose the family name and delegated the rest after a source search. Use these terms consistently in UI, chapter, lessons and the glossary. The canonical term list is the [localization table](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/localization.md#approved-mathematical-terminology); this table keeps the sources and reasoning. Two conventions apply:
 
 - **Adjective spelling:** *Bézierjev-* (*Bézierjeva krpa*), matching the app's existing copy (about 100 uses vs 1 *Bézierov-*) and FMF usage. Some FRI graphics material writes *Bézierova krpa*; do not mix the two.
 - **Patch vs surface:** *krpa* is the patch, a single parametric piece; *ploskev* is a surface in general, for example several patches together or "parametrična ploskev".
@@ -198,7 +198,7 @@ The FMF pages were seen only as search-result excerpts: their TLS certificate fa
 
 ## Acceptance criteria
 
-**P1 — JSXGraph upgrade parity.** Complete 2026-10-26: JSXGraph 1.14.1 with passing checks and exact representative visual parity; see [acceptance audit](../reviews/bezier-patches/jsxgraph-upgrade.md). JSXGraph is at the latest 1.x release. The following all pass or have recorded, owner-accepted differences:
+**P1 — JSXGraph upgrade parity.** Complete 2026-10-26: JSXGraph 1.14.1 with passing checks and exact representative visual parity; see [acceptance audit](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/bezier-patches/jsxgraph-upgrade.md). JSXGraph is at the latest 1.x release. The following all pass or have recorded, owner-accepted differences:
 - unit, type, lint and production-build checks;
 - the transient-state contract;
 - figure export (SVG/PNG with MathJax labels);
@@ -211,7 +211,7 @@ No surface code ships in this change.
 
 **P3 — Shared kernels preserve curves.** Polynomial and rational curves delegate to the extracted kernels. Existing golden and curve tests pass with unchanged expectations. New dimension-parametrised kernel tests show identical 2D results and Bernstein-sum agreement in 3D. A deliberate kernel mutation fails them. The representative drag measurement does not regress beyond noise.
 
-**P4 — 3D points without silent planar loss.** Complete2026-10-26; [acceptance evidence](../reviews/bezier-patches/3d-points.md). Curves over 3D points evaluate, subdivide, elevate and extrapolate correctly in 3D, checked against the Bernstein sum. Every planar-only entry point listed in the starting seams rejects a nonzero `z` by type or at runtime, with tests. 2D behaviour, Presets and version-stamp caching are unchanged.
+**P4 — 3D points without silent planar loss.** Complete2026-10-26; [acceptance evidence](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/bezier-patches/3d-points.md). Curves over 3D points evaluate, subdivide, elevate and extrapolate correctly in 3D, checked against the Bernstein sum. Every planar-only entry point listed in the starting seams rejects a nonzero `z` by type or at runtime, with tests. 2D behaviour, Presets and version-stamp caching are unchanged.
 
 **P5 — Patch mathematics.** Tests cover, for both patch types:
 - de Casteljau agrees with the Bernstein sum;
@@ -255,10 +255,10 @@ Start with `just --list` and [commands](../commands.md). Each task names its foc
 
 ## Task sequence
 
-1. **[01](../tasks/bezier-patches/01-jsxgraph-upgrade.md):** JSXGraph upgrade (P1).
-2. **[02](../tasks/bezier-patches/02-renderer-spike.md):** renderer spike and ADR (P2). Depends on 01.
-3. **[03](../tasks/bezier-patches/03-shared-kernels.md):** shared curve kernels (P3). Independent of 01 and 02.
-4. **[04](../tasks/bezier-patches/04-3d-points.md):** 3D points with planar guards (P4). Depends on 03.
+1. **[01](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/bezier-patches/01-jsxgraph-upgrade.md):** JSXGraph upgrade (P1).
+2. **[02](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/bezier-patches/02-renderer-spike.md):** renderer spike and ADR (P2). Depends on 01.
+3. **[03](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/bezier-patches/03-shared-kernels.md):** shared curve kernels (P3). Independent of 01 and 02.
+4. **[04](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/bezier-patches/04-3d-points.md):** 3D points with planar guards (P4). Depends on 03.
 
 The ADR-dependent implementation queue is now created in [tasks05–14](../tasks/bezier-patches/README.md):
 - patch geometry (P5);

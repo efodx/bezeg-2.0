@@ -1,6 +1,6 @@
 # 01 — Introduce a bounded, domain-aware formula evaluator
 
-Status: planned, 2026-11-18. Source: [shared formula support](../../specs/custom-function-entry.md#shared-formula-support), mathematical behavior and acceptance 3. Dependencies: accepted [Secant termination repair](../master-review-followups-2026-11/03-secant-termination.md) and Contracts live-model/Controls foundations; verify current owners before editing shared interfaces. Grammar/dependency investigation can start earlier, but shared kernel changes wait for the repair.
+Status: planned, 2026-11-18. Source: [shared formula support](../../specs/custom-function-entry.md#shared-formula-support), mathematical behavior and acceptance 3. Dependencies: accepted [Secant termination repair](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/master-review-followups-2026-11/03-secant-termination.md) and Contracts live-model/Controls foundations; verify current owners before editing shared interfaces. Grammar/dependency investigation can start earlier, but shared kernel changes wait for the repair.
 
 ## Outcome and scope
 

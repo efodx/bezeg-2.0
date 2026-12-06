@@ -2,7 +2,7 @@
 
 Source: [randomness spec](../../specs/randomness-simulation-lessons.md), concept contracts RS1–RS2, and the [batch-wide acceptance gate](../../specs/randomness-simulation-lessons.md#batch-wide-acceptance-gate). Graph: the simulation graph (task 03), route `/probability/simulation`. Depends on 04 (F2b done).
 
-Slices, following the [F3 recipe](../../reviews/feature-streams/families-prep/notes/f3-trig-a.md) and the recursion template commit `2994856b`:
+Slices, following the [F3 recipe](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/families-prep/notes/f3-trig-a.md) and the recursion template commit `2994856b`:
 
 - **F3**: scene actions on the simulation graph (a `LessonAction` union entry `random`; the spec names no typed actions, so the content worker defines them on the waves pattern: mode, run parameters, seed and playback position, each validated through the state model before any write), the two lessons with [one-shot lesson text](../../specs/new-lesson-families.md#one-shot-lesson-text--owner-decision-2026-10-31), and the chapter skeleton *Naključje in simulacija* / *Randomness and simulation* owning them; `lesson: false` removed from the row.
 - **F4**: chapter guided examples. **F5**: catalog clip, example cards, Learn thumbnail. **F6**: batch gate, the galton \(10^5\) phone-profile miss (measure the prefix re-simulation separately before choosing a fix), `just check`, smoke in both languages, hosted CI.

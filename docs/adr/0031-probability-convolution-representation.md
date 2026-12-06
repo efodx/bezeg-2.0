@@ -1,6 +1,6 @@
 # 0031 Probability convolution: sampled density with direct trapezoid convolution
 
-Status: accepted, 2026-10-31 (handler 4, after mathematical review). Context: [Probability and statistics on the graph](../specs/probability-statistics-lessons.md#decisions-needing-an-adr) (decision 2), [ADR 0027](0027-probability-demonstration-family.md), [performance plan](../performance-plan.md), evidence in [ps-1b-kernel.md](../reviews/probability-statistics/ps-1b-kernel.md).
+Status: accepted, 2026-10-31 (handler 4, after mathematical review). Context: [Probability and statistics on the graph](../specs/probability-statistics-lessons.md#decisions-needing-an-adr) (decision 2), [ADR 0027](0027-probability-demonstration-family.md), [performance plan](../performance-plan.md), evidence in [ps-1b-kernel.md](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/probability-statistics/ps-1b-kernel.md).
 
 ## Context
 
@@ -34,6 +34,6 @@ Open until a browser or phone check: the performance plan records phone lag on e
 
 - The kernel is pure and free of React and JSXGraph; the Demonstration model owns the shape heights and calls `nFold`, `standardize`, `moments`, `cdf` and `kolmogorovDistance`; invalid input returns a status (`n-out-of-range`, `zero-mass`, `invalid-heights`, ...) instead of throwing.
 - Grid error is \(O(h)\) at density kinks and jumps and \(O(h^2)\) elsewhere; each step loses a little mass (about \(h^2\) for the right triangle, round-off for the uniform density), which the kernel restores and reports. The displayed distance is a statement about the stated density, \(n\) and \(h\) only, never a rate.
-- The kernel uses the trapezoid rule over the overlap of the supports (half weight at both ends). An exact rational piecewise-polynomial oracle (review, [evidence](../reviews/probability-statistics/ps-1b-kernel.md)) confirmed the kernel to about \(4\cdot10^{-5}\) and showed the spec's draft numbers came from a less exact scheme (density error \(5\cdot10^{-3}\) at \(n=2\), mass 0.999975, skewed distances 0.02495, 0.01859, 0.01261). The spec was amended to the exact values.
+- The kernel uses the trapezoid rule over the overlap of the supports (half weight at both ends). An exact rational piecewise-polynomial oracle (review, [evidence](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/probability-statistics/ps-1b-kernel.md)) confirmed the kernel to about \(4\cdot10^{-5}\) and showed the spec's draft numbers came from a less exact scheme (density error \(5\cdot10^{-3}\) at \(n=2\), mass 0.999975, skewed distances 0.02495, 0.01859, 0.01261). The spec was amended to the exact values.
 - The browser and phone drag measurement the performance plan asks for is taken in the P3 graph slice (F2a). If a phone misses the frame, coalesce recomputes per animation frame first, then reconsider (b).
 - The 16 ms budget rests on one desktop in Node, not on a browser or phone; the performance plan's drag-gesture measurement is still to be done with the real board.

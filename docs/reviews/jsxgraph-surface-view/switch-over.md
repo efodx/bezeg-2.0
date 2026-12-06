@@ -1,6 +1,6 @@
 # JSXGraph surface view: switch-over and acceptance (task 07)
 
-Date: 2026-10-30. Closes [task 07](../../tasks/jsxgraph-surface-view/07-switch-over.md) and spec criteria 7–9 of [the JSXGraph surface view](../../specs/jsxgraph-surface-view.md). Host: Windows 11, Ryzen 5 7600, headless Chromium (Playwright). Earlier records: [gate](gate.md), [interaction](interaction.md), [labels and export](labels-export.md), [03D measurements](measure-2026-10-30-03d.md).
+Date: 2026-10-30. Closes [task 07](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/jsxgraph-surface-view/07-switch-over.md) and spec criteria 7–9 of [the JSXGraph surface view](../../specs/jsxgraph-surface-view.md). Host: Windows 11, Ryzen 5 7600, headless Chromium (Playwright). Earlier records: [gate](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/jsxgraph-surface-view/gate.md), [interaction](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/jsxgraph-surface-view/interaction.md), [labels and export](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/jsxgraph-surface-view/labels-export.md), [03D measurements](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/jsxgraph-surface-view/measure-2026-10-30-03d.md).
 
 ## Commits
 

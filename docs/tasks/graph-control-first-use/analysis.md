@@ -1,6 +1,6 @@
 # Analysis control plans
 
-[Full catalogue plan](README.md) · [Source spec and architecture](../../specs/graph-control-first-use.md#fit-with-the-current-architecture)
+[Full catalogue plan](README.md) · [Source spec and architecture](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#fit-with-the-current-architecture)
 
 Use the existing iteration controller on step-based graphs. Keep equality, errors, stop reasons and intentional reveals close to their relevant actions. Continuous motion retains the shared Play/Pause and reduced-motion behaviour.
 
@@ -10,7 +10,7 @@ Use the existing iteration controller on step-based graphs. Keep equality, error
 
 ## Bisection
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/analysis/bisection) · [BisectionGraph](../../../src/graphs/functions/BisectionGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/analysis/bisection) · [BisectionGraph](../../../src/graphs/functions/BisectionGraph.tsx)
 
 - **First task.** Put Next step and the current interval together. Ask which half contains the root before stepping.
 - **Other controls.** Group the function and interval endpoints under setup. Keep validity and termination messages beside the step.
@@ -40,7 +40,7 @@ Source-planned · [Open graph](https://efodx.github.io/bezeg-2.0/analysis/quadra
 
 ## Direction field and Euler's method
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/analysis/euler-method) · [EulerGraph](../../../src/graphs/functions/EulerGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/analysis/euler-method) · [EulerGraph](../../../src/graphs/functions/EulerGraph.tsx)
 
 - **First task.** Take one Euler step in the displayed direction field and keep the new endpoint visible.
 - **Other controls.** Group the equation, initial coordinates and integration endpoint. Keep step size handy for a second run.
@@ -150,10 +150,10 @@ Source-planned · [Open graph](https://efodx.github.io/bezeg-2.0/analysis/fourie
 
 ## Epicycles
 
-**Pilot.** [Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/analysis/epicycles) · [EpicycleGraph](../../../src/graphs/functions/EpicycleGraph.tsx)
+**Pilot.** [Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/analysis/epicycles) · [EpicycleGraph](../../../src/graphs/functions/EpicycleGraph.tsx)
 
 - **First task.** Move shared Play/Pause and manual time first in Edit. Use the shape chooser to compare the existing circle with a diamond.
-- **Other controls.** Group parametrization, exact coordinates and coefficient/error details. Keep the cutoff's exact input and derived term count together. Rewrite `prompt_epicycles` to lead with Play and use the new cutoff name. Rename only the Epicycles keys, not the identical `fourier_decay_n_label` ([architecture](../../specs/graph-control-first-use.md#fit-with-the-current-architecture)).
+- **Other controls.** Group parametrization, exact coordinates and coefficient/error details. Keep the cutoff's exact input and derived term count together. Rewrite `prompt_epicycles` to lead with Play and use the new cutoff name. Rename only the Epicycles keys, not the identical `fourier_decay_n_label` ([architecture](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#fit-with-the-current-architecture)).
 - **Acceptance.** With the diamond selected, compare N = 1 and 5 at its corners. Preserve the default circle, single playback owner, lesson locks and manual reduced-motion path. On a phone, scrubbing beside the board is out of scope for this pilot.
 
 <a id="fixed-point"></a>
@@ -200,7 +200,7 @@ Source-planned · [Open graph](https://efodx.github.io/bezeg-2.0/analysis/phase-
 
 ## Logistic map and bifurcations
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/analysis/logistic-map) · [LogisticMapGraph](../../../src/graphs/dynamics/LogisticMapGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/analysis/logistic-map) · [LogisticMapGraph](../../../src/graphs/dynamics/LogisticMapGraph.tsx)
 
 - **First task.** Keep r, initial value and Step/Play together. Point to the next iterate and the corresponding bifurcation column.
 - **Other controls.** Group period, multiplier and stability diagnostics below the orbit.
@@ -210,7 +210,7 @@ Source-planned · [Open graph](https://efodx.github.io/bezeg-2.0/analysis/phase-
 
 ## Solids, sections and volumes
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/analysis/solids) · [SolidsGraph](../../../src/graphs/solids/SolidsGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/analysis/solids) · [SolidsGraph](../../../src/graphs/solids/SolidsGraph.tsx)
 
 - **First task.** Lead in section mode with the plane offset and a visible cut through the cube.
 - **Other controls.** Group the three normal components together. Keep mode, solid choice and camera controls separately identifiable.

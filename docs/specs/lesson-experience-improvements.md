@@ -1,10 +1,10 @@
 # Improve the Guided lesson experience
 
-**Presentation update, 2026-10-25:** [Minimize Guided lessons to a graph overlay tab](lesson-overlay-minimize.md) supersedes the external reopen controls, stretched reading frame and narrow document-flow prose rules. It retains the scene, playback and explicit-exit contracts recorded here.
+**Presentation update, 2026-10-25:** [Minimize Guided lessons to a graph overlay tab](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/lesson-overlay-minimize.md) supersedes the external reopen controls, stretched reading frame and narrow document-flow prose rules. It retains the scene, playback and explicit-exit contracts recorded here.
 
-**Status:** released; [implementation evidence](../reviews/lesson-experience-improvements/implementation.md) recorded on 2026-10-21. The [2026-10-24 owner policy](../guardrails.md#release-policy--owner-decision-2026-10-24) removes language, formative/classroom and physical-device/projector gates, superseding conflicting historical criteria below. The [later UX audit](../reviews/guided-lessons-ux-audit-2026-10-24.md) records concrete follow-ups.
-**Source:** [Taylor UX review](../reviews/lesson-graph-access/ux-review-2026-10-21.md).
-**Related contracts:** [Guided lessons](guided-lessons.md), [graph access](lesson-graph-access.md), [standalone learning](standalone-learning.md), and [guardrails](../guardrails.md).
+**Status:** released; [implementation evidence](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/lesson-experience-improvements/implementation.md) recorded on 2026-10-21. The [2026-10-24 owner policy](../guardrails.md#release-policy--owner-decision-2026-10-24) removes language, formative/classroom and physical-device/projector gates, superseding conflicting historical criteria below. The [later UX audit](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/guided-lessons-ux-audit-2026-10-24.md) records concrete follow-ups.
+**Source:** [Taylor UX review](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/lesson-graph-access/ux-review-2026-10-21.md).
+**Related contracts:** [Guided lessons](guided-lessons.md), [graph access](lesson-graph-access.md), [standalone learning](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/standalone-learning.md), and [guardrails](../guardrails.md).
 
 ## Problem Statement
 
@@ -76,7 +76,7 @@ Once shared interactions work, shorten and refocus Taylor's opening frames while
 - Narrow reading uses normal document flow and page scrolling for prose. A compact persistent toolbar keeps progress, navigation, hide, and exit reachable. Reserve enough space that it cannot cover final content, formulas, or focused controls. No independent vertical scrollbar on the narrow Lesson overlay.
 - Use the existing elderflower palette with an opaque reading background. Restore normal graph appearance and useful graph space when instructions hide. The narrow reading surface may occupy the graph cell's natural height while the board remains mounted and non-interactive behind it.
 - Hide/Observe removes reading chrome from exploration and retains the workspace lesson tab and separate Continue action outside the plot, including Presentation mode. The graph must remain reachable without obscured task controls.
-- [Compact lesson controls](lesson-mobile-controls.md) refines this on 2026-10-25: observation frames use Observe as their single hide action; narrow footers share button styling without an artificial reading spacer, and the supplemental workspace hint is hidden below 701px so tools follow the graph directly.
+- [Compact lesson controls](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/lesson-mobile-controls.md) refines this on 2026-10-25: observation frames use Observe as their single hide action; narrow footers share button styling without an artificial reading spacer, and the supplemental workspace hint is hidden below 701px so tools follow the graph directly.
 - On frame changes show the new heading and start of content. On same-frame hide/reopen retain reading position, clamped after translation or math reflow. Do not retain a previous frame's bottom scroll position on a new frame.
 - First-frame Previous is disabled. Progress identifies both step and frame. Final-frame forward navigation explicitly completes the lesson.
 - Essential targets are at least 44×44 CSS pixels. Both languages wrap at 390px and 200% text enlargement without document-level horizontal overflow. Wide formulas may scroll horizontally in a labeled local region.

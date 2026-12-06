@@ -4,7 +4,7 @@ Status: planned 2026-11-08 at the owner's request ("the pipeline is so slow; do 
 
 **Reopened 2026-11-14:** the owner still reports about 12 minutes on CI and constant local waiting by agents. [Phase 8](#phase-8-remeasure-after-phases-07-local-waiting-first-owner-report-2026-11-14) remeasures before any further change.
 
-Builds on [test consolidation](test-consolidation.md) (implemented 2026-10-25, browser suite 665 s → 370 s) and the [fail-fast publication gate](fail-fast-publication-gate.md). No phase is task-filed yet; file tasks under `docs/tasks/verification-throughput/` when a phase is picked up.
+Builds on [test consolidation](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/test-consolidation.md) (implemented 2026-10-25, browser suite 665 s → 370 s) and the [fail-fast publication gate](fail-fast-publication-gate.md). No phase is task-filed yet; file tasks under `docs/tasks/verification-throughput/` when a phase is picked up.
 
 **Progress, 2026-11-08.**
 
@@ -19,19 +19,19 @@ Builds on [test consolidation](test-consolidation.md) (implemented 2026-10-25, b
   - The `check-changed` always-run tier and the selector-removal warning (`7f41d970`, review fixes `ef7c16cf`).
   - The always-run step measured 27 s wall, not 2 s, because per-file setup dominates (phase 4).
   - The selector warning fires on the phase 0 removal.
-  - Replay: [phase3-replay.md](../reviews/verification-throughput/phase3-replay.md). Of the 8 distinct bookkeeping causes, the tier or the import graph runs 6 locally and the warning catches 1. Poster provenance remains (generated-image freshness).
+  - Replay: [phase3-replay.md](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/verification-throughput/phase3-replay.md). Of the 8 distinct bookkeeping causes, the tier or the import graph runs 6 locally and the warning catches 1. Poster provenance remains (generated-image freshness).
 - Hosted run 42496853788 for `9b5b290e` (phase 3) is green.
 - Phase 2, first slice: the scope is sampled locally and full in CI.
   - Covered sweeps: lesson restoration parts 1–4, `sceneContentAgainstGraphs` (scenes and activities) and `sceneReplacementContract`'s all-graph loop. They are tuned by `BEZEG_LESSON_RESTORATION`, `BEZEG_SCENE_CONTENT`, `BEZEG_SCENE_REPLACEMENT` and `BEZEG_SWEEPS=all`.
   - Sample: 19 of 118 lessons; scene replacement leaves out 101 graphs.
-  - Per-file time of those six files fell from 842 s to 179 s (both measured at 2 workers; [phase2a-notes.md](../reviews/verification-throughput/phase2a-notes.md)).
+  - Per-file time of those six files fell from 842 s to 179 s (both measured at 2 workers; [phase2a-notes.md](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/verification-throughput/phase2a-notes.md)).
   - A break in an unsampled graph's class (`EpicycleGraph`) and a changed lesson content file each selected their lessons locally, and the broken restoration failed.
   - Engineering review found nothing blocking. Its fixes:
     - mixed lesson and activity id lists;
     - the shared-path additions `setupTests`, `utils`, `types` and the scene helpers' model files;
     - the publish gate's delta list now uses the lesson sweeps' shared paths.
   - Accepted risk, as for the transient-state sample: a changed non-class helper or model file under a graph directory selects the family (the graph classes in that directory and below), and one in a directory without graph classes runs only the sample locally. A lesson content file that quotes one id but feeds several lessons under-selects. CI runs everything.
-- Phase 2, structural slice ([phase2b-notes.md](../reviews/verification-throughput/phase2b-notes.md)).
+- Phase 2, structural slice ([phase2b-notes.md](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/verification-throughput/phase2b-notes.md)).
   - Guided-scene acceptance is folded into the restoration walk. An injected rejected action still fails.
   - Restoration is split into eight parts, and CI moves to four Vitest shards. The predicted longest shard is 858 file-seconds, against 1200 with three.
   - `sceneReplacementContract` is not split. Its all-graph loop shares about 130 lines of helpers and a mock with four other describes, at 133 s.
@@ -41,7 +41,7 @@ Builds on [test consolidation](test-consolidation.md) (implemented 2026-10-25, b
   - The four-shard runs 42514768457 and 42516291702 left shard 1 at 8:35 and 9:49 job wall, against 4:33 for shard 3. The cause was the path-hash split, which gave shard 1 `sceneReplacementContract` (157 s) and about five 30–40 s files. The part files were balanced.
   - The pre-fold three-shard run was already balanced (458 / 492 / 470 s of Vitest time), so the fourth shard alone saved about 40 s, not the predicted ~150 s.
   - Four heavy files are pinned to shard 3 (`b1b5598a`). On run 42524584056 the shards took 5:18 / 7:47 / 5:54 / 6:59, so the critical path fell to 7:47 (shard 2), and trigger to deploy took 8:32. The next run, 42527684457, took 5:17 / 5:04 / 9:06 / 6:58, with shard 3 (the pinned files) as the critical path. Per-file times show that the assignment is deterministic and the swing is runner speed: every file on a slow job ran about 1.6× slower. The pin overloaded shard 3 nominally. A per-file map over shards 1–3 replaced it, predicting 576 / 618 / 542 / 622 file-s, a critical path of about 310 s down from 350 s. Runner variance (about 1.6×) outweighs any assignment.
-- Phase 4 (handler 3, [phase4-notes.md](../reviews/verification-throughput/phase4-notes.md)):
+- Phase 4 (handler 3, [phase4-notes.md](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/verification-throughput/phase4-notes.md)):
   - A `kernel` Vitest project runs the 161 analysis, compgeo, bezeg, projective and linear files in node with no setup file: 27 s locally, against about 150 s in jsdom.
   - The setup loads JSXGraph lazily, with board disposal kept.
   - Full local run: setup share 12% → 3%, environment 26% → 15%. The wall time is not comparable, because the setup change widens the local sweep sample.
@@ -62,14 +62,14 @@ Builds on [test consolidation](test-consolidation.md) (implemented 2026-10-25, b
 - Phase 1 item 1 is complete: the gate's delta path also runs the always-run unit tier (`6a39ac59`). A rerun's first pass now uses a matching verified-base record (`dbabef1e`; see Follow-ups).
 - `55c05845` fixes a tooling-test fragility: fixtures nested in the repository read the host branch's changes through `git diff`.
 - Regrowth guard: `just test-cost` (`5029e1df`). The baseline is a local snapshot saved with `--save` in `.command-logs`, because no master run's `results.json` is recorded anywhere to compare against.
-- Phase 6, first slice ([phase6a-notes.md](../reviews/verification-throughput/phase6a-notes.md)):
+- Phase 6, first slice ([phase6a-notes.md](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/verification-throughput/phase6a-notes.md)):
   - `settle()` is one in-page `waitForFunction` with rAF polling, and repeated settles inside frame walks are dropped.
   - Lesson timeouts went from 150 s to 60 s, and to 90 s for Exit tests. The slowest observed on CI was 32.2 s for an Exit test and 15.8 s for a walk.
   - `maxFailures: 10` on CI.
   - Exit tests are interleaved between rows, so `--shard=N/3` gets 3 / 2 / 2 Exit rows instead of 0 / 6 / 1.
   - A five-lesson subset fell from 162.8 s to 124.7 s of test time locally. The full guided-lessons spec passed locally, apart from one local socket error that passed on rerun.
   - Hosted lesson-shard times are not yet observed.
-- Hosted judgement, handler 4 ([phase4-6a-hosted.md](../reviews/verification-throughput/phase4-6a-hosted.md)), over three runs (42541468552, 42545997964, 42552202709):
+- Hosted judgement, handler 4 ([phase4-6a-hosted.md](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/verification-throughput/phase4-6a-hosted.md)), over three runs (42541468552, 42545997964, 42552202709):
   - Phase 4 stays. Unit non-test time (setup + environment + import, summed over shards) was 320, 296 and 313 s, a mean of 310 s against 364 and 357 s before phase 4.
   - The per-file shard map stays. The unit critical path was 8:33, 8:30 and 8:06, a mean of 8:23 against the 8:30 bar. That margin is inside runner variance, and the critical shard moved between runs.
   - Phase 6a holds. Lesson test steps were 3.0 / 3.2 / 2.7 and 3.9 / 2.9 / 2.6 min, against 4.4 / 5.2 / 3.4. other-specs went from 5.5 to 4.7 min once catalogue batching landed. Neither `maxFailures` nor the 60 s timeout fired.
@@ -83,9 +83,9 @@ Builds on [test consolidation](test-consolidation.md) (implemented 2026-10-25, b
 - Phase 1 item 4: [ADR 0043](../adr/0043-background-publish-worktree.md) decides on a background publish from a detached per-publish worktree. It is implemented as `just publish --background` and `--status` (`a5eec7a9`). Engineering review findings were fixed before commit: internal flags could delete a foreground checkout, two runs could start at once, and failed starts leaked worktrees. 35 gate tests pass.
 - Handler 5, 2026-11-09:
   - The Windows launch fix (`ff37bc26`) works live: `just publish --background` returned in 9 s from the Bash tool and pushed `ba4d421b`. Hosted runs 42557268766 (`65a9a2eb`) and 42559644939 (`ba4d421b`) are green.
-  - 42559644939 was the first scoped lesson run, with 25 / 25 / 24 tests and lessons job walls of about 2 min against 3:31–5:15 ([phase4-6a-hosted.md](../reviews/verification-throughput/phase4-6a-hosted.md)). Unit shard 1 (7:55) now bounds the run, at 8:39 from trigger to deploy.
+  - 42559644939 was the first scoped lesson run, with 25 / 25 / 24 tests and lessons job walls of about 2 min against 3:31–5:15 ([phase4-6a-hosted.md](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/verification-throughput/phase4-6a-hosted.md)). Unit shard 1 (7:55) now bounds the run, at 8:39 from trigger to deploy.
   - The handler card and the feature-streams README now offer `--background` to every stream.
-  - Gate timings, partial record ([gate-timings.md](../reviews/verification-throughput/gate-timings.md)). Across 35 published slices from 2026-11-07 to 11-09, full-check slices had a median of 38.7 min and 2.36 attempts before the phase-1 landing, and 18.9 min and 1.20 attempts after it. No push race appears after the landing. The owner accepted this 3-day record as the verdict (Follow-ups).
+  - Gate timings, partial record ([gate-timings.md](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/verification-throughput/gate-timings.md)). Across 35 published slices from 2026-11-07 to 11-09, full-check slices had a median of 38.7 min and 2.36 attempts before the phase-1 landing, and 18.9 min and 1.20 attempts after it. No push race appears after the landing. The owner accepted this 3-day record as the verdict (Follow-ups).
   - Family reach was checked in a real sweep. A scratch edit to `src/graphs/projective/definingPoints.ts` made `just unit src/graphs/base/GraphTransientState` mount all five projective graphs, against `projective-pascal` alone from the sample. All 152 tests passed.
   - `just test-cost` baseline saved from a clean full local run at `0b81cdad`: 661 files passed, 11,455 tests, 665 s wall at 5 workers, 3,629 file-s over 664 files. The previous baseline (1,271 s) came from a partial run and is not comparable. Vitest's results cache keeps entries for deleted test files, so `--save` recorded 7 stale files; they were removed from the baseline by hand. Follow-up: make `test-cost` skip files that no longer exist.
   - Other streams' running handlers were told about `--background` directly.
@@ -95,7 +95,7 @@ Builds on [test consolidation](test-consolidation.md) (implemented 2026-10-25, b
 
 - Done (`dbabef1e`): a fresh `just publish` invocation now uses a matching verified-base record on its first pass, as the retry loop does. A record on the fetched master itself also takes the delta path.
 - Done: the scope job's `gh api` lookup works with `actions: read`. The documentation-only run 42546128156 (`1247d217`) skipped its checks, and the script reaches that decision only after a successful lookup; a failed lookup falls back to full verification.
-- Done: gate timings against the 2026-11-07 baseline ([gate-timings.md](../reviews/verification-throughput/gate-timings.md)). The owner closed this on the three-day record (2026-11-09) rather than a full week. After phase 1, full-check slices take about half the gate time and half the attempts, and no push race appears. The sample is small (5 full-check slices after the change), but no open decision depends on a larger one.
+- Done: gate timings against the 2026-11-07 baseline ([gate-timings.md](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/verification-throughput/gate-timings.md)). The owner closed this on the three-day record (2026-11-09) rather than a full week. After phase 1, full-check slices take about half the gate time and half the attempts, and no push race appears. The sample is small (5 full-check slices after the change), but no open decision depends on a larger one.
 
 **Scheduling.**
 
@@ -118,7 +118,7 @@ Builds on [test consolidation](test-consolidation.md) (implemented 2026-10-25, b
 - It runs inside a machine-wide test slot that is held for tsc, lint, unit and build together. Only 2 slots exist.
 - The main loss is the publication race described next. Each rebase onto a moved master reruns the gate.
 
-**Do streams block on publishing?** Yes. A runtime gate takes 16–50 minutes while master moves every few minutes ([handler handoff](../reviews/feature-streams/controls/handler-handoff-3.md)).
+**Do streams block on publishing?** Yes. A runtime gate takes 16–50 minutes while master moves every few minutes ([handler handoff](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/controls/handler-handoff-3.md)).
 
 - One stream ran three 24–41-minute gates in a row.
 - The gate requires a clean checkout, so the stream cannot keep editing while it runs.
@@ -249,7 +249,7 @@ Acceptance:
 
 ### Phase 8: remeasure after phases 0–7, local waiting first (owner report 2026-11-14)
 
-Status: done on 2026-11-14; V1–V5 met (V2 and V3 through "Changes landed" below and the state note's before-and-after table). Step 8a measured on 2026-11-14 in [the remeasure note](../reviews/verification-throughput/remeasure-2026-11-14.md); V1 and V5 are met there. Step 8b is a ranked proposal in [the throughput state note](../reviews/site-walkthrough/throughput/state.md). On 2026-11-14 the owner limited this phase to measuring and proposing, then approved the proposal (see "Owner decisions" below); implementation is under way, and "Changes landed" below lists each change as it lands. Source: [site walkthrough intake](site-walkthrough-intake-2026-11-14.md#8-verification-throughput-and-architecture-investigation), items T01–T05.
+Status: done on 2026-11-14; V1–V5 met (V2 and V3 through "Changes landed" below and the state note's before-and-after table). Step 8a measured on 2026-11-14 in [the remeasure note](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/verification-throughput/remeasure-2026-11-14.md); V1 and V5 are met there. Step 8b is a ranked proposal in [the throughput state note](../reviews/site-walkthrough/throughput/state.md). On 2026-11-14 the owner limited this phase to measuring and proposing, then approved the proposal (see "Owner decisions" below); implementation is under way, and "Changes landed" below lists each change as it lands. Source: [site walkthrough intake](site-walkthrough-intake-2026-11-14.md#8-verification-throughput-and-architecture-investigation), items T01–T05.
 
 The owner reports that CI still takes about 12 minutes for small changes. On 2026-11-14 he added that the wait is local as well: agents wait for tests before they can continue, and this is a constant blocker. Local agent waiting is therefore the first thing this phase measures and the measure its changes are judged by.
 
@@ -281,7 +281,7 @@ Owner decisions on the proposal, 2026-11-14:
 
 - **Reader of the daily run (T03):** the handlers. Each reads the latest scheduled run at session start and reports or repairs a failure; GitHub's e-mail to the owner stays on. Written into [the workflow](../agent-workflow.md#daily-full-run), the handler card and [the command guide](../commands.md). The alternative was the owner alone through GitHub's e-mail. The run itself is not yet reliable (green once in three days, one cancellation at the 15-minute job limit); repairing it is change 8 below.
 - **The proposal as a whole:** approved ("I agree with all of your recommendations"). Read as the ten changes of the state note in the recommended order, with the slot change (6) timed first and brought back to him before anything is changed. Each change still records its before and after and its guard here as it lands.
-- **Whether the gate may leave unaffected graph and lesson tests to CI:** yes, as part of that approval. CI runs everything per push before deploying, and the stream whose push goes red repairs it before pushing anything else. The owner had asked how often those tests caught bugs locally. In the week measured, never: of 51 red local runs, six failed in such tests, all on time limits or a cache file under load ([remeasure note, section 6](../reviews/verification-throughput/remeasure-2026-11-14.md#6-did-the-tests-a-narrower-selection-would-skip-catch-bugs-locally)).
+- **Whether the gate may leave unaffected graph and lesson tests to CI:** yes, as part of that approval. CI runs everything per push before deploying, and the stream whose push goes red repairs it before pushing anything else. The owner had asked how often those tests caught bugs locally. In the week measured, never: of 51 red local runs, six failed in such tests, all on time limits or a cache file under load ([remeasure note, section 6](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/verification-throughput/remeasure-2026-11-14.md#6-did-the-tests-a-narrower-selection-would-skip-catch-bugs-locally)).
 
 Changes landed, with what still guards each narrowed check (V3). Before and after timings are in [the state note](../reviews/site-walkthrough/throughput/state.md#changes-made-with-before-and-after).
 

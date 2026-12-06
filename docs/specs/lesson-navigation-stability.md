@@ -8,7 +8,7 @@ The owner wants to read successive frames without moving the pointer to find **N
 
 Before this change, the panel had natural height with a maximum height. Navigation followed the reading region in its footer, so a short observation frame raised the buttons relative to a long explanation. Both the observation button and the hide button already called `hideOverlay`; observation frames suppressed the header hide button and showed **Opazuj na grafu** below navigation instead.
 
-Relevant constraints are the [lean movable overlay](lesson-panel-visual-refinement.md#lean-movable-overlay--2026-10-31), [compact lesson controls](lesson-mobile-controls.md), and [product guardrails](../guardrails.md). Keep the cream/green identity, graph prominence, draggable placement, bilingual labels, and existing scene, focus, and hide/reopen behavior.
+Relevant constraints are the [lean movable overlay](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/lesson-panel-visual-refinement.md#lean-movable-overlay--2026-10-31), [compact lesson controls](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/lesson-mobile-controls.md), and [product guardrails](../guardrails.md). Keep the cream/green identity, graph prominence, draggable placement, bilingual labels, and existing scene, focus, and hide/reopen behavior.
 
 ## Selected direction: compact toolbar
 

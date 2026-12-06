@@ -1,6 +1,6 @@
 # 3. Traverse authored lesson content once
 
-Status: implemented; two navigations kept after a single traversal measured slower (coverage.md "Task 3 single content traversal"). Depends on task 2. Source: [specification](../../specs/test-consolidation.md), acceptance 1, 4 and 7–9.
+Status: implemented; two navigations kept after a single traversal measured slower (coverage.md "Task 3 single content traversal"). Depends on task 2. Source: [specification](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/test-consolidation.md), acceptance 1, 4 and 7–9.
 
 ## Scope and entry points
 

@@ -1,6 +1,6 @@
 # Concept-led demonstration previews
 
-Status: implementation authorized on 2026-10-18 after the initial specification and review of all 45 motion previews. The capture/media revision covers the full inventory; [the per-ID acceptance record](../reviews/concept-led-demonstration-previews.md) distinguishes revised, retained, and capability-blocked concepts. Runtime feature additions remain outside this scope.
+Status: implementation authorized on 2026-10-18 after the initial specification and review of all 45 motion previews. The capture/media revision covers the full inventory; [the per-ID acceptance record](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/concept-led-demonstration-previews.md) distinguishes revised, retained, and capability-blocked concepts. Runtime feature additions remain outside this scope.
 
 ## Problem and intended outcome
 
@@ -14,7 +14,7 @@ The review used the capture definitions and decoded samples of all 45 shipped cl
 
 Extends [representative previews](representative-demonstration-previews.md) and [continuous motion previews](continuous-motion-previews.md). For clips revised under this spec, the per-demonstration intent and choreography below supersede earlier input paths, recipe states, and uniform out-and-back scheduling. Earlier capture records remain historical evidence.
 
-Preserve the existing [hover/focus activation](hover-motion-previews.md), [touch activation](touch-motion-previews.md), [loading behavior](catalog-preview-loading.md), and [video color requirements](preview-video-color.md). This is a content and choreography revision, not a request to change when playback starts. Catalog, picker, and homepage reuse the same assets and player.
+Preserve the existing [hover/focus activation](hover-motion-previews.md), [touch activation](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/touch-motion-previews.md), [loading behavior](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/catalog-preview-loading.md), and [video color requirements](preview-video-color.md). This is a content and choreography revision, not a request to change when playback starts. Catalog, picker, and homepage reuse the same assets and player.
 
 Keep the static client-only architecture, routes, route defaults, stored presets, lessons, worked examples, and mathematical definitions unchanged. Capture-only recipes, posters, cameras, and schedules may change. Use supported controls or existing graph-owned actions; no React internals, production capture bridges, artificial geometry, or pixel morphing. Runtime features needed for an ideal preview require a separately bounded implementation spec and authorization. No new application dependencies are selected here.
 

@@ -1,6 +1,6 @@
 # Rational Bézier curves control plans
 
-[Full catalogue plan](README.md) · [Source spec and architecture](../../specs/graph-control-first-use.md#fit-with-the-current-architecture)
+[Full catalogue plan](README.md) · [Source spec and architecture](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#fit-with-the-current-architecture)
 
 Keep the identity of the selected curve and point visible during a weight edit. Preserve the graph's existing treatment of zero or otherwise unsupported weights and expose refusal reasons where an operation is attempted.
 
@@ -10,7 +10,7 @@ Keep the identity of the selected curve and point visible during a weight edit. 
 
 ## Rational Bézier curve
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/rational/base) · [RationalBezierCurveGraph](../../../src/graphs/curves/rational/RationalBezierCurveGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/rational/base) · [RationalBezierCurveGraph](../../../src/graphs/curves/rational/RationalBezierCurveGraph.tsx)
 
 - **First task.** Lead the visitor from a control point to its weight. Keep the active point and weight identifiable while editing.
 - **Other controls.** Group exact coordinates, full weight editing and curve operations by task.

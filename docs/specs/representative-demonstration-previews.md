@@ -12,7 +12,7 @@ Curate static preview scenes for every shipped demonstration using its existing 
 
 The owner's reviews supersede the earlier one-pass, sibling Play/Stop/Replay button, one-active-clip-per-collection and homepage-exclusion policies. Motion previews now loop only while hovered or the corresponding graph link is keyboard-focused, without playback buttons; see [hover activation](hover-motion-previews.md). Affine and both degree-elevation demonstrations use single-board posters plus animated comparisons, replacing split-image compositions. Inactive and offscreen media stays unloaded.
 
-This spec supersedes the untouched-default-scene restriction in [closer demonstration previews](../reviews/interface-implementation-history.md#preview-panel-and-smoke-corrections) for catalog captures only. Preserve that spec's static assets, aspect ratio, mathematical proportions, and coordinate-context rules.
+This spec supersedes the untouched-default-scene restriction in [closer demonstration previews](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/interface-implementation-history.md#preview-panel-and-smoke-corrections) for catalog captures only. Preserve that spec's static assets, aspect ratio, mathematical proportions, and coordinate-context rules.
 
 ## Capture approach
 

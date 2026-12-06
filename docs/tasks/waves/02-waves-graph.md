@@ -24,4 +24,4 @@ Review: engineering plus UI and accessibility, and a mathematical review of the 
 
 ## Status
 
-Implemented, uncommitted, awaiting review. Evidence: [f2a-waves-02](../../reviews/feature-streams/families-prep/notes/f2a-waves-02.md). Not smoke-tested in a browser (no route); the playback measurement is a jsdom placeholder.
+Implemented, uncommitted, awaiting review. Evidence: [f2a-waves-02](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/families-prep/notes/f2a-waves-02.md). Not smoke-tested in a browser (no route); the playback measurement is a jsdom placeholder.

@@ -1,6 +1,6 @@
 # Sonnet 5.5 handler pilot
 
-Status: planned 2026-10-31, owner-scheduled for later the same day. Source: [agent workflow evaluation](../../specs/agent-workflow-evaluation.md#repeatable-evaluation-harness--2026-10-24); follows the [delegation arms pilot](../../agent-workflow/delegation-arms-pilot-2026-10-31.md).
+Status: planned 2026-10-31, owner-scheduled for later the same day. Source: [agent workflow evaluation](../../specs/agent-workflow-evaluation.md#repeatable-evaluation-harness--2026-10-24); follows the [delegation arms pilot](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/agent-workflow/delegation-arms-pilot-2026-10-31.md).
 
 ## Question
 

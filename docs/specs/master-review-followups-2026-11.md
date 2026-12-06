@@ -1,6 +1,6 @@
 # Master review follow-ups — November 2026
 
-Status: planned, 2026-11-18. The owner requested implementation tasks for the bugs and architecture improvements in the [17 November review](../reviews/master-2026-11-17.md). [Execution queue](../tasks/master-review-followups-2026-11/README.md). Publishing this plan changes no application behavior.
+Status: planned, 2026-11-18. The owner requested implementation tasks for the bugs and architecture improvements in the [17 November review](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/master-2026-11-17.md). [Execution queue](../tasks/master-review-followups-2026-11/README.md). Publishing this plan changes no application behavior.
 
 ## Outcome and scope
 

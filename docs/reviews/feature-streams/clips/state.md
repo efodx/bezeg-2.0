@@ -28,7 +28,7 @@ Relaunch condition: `PascalControls.tsx` on `origin/master` shows the selected p
 
 - Goal: a `projective-pascal` clip that moves a point along the conic, as the lesson asks ("Premakni točko po stožnici in preveri, ali ostanejo kolinearna").
 - Acceptance: spec criteria 1, 2, 5 and 6. Remove the pending entry from `src/demonstrationMotionPending.ts`. Then mark step 6 and the stream complete.
-- Inputs: the held row and its failure history are in [held rows](held-rows.md) (row `projective-pascal`). The direction table is at `pascalEdit.ts:65`. The discrete readout belongs in `_driver.cjs` near `readTraceStep`. A new readout kind needs a test seen failing first, and stays with the handler, because it is a shared check.
+- Inputs: the held row and its failure history are in [held rows](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/clips/held-rows.md) (row `projective-pascal`). The direction table is at `pascalEdit.ts:65`. The discrete readout belongs in `_driver.cjs` near `readTraceStep`. A new readout kind needs a test seen failing first, and stays with the handler, because it is a shared check.
 - Review: Haiku visual and Sonnet mathematics on the contact sheet. Collinearity of the Pascal points is the mathematical check.
 
 ## Known limits

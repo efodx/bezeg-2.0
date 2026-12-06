@@ -1,6 +1,6 @@
 # 02 — Deliver the Bisection custom-formula workflow
 
-Status: planned, 2026-11-18. Source: [custom formulas specification](../../specs/custom-function-entry.md), acceptance 1, Bisection portions of 3, and 4. Dependencies: [evaluator](01-formula-evaluator.md) and [user-action availability](../master-review-followups-2026-11/01-user-action-availability.md).
+Status: planned, 2026-11-18. Source: [custom formulas specification](../../specs/custom-function-entry.md), acceptance 1, Bisection portions of 3, and 4. Dependencies: [evaluator](01-formula-evaluator.md) and [user-action availability](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/master-review-followups-2026-11/01-user-action-availability.md).
 
 ## Outcome and scope
 

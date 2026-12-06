@@ -14,7 +14,7 @@ The spec recommended B first, because it is generic, with A where geometry alrea
 
 ## Measurement
 
-The harness is in `src/graphs/base/preview/experiment/`, run through `just preview-measure`. It covers Taylor, De Casteljau and phase portrait. Each cell is 30 previews, one per animation frame, with the value sweeping its range. Full table: [`measure/preview-2026-11-23.md`](../reviews/ux-picks-app-wide/measure/preview-2026-11-23.md).
+The harness is in `src/graphs/base/preview/experiment/`, run through `just preview-measure`. It covers Taylor, De Casteljau and phase portrait. Each cell is 30 previews, one per animation frame, with the value sweeping its range. Full table: [`measure/preview-2026-11-23.md`](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/ux-picks-app-wide/measure/preview-2026-11-23.md).
 
 A unit test holds A's paths equal to B's within tolerance for every subject, and the shadow board leaks no board.
 

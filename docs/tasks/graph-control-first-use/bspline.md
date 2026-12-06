@@ -1,6 +1,6 @@
 # B-splines control plans
 
-[Full catalogue plan](README.md) · [Source spec and architecture](../../specs/graph-control-first-use.md#fit-with-the-current-architecture)
+[Full catalogue plan](README.md) · [Source spec and architecture](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#fit-with-the-current-architecture)
 
 Keep experimental controls separate from structural edits to the knot vector. Preserve ordering, multiplicity and span rules, refusals and exact knot entry on every route that exposes them.
 
@@ -20,7 +20,7 @@ Source-planned · [Open graph](https://efodx.github.io/bezeg-2.0/bspline/basis) 
 
 ## de Boor's algorithm
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/bspline/deboor) · [DeBoorGraph](../../../src/graphs/curves/bspline/DeBoorGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/bspline/deboor) · [DeBoorGraph](../../../src/graphs/curves/bspline/DeBoorGraph.tsx)
 
 - **First task.** Lead with Next level, the current level and the parameter. Let the visitor finish one construction.
 - **Other controls.** Put degree, control-point count, knot vector and exact coordinates into named setup groups.

@@ -1,6 +1,6 @@
 # 03 — Reuse formulas in Newton and Secant
 
-Status: planned, 2026-11-18. Source: [custom formulas specification](../../specs/custom-function-entry.md), acceptance 2, Newton/Secant portions of 3, and 4. Dependencies: accepted [Bisection pilot](02-bisection-pilot.md) and [Secant exact-root repair](../master-review-followups-2026-11/03-secant-termination.md).
+Status: planned, 2026-11-18. Source: [custom formulas specification](../../specs/custom-function-entry.md), acceptance 2, Newton/Secant portions of 3, and 4. Dependencies: accepted [Bisection pilot](02-bisection-pilot.md) and [Secant exact-root repair](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/master-review-followups-2026-11/03-secant-termination.md).
 
 ## Outcome and scope
 

@@ -1,6 +1,6 @@
 # Demonstrations picker image prompts
 
-Generated on 2026-10-15 with the built-in ImageGen tool. These are layout references for [the canonical specification](../specs/demonstrations-library-redesign.md), not production assets or proof of responsive behaviour. The initial style/context reference is [the overview-to-experiment study](demonstrations-library-flow.png). The edited desktop and mobile results are the selected references; first-pass images remain conversation artifacts only. Generated mathematics, exact copy, action treatments, and background inspector controls remain illustrative.
+Generated on 2026-10-15 with the built-in ImageGen tool. These are layout references for [the canonical specification](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/demonstrations-library-redesign.md), not production assets or proof of responsive behaviour. The initial style/context reference is [the overview-to-experiment study](demonstrations-library-flow.png). The edited desktop and mobile results are the selected references; first-pass images remain conversation artifacts only. Generated mathematics, exact copy, action treatments, and background inspector controls remain illustrative.
 
 ## Desktop generation prompt
 

@@ -2,7 +2,7 @@
 
 Status: implemented (lesson-card-layout stream, handlers 5 and 6, 2026-11-21); results and open items under [Results](#results-2026-11-21).
 
-Source: section 7 of the [lesson bug crawl triage](../reviews/lesson-bug-crawl/triage.md) ("overlapping point labels"), in the owner's scope for this stream since [handoff 1](../reviews/lesson-card-layout/handler-handoff-1.md). The framing half of section 7 was done by the first slice.
+Source: section 7 of the [lesson bug crawl triage](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/lesson-bug-crawl/triage.md) ("overlapping point labels"), in the owner's scope for this stream since [handoff 1](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/lesson-card-layout/handler-handoff-1.md). The framing half of section 7 was done by the first slice.
 
 ## Goal
 

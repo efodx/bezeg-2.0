@@ -1,6 +1,6 @@
 # 1. Verify lesson restoration through the real-graph contract
 
-Status: implemented; unit contract (`5ebb45e`), 7-row browser `en: Exit` sample and hook deletions, mapping and fault evidence in [coverage.md](coverage.md). Source: [specification](../../specs/test-consolidation.md), acceptance 1–3 and 6–9.
+Status: implemented; unit contract (`5ebb45e`), 7-row browser `en: Exit` sample and hook deletions, mapping and fault evidence in [coverage.md](coverage.md). Source: [specification](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/test-consolidation.md), acceptance 1–3 and 6–9.
 
 ## Scope and entry points
 

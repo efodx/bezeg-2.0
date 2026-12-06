@@ -1,6 +1,6 @@
 # Interpolation and approximation control plans
 
-[Full catalogue plan](README.md) · [Source spec and architecture](../../specs/graph-control-first-use.md#fit-with-the-current-architecture)
+[Full catalogue plan](README.md) · [Source spec and architecture](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#fit-with-the-current-architecture)
 
 Give the fitted or interpolated object and the input data visibly different roles. Exact entry should still identify the point or tangent being edited, especially where two curves share data.
 
@@ -10,7 +10,7 @@ Give the fitted or interpolated object and the input data visibly different role
 
 ## Through the points or near them
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/interpolation/lagrange) · [InterpolationGraph](../../../src/graphs/curves/interpolation/InterpolationGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/interpolation/lagrange) · [InterpolationGraph](../../../src/graphs/curves/interpolation/InterpolationGraph.tsx)
 
 - **First task.** Drag one interpolation point with both comparison curves identifiable on the graph.
 - **Other controls.** Group the parameter convention, point count, exact coordinates and basis displays.

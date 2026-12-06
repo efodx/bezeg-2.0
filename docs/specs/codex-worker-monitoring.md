@@ -2,7 +2,7 @@
 
 ## Scope and boundary
 
-Implement the Codex monitoring branch of the [context budget trial](agent-workflow-evaluation.md#context-budget-trial--2026-10-24), following the [live control probe](../agent-workflow/codex-handoff-probe-2026-10-24.md). User authorized implementation and live verification on 2026-10-24. This is developer tooling, with no application behavior changes.
+Implement the Codex monitoring branch of the [context budget trial](agent-workflow-evaluation.md#context-budget-trial--2026-10-24), following the [live control probe](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/agent-workflow/codex-handoff-probe-2026-10-24.md). User authorized implementation and live verification on 2026-10-24. This is developer tooling, with no application behavior changes.
 
 A local Node watcher automatically detects when recorded request input reaches the handoff threshold. The handler consumes its structured event and sends `HANDOFF` through Codex collaboration tools. The watcher cannot itself invoke those hosted tools. This is cooperative budget enforcement, not a hard cap: telemetry and message delivery lag, and a single request can overshoot. The existing 150k budget and 15k signal margin remain trial settings, not a proven Codex safety bound.
 

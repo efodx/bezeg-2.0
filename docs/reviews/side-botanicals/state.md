@@ -22,7 +22,7 @@ Step 1 shipped in five pushes: elder branches in the gutters of Home, Demonstrat
 
 ## Step 2 and the measured column (on master)
 
-Step 2 and the measured column are on `master`, published as `97cce3fc` after the owner approved the preview on 2026-11-13: the branches grow from 0 to full size once on load, over 2.5 s, with no scroll stage (spec decision 15; `2b178cd5`, `c003fe30`), and the gutters are sized from the measured content column (`a4de34a7`). Checks and browser results: [verification](verification.md).
+Step 2 and the measured column are on `master`, published as `97cce3fc` after the owner approved the preview on 2026-11-13: the branches grow from 0 to full size once on load, over 2.5 s, with no scroll stage (spec decision 15; `2b178cd5`, `c003fe30`), and the gutters are sized from the measured content column (`a4de34a7`). Checks and browser results: [verification](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/side-botanicals/verification.md).
 
 ## Next
 

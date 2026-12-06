@@ -2,7 +2,7 @@
 
 Source: [combinatorics spec](../../specs/combinatorics-lessons.md), concept contracts CB1–CB2, and the [batch-wide acceptance gate](../../specs/combinatorics-lessons.md#batch-wide-acceptance-gate). Graphs: `LatticePathGraph` (route `/combinatorics/lattice-paths`, CB1) and `CountingTreeGraph` (route `/combinatorics/counting`, CB2). Depends on 03 (F2b done).
 
-Slices, following the [F3 recipe](../../reviews/feature-streams/families-prep/notes/f3-trig-a.md) and the circle-geometry template commit `ffb1d186`:
+Slices, following the [F3 recipe](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/families-prep/notes/f3-trig-a.md) and the circle-geometry template commit `ffb1d186`:
 
 - **F3**: scene actions (a `LessonAction` union entry `combinatorics` with `set-target` on the lattice graph and `set-counting-mode` on the counting graph; `set-expansion` and `set-row` join in Batches B and C), the two lessons with [one-shot lesson text](../../specs/new-lesson-families.md#one-shot-lesson-text--owner-decision-2026-10-31), and the chapter skeleton *Kombinatorika in Pascalov trikotnik* / *Combinatorics and Pascal's triangle* owning them; `lesson: false` removed from both rows.
 - **F4**: chapter guided examples. **F5**: catalog clip, example cards, Learn thumbnail. **F6**: batch gate, `just check`, smoke in both languages, hosted CI.

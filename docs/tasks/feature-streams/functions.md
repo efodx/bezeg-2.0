@@ -12,9 +12,9 @@ Rules and slice template: [feature streams](README.md). Port 4315. Handoffs: `do
 
 ## Notes
 
-- **Complete (functions handler 40, 2026-11-05):** all four families are released. [Final note](../../reviews/feature-streams/functions/handler-handoff-40.md), including what stays open for the owner.
+- **Complete (functions handler 40, 2026-11-05):** all four families are released. [Final note](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/functions/handler-handoff-40.md), including what stays open for the owner.
 
-- **Done (curves handler 50, 2026-11-05): joint poster capture of `curve-comb`, `curve-evolute` and `epicycles`; `POSTER_PENDING` is empty.** The `epicycles` recipe is the Romb example with three "Povečaj N za 1", as the default unit circle is trivial at every N. Functions may refine it with a selective recapture when it adds the F5 card; the chapter card `fourier-series.epicycles.epicycles` stays Functions'. [Evidence](../../reviews/curve-geometry/cg-b2-5-media.md).
+- **Done (curves handler 50, 2026-11-05): joint poster capture of `curve-comb`, `curve-evolute` and `epicycles`; `POSTER_PENDING` is empty.** The `epicycles` recipe is the Romb example with three "Povečaj N za 1", as the default unit circle is trivial at every N. Functions may refine it with a selective recapture when it adds the F5 card; the chapter card `fourier-series.epicycles.epicycles` stays Functions'. [Evidence](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/curve-geometry/cg-b2-5-media.md).
 
 - `G-FN` opens at Platform step 4. Until then this stream has plenty of ungated work: F0 for all four families, and the kernels for numerical methods, the function catalogue, the homogeneous coordinates and the Fourier coefficients. Run kernels for later families before idling.
 - Numerical methods may use family 2's extended function catalogue once it exists. It does not wait for it.

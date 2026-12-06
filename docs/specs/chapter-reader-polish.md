@@ -4,7 +4,7 @@
 
 A visual refinement of the Study chapter readers (`/bezeg-2.0/learn/<chapter>`, both `ChapterPage` and `FamilyChapterPage`), requested by the owner on 2026-11-12 with `/learn/convexity-hulls` as the example. It keeps the incumbent identity recorded in [DESIGN.md](../../DESIGN.md): cream surfaces, green actions, ochre accents, Georgia as the reading voice. Chapter copy, section order, routes, guided-example behaviour, reading-position restore and stored presets do not change.
 
-It builds on [the navigation redesign](learn-navigation-redesign.md) and [the landing alignment](learn-landing-visual-alignment.md), and takes the presentation items from the 2026-11-12 critique of `/learn/sweep-algorithms` (intro measure, projection type size, neighbour links, document title). The critique's content and keyboard items (formula tab stops, the draft closing note, paragraph density) are outside this pass.
+It builds on [the navigation redesign](learn-navigation-redesign.md) and [the landing alignment](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/learn-landing-visual-alignment.md), and takes the presentation items from the 2026-11-12 critique of `/learn/sweep-algorithms` (intro measure, projection type size, neighbour links, document title). The critique's content and keyboard items (formula tab stops, the draft closing note, paragraph density) are outside this pass.
 
 ## Decisions
 

@@ -1,6 +1,6 @@
 # Continuous integration and Pages deployment
 
-Status: implemented, activated, and verified on GitHub Pages. See the [CI/CD review](../reviews/continuous-deployment.md) for hosted evidence, activation details, and remaining coverage limits.
+Status: implemented, activated, and verified on GitHub Pages. See the [CI/CD review](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/continuous-deployment.md) for hosted evidence, activation details, and remaining coverage limits.
 
 Requested on 2026-10-09: inspect current CI and add CD where the static hosting contract supports it.
 

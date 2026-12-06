@@ -6,4 +6,4 @@ The batches are A (CG1–CG2) and B (CG3–CG4). Each runs F2b registration, F3 
 
 Owed from task 02: F2b registration must restore Presets through `parseCircleConstructionState` and save through `serializeCircleConstructionState` (the graph itself does not validate, and `defaultPreset()` returns `null` until then). Batch A F2b also owes the browser drag measurement of the construction graph per [the performance plan's measurement protocol](../../performance-plan.md); task 02 recorded only a jsdom placeholder.
 
-F2b done 2026-11-11 (route `/circle-constructions`; Presets through the model parser; [evidence](../../reviews/feature-streams/families-prep/notes/f2b-circle-combinatorics.md)).
+F2b done 2026-11-11 (route `/circle-constructions`; Presets through the model parser; [evidence](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/families-prep/notes/f2b-circle-combinatorics.md)).

@@ -1,6 +1,6 @@
 # Throughput session state (site walkthrough, package A)
 
-Rewritten by handler 3 on 2026-11-14 with nine changes landed or publishing and change 6 being timed. Queue: [throughput queue](../../../tasks/site-walkthrough/throughput.md). Spec: [verification throughput, phase 8](../../../specs/verification-throughput.md#phase-8-remeasure-after-phases-07-local-waiting-first-owner-report-2026-11-14). Evidence: [remeasure note](../../verification-throughput/remeasure-2026-11-14.md).
+Rewritten by handler 3 on 2026-11-14 with nine changes landed or publishing and change 6 being timed. Queue: [throughput queue](../../../tasks/site-walkthrough/throughput.md). Spec: [verification throughput, phase 8](../../../specs/verification-throughput.md#phase-8-remeasure-after-phases-07-local-waiting-first-owner-report-2026-11-14). Evidence: [remeasure note](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/verification-throughput/remeasure-2026-11-14.md).
 
 ## For the owner
 
@@ -40,7 +40,7 @@ Rewritten by handler 3 on 2026-11-14 with nine changes landed or publishing and 
 
 **Session note:** at your request, handler 3 stopped the obsolete handlers with their processes on 2026-11-14: throughput 1 and 2, graphs 1, polish 1 (its internal preview on port 4342 went with it) and control-choice 3.
 
-**Ready to read:** the [remeasure note](../../verification-throughput/remeasure-2026-11-14.md). It is a document, so there is no preview and no Tailscale address; port 4334 is unused.
+**Ready to read:** the [remeasure note](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/verification-throughput/remeasure-2026-11-14.md). It is a document, so there is no preview and no Tailscale address; port 4334 is unused.
 
 **Approved by you on 2026-11-14:** "I agree with all of your recommendations." I read that as the ten changes below in the order I recommended, the policy table, and leaving unaffected graph and lesson tests to CI (change 4). Change 6 is only timed first, and its numbers come back to you before any slot setting changes, as I recommended. Tell the handler if you meant less: changes 5, 8, 9 and 10 were in the table but not in my "start with" sentence.
 
@@ -110,7 +110,7 @@ Times are an agent's wall time through `just`, on this shared machine, once each
 
 **Choice 2, decided 2026-11-14:** the slice tier may leave unaffected graph and lesson tests to CI (change 4). That is the step that removes most of the 15 minutes, and it is the one that can let a red push through to CI.
 
-You asked how often those tests caught bugs locally. **In the week measured, never.** Of 51 red local runs (17 gate failures, 23 `check-changed`, 11 whole-suite), 45 failed in a test the narrower selection would still run, or in no test at all. Six gate runs failed in tests it would skip, all on 2026-11-14: five on test time limits and worker start-up under load, one on a missing cache file. None was an assertion about behavior, and together they cost 4.5 hours of gate time. Details and limits: [remeasure note, section 6](../../verification-throughput/remeasure-2026-11-14.md#6-did-the-tests-a-narrower-selection-would-skip-catch-bugs-locally). Not examined: what failed in the 18 red hosted runs of those days, which would show how often CI is already the one that catches a defect.
+You asked how often those tests caught bugs locally. **In the week measured, never.** Of 51 red local runs (17 gate failures, 23 `check-changed`, 11 whole-suite), 45 failed in a test the narrower selection would still run, or in no test at all. Six gate runs failed in tests it would skip, all on 2026-11-14: five on test time limits and worker start-up under load, one on a missing cache file. None was an assertion about behavior, and together they cost 4.5 hours of gate time. Details and limits: [remeasure note, section 6](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/verification-throughput/remeasure-2026-11-14.md#6-did-the-tests-a-narrower-selection-would-skip-catch-bugs-locally). Not examined: what failed in the 18 red hosted runs of those days, which would show how often CI is already the one that catches a defect.
 
 ## State
 

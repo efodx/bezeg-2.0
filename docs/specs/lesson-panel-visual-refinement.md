@@ -2,7 +2,7 @@
 
 ## Scope — 2026-10-25
 
-Refine the expanded lesson overlay identified on `/bezier/curve`. The owner approves the existing UX and requests a better visual treatment. Preserve the overlay/minimize interaction defined in [lesson-overlay-minimize.md](lesson-overlay-minimize.md), all lesson copy, scene state, navigation, routes and presets. This is an Operate surface within the existing cream, green and elderflower identity.
+Refine the expanded lesson overlay identified on `/bezier/curve`. The owner approves the existing UX and requests a better visual treatment. Preserve the overlay/minimize interaction defined in [lesson-overlay-minimize.md](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/lesson-overlay-minimize.md), all lesson copy, scene state, navigation, routes and presets. This is an Operate surface within the existing cream, green and elderflower identity.
 
 ## Acceptance
 
@@ -90,7 +90,7 @@ When the graph area is at least about twice the reading card’s desktop width, 
 
 > Superseded 2026-11-22 by [ADR 0063](../adr/0063-cards-on-the-board.md): there is no tools column; the card is a board card placed by the layout function and reading frames do not lock controls. Kept as history; items 1 and 2 below no longer hold.
 
-The lesson crawl ([triage](../reviews/lesson-bug-crawl/triage.md), sections 1 and 5) found the floating card over the board's upper part in nearly every lesson at 1440×900, formula rows cut at the card's edge and titles cut to one line. [ADR 0061](../adr/0061-lesson-card-docks-beside-the-graph.md) records the decision and its alternatives; this section is its acceptance. It supersedes "Opening placement on wide boards" and "Ultrawide spacing" above (the card's home and the view pan) and the one-line title of "Lean, movable overlay"; dragging, the tab hand-over, focus, Escape, exit and reading-position contracts stand.
+The lesson crawl ([triage](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/lesson-bug-crawl/triage.md), sections 1 and 5) found the floating card over the board's upper part in nearly every lesson at 1440×900, formula rows cut at the card's edge and titles cut to one line. [ADR 0061](../adr/0061-lesson-card-docks-beside-the-graph.md) records the decision and its alternatives; this section is its acceptance. It supersedes "Opening placement on wide boards" and "Ultrawide spacing" above (the card's home and the view pan) and the one-line title of "Lean, movable overlay"; dragging, the tab hand-over, focus, Escape, exit and reading-position contracts stand.
 
 ### Acceptance
 
@@ -104,7 +104,7 @@ The lesson crawl ([triage](../reviews/lesson-bug-crawl/triage.md), sections 1 an
 
 ### Verification evidence
 
-Recorded in the stream's handoff notes: [the decision and first measurements](../reviews/lesson-card-layout/handler-handoff-1.md), [the full crawl, reviews and smoke repair](../reviews/lesson-card-layout/handler-handoff-2.md) and [the final checks](../reviews/lesson-card-layout/handler-handoff-3.md).
+Recorded in the stream's handoff notes: [the decision and first measurements](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/lesson-card-layout/handler-handoff-1.md), [the full crawl, reviews and smoke repair](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/lesson-card-layout/handler-handoff-2.md) and [the final checks](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/lesson-card-layout/handler-handoff-3.md).
 
 ## Docking a moved card back — 2026-11-21
 

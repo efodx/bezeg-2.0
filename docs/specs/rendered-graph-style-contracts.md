@@ -68,6 +68,6 @@ Changing the illustrated C palette, graph defaults or evaluation, label-placemen
 
 ## Further Notes
 
-Source context: [illustrated C specification](graph-visual-style.md), [implementation evidence](../reviews/graph-visual-style/README.md), [SVG math-label specification](svg-export-math-labels.md), and [ADR 0008](../adr/0008-export-time-mathjax-svg-typesetting.md). The existing unit starting point is the rendered marker regression in `src/graphs/styles/PointStyles.test.ts`; export behavior is already owned by the figure-capture modules. These pointers locate prior art, not a required future file layout.
+Source context: [illustrated C specification](graph-visual-style.md), [implementation evidence](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/graph-visual-style/README.md), [SVG math-label specification](svg-export-math-labels.md), and [ADR 0008](../adr/0008-export-time-mathjax-svg-typesetting.md). The existing unit starting point is the rendered marker regression in `src/graphs/styles/PointStyles.test.ts`; export behavior is already owned by the figure-capture modules. These pointers locate prior art, not a required future file layout.
 
 This is independently implementable from the publication gate. Create implementation task documents only when the owner requests that breakdown.

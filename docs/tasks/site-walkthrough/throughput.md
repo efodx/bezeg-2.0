@@ -6,7 +6,7 @@ Rule for this queue, from the owner on 2026-11-14: the session measures and prop
 
 | # | Step | Status |
 | --- | --- | --- |
-| 1 | 8a: measure local runs, the four representative changes, hosted runs, the `docs:` pushes and cost against value; write [the remeasure note](../../reviews/verification-throughput/remeasure-2026-11-14.md) | Done 2026-11-14 |
+| 1 | 8a: measure local runs, the four representative changes, hosted runs, the `docs:` pushes and cost against value; write [the remeasure note](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/verification-throughput/remeasure-2026-11-14.md) | Done 2026-11-14 |
 | 2 | 8b: ranked proposal and the routine / full policy (T03), in the state note under "For the owner" | Done 2026-11-14; approved by the owner the same day |
 | 3 | Implement the approved changes in the state note's order (1, 3, 7, 8, 2, 4, timing of 6, 10, 5, 9): name the wait, measure before and after on the same representative change, record what still guards a narrowed check | In progress. Handler 2 committed 7, 1, 3, 8, 10 and 2; handler 3 reviewed and landed 4 and implemented 5 and 9. On master: 7, 1, 3, 8, 10, 2, 4, 5, 9 (`f16d4c6f`). Change 6 timed, approved by the owner and implemented the same day. Done 2026-11-14 |
 | 4 | Write the approved routine / full policy into [the command guide](../../commands.md); name the daily run's reader | Done 2026-11-14: reader named (the handlers) and the policy table written under "Routine and full verification" |

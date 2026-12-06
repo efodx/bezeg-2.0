@@ -1,6 +1,6 @@
 # Chapter activity control access
 
-Source: the owner's 2026-10-23 report that opening **Odpri raziskovanje** from the Bézier chapter leaves lesson-related controls difficult to reach. Extends [standalone learning](standalone-learning.md), retaining its scene and reading-return contracts.
+Source: the owner's 2026-10-23 report that opening **Odpri raziskovanje** from the Bézier chapter leaves lesson-related controls difficult to reach. Extends [standalone learning](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/standalone-learning.md), retaining its scene and reading-return contracts.
 
 ## Acceptance
 

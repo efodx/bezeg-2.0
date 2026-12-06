@@ -1,7 +1,7 @@
 # Parameter semantics and sweep fixes
 
 **Status:** slices 1 to 3 implemented 2026-11-30 (commits `00a98d87a`, `683b78ed4`, `5e9800356` before the publish rebase); D is deferred. O1 was settled by the owner on 2026-11-29: the sweep is removed (B2).
-**Source:** [master review of 29 November 2026](../reviews/master-review-2026-11-29/review.md), spec findings 1 to 5 and the two standards items on Coons and card clearance. Every finding was rechecked against the code at `799f3bb15`; none is fixed on master at `cbca8e75a`.
+**Source:** [master review of 29 November 2026](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/master-review-2026-11-29/review.md), spec findings 1 to 5 and the two standards items on Coons and card clearance. Every finding was rechecked against the code at `799f3bb15`; none is fixed on master at `cbca8e75a`.
 **Coordination:** agreed with the phone presenter stream ([phone graph workspace](phone-graph-workspace.md), task 09 step 3) on 2026-11-29. [File ownership](#file-ownership) records the split.
 
 ## Problem

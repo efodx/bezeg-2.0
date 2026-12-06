@@ -1,6 +1,6 @@
 # Bézier chapter activity script
 
-Status: activity script released in the [standalone learning pilot](standalone-learning.md). [Implementation evidence](../reviews/standalone-learning/implementation.md) records real-board, browser and hosted checks. Existing wording is approved and physical-device/projector/classroom gates are removed under the [2026-10-24 owner policy](../guardrails.md#release-policy--owner-decision-2026-10-24), superseding conflicting historical criteria below. Bilingual source copy is in [Slovenian](../content/bezier-curves.sl.md) and [English](../content/bezier-curves.en.md).
+Status: activity script released in the [standalone learning pilot](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/standalone-learning.md). [Implementation evidence](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/standalone-learning/implementation.md) records real-board, browser and hosted checks. Existing wording is approved and physical-device/projector/classroom gates are removed under the [2026-10-24 owner policy](../guardrails.md#release-policy--owner-decision-2026-10-24), superseding conflicting historical criteria below. Bilingual source copy is in [Slovenian](../content/bezier-curves.sl.md) and [English](../content/bezier-curves.en.md).
 
 ## Identity and entry
 
@@ -59,4 +59,4 @@ No custom-control-point action, linked Bernstein/curve board, per-row constructi
 
 For all six IDs, record the starting geometry/options, independent edited snapshot, explicit reset, return section/focus/scroll, and paused reopening. For both De Casteljau activities, check \(t=0,1/2,1\), whole-curve visibility, construction rows, and equality of the drawn parameter and control readout after pause/reset/restore. For Bernstein, verify three functions and both views after reset and language switching. For affine, check the exact translation above against the board/model and readout where shown.
 
-Run the full navigation, failure/rollback, ownership, localization, accessibility, and hosting verification in [the parent specification](standalone-learning.md#verification-required-for-implementation). No runtime acceptance is established by this document.
+Run the full navigation, failure/rollback, ownership, localization, accessibility, and hosting verification in [the parent specification](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/standalone-learning.md#verification-required-for-implementation). No runtime acceptance is established by this document.

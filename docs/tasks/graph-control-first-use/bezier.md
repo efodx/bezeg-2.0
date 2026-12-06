@@ -1,6 +1,6 @@
 # Bézier curves control plans
 
-[Full catalogue plan](README.md) · [Source spec and architecture](../../specs/graph-control-first-use.md#fit-with-the-current-architecture)
+[Full catalogue plan](README.md) · [Source spec and architecture](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#fit-with-the-current-architecture)
 
 Start with the De Casteljau pilot. Several routes inherit point editing from the same curve workspace. Make construction-first order opt-in and test one sibling that keeps selection first. The clipping route owns an algorithm workspace of its own.
 
@@ -10,7 +10,7 @@ Start with the De Casteljau pilot. Several routes inherit point editing from the
 
 ## Bézier curve
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/bezier/curve) · [BezierCurveGraph](../../../src/graphs/curves/bezier/BezierCurveGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/bezier/curve) · [BezierCurveGraph](../../../src/graphs/curves/bezier/BezierCurveGraph.tsx)
 
 - **First task.** Point out one orange handle and invite a drag. Put access to exact point entry beside the cue.
 - **Other controls.** Group curve selection with operations that need a target, including degree and point management.
@@ -20,7 +20,7 @@ Start with the De Casteljau pilot. Several routes inherit point editing from the
 
 ## De Casteljau
 
-**Pilot.** [Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/bezier/decasteljau) · [DecasteljauGraph](../../../src/graphs/curves/bezier/DecasteljauGraph.tsx)
+**Pilot.** [Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/bezier/decasteljau) · [DecasteljauGraph](../../../src/graphs/curves/bezier/DecasteljauGraph.tsx)
 
 - **First task.** Lead with Play and the position slider so the first move constructs a point.
 - **Other controls.** Group speed and exact point coordinates separately. Opt into the ordering on this route. The construction group stays first while a curve is selected, and the selected-curve operations follow it.
@@ -50,7 +50,7 @@ Source-planned · [Open graph](https://efodx.github.io/bezeg-2.0/bezier/affine) 
 
 ## Subdivision
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/bezier/subdivision-2) · [SubdivisionGraph1](../../../src/graphs/curves/bezier/SubdivisionGraph1.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/bezier/subdivision-2) · [SubdivisionGraph1](../../../src/graphs/curves/bezier/SubdivisionGraph1.tsx)
 
 - **First task.** Place the split parameter beside Subdivide. Mark where the proposed split will occur.
 - **Other controls.** Put exact control-point coordinates and subsequent curve selection below the split task.

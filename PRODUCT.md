@@ -41,7 +41,7 @@ Keep the Bezeg name and elderflower identity. The agreed direction is a calm edu
 - [Product and engineering guardrails](docs/guardrails.md) and [agreed direction](docs/future-plan.md): confirmed constraints and longer-term learning direction.
 - [Capability map](docs/capabilities.md): current Demonstrations, workflows, representative graph media, and review limitations.
 - [Localization guidance](docs/localization.md): implemented Slovenian/English behavior and terminology-review requirements.
-- [Standalone learning evidence](docs/reviews/standalone-learning/implementation.md): implemented chapter/activity flow and outstanding review.
+- [Standalone learning evidence](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/standalone-learning/implementation.md): implemented chapter/activity flow and outstanding review.
 - [Developer commands](docs/commands.md): verification and local preview workflows. Existing implementation uses React, TypeScript, Vite, and JSXGraph; roadmap candidates do not imply migration decisions.
 
 These linked records retain their detailed authority. This file summarizes product context for future design work; it does not replace specifications or establish measured usability, performance, or classroom-readiness claims.

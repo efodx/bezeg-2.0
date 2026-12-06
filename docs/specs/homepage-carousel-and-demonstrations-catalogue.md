@@ -1,6 +1,6 @@
 # Homepage carousel and dedicated demonstrations catalogue
 
-**Status:** visuals approved and implementation authorized by the owner on 2026-10-15. Implementation and verification are recorded in [the review](../reviews/homepage-carousel-and-demonstrations-catalogue.md).
+**Status:** visuals approved and implementation authorized by the owner on 2026-10-15. Implementation and verification are recorded in [the review](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/homepage-carousel-and-demonstrations-catalogue.md).
 
 ## Problem
 
@@ -19,7 +19,7 @@ This is a bounded change to page composition and carousel ownership. It preserve
 
 Use the existing shared header, followed by:
 
-1. The existing eyebrow, headline, and introduction: “Bezeg · Raziskuj krivulje”, “Matematika, ki jo lahko premakneš.”, and “Spremeni točko ali parameter. Opazuj obliko. Razumi povezavo.” **Amended 2026-11-13** (main views polish): the “Bezeg · Raziskuj krivulje” eyebrow is removed here and on the Demonstrations page, and its `bezeg_explore_curves` catalog key is deleted; headline and introduction are unchanged. It repeated the header brand and active navigation item. Rejected alternative: keep it and unify its style with Learn's. The full reasoning is in [the Learn landing spec](learn-landing-visual-alignment.md#shell-alignment).
+1. The existing eyebrow, headline, and introduction: “Bezeg · Raziskuj krivulje”, “Matematika, ki jo lahko premakneš.”, and “Spremeni točko ali parameter. Opazuj obliko. Razumi povezavo.” **Amended 2026-11-13** (main views polish): the “Bezeg · Raziskuj krivulje” eyebrow is removed here and on the Demonstrations page, and its `bezeg_explore_curves` catalog key is deleted; headline and introduction are unchanged. It repeated the header brand and active navigation item. Rejected alternative: keep it and unify its style with Learn's. The full reasoning is in [the Learn landing spec](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/learn-landing-visual-alignment.md#shell-alignment).
 2. An explicit **“Vse demonstracije →”** shortcut to `/bezeg-2.0/demonstrations`, positioned near the introduction and before the carousel in visual and reading order. Reuse the existing `all_demonstrations` translation and its English counterpart. This replaces the homepage's “Začni raziskovati” action label.
 3. The full-width starting-demonstrations carousel, retaining the “Začetne demonstracije” section label and its large selected preview, family, title, prompt, graph/lesson actions, previous/next controls, position counter, and compact horizontal choice strip.
 4. The existing project description, author/mentor attribution, and contact information beneath the carousel. Preserve the actual localized footer content.
@@ -32,7 +32,7 @@ At narrow widths, allow natural vertical scrolling. Keep the preview and copy re
 
 ## Carousel behaviour
 
-Relocate the existing experience rather than creating a second implementation. The detailed interaction contract in [the opening-carousel spec](demonstrations-opening-carousel.md) remains authoritative except for its old placement above the catalogue.
+Relocate the existing experience rather than creating a second implementation. The detailed interaction contract in [the opening-carousel spec](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/demonstrations-opening-carousel.md) remains authoritative except for its old placement above the catalogue.
 
 - Keep the six existing IDs and order: `bezier`, `bernstein`, `rational`, `spline-c1`, `ph-cubic`, and `derivative`. Read localized names, prompts, paths, and family information from existing metadata; use the current six-choice selection rather than the older three-entry `starting` metadata list.
 - Select the first choice on a fresh homepage mount. Advance every six seconds with wraparound when the page and carousel are visible and automatic advancement is permitted.
@@ -88,9 +88,9 @@ Routes and stored data do not change. The user-visible change is where discovery
 
 This confirmed brief takes precedence for homepage/catalogue composition and carousel placement over:
 
-- [Dedicated demonstrations view](../reviews/interface-implementation-history.md#dedicated-catalogue-and-topic-presentation): the homepage now owns featured starting demonstrations rather than only an introduction and standalone illustration; the dedicated catalogue remains.
-- [Opening carousel](demonstrations-opening-carousel.md): the homepage becomes its host; its detailed interaction contract remains in force.
-- [Selector and topic refinement](../reviews/interface-implementation-history.md#dedicated-catalogue-and-topic-presentation): preserve its compact choice tiles and thumbnail/title grouping, while replacing its old placement-preservation requirement.
+- [Dedicated demonstrations view](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/interface-implementation-history.md#dedicated-catalogue-and-topic-presentation): the homepage now owns featured starting demonstrations rather than only an introduction and standalone illustration; the dedicated catalogue remains.
+- [Opening carousel](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/demonstrations-opening-carousel.md): the homepage becomes its host; its detailed interaction contract remains in force.
+- [Selector and topic refinement](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/interface-implementation-history.md#dedicated-catalogue-and-topic-presentation): preserve its compact choice tiles and thumbnail/title grouping, while replacing its old placement-preservation requirement.
 - The existing local `demonstrations-visual-hierarchy.md` draft: its requirement to preserve the old section order is superseded. Its broader preview/surface refinement is separate work; the draft is left untouched by this specification.
 
 The independently expandable catalogue and faithful route-default preview decisions remain in force. Earlier route prefixes, family counts, and demo counts in historical acceptance evidence are not current implementation inputs.
@@ -103,7 +103,7 @@ The original design delivery recorded the specification and image studies only; 
 
 ## Changed on 2026-11-14 (site walkthrough H02, H03, H04)
 
-The owner's picks in [site walkthrough design](site-walkthrough-design.md#owner-decisions-2026-11-14) replace parts of this spec:
+The owner's picks in [site walkthrough design](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/site-walkthrough-design.md#owner-decisions-2026-11-14) replace parts of this spec:
 
 - The section is labelled "Izbor demonstracij" / "A selection of demonstrations", not "Začetne demonstracije".
 - The six fixed ids and their order are replaced by a per-visit draw of six from the pool in `src/homeDemonstrationPool.ts`, no two from one family. The first choice of that draw is selected on mount.

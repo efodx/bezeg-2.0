@@ -6,13 +6,13 @@ Workers: `bezeg-worker`, Sonnet 5.5 `medium`. Return at most 400 words. Bulky ev
 
 | Task | Batch | Slice | Gate | Depends on | Status |
 | --- | --- | --- | --- | --- | --- |
-| [01 Root-finding kernel](01-root-finding-kernel.md) | A | F1 | none | — | accepted ([math review](../../reviews/numerical-methods/kernels-01-03-math-review.md)) |
-| [02 Simpson kernel](02-simpson-kernel.md) | B | F1 | none | — | accepted ([math review](../../reviews/numerical-methods/kernels-01-03-math-review.md)) |
-| [03 Euler kernel](03-euler-kernel.md) | C | F1 | none | — | accepted ([math review](../../reviews/numerical-methods/kernels-01-03-math-review.md)) |
-| [04 Batch A Demonstration](04-batch-a-demonstration.md) | A | F2a, F2b | `G-FN`, `G-REG` | 01 | F2a accepted 2026-11-01 (`d02c957b`); F2b accepted 2026-11-01 (route `/bezeg-2.0/analysis/root-finding`, animation id `root-finding`, poster pending) |
-| [05 Batch A lessons, chapter, media, acceptance](05-batch-a-lessons.md) | A | F3–F6 | `G-REG` | 04 | F3a (N1, N2), F3b (N3) and F4 chapter `numerical-methods` and F5 card accepted; F6 accepted 2026-11-02 (Batch A released) |
-| [06 Batch B](06-batch-b.md) | B | F2a–F6 | `G-FN`, `G-REG` | 02, 05 | accepted 2026-11-03 (Batch B released) |
-| [07 Batch C](07-batch-c.md) | C | measurement + ADR, F2a–F6 | `G-FN`, `G-REG` | 03, 06 | accepted 2026-11-03 (Batch C released; ADR 0037) |
+| [01 Root-finding kernel](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/numerical-methods/01-root-finding-kernel.md) | A | F1 | none | — | accepted ([math review](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/numerical-methods/kernels-01-03-math-review.md)) |
+| [02 Simpson kernel](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/numerical-methods/02-simpson-kernel.md) | B | F1 | none | — | accepted ([math review](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/numerical-methods/kernels-01-03-math-review.md)) |
+| [03 Euler kernel](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/numerical-methods/03-euler-kernel.md) | C | F1 | none | — | accepted ([math review](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/numerical-methods/kernels-01-03-math-review.md)) |
+| [04 Batch A Demonstration](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/numerical-methods/04-batch-a-demonstration.md) | A | F2a, F2b | `G-FN`, `G-REG` | 01 | F2a accepted 2026-11-01 (`d02c957b`); F2b accepted 2026-11-01 (route `/bezeg-2.0/analysis/root-finding`, animation id `root-finding`, poster pending) |
+| [05 Batch A lessons, chapter, media, acceptance](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/numerical-methods/05-batch-a-lessons.md) | A | F3–F6 | `G-REG` | 04 | F3a (N1, N2), F3b (N3) and F4 chapter `numerical-methods` and F5 card accepted; F6 accepted 2026-11-02 (Batch A released) |
+| [06 Batch B](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/numerical-methods/06-batch-b.md) | B | F2a–F6 | `G-FN`, `G-REG` | 02, 05 | accepted 2026-11-03 (Batch B released) |
+| [07 Batch C](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/numerical-methods/07-batch-c.md) | C | measurement + ADR, F2a–F6 | `G-FN`, `G-REG` | 03, 06 | accepted 2026-11-03 (Batch C released; ADR 0037) |
 
 ## Slovenian terms (F0 decision)
 

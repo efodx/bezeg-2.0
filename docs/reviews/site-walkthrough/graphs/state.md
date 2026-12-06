@@ -1,6 +1,6 @@
 # State: site walkthrough, graphs (package D)
 
-Handler 7, 2026-11-15. B11 part 2 is on `master` (CI green). The package is done apart from the affine clip, which waits on the owner; no successor is launched. After that the package waits only on the owner (the affine clip). Queue: [graphs.md](../../../tasks/site-walkthrough/graphs.md). Spec (approved): [graphs and captures](../../../specs/site-walkthrough-graphs-and-captures.md). Triage: [blocker-triage.md](blocker-triage.md).
+Handler 7, 2026-11-15. B11 part 2 is on `master` (CI green). The package is done apart from the affine clip, which waits on the owner; no successor is launched. After that the package waits only on the owner (the affine clip). Queue: [graphs.md](../../../tasks/site-walkthrough/graphs.md). Spec (approved): [graphs and captures](../../../specs/site-walkthrough-graphs-and-captures.md). Triage: [blocker-triage.md](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/site-walkthrough/graphs/blocker-triage.md).
 
 ## For the owner
 

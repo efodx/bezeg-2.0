@@ -6,7 +6,7 @@ The current delegation guidance sets a single worker model and effort for most d
 
 ## Direction
 
-Adopt provisional task-fit defaults from the [external evidence assessment](../agent-workflow/external-evidence-2026-10-15.md): Codex uses GPT-6 Luna High for bounded work; Claude uses Haiku 5.5 Medium for narrow exploration and Sonnet 5.5 Medium for implementation. Select higher effort or a stronger model for foreseeable reasoning difficulty or diagnosed reasoning failures. These are starting choices, not measured Bezeg winners. The owner authorized this revision on 2026-10-15.
+Adopt provisional task-fit defaults from the [external evidence assessment](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/agent-workflow/external-evidence-2026-10-15.md): Codex uses GPT-6 Luna High for bounded work; Claude uses Haiku 5.5 Medium for narrow exploration and Sonnet 5.5 Medium for implementation. Select higher effort or a stronger model for foreseeable reasoning difficulty or diagnosed reasoning failures. These are starting choices, not measured Bezeg winners. The owner authorized this revision on 2026-10-15.
 
 Keep dispatch guidance concise and separate it from evaluation history. The feedback loop must improve both model/effort routing and the orchestrator's assignment writing. Record enough task-specific brief evidence to connect omissions, clarifications, and repairs to narrow instruction changes without storing whole conversations. Compare one factor at a time; observational records do not establish causation.
 
@@ -31,7 +31,7 @@ This covers repository delegation, the authorized default changes, task handoffs
 
 ## Historical follow-up — 2026-10-15
 
-The owner authorized practical improvements from the ten [backfilled Claude tasks](../agent-workflow/evaluation-log.md#backfilled-claude-code-delegation-records-2026-10-10-to-2026-10-14). These used the earlier workflow; they do not measure today's defaults or handoff format. Repeated findings concern stale controls after indirect state changes, verification against concurrent edits, and migration omissions in auxiliary scripts.
+The owner authorized practical improvements from the ten [backfilled Claude tasks](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/agent-workflow/evaluation-log.md#backfilled-claude-code-delegation-records-2026-10-10-to-2026-10-14). These used the earlier workflow; they do not measure today's defaults or handoff format. Repeated findings concern stale controls after indirect state changes, verification against concurrent edits, and migration omissions in auxiliary scripts.
 
 Acceptance for this follow-up:
 
@@ -83,7 +83,7 @@ Acceptance for this follow-up:
 - Preserve historical records and model/task-size defaults. Apply only a narrow, evidence-backed template revision, marking its future effect unmeasured; name an observation that could support or reject it.
 - Verify local links, historical-log preservation, and the bounded documentation diff. No application behavior changes; app tests and browser smoke do not apply.
 
-Assessment and version inventory: [handoff versions](../agent-workflow/handoff-versions-2026-10-20.md).
+Assessment and version inventory: [handoff versions](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/agent-workflow/handoff-versions-2026-10-20.md).
 
 ## v7 assessment follow-up — 2026-10-24
 
@@ -96,26 +96,26 @@ Acceptance for this follow-up:
 - Keep default and CI Playwright output paths unchanged; verify a non-default port writes separate folders.
 - Verify local links and the bounded diff; mark future effects unmeasured.
 
-Assessment: [handoff v7 assessment](../agent-workflow/handoff-v7-assessment-2026-10-24.md).
+Assessment: [handoff v7 assessment](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/agent-workflow/handoff-v7-assessment-2026-10-24.md).
 
 ## Context budget trial — 2026-10-24
 
-The owner asked whether usage favors fresh contexts and authorized a worker context budget. [Per-turn measurements](../agent-workflow/claude-turn-usage-2026-10-24.md) put workers at 67% of input, with 73 of 157 peaking above 150k; accumulated history, not the startup prefix, is the reducible part. This revises the 2026-10-16 "retain current task sizes" acceptance for workers only; model and effort defaults are unchanged.
+The owner asked whether usage favors fresh contexts and authorized a worker context budget. [Per-turn measurements](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/agent-workflow/claude-turn-usage-2026-10-24.md) put workers at 67% of input, with 73 of 157 peaking above 150k; accumulated history, not the startup prefix, is the reducible part. This revises the 2026-10-16 "retain current task sizes" acceptance for workers only; model and effort defaults are unchanged.
 
 Acceptance for this follow-up:
 
 - Dispatch sizes worker slices to finish in about 40 turns, splitting larger specs into sequential workers linked by handoff notes.
 - Brief v9 adds a budget: past about 40 turns, or 150k input where visible (workers usually cannot see their token count), a worker stops at a consistent point, writes a handoff note to a named path, and returns. The handler continues with a fresh worker rather than `SendMessage` when the next step does not need the old history.
 - Revision (same day, owner request): brief v10 sets a 100k input budget for Haiku workers (turn fallback about 30) and moves the trigger to the handler, which watches worker input and sends `HANDOFF` about 15k before the budget. Confirmed for Claude by a live probe; the Codex mechanism is inferred from local rollouts and stays untested until a Codex run.
-- Revision (2026-10-25, owner request): brief v11 sizes slices to about 20 turns (turn fallback 30, Haiku 20), caps concurrency at three workers, and gives the Claude handler a context budget: soft 150k (no new dispatch, running workers finish), hard 190k (`HANDOFF` to running workers), then a handoff note and an automatic `claude --bg` successor. Codex handlers are out of scope until a self-watch exists. [Evidence](../agent-workflow/lesson-run-usage-2026-10-25.md).
-- Revision (2026-10-25, owner request): brief v12 dispatches Claude workers through the tool-restricted `bezeg-worker` and `bezeg-smoke` agents (first-request input about 9k instead of 37k), adds a PostToolUse hook that prints each background worker's watcher command, lowers the Haiku signal to 78k so its handoff stays under 100k, and caps read size in the Budget field. [Evidence](../agent-workflow/haiku-context-2026-10-25.md).
-- Revision (2026-10-31, owner request): the Claude handler starts its watcher at task start, including handler-only work, and an Opus handler hands off at 215k (other models keep 190k; soft 150k unchanged). Reviews dispatch through the read-only `bezeg-reviewer` agent. A handler that never started its watcher reached about 291k ([pilot](../agent-workflow/delegation-arms-pilot-2026-10-31.md)).
+- Revision (2026-10-25, owner request): brief v11 sizes slices to about 20 turns (turn fallback 30, Haiku 20), caps concurrency at three workers, and gives the Claude handler a context budget: soft 150k (no new dispatch, running workers finish), hard 190k (`HANDOFF` to running workers), then a handoff note and an automatic `claude --bg` successor. Codex handlers are out of scope until a self-watch exists. [Evidence](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/agent-workflow/lesson-run-usage-2026-10-25.md).
+- Revision (2026-10-25, owner request): brief v12 dispatches Claude workers through the tool-restricted `bezeg-worker` and `bezeg-smoke` agents (first-request input about 9k instead of 37k), adds a PostToolUse hook that prints each background worker's watcher command, lowers the Haiku signal to 78k so its handoff stays under 100k, and caps read size in the Budget field. [Evidence](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/agent-workflow/haiku-context-2026-10-25.md).
+- Revision (2026-10-31, owner request): the Claude handler starts its watcher at task start, including handler-only work, and an Opus handler hands off at 215k (other models keep 190k; soft 150k unchanged). Reviews dispatch through the read-only `bezeg-reviewer` agent. A handler that never started its watcher reached about 291k ([pilot](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/agent-workflow/delegation-arms-pilot-2026-10-31.md)).
 - Record per-turn usage with `tools/agent-usage/claude_turn_usage.py` before and after the trial. Keep the budget only if worker usage falls without more repairs, escaped defects, or longer completion; otherwise revert it.
 - Guidance change only; verify links and the bounded diff.
 
 ### Codex monitoring implementation — 2026-10-24
 
-The owner authorized implementation after the [Codex control probe](../agent-workflow/codex-handoff-probe-2026-10-24.md). The [monitoring spec](codex-worker-monitoring.md) defines automatic threshold detection and a handler-delivered cooperative handoff, including failure handling and live verification. It supersedes the guidance-only scope for this bounded tooling follow-up; model defaults and the trial budget stay unchanged. A hard token ceiling and efficiency improvement remain unproven.
+The owner authorized implementation after the [Codex control probe](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/agent-workflow/codex-handoff-probe-2026-10-24.md). The [monitoring spec](codex-worker-monitoring.md) defines automatic threshold detection and a handler-delivered cooperative handoff, including failure handling and live verification. It supersedes the guidance-only scope for this bounded tooling follow-up; model defaults and the trial budget stay unchanged. A hard token ceiling and efficiency improvement remain unproven.
 
 ## Repeatable evaluation harness — 2026-10-24
 

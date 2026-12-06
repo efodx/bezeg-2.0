@@ -1,6 +1,6 @@
 # Guided example highlights replace chapter figures
 
-Status: accepted 2026-11-02 ([acceptance record](../reviews/guided-example-highlights/acceptance.md)); planned 2026-10-26; owner request with decisions confirmed the same day. Tasks: [guided-example-highlights](../tasks/guided-example-highlights/README.md). Implementation authorized by the owner on 2026-10-31, delivered by the Learn UI [feature stream](../tasks/feature-streams/learn-ui.md). Audit 00 was redone against `master` on 2026-10-31; the owner decisions from it are below.
+Status: accepted 2026-11-02 ([acceptance record](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/guided-example-highlights/acceptance.md)); planned 2026-10-26; owner request with decisions confirmed the same day. Tasks: [guided-example-highlights](../tasks/guided-example-highlights/README.md). Implementation authorized by the owner on 2026-10-31, delivered by the Learn UI [feature stream](../tasks/feature-streams/learn-ui.md). Audit 00 was redone against `master` on 2026-10-31; the owner decisions from it are below.
 
 ## Problem
 
@@ -17,7 +17,7 @@ The thumbnail is plain because [illustrated chapter examples A4](illustrated-cha
 
 ## Owner decisions, 2026-10-31 (audit 00)
 
-The owner accepted every recommendation of the [redone audit](../reviews/guided-example-highlights/highlight-audit.md#owner-decisions):
+The owner accepted every recommendation of the [redone audit](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/guided-example-highlights/highlight-audit.md#owner-decisions):
 
 - **D1 Scope:** 67 guided examples (56 retained plus 11 Bézier patches section examples), 29 figure placements (17 family plus 12 patches) and nine chapters. The criteria below use these counts.
 - **D2:** all 12 patches figures are dropped, since 11 of them repeat the card start images, and the patches cards get highlight recipes too.

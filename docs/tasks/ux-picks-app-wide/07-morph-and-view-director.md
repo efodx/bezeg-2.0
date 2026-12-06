@@ -1,6 +1,6 @@
 # 07 Lesson morph and view director
 
-Source: [board workspace spec](../../specs/ux-picks-app-wide.md) requirements A2, A5; [view fit design](../../reviews/ux-picks/view-fit.md) (owner-agreed 2026-11-22). Reference: `src/uxPicks/b1/`, `src/uxPicks/declare/viewDirector.ts`, `viewFit.ts`, `hull.ts`, `fitIntent.ts`, `viewPort.ts` and their tests at the frozen commit.
+Source: [board workspace spec](../../specs/ux-picks-app-wide.md) requirements A2, A5; [view fit design](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/ux-picks/view-fit.md) (owner-agreed 2026-11-22). Reference: `src/uxPicks/b1/`, `src/uxPicks/declare/viewDirector.ts`, `viewFit.ts`, `hull.ts`, `fitIntent.ts`, `viewPort.ts` and their tests at the frozen commit.
 
 ## Goal
 

@@ -4,11 +4,11 @@ Written by handler 7, 2026-11-13. Stream file: [authoring-rollout.md](../../../t
 
 ## Done (queue steps 1–7)
 
-- Tasks 06, 07 and 08 are complete. Their status lines and the [close-out record](closeout.md) hold the dispositions.
+- Tasks 06, 07 and 08 are complete. Their status lines and the [close-out record](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/authoring-rollout/closeout.md) hold the dispositions.
   - 06: 113/113 registered. The legacy table, the route fallback and `legacyDemonstrationRows` are deleted (`97d704ea`).
   - 07: 8 graphs migrated. The plane-geometry trio is excluded (O-plane).
   - 08: 25/25 rows declared. No baseline `PRESET_DATA_STATE_KEYS` row remains.
-- `just check` passed: 17482 tests. Smoke: [closeout-smoke.md](closeout-smoke.md). Batch 6 is on master as `e13750a1`, with hosted Browser smoke green.
+- `just check` passed: 17482 tests. Smoke: [closeout-smoke.md](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/authoring-rollout/closeout-smoke.md). Batch 6 is on master as `e13750a1`, with hosted Browser smoke green.
 - The close-out commits are published with this note. Confirm with `just publish --status` and `just ci <sha>`.
 
 ## Carried items, not scheduled

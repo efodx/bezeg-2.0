@@ -1,6 +1,6 @@
 # Task 01b view adapter: design (handler, 2026-11-22)
 
-Inputs: [task 01b](../../tasks/ux-picks-app-wide/01b-view-adapter.md), [view sites](view-sites.md) (75 `setBoundingBox(` calls in 49 non-test files, two zoom calls), the task 01 arbiter (`src/graphs/base/writes/`).
+Inputs: [task 01b](../../tasks/ux-picks-app-wide/01b-view-adapter.md), [view sites](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/ux-picks-app-wide/view-sites.md) (75 `setBoundingBox(` calls in 49 non-test files, two zoom calls), the task 01 arbiter (`src/graphs/base/writes/`).
 
 ## Shape
 

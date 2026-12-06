@@ -1,6 +1,6 @@
 # Site walkthrough: `polish` session queue
 
-Source spec: [shell and label polish](../../specs/site-walkthrough-shell-polish.md) (package B of the [intake](../../specs/site-walkthrough-intake-2026-11-14.md#11-disposition-2026-11-14)). State note: [state](../../reviews/site-walkthrough/polish/state.md).
+Source spec: [shell and label polish](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/site-walkthrough-shell-polish.md) (package B of the [intake](../../specs/site-walkthrough-intake-2026-11-14.md#11-disposition-2026-11-14)). State note: [state](../../reviews/site-walkthrough/polish/state.md).
 
 Rule from the owner, 2026-11-14: items with one correct result are pushed when verified (H01, D01, M01, M02). Items that depend on his taste (H05, D02, L02, L03) stay on a local branch and are shown in the preview until he approves. For M03 the inventory and a recommendation are written; graphs beyond the two reported ones are migrated only after his answer.
 

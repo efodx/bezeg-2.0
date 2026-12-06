@@ -1,6 +1,6 @@
 # Direction-field drawing: one JSXGraph curve
 
-Status: accepted, 2026-11-03 (numerical-methods stream, [07 Batch C](../tasks/numerical-methods/07-batch-c.md) step 1). Affects [N5](../specs/numerical-methods-lessons.md#n5-direction-field-and-eulers-method) and F2a. Measurement: [07-field-measurement.md](../reviews/numerical-methods/07-field-measurement.md).
+Status: accepted, 2026-11-03 (numerical-methods stream, [07 Batch C](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/numerical-methods/07-batch-c.md) step 1). Affects [N5](../specs/numerical-methods-lessons.md#n5-direction-field-and-eulers-method) and F2a. Measurement: [07-field-measurement.md](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/numerical-methods/07-field-measurement.md).
 
 ## Context
 

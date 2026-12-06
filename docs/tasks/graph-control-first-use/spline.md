@@ -1,6 +1,6 @@
 # Splines control plans
 
-[Full catalogue plan](README.md) · [Source spec and architecture](../../specs/graph-control-first-use.md#fit-with-the-current-architecture)
+[Full catalogue plan](README.md) · [Source spec and architecture](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#fit-with-the-current-architecture)
 
 Teach a join through its neighbouring segments. Identify free and computed points and preserve the existing ownership of each. Keep exact point access next to the manipulation cue.
 
@@ -20,7 +20,7 @@ Source-planned · [Open graph](https://efodx.github.io/bezeg-2.0/spline/spline) 
 
 ## Symmetric C¹ spline
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/spline/c1spline) · [C1SplineGraph](../../../src/graphs/curves/spline/C1SplineGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/spline/c1spline) · [C1SplineGraph](../../../src/graphs/curves/spline/C1SplineGraph.tsx)
 
 - **First task.** Identify a free handle near the join and invite a drag while the adjoining segments are visible.
 - **Other controls.** Group point coordinates and curve selection after the join experiment.

@@ -2,7 +2,7 @@
 
 **Status:** research report, 2026-10-09
 
-**Historical note (2026-10-12):** source links and lifecycle names below describe the code at the time of writing. Graphs are no longer React class components: `componentDidMount`/`componentDidUpdate` are now `BaseGraph.mount`/`onStateChange` hosted by `GraphHost`, and the global geometry cache was replaced by per-curve versions. See the [React architecture refactor](../specs/react-architecture-refactor.md).
+**Historical note (2026-10-12):** source links and lifecycle names below describe the code at the time of writing. Graphs are no longer React class components: `componentDidMount`/`componentDidUpdate` are now `BaseGraph.mount`/`onStateChange` hosted by `GraphHost`, and the global geometry cache was replaced by per-curve versions. See the [React architecture refactor](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/react-architecture-refactor.md).
 
 **Scope.** This note covers JSXGraph behavior that matters for interactive curve drawing, especially phone/touch dragging, dynamic parametric curves, and a visible De Casteljau construction. It is source research, not a performance result or an authorization to change the renderer. At the time of this report (2026-10-09), the repository locked JSXGraph 1.9.2; the checkout now uses 1.14.1. The official source links below point to the maintained `main` source tree; implementation work should check the exact installed version. The official changelog records the 1.9.2 release.
 
@@ -188,7 +188,7 @@ At the time this report was written, the lockfile pinned JSXGraph 1.9.2 and the
 official package listed 1.13.3 as latest ([npm package](https://www.npmjs.com/package/jsxgraph?activeTab=versions),
 [official releases](https://github.com/jsxgraph/jsxgraph/releases)). The
 separate dependency upgrade now resolves 1.14.1; its performance and browser
-acceptance evidence is recorded in [the upgrade review](../reviews/bezier-patches/jsxgraph-upgrade.md).
+acceptance evidence is recorded in [the upgrade review](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/bezier-patches/jsxgraph-upgrade.md).
 The historical 1.9.2 source findings below are not measurements of 1.14.1.
 
 ## Prioritized recommendations

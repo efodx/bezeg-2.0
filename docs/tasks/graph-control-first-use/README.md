@@ -1,10 +1,10 @@
 # First-use control plans for the full catalogue
 
-These plans cover **138 public Demonstrations across 18 catalogue families** at revision `25fcac1c`. Each graph has its own first task, controls to move or group, and a visible result to check. The [source spec and visual audit](../../specs/graph-control-first-use.md) set the interaction goals and architecture. The pages below are implementation plans.
+These plans cover **138 public Demonstrations across 18 catalogue families** at revision `25fcac1c`. Each graph has its own first task, controls to move or group, and a visible result to check. The [source spec and visual audit](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md) set the interaction goals and architecture. The pages below are implementation plans.
 
 ## Start with three routes
 
-Start with the local Epicycles reorder. The source plan specifies when to introduce the curve-order option, how to verify an optional mobile scrubber on two graphs, and how to update preview selectors when wording changes. [Architecture and implementation sequence](../../specs/graph-control-first-use.md#fit-with-the-current-architecture)
+Start with the local Epicycles reorder. The source plan specifies when to introduce the curve-order option, how to verify an optional mobile scrubber on two graphs, and how to update preview selectors when wording changes. [Architecture and implementation sequence](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#fit-with-the-current-architecture)
 
 | Pilot | First experiment | What it tests |
 | --- | --- | --- |
@@ -47,6 +47,6 @@ After the pilots, apply a successful change first to the audited siblings listed
 3. Repeat the route's acceptance check on the board and its readout. Compare the 310 px desktop inspector and a narrow touch viewport, exercise the keyboard equivalent, check enlarged text, and verify the Slovenian and English labels. Check shared playback, manual operation in reduced motion and Presentation wherever the route uses them.
 4. Verify scene and control agreement after reset, example change, preset restore and any guided lesson that drives the regrouped controls. Keep the same lesson-action IDs, route identities, preset fields, domain handling and board ownership. Check affected preview recipes when renaming a control. Run the focused checks and browser verification required by the source spec and repository.
 
-For the three pilots, the [usability tasks](../../specs/graph-control-first-use.md#rollout) also give a way to measure whether newcomers can start unaided and explain what changed. The per-route checks below are proposed acceptance criteria.
+For the three pilots, the [usability tasks](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#rollout) also give a way to measure whether newcomers can start unaided and explain what changed. The per-route checks below are proposed acceptance criteria.
 
 **How the definition and the per-route check combine.** Steps 1–4 are what makes a route done. Many per-route acceptance lines name a mathematical property, such as “the lower sum cannot decrease”, that the current code already satisfies. Treat that line as the result to watch, not as proof of the change. A route passes when, from a fresh visit at 310 px and on a narrow touch viewport, the named first control is in view without hunting, and using it shows that result on the board or in a nearby readout.

@@ -1,7 +1,7 @@
 # Keep demonstration playback beside the graph
 
 **Status:** done 2026-11-10 in [Controls](../feature-streams/controls.md) step 6.
-**Source spec:** [Mobile graph playback](../../specs/mobile-graph-playback.md).
+**Source spec:** [Mobile graph playback](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/mobile-graph-playback.md).
 
 ## Outcome
 

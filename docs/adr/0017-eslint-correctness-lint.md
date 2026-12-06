@@ -1,6 +1,6 @@
 # Lint for correctness with ESLint and a suppression baseline
 
-Accepted on 2026-10-25. `just lint`, `just check` and the Browser smoke workflow run ESLint 10 with the flat config in `eslint.config.mjs`. See the [spec](../specs/agent-guardrails.md).
+Accepted on 2026-10-25. `just lint`, `just check` and the Browser smoke workflow run ESLint 10 with the flat config in `eslint.config.mjs`. See the [spec](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/agent-guardrails.md).
 
 [ADR 0009](0009-vite-build-and-vitest.md) removed Create React App's built-in lint run. Since then, `tsc` has been the only static check, and it covers `src/` alone. The Playwright specs and helpers in `tests/` and the Node tooling in `scripts/` and `tools/` are CommonJS that nothing checks. An undefined variable in a smoke row was caught only by review.
 

@@ -1,6 +1,6 @@
 # Computational geometry control plans
 
-[Full catalogue plan](README.md) · [Source spec and architecture](../../specs/graph-control-first-use.md#fit-with-the-current-architecture)
+[Full catalogue plan](README.md) · [Source spec and architecture](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#fit-with-the-current-architecture)
 
 For steppable algorithms keep the next action, current decision and affected geometry together. Retain the point editor, exact setup and tie/degeneracy rules in named groups. Some routes use free manipulation or an edge flip instead of playback.
 
@@ -30,7 +30,7 @@ Source-planned · [Open graph](https://efodx.github.io/bezeg-2.0/compgeo/polygon
 
 ## Convex hull
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/compgeo/convex-hull) · [HullTraceGraph](../../../src/graphs/compgeo/HullTraceGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/compgeo/convex-hull) · [HullTraceGraph](../../../src/graphs/compgeo/HullTraceGraph.tsx)
 
 - **First task.** Keep Next step immediately after algorithm choice and draw attention to the edge or turn being tested.
 - **Other controls.** Fold the long exact point editor. Keep the active algorithm, accepted edges and step status easy to see.
@@ -90,7 +90,7 @@ Source-planned · [Open graph](https://efodx.github.io/bezeg-2.0/compgeo/point-s
 
 ## Delaunay triangulation
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/compgeo/delaunay) · [DelaunayGraph](../../../src/graphs/compgeo/DelaunayGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/compgeo/delaunay) · [DelaunayGraph](../../../src/graphs/compgeo/DelaunayGraph.tsx)
 
 - **First task.** Keep Next step and the tested edge together. Show the fourth point relative to the circumcircle.
 - **Other controls.** Group the full Lawson-algorithm explanation, exact sites and edge editing below the current decision.

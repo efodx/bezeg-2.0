@@ -1,6 +1,6 @@
 # 5. Restore unfiltered drawing comparisons
 
-Status: implemented in `1653fbb` (harness artifacts; no app change). Disposition and gaps: [coverage record](coverage.md#task-5-disposition). Gates task 1's affected browser removals. Source: [specification](../../specs/test-consolidation.md), acceptance 6–9.
+Status: implemented in `1653fbb` (harness artifacts; no app change). Disposition and gaps: [coverage record](coverage.md#task-5-disposition). Gates task 1's affected browser removals. Source: [specification](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/test-consolidation.md), acceptance 6–9.
 
 ## Scope and entry points
 

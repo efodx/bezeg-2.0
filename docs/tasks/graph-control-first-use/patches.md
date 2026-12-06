@@ -1,6 +1,6 @@
 # Bézier patches control plans
 
-[Full catalogue plan](README.md) · [Source spec and architecture](../../specs/graph-control-first-use.md#fit-with-the-current-architecture)
+[Full catalogue plan](README.md) · [Source spec and architecture](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#fit-with-the-current-architecture)
 
 Retain the existing 3D camera, point-selection and pointer ownership. A cue to drag a net point must also identify its keyboard path. Keep axis names and available coordinates visible for the selected point.
 
@@ -10,7 +10,7 @@ Retain the existing 3D camera, point-selection and pointer ownership. A cue to d
 
 ## Tensor-product Bézier patch
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/patches/tensor) · [TensorPatchGraph](../../../src/graphs/patches/TensorPatchGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/patches/tensor) · [TensorPatchGraph](../../../src/graphs/patches/TensorPatchGraph.tsx)
 
 - **First task.** Invite a drag of one control-net point. Keep the selected point identifiable on the dome.
 - **Other controls.** Group exact net coordinates, Bernstein weight, degree changes and their explanations by task.

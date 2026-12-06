@@ -2,7 +2,7 @@
 
 Source: [kinematics spec](../../specs/kinematics-lessons.md), concept contracts KN1–KN2, and the [batch-wide acceptance gate](../../specs/kinematics-lessons.md#batch-wide-acceptance-gate). Graph: `KinematicsGraph`, route `/curve-geometry/kinematics`. Depends on 03 (F2b done).
 
-Slices, following the [F3 recipe](../../reviews/feature-streams/families-prep/notes/f3-trig-a.md) and the combinatorics template commit `19af0446`:
+Slices, following the [F3 recipe](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/families-prep/notes/f3-trig-a.md) and the combinatorics template commit `19af0446`:
 
 - **F3**: scene actions on `KinematicsGraph` (a `LessonAction` union entry `kinematics` with the spec's `set-motion`, `set-time` and `set-params`), the two lessons with [one-shot lesson text](../../specs/new-lesson-families.md#one-shot-lesson-text--owner-decision-2026-10-31), and the chapter skeleton *Kinematika na krivuljah* / *Kinematics on curves* owning them; `lesson: false` removed from the row. Also the caption fix owed by task 03: captions clear of the y-axis tick labels.
 - **F4**: chapter guided examples. **F5**: catalog clip that scrubs the time, example cards, Learn thumbnail. **F6**: batch gate, `just check`, smoke in both languages, hosted CI.

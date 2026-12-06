@@ -30,7 +30,7 @@ Tasks 02 to 07 are accepted on the pilots and released to `master`; the contract
 
 ## Triage decisions (handler 7, 2026-11-25)
 
-Triage: [`08-triage.md`](../../reviews/ux-picks-app-wide/inventory/08-triage.md) (138 demonstrations; 10 declared). Its six contract items are settled by precedent; none changes the contract, so no lane stops for them:
+Triage: [`08-triage.md`](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/ux-picks-app-wide/inventory/08-triage.md) (138 demonstrations; 10 declared). Its six contract items are settled by precedent; none changes the contract, so no lane stops for them:
 
 - **Second board** (6 patch demonstrations, `parameterInset.ts`): an auxiliary board is never fitted and declares nothing (director design); its controls follow the main board's declaration.
 - **3D camera** (8 surfaces): as the Coons pilot: the director does not run, the camera stays in the graph's own controls in Orodja, cards rely on placement.

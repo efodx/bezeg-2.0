@@ -1,6 +1,6 @@
 # Epicycle rendering: arm chain and all circles as two JSXGraph curves
 
-Status: accepted, 2026-11-05 (Fourier stream, [06 Batch C](../tasks/fourier-series/06-batch-c.md) step 1). Decides [ADR 0034](0034-fourier-series-models-handles-and-closed-loop.md) §3 for [F5](../specs/fourier-series-lessons.md#f5-epicycles). Measurement: [06-epicycle-measurement.md](../reviews/fourier-series/06-epicycle-measurement.md).
+Status: accepted, 2026-11-05 (Fourier stream, [06 Batch C](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/fourier-series/06-batch-c.md) step 1). Decides [ADR 0034](0034-fourier-series-models-handles-and-closed-loop.md) §3 for [F5](../specs/fourier-series-lessons.md#f5-epicycles). Measurement: [06-epicycle-measurement.md](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/fourier-series/06-epicycle-measurement.md).
 
 ## Context
 
@@ -15,9 +15,9 @@ The epicycle graph shows up to \(2N+1\) rotating terms (\(N\le 50\), so 101), a 
 
 ## Drag threshold (owner decision, 2026-11-05)
 
-The real route missed the original threshold for drags at \(N=50\) ([host re-check](../reviews/fourier-series/06-epicycle-measurement.md#host-re-check)). The owner chose to relax the threshold over making the coefficients cheaper or recomputing less during a drag, so a drag keeps recomputing the coefficients and trace on every move and spec step 6, "drag a control point and watch the circles", stays live.
+The real route missed the original threshold for drags at \(N=50\) ([host re-check](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/fourier-series/06-epicycle-measurement.md#host-re-check)). The owner chose to relax the threshold over making the coefficients cheaper or recomputing less during a drag, so a drag keeps recomputing the coefficients and trace on every move and spec step 6, "drag a control point and watch the circles", stays live.
 
-- **Dragging a vertex or control, at any \(N\):** p95 frame interval at most 50.1 ms (three 60 Hz frames, so at least 20 updates a second) and no frame over 100 ms (the usual limit for a response to feel immediate). These limits were fixed before the [re-measurement](../reviews/fourier-series/06-epicycle-measurement.md#re-measurement-under-the-relaxed-threshold), though after the host re-check had shown the misses.
+- **Dragging a vertex or control, at any \(N\):** p95 frame interval at most 50.1 ms (three 60 Hz frames, so at least 20 updates a second) and no frame over 100 ms (the usual limit for a response to feel immediate). These limits were fixed before the [re-measurement](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/fourier-series/06-epicycle-measurement.md#re-measurement-under-the-relaxed-threshold), though after the host re-check had shown the misses.
 - **Playback and \(N\) changes:** unchanged, p95 at most 16.8 ms and no frame over 25 ms.
 
 The owner decided the relaxation; the values and scope are the handler's. A drag follows the pointer, so an update rate of 20 a second still reads as direct manipulation, while playback is the animation the lesson is about and keeps the strict limit. The limit covers every \(N\), not only high \(N\), because \(N=5\) also has isolated frames over 25 ms, although far fewer. The cost is accepted, not removed: at \(N=50\) a drag still drops a frame on each move.

@@ -1,6 +1,6 @@
 # JSXGraph surface view for Bézier patches
 
-Status: complete and deployed (2026-10-30; [acceptance record](../reviews/jsxgraph-surface-view/switch-over.md)). The [task 01 gate](../reviews/jsxgraph-surface-view/gate.md) passed under owner option A (2026-10-30): [ADR 0019](../adr/0019-jsxgraph-surface-view.md) supersedes [ADR 0018](../adr/0018-three-surface-view-adapter.md) with the `board2d` strategy, 2–3 frames of accepted orbit latency, and a reduced-detail teapot orbit. Tasks: [jsxgraph-surface-view](../tasks/jsxgraph-surface-view/README.md).
+Status: complete and deployed (2026-10-30; [acceptance record](../reviews/jsxgraph-surface-view/switch-over.md)). The [task 01 gate](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/jsxgraph-surface-view/gate.md) passed under owner option A (2026-10-30): [ADR 0019](../adr/0019-jsxgraph-surface-view.md) supersedes [ADR 0018](../adr/0018-three-surface-view-adapter.md) with the `board2d` strategy, 2–3 frames of accepted orbit latency, and a reduced-detail teapot orbit. Tasks: [jsxgraph-surface-view](../tasks/jsxgraph-surface-view/README.md).
 
 ## Owner decision
 
@@ -10,10 +10,10 @@ ADR 0018 chose Three for these reasons. This plan must overcome them rather than
 
 | ADR 0018 finding (JSXGraph prototype) | Evidence | Plan |
 | --- | --- | --- |
-| Drag event → next rAF p95 170.6 ms desktop / 243.1 ms narrow (tensor, iso8/tiling8); budget ≤ 60 ms | [renderer measurements](../reviews/bezier-patches/renderer-measurements.md) | Owner-accepted (2026-10-29): drag latency is recorded, not gated. Settled geometry after a drag must still be exact |
+| Drag event → next rAF p95 170.6 ms desktop / 243.1 ms narrow (tensor, iso8/tiling8); budget ≤ 60 ms | [renderer measurements](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/bezier-patches/renderer-measurements.md) | Owner-accepted (2026-10-29): drag latency is recorded, not gated. Settled geometry after a drag must still be exact |
 | Orbit p95 51.9 ms tensor, 34.0 ms teapot desktop; budget ≤ 16.7 ms | same | Same gate; a camera change reprojects only and does not rebuild geometry |
-| Four-view depth ordering never accepted | [JSX confirmation](../reviews/bezier-patches/jsx-final.md) | Own painter's order over triangles *and* line segments (below); checked at four camera presets |
-| PNG export blocked by a tainted canvas | [functional evidence](../reviews/bezier-patches/prototype-functional.md) | Use the 2D graphs' existing SVG → PNG export path, with no external images in the SVG |
+| Four-view depth ordering never accepted | [JSX confirmation](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/bezier-patches/jsx-final.md) | Own painter's order over triangles *and* line segments (below); checked at four camera presets |
+| PNG export blocked by a tainted canvas | [functional evidence](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/bezier-patches/prototype-functional.md) | Use the 2D graphs' existing SVG → PNG export path, with no external images in the SVG |
 | Touch z-mode drifted in XY | same | Owner-accepted (2026-10-29): JSXGraph's built-in 3D point drag is used as it is, including its touch behaviour. Drift is recorded as a known limitation; the numeric x/y/z editor stays the exact path |
 | Board listeners grew 15 → 21 over three remounts | same | The adapter owns and removes every listener; covered by a remount test |
 
@@ -42,7 +42,7 @@ Alternative considered: keep Three and restyle it with the 2D graph tokens (colo
 
 ## Acceptance criteria
 
-1. **Gate (task 01).** On the production build, at iso8/tiling8, desktop 1440×1000 and narrow 390×844, with constructions shown: orbit p95 ≤ 16.7 ms for tensor and triangular; teapot (32 patches, tiling 8) orbit p95 recorded against the same budget. Drag latency is measured and reported but does not gate (owner decision). Same host and harness as the [ADR 0018 measurements](../reviews/bezier-patches/renderer-measurements.md). If the gate misses, the owner chooses one of three paths before more work starts: adjust budgets or defaults (for example density 6, or a smaller teapot tiling), accept the miss as an explicit user-visible tradeoff, or stop and take the restyle alternative.
+1. **Gate (task 01).** On the production build, at iso8/tiling8, desktop 1440×1000 and narrow 390×844, with constructions shown: orbit p95 ≤ 16.7 ms for tensor and triangular; teapot (32 patches, tiling 8) orbit p95 recorded against the same budget. Drag latency is measured and reported but does not gate (owner decision). Same host and harness as the [ADR 0018 measurements](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/bezier-patches/renderer-measurements.md). If the gate misses, the owner chooses one of three paths before more work starts: adjust budgets or defaults (for example density 6, or a smaller teapot tiling), accept the miss as an explicit user-visible tradeoff, or stop and take the restyle alternative.
 2. **Mathematics.** Every rendered vertex, net point, marker and label anchor equals its scene coordinate. Projection agrees with an independent pinhole-camera oracle to ≤ 1e-9 in normalized device coordinates for random cameras and aspect ratios. The two lesson tests that use Three as an oracle get a replacement oracle without weakening their assertions.
 3. **Depth.** At the four camera presets on tensor, triangular, joins and teapot, the net never shows on the wrong side of the surface. Covered by a per-pixel or per-element automated check plus an inspected screenshot set.
 4. **Interaction.** Mouse and touch drag use JSXGraph's built-in behaviour, documented in the review: which axes move, how vertical moves happen, and how touch behaves. After every drag, the scene, Presets and readouts hold exactly the point the view shows, and the camera does not change during a drag. Keyboard orbit, zoom, fit and the numeric editor work. Narrow-viewport default framing shows every control point.

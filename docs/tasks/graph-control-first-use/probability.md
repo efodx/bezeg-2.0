@@ -1,6 +1,6 @@
 # Probability and statistics control plans
 
-[Full catalogue plan](README.md) · [Source spec and architecture](../../specs/graph-control-first-use.md#fit-with-the-current-architecture)
+[Full catalogue plan](README.md) · [Source spec and architecture](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#fit-with-the-current-architecture)
 
 Keep the random simulation distinct from the deterministic CLT demonstration. Label sample results and theoretical references separately. Preserve reproducibility when hiding seed fields.
 
@@ -10,7 +10,7 @@ Keep the random simulation distinct from the deterministic CLT demonstration. La
 
 ## Density and probability as area
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/probability/density) · [DensityAreaGraph](../../../src/graphs/functions/DensityAreaGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/probability/density) · [DensityAreaGraph](../../../src/graphs/functions/DensityAreaGraph.tsx)
 
 - **First task.** Drag one boundary of the shaded interval and show its probability as a percentage beside the action.
 - **Other controls.** Group mean, standard deviation and standardized bounds after the area comparison.
@@ -30,7 +30,7 @@ Source-planned · [Open graph](https://efodx.github.io/bezeg-2.0/probability/bin
 
 ## The central limit theorem without randomness
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/probability/clt) · [CltGraph](../../../src/graphs/functions/CltGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/probability/clt) · [CltGraph](../../../src/graphs/functions/CltGraph.tsx)
 
 - **First task.** Keep Add another copy prominent alongside the standardized sum and the reference normal curve.
 - **Other controls.** Group the five custom density heights, distribution-function options and distance calculations below the run.
@@ -60,7 +60,7 @@ Source-planned · [Open graph](https://efodx.github.io/bezeg-2.0/probability/cor
 
 ## Simulation of random experiments
 
-**Pilot.** [Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/probability/simulation) · [SimulationGraph](../../../src/graphs/random/SimulationGraph.tsx)
+**Pilot.** [Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/probability/simulation) · [SimulationGraph](../../../src/graphs/random/SimulationGraph.tsx)
 
 - **First task.** On the Galton board, lead with experiment and ball count so the visitor can compare the observed histogram with its prediction.
 - **Other controls.** Make the count a `CountSetter` whose −/+ buttons step through 1–2–5 values, with a typed exact field. Put the seed, comparison and second seed in a visible “Seeds” group, not a closed disclosure, because lessons tell students to type into the field Generator seed. Show the stored second seed only for an eligible mode with comparison on. Group timing with playback.

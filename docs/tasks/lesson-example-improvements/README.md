@@ -1,8 +1,8 @@
 # Lesson example improvements: tasks
 
-**Source spec:** [Lesson example improvements](../../specs/lesson-example-improvements.md)
+**Source spec:** [Lesson example improvements](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/lesson-example-improvements.md)
 
-**Status:** planned 2026-10-20; tasks 00–08 implemented and task 09 accepted 2026-10-25 with recorded gaps. Record: [acceptance](../../reviews/lesson-example-improvements/acceptance.md).
+**Status:** planned 2026-10-20; tasks 00–08 implemented and task 09 accepted 2026-10-25 with recorded gaps. Record: [acceptance](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/lesson-example-improvements/acceptance.md).
 
 These tasks cover all 45 available lessons from the source review. Read the source spec's shared acceptance and verification requirements, then the assigned task. Exact scene geometry and visual acceptance remain implementation work where only a candidate is specified.
 
@@ -10,16 +10,16 @@ These tasks cover all 45 available lessons from the source review. Read the sour
 
 | Batch | Task | Depends on | Status |
 | --- | --- | --- | --- |
-| A | [00 Lesson scene preparation](00-lesson-scene-preparation.md) | None | Implemented; accepted |
-| A | [01 Bézier, interpolation, affine, elevation](01-bezier-and-interpolation.md) | 00 | Implemented; accepted |
-| A | [02 PH examples](02-ph-examples.md) | 00 | Implemented; accepted |
-| B | [03 Rational constructions](03-rational-constructions.md) | 00; coordinate with 01 | Implemented; accepted |
-| B | [04 Spline constructions](04-spline-constructions.md) | 00 | Implemented; accepted |
-| C | [05 Parameterization](05-parameterization.md) | 00, 04; coordinate with 02 | Implemented; accepted |
-| C | [06 Function example sequences](06-function-example-sequences.md) | None | Implemented; accepted |
-| C | [07 Convergence examples](07-convergence-examples.md) | None | Implemented; accepted |
-| D | [08 Retained-example regression review](08-retained-examples.md) | 00–07 | Implemented; accepted |
-| D | [09 Integration and acceptance](09-integration-and-acceptance.md) | 00–08 | Accepted with recorded gaps |
+| A | [00 Lesson scene preparation](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/lesson-example-improvements/00-lesson-scene-preparation.md) | None | Implemented; accepted |
+| A | [01 Bézier, interpolation, affine, elevation](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/lesson-example-improvements/01-bezier-and-interpolation.md) | 00 | Implemented; accepted |
+| A | [02 PH examples](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/lesson-example-improvements/02-ph-examples.md) | 00 | Implemented; accepted |
+| B | [03 Rational constructions](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/lesson-example-improvements/03-rational-constructions.md) | 00; coordinate with 01 | Implemented; accepted |
+| B | [04 Spline constructions](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/lesson-example-improvements/04-spline-constructions.md) | 00 | Implemented; accepted |
+| C | [05 Parameterization](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/lesson-example-improvements/05-parameterization.md) | 00, 04; coordinate with 02 | Implemented; accepted |
+| C | [06 Function example sequences](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/lesson-example-improvements/06-function-example-sequences.md) | None | Implemented; accepted |
+| C | [07 Convergence examples](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/lesson-example-improvements/07-convergence-examples.md) | None | Implemented; accepted |
+| D | [08 Retained-example regression review](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/lesson-example-improvements/08-retained-examples.md) | 00–07 | Implemented; accepted |
+| D | [09 Integration and acceptance](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/lesson-example-improvements/09-integration-and-acceptance.md) | 00–08 | Accepted with recorded gaps |
 
 Batch labels express priority, not a requirement to implement every earlier batch before starting independent work. Task 00 first establishes the shared preparation boundary; it may close with evidence that existing capabilities suffice. Do not build infrastructure merely because a task exists.
 

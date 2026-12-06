@@ -1,11 +1,11 @@
 # Keep the graph usable during Guided lessons
 
-**Presentation update, 2026-10-25:** the owner-approved [compact graph overlay specification](lesson-overlay-minimize.md) replaces the external reopen tab with a small tab over the graph and adopts content-sized expanded reading with internal scrolling on all screen sizes. The scene, restoration and playback contracts below remain applicable; external Continue/Exit actions and narrow document-flow reading are historical presentation choices.
+**Presentation update, 2026-10-25:** the owner-approved [compact graph overlay specification](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/lesson-overlay-minimize.md) replaces the external reopen tab with a small tab over the graph and adopts content-sized expanded reading with internal scrolling on all screen sizes. The scene, restoration and playback contracts below remain applicable; external Continue/Exit actions and narrow document-flow reading are historical presentation choices.
 
 **Status:** implemented, published and verified on 2026-10-20 after owner authorization; small lesson tab selected. Acceptance and publication evidence is recorded in the linked task.
-**Implementation task:** [Restore graph access](../reviews/lesson-implementation-history.md#lesson-graph-access)
+**Implementation task:** [Restore graph access](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/lesson-implementation-history.md#lesson-graph-access)
 **Reported:** 2026-10-20
-**Related contracts:** [Guided lessons](guided-lessons.md), especially Learner experience; [Standalone learning](standalone-learning.md), especially activity context and narrow screens; [guardrails](../guardrails.md).
+**Related contracts:** [Guided lessons](guided-lessons.md), especially Learner experience; [Standalone learning](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/standalone-learning.md), especially activity context and narrow screens; [guardrails](../guardrails.md).
 
 ## Problem and evidence
 

@@ -1,6 +1,6 @@
 # Controls visual stream state
 
-Read this and the [handler card](../../../agent-workflow/handler-card.md), then the [stream file](../../../tasks/feature-streams/controls-visual.md) and the [spec](../../../specs/control-visual-polish.md) (sections Acceptance criteria, Tokens, Decisions).
+Read this and the [handler card](../../../agent-workflow/handler-card.md), then the [stream file](../../../tasks/feature-streams/controls-visual.md) and the [spec](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/control-visual-polish.md) (sections Acceptance criteria, Tokens, Decisions).
 
 ## Where things are
 
@@ -18,7 +18,7 @@ Read this and the [handler card](../../../agent-workflow/handler-card.md), then 
   - Step 4 complete: `reducedMotion.ts` subscription, `reducedMotionReason`, `PlaybackButtons describedBy` (linear `StepCounter.tsx` removed), shared `CheckboxGroup`.
   - Token 44 px also at `(max-width: 700px)`: master smoke `10e3df2e` failed on count-setter and lesson views at narrow fine-pointer widths; fixed in `1418471c`.
   - Step 3 close-out audit: stream `.command-logs/cv-close/` (summary in spec Decisions).
-- Handler 3 (2026-11-12): published handler 2's three commits (master `12cb622c`, CI green); merged `origin/master` into the branch; criterion 6 recorded in [rollout.md](rollout.md) (screenshots copied to the clean worktree `.command-logs/cv-rollout/`, after-the-fact reviews of 3a, 3c and the residuals); step 5 sweeps: `graphTeardownContract` landed (stream `e3e19a47`), `graphLanguageContract` built and not landed (reason in the [inventory](test-redundancy-inventory.md#sweep-results-2026-11-12) and spec Decisions).
+- Handler 3 (2026-11-12): published handler 2's three commits (master `12cb622c`, CI green); merged `origin/master` into the branch; criterion 6 recorded in [rollout.md](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/controls-visual/rollout.md) (screenshots copied to the clean worktree `.command-logs/cv-rollout/`, after-the-fact reviews of 3a, 3c and the residuals); step 5 sweeps: `graphTeardownContract` landed (stream `e3e19a47`), `graphLanguageContract` built and not landed (reason in the [inventory](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/controls-visual/test-redundancy-inventory.md#sweep-results-2026-11-12) and spec Decisions).
 
 - After close (2026-11-12, owner request): `/projective/pascal` points move by the shared `Slider` (coordinates shown, no direction-table counter); shared `Slider` `hideBounds` and `control-row--lead` added. Master `c531b5d5`; smoke at 1440 and 390 touch passed, except mobile thumb drag and board-focused arrows (unit tested).
 

@@ -19,7 +19,7 @@ Spec: [elder identity](../../specs/elder-identity.md). Worktree `.claude/worktre
 - `46911eb8` chore: strip one trailing space from the Literata licence text
 - `1d178d3c` docs: state note (push stopped at the design conflict)
 - `96ebc330` feat: Literata as the one display face; Newsreader removed
-- `4af44c27` feat: typography polish round from the independent critique (two Fable 5.2 xhigh critics; critique in [typography-critique.md](typography-critique.md); `DESIGN.md` carries the shipped numbers). It removes the older outlined elder drawing from Home; the side botanicals at 1600px and wider stay. **Tell the owner: the Home hero has no elder drawing below 1600px.**
+- `4af44c27` feat: typography polish round from the independent critique (two Fable 5.2 xhigh critics; critique in [typography-critique.md](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/elder-identity/typography-critique.md); `DESIGN.md` carries the shipped numbers). It removes the older outlined elder drawing from Home; the side botanicals at 1600px and wider stay. **Tell the owner: the Home hero has no elder drawing below 1600px.**
 - this note
 
 Rebase resolution: the four conflicted stylesheets and `WelcomePage.tsx` took master's side, then `96ebc330` switched master's four title rules to `--bezeg-font-display`.

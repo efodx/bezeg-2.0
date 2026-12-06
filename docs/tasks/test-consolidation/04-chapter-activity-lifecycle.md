@@ -1,6 +1,6 @@
 # 4. Separate authored activities from shared visit/history behavior
 
-Status: implemented; evidence in [coverage.md](coverage.md) "Task 4 chapter activities". Independent implementation after the coverage-map format is settled. Source: [specification](../../specs/test-consolidation.md), acceptance 5 and 7–9.
+Status: implemented; evidence in [coverage.md](coverage.md) "Task 4 chapter activities". Independent implementation after the coverage-map format is settled. Source: [specification](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/test-consolidation.md), acceptance 5 and 7–9.
 
 ## Scope and entry points
 

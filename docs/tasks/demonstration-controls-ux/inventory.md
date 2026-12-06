@@ -1,6 +1,6 @@
 # Demonstration controls inventory and exceptions
 
-Source spec: [demonstration-controls-ux](../../specs/demonstration-controls-ux.md). Inventory taken 2026-10-16 at implementation start (base `925e008`) from the inspector code of all **45** active routes in `src/demonstrations.ts` (an earlier count of 48 included type-declaration lines). Lesson-scene actions were not inventoried separately; lessons drive the same inspector controls, and lesson tests/smoke rows cover them.
+Source spec: [demonstration-controls-ux](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/demonstration-controls-ux.md). Inventory taken 2026-10-16 at implementation start (base `925e008`) from the inspector code of all **45** active routes in `src/demonstrations.ts` (an earlier count of 48 included type-declaration lines). Lesson-scene actions were not inventoried separately; lessons drive the same inspector controls, and lesson tests/smoke rows cover them.
 
 ## Shared destinations
 

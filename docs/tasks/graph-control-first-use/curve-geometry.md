@@ -1,6 +1,6 @@
 # Geometry of curves control plans
 
-[Full catalogue plan](README.md) · [Source spec and architecture](../../specs/graph-control-first-use.md#fit-with-the-current-architecture)
+[Full catalogue plan](README.md) · [Source spec and architecture](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#fit-with-the-current-architecture)
 
 These routes include several independent graph implementations. Reuse point, parameter and playback controls where already supplied. Keep a mathematical undefined status near the action that produced it.
 
@@ -20,7 +20,7 @@ Source-planned · [Open graph](https://efodx.github.io/bezeg-2.0/curve-geometry/
 
 ## Curvature and the osculating circle
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/curve-geometry/curvature) · [CurvatureBezierCurveGraph](../../../src/graphs/curves/bezier/CurvatureBezierCurveGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/curve-geometry/curvature) · [CurvatureBezierCurveGraph](../../../src/graphs/curves/bezier/CurvatureBezierCurveGraph.tsx)
 
 - **First task.** Keep the parameter slider first. Ask where the osculating circle gets smaller as the point moves.
 - **Other controls.** Put curve selection, point editing and exact curvature values after the experiment.

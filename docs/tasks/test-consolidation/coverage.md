@@ -1,6 +1,6 @@
 # Test consolidation coverage and evidence record
 
-Working record for the [work queue](README.md) under the [specification](../../specs/test-consolidation.md). Consolidate under the documentation retention policy at closeout.
+Working record for the [work queue](README.md) under the [specification](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/test-consolidation.md). Consolidate under the documentation retention policy at closeout.
 
 ## Baseline
 

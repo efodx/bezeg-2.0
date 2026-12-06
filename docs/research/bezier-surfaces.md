@@ -213,7 +213,7 @@ At the time of this research, Bezeg declared `jsxgraph: ^1.9.2` and the lockfile
 Implications:
 
 - The 1.9.2 baseline could teach wireframe patches, control nets (`line3d`/`polygon3d`), draggable control points with shift-for-$z$, orbit and presets. It could not draw shaded or opaque surfaces, and it did not depth-sort faces or lines, so nets and surfaces overlapped incorrectly when rotated.
-- The installed 1.14.1 package supports shaded surfaces with depth order and labels inside the existing library. The separate dependency upgrade is implemented and its 2D regression evidence is being recorded in the [upgrade review](../reviews/bezier-patches/jsxgraph-upgrade.md). JSXGraph 3D is SVG/Canvas painter-style rendering (sorted 2D primitives), not GPU z-buffering. Dense shaded meshes and intersecting surfaces will be limited in quality and speed compared to WebGL. Measure before selecting a renderer (see the performance plan).
+- The installed 1.14.1 package supports shaded surfaces with depth order and labels inside the existing library. The separate dependency upgrade is implemented and its 2D regression evidence is being recorded in the [upgrade review](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/bezier-patches/jsxgraph-upgrade.md). JSXGraph 3D is SVG/Canvas painter-style rendering (sorted 2D primitives), not GPU z-buffering. Dense shaded meshes and intersecting surfaces will be limited in quality and speed compared to WebGL. Measure before selecting a renderer (see the performance plan).
 - JSXGraph is dual-licensed MIT OR LGPL-3.0-or-later (npm metadata).
 
 ### 4.2 three.js

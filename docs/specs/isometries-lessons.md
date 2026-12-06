@@ -52,7 +52,7 @@ New modules (names suggested): `src/isometry/isometry2.ts` (rational affine maps
 
 ## Concept contracts and acceptance criteria
 
-All numbers below were computed with `node` and are listed with their inputs in the [note file](../reviews/feature-streams/families-prep/notes/spec-lines-isometries.md). Examples are defaults; equivalents may replace them if the goal and checks hold. Motif: the triangle \((3,1),(5,1),(3,4)\) (counterclockwise, so reversing orientation is visible).
+All numbers below were computed with `node` and are listed with their inputs in the [note file](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/families-prep/notes/spec-lines-isometries.md). Examples are defaults; equivalents may replace them if the goal and checks hold. Motif: the triangle \((3,1),(5,1),(3,4)\) (counterclockwise, so reversing orientation is visible).
 
 ### L1. Two mirrors
 

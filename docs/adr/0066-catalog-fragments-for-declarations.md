@@ -8,7 +8,7 @@ Graph declarations ([ADR 0065](0065-graphs-declare-presenters-render.md)) carry 
 
 ## Options
 
-1. **Handler adds each round's keys** to `sl.ts`/`en.ts` before the lanes start (the plan's default). Keeps one file, but every round waits on handler turns (the most expensive turns, [handler cost](../agent-workflow/handler-cost-2026-11-22.md)), and a lane that finds a missing key stops.
+1. **Handler adds each round's keys** to `sl.ts`/`en.ts` before the lanes start (the plan's default). Keeps one file, but every round waits on handler turns (the most expensive turns, [handler cost](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/agent-workflow/handler-cost-2026-11-22.md)), and a lane that finds a missing key stops.
 2. **Per-family fragments.** Each family's new declaration text lives in `src/localization/fragments/<family>.ts`, one object per language side by side; `sl.ts` and `en.ts` spread every fragment in. A lane owns its family's fragment like its graph file.
 3. **Keep adding to the single files from lanes.** Conflicts on every rebase (all lanes append at the end) and no ownership.
 

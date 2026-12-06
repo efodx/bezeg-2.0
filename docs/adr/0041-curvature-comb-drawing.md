@@ -1,6 +1,6 @@
 # Curvature comb drawing: one JSXGraph curve, 64 teeth by default
 
-Status: accepted, 2026-11-05 (curves stream, [CG-B2-1](../tasks/curve-geometry/README.md)). Affects [L3 and L4](../specs/curve-geometry-lessons.md#l3-curvature-comb-and-spline-joins-glavnik-ukrivljenosti-in-stiki-zlepkov). Measurement: [cg-b2-1-comb-measurement.md](../reviews/curve-geometry/cg-b2-1-comb-measurement.md).
+Status: accepted, 2026-11-05 (curves stream, [CG-B2-1](../tasks/curve-geometry/README.md)). Affects [L3 and L4](../specs/curve-geometry-lessons.md#l3-curvature-comb-and-spline-joins-glavnik-ukrivljenosti-in-stiki-zlepkov). Measurement: [cg-b2-1-comb-measurement.md](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/curve-geometry/cg-b2-1-comb-measurement.md).
 
 ## Context
 

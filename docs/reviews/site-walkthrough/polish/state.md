@@ -1,6 +1,6 @@
 # Site walkthrough, `polish` session: state
 
-Written by handler 2, 2026-11-14, at the close of the session; updated by handler 3 the same day after the label follow-up. Spec: [shell and label polish](../../../specs/site-walkthrough-shell-polish.md) (complete). Queue: [polish](../../../tasks/site-walkthrough/polish.md). Movable-point task: [movable points](../../../tasks/site-walkthrough/movable-points.md).
+Written by handler 2, 2026-11-14, at the close of the session; updated by handler 3 the same day after the label follow-up. Spec: [shell and label polish](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/site-walkthrough-shell-polish.md) (complete). Queue: [polish](../../../tasks/site-walkthrough/polish.md). Movable-point task: [movable points](../../../tasks/site-walkthrough/movable-points.md).
 
 ## For the owner
 

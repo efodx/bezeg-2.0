@@ -1,6 +1,6 @@
 # Functions and calculus control plans
 
-[Full catalogue plan](README.md) · [Source spec and architecture](../../specs/graph-control-first-use.md#fit-with-the-current-architecture)
+[Full catalogue plan](README.md) · [Source spec and architecture](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#fit-with-the-current-architecture)
 
 Show one actionable relationship between input and output. Keep a graph's exact-entry path, conditional domain messages and reveal sequence. The prompt can identify the existing handle, slider or reveal by name.
 
@@ -10,7 +10,7 @@ Show one actionable relationship between input and output. Keep a graph's exact-
 
 ## Linear function
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/functions/linear) · [LinearFunctionGraph](../../../src/graphs/functions/LinearFunctionGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/functions/linear) · [LinearFunctionGraph](../../../src/graphs/functions/LinearFunctionGraph.tsx)
 
 - **First task.** Move a point on the line or edit its slope with the current equation beside it.
 - **Other controls.** Group the two points' exact coordinates. Keep slope and intercept directly accessible.
@@ -40,7 +40,7 @@ Source-planned · [Open graph](https://efodx.github.io/bezeg-2.0/functions/trigo
 
 ## Transforming a function graph
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/functions/transformations) · [FunctionTransformationGraph](../../../src/graphs/functions/FunctionTransformationGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/functions/transformations) · [FunctionTransformationGraph](../../../src/graphs/functions/FunctionTransformationGraph.tsx)
 
 - **First task.** Start with one translation of the base graph and keep the two curves identifiable.
 - **Other controls.** Group horizontal and vertical translations together, then the stretches and the tracked-point controls.
@@ -60,7 +60,7 @@ Source-planned · [Open graph](https://efodx.github.io/bezeg-2.0/functions/inver
 
 ## Polynomial zeros and multiplicity
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/functions/polynomial-zeros) · [PolynomialZerosGraph](../../../src/graphs/functions/PolynomialZerosGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/functions/polynomial-zeros) · [PolynomialZerosGraph](../../../src/graphs/functions/PolynomialZerosGraph.tsx)
 
 - **First task.** Select a zero and change its multiplicity. Draw attention to whether the curve crosses or touches the axis.
 - **Other controls.** Group adding/removing roots, coefficient and derivative display after the selected zero's controls.
@@ -110,7 +110,7 @@ Source-planned · [Open graph](https://efodx.github.io/bezeg-2.0/functions/conti
 
 ## Derivative
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/functions/derivative) · [DerivativeGraph](../../../src/graphs/functions/DerivativeGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/functions/derivative) · [DerivativeGraph](../../../src/graphs/functions/DerivativeGraph.tsx)
 
 - **First task.** Shrink the nonzero secant step while watching the same base point. Keep the tangent comparison discoverable in Display.
 - **Other controls.** Group function and exact base-point setup. Keep the existing explanation of how the step skips zero beside its input.
@@ -120,7 +120,7 @@ Source-planned · [Open graph](https://efodx.github.io/bezeg-2.0/functions/conti
 
 ## Definite integral
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/functions/integral) · [DefiniteIntegralGraph](../../../src/graphs/functions/DefiniteIntegralGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/functions/integral) · [DefiniteIntegralGraph](../../../src/graphs/functions/DefiniteIntegralGraph.tsx)
 
 - **First task.** Increase the number of subintervals on the prepared example and show the sum beside the integral.
 - **Other controls.** Group endpoints and choice of rule together. Preserve signed-area indications.
@@ -160,7 +160,7 @@ Source-planned · [Open graph](https://efodx.github.io/bezeg-2.0/functions/unit-
 
 ## Waves and sampling
 
-[Audited](../../specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/functions/waves) · [WavesGraph](../../../src/graphs/functions/WavesGraph.tsx)
+[Audited](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/graph-control-first-use.md#sample-and-visual-evidence) · [Open graph](https://efodx.github.io/bezeg-2.0/functions/waves) · [WavesGraph](../../../src/graphs/functions/WavesGraph.tsx)
 
 - **First task.** Play the default sum of two waves, then vary the relative phase with the sum visible.
 - **Other controls.** Group amplitude, frequency and other mode-specific controls. Keep manual time usable.

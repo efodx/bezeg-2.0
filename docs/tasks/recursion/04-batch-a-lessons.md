@@ -2,7 +2,7 @@
 
 Source: [recursion spec](../../specs/recursion-growth-lessons.md), concept contracts RG1 and RG3, and the [batch-wide acceptance gate](../../specs/recursion-growth-lessons.md#batch-wide-acceptance-gate). Graph: the growth graph (task 02), route `/analysis/growth`. Depends on 03 (F2b done).
 
-Slices, following the [F3 recipe](../../reviews/feature-streams/families-prep/notes/f3-trig-a.md) and the waves template commit `a2b110d1`:
+Slices, following the [F3 recipe](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/families-prep/notes/f3-trig-a.md) and the waves template commit `a2b110d1`:
 
 - **F3**: scene actions on the growth graph (a `LessonAction` union entry `recursion` with the spec's `set-map`, `set-params` and `set-interest` for the growth panels; `set-start` and `set-step` join with the cobweb in task 05), the two lessons with [one-shot lesson text](../../specs/new-lesson-families.md#one-shot-lesson-text--owner-decision-2026-10-31), and the chapter skeleton *Rekurzija in modeli rasti* / *Recursion and growth models* owning them; `lesson: false` removed from the growth row.
 - **F4**: chapter guided examples. **F5**: catalog clip, example cards, Learn thumbnail. **F6**: batch gate, `just check`, smoke in both languages, hosted CI.

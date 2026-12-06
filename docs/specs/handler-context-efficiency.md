@@ -1,6 +1,6 @@
 # Handler context efficiency
 
-Status: implemented 2026-11-06; trial open. Owner request: apply proposals 1–3 from the week's [cost evidence](../agent-workflow/handler-cost-2026-11-06.md). Claude handlers only. Codex procedures are unchanged.
+Status: implemented 2026-11-06; trial open. Owner request: apply proposals 1–3 from the week's [cost evidence](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/agent-workflow/handler-cost-2026-11-06.md). Claude handlers only. Codex procedures are unchanged.
 
 ## Problem
 
@@ -27,7 +27,7 @@ No routes, stored Presets or app code change. Handlers already running keep thei
 
 ## Trial
 
-Compare the next ten stream handlers with the [baseline](../agent-workflow/handler-cost-2026-11-06.md) using `tools/agent-usage/claude_turn_usage.py --since <start>`.
+Compare the next ten stream handlers with the [baseline](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/agent-workflow/handler-cost-2026-11-06.md) using `tools/agent-usage/claude_turn_usage.py --since <start>`.
 
 - **Keep** if median context at first dispatch is at most 60k and repairs and escaped defects do not rise.
 - **Keep the hook** if worker overshoot past the signal stays within about 15k and no worker ignores `HANDOFF`.
@@ -36,7 +36,7 @@ Compare the next ten stream handlers with the [baseline](../agent-workflow/handl
 
 ## Follow-up, 2026-11-22
 
-The trial measured 72k at first dispatch, above the 60k bound, and handlers at 652 units against 203 for workers ([evidence](../agent-workflow/handler-cost-2026-11-22.md)). The owner kept the raised thresholds and chose to slow context growth and remove failed calls instead.
+The trial measured 72k at first dispatch, above the 60k bound, and handlers at 652 units against 203 for workers ([evidence](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/agent-workflow/handler-cost-2026-11-22.md)). The owner kept the raised thresholds and chose to slow context growth and remove failed calls instead.
 
 - The agent definitions tell handlers and workers to batch independent calls, start commands from the working directory, create files with Write, and run checks in the foreground. Observed in the definitions.
 - `bezeg-visual` returns screenshot verdicts as text. Not yet trialled in a stream.

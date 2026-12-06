@@ -110,12 +110,12 @@ Requested investigation and outcomes:
 
 The following are starting references by subject, not a claim that their requirements remain unimplemented. Check their current status and recent work before creating duplicate tasks:
 
-- Catalog and homepage: [demonstrations library](demonstrations-library-redesign.md), [demonstration action affordances](demonstration-action-affordances.md), [homepage carousel and catalog](homepage-carousel-and-demonstrations-catalogue.md), [annotation follow-up](annotated-ui-follow-up.md).
+- Catalog and homepage: [demonstrations library](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/demonstrations-library-redesign.md), [demonstration action affordances](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/demonstration-action-affordances.md), [homepage carousel and catalog](homepage-carousel-and-demonstrations-catalogue.md), [annotation follow-up](annotated-ui-follow-up.md).
 - Graphs and captures: [graph visual style](graph-visual-style.md), [graph palette](graph-palette-refinement.md), [rendered style contracts](rendered-graph-style-contracts.md), [concept-led previews](concept-led-demonstration-previews.md), [continuous motion](continuous-motion-previews.md), [PH overlay](ph-arc-length-and-elevation-overlay.md).
-- Labels and point interaction: [movable-point cursor](movable-point-cursor.md), [shared graph controls](shared-graph-controls.md).
-- Chapters and decoration: [chapter reader polish](chapter-reader-polish.md), [chapter return control](chapter-return-control.md), [side botanicals](side-botanicals.md).
+- Labels and point interaction: [movable-point cursor](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/movable-point-cursor.md), [shared graph controls](shared-graph-controls.md).
+- Chapters and decoration: [chapter reader polish](chapter-reader-polish.md), [chapter return control](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/chapter-return-control.md), [side botanicals](side-botanicals.md).
 - Documentation: [documentation lifecycle](documentation-lifecycle.md).
-- Verification: [verification throughput](verification-throughput.md), [test consolidation](test-consolidation.md), [CI change scoping](ci-change-scoping.md), [publication gate](fail-fast-publication-gate.md).
+- Verification: [verification throughput](verification-throughput.md), [test consolidation](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/test-consolidation.md), [CI change scoping](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/ci-change-scoping.md), [publication gate](fail-fast-publication-gate.md).
 
 The resulting plan should retain these feedback IDs for traceability, identify affected routes / demonstrations, distinguish shared improvements from graph-specific art direction, and define observable acceptance criteria. Include the owner's positive references and open decisions in design briefs. Coordinate capture changes with the ongoing capture stream. Verify interface changes through the project's focused browser workflow and mathematical changes with relevant invariants; documentation-only intake needs neither an app build nor a smoke run.
 
@@ -126,8 +126,8 @@ Planned against `master` at `f1d33fa4`. Code and specs were read; nothing was ru
 | Package | Intake IDs | Goes to | State |
 | --- | --- | --- | --- |
 | A. Verification throughput | T01–T05 | [Verification throughput, phase 8](verification-throughput.md#phase-8-remeasure-after-phases-07-local-waiting-first-owner-report-2026-11-14) | Proposed. Measurement first. |
-| B. Shell and label polish | D01, D02, L02, L03, H01, H05, M01, M02, M03 | [Shell and label polish](site-walkthrough-shell-polish.md) | Proposed. Needs no owner decision. |
-| C. Design decisions | H02, H03, H04, L01, L04, L05, P01, P02 | [Design proposal](site-walkthrough-design.md), with the [options gallery](../reviews/site-walkthrough/design/) | Proposed. Waiting for the owner's picks; no app change yet. |
+| B. Shell and label polish | D01, D02, L02, L03, H01, H05, M01, M02, M03 | [Shell and label polish](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/site-walkthrough-shell-polish.md) | Proposed. Needs no owner decision. |
+| C. Design decisions | H02, H03, H04, L01, L04, L05, P01, P02 | [Design proposal](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/site-walkthrough-design.md), with the [options gallery](../reviews/site-walkthrough/design/) | Proposed. Waiting for the owner's picks; no app change yet. |
 | D. Graphs and captures | G01–G07 and the example table | [Graphs and captures](site-walkthrough-graphs-and-captures.md) | Proposed. The policy and a three-example pilot go to the owner before any batch. |
 | E. Documentation | DOC01 | Spec not written. Documentation only. | Unscheduled. |
 
@@ -176,7 +176,7 @@ Route ids for the other rows of the example table are assigned in package D's sp
 ### Reconciliation with existing work
 
 - The catalog, action-affordance and homepage carousel specs are implemented. D01, D02 and H03 are new polish on finished work, not open acceptance gaps.
-- [Movable-point cursor](movable-point-cursor.md) was verified on 2026-10-25 for Bézier and function graphs only. Interval Sweep does not use the shared binding, which is consistent with M02.
+- [Movable-point cursor](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/specs/movable-point-cursor.md) was verified on 2026-10-25 for Bézier and function graphs only. Interval Sweep does not use the shared binding, which is consistent with M02.
 - [Verification throughput](verification-throughput.md) phases 0–7 are largely implemented. Full hosted runs on 2026-11-13 and 11-14 still took a median of 12.2 min, against 8:39 on 2026-11-09, which is consistent with T01.
 - [Control choice and composition](control-choice-and-composition.md) started on 2026-11-14 and owns the graph inspector panels. Packages B and D do not edit panel controls.
 - [Elder identity](elder-identity.md) artwork is postponed by the owner. L05 concerns the existing [side botanicals](side-botanicals.md) on chapter pages; that spec currently excludes animated branches from chapter pages, so package C records the reversal there.
