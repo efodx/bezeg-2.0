@@ -24,4 +24,4 @@ Review: engineering plus UI and accessibility, and a mathematical review of the 
 
 ## Status
 
-Built (uncommitted, no route): `src/kinematics/kinematicsModel.ts`, `src/graphs/curves/kinematics/KinematicsGraph.tsx`, tests and the `kinematics_graph_*` locale block. Acceptance 1–3 and 5 are covered by tests and checks. Acceptance 4 is a jsdom placeholder only; the browser measurement is owed at F2b (route). Evidence and open doubts: `docs/reviews/feature-streams/families-prep/notes/f2a-kin-02.md`.
+Reviewed and closed at `098b4b66c` after engineering, mathematics and accessibility review. The [repair record](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/families-prep/notes/f2a-kin-02.md#review-repairs-round-d) lists fixes, checks and wording limitations. The initial timing came from jsdom. [Task 03](03-release-batches.md) records browser timings at `1f6f2d12c` and the phone playback follow-up.

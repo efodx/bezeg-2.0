@@ -24,4 +24,4 @@ Review: engineering plus UI and accessibility, and a mathematical review of the 
 
 ## Status
 
-Implemented, uncommitted, awaiting review. Evidence: [f2a-waves-02](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/families-prep/notes/f2a-waves-02.md). Not smoke-tested in a browser (no route); the playback measurement is a jsdom placeholder.
+Reviewed and landed in [`8c1b431f2`](https://github.com/efodx/bezeg-2.0/commit/8c1b431f2887aea1a4ad9ee9a309d541ba8f48cd) on 2026-11-11. Engineering, mathematics, and UI/accessibility reviews passed after the repairs in the [F2a review record](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/families-prep/notes/f2a-waves-02.md). Focused unit tests, lint, typecheck, and build passed there. F2a had no route, so it had no browser smoke; its jsdom playback figure was a placeholder. The route-era measurement and remaining sinc redraw cost are tracked in [F2b](03-release-batches.md). The reduced-motion preference refresh gap remains separately filed in the [Controls stream](../feature-streams/controls.md).

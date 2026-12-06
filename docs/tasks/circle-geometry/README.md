@@ -11,7 +11,7 @@ F1 and F2a are ungated. F2b–F6 wait for Controls step 7 ([boundary](../feature
 | [01 Circle construction kernel](01-construction-kernel.md) | 0 | F1 | none | — | done |
 | [02 State model and construction graph](02-construction-graph.md) | A, B | F2a | none | 01 | done |
 | [03 Release batches A–B](03-release-batches.md) | A, B | F2b | Controls step 7 (accepted) | 02 | F2b done 2026-11-11 ([evidence](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/families-prep/notes/f2b-circle-combinatorics.md)); split into 04–05 |
-| [04 Batch A: CG1–CG2 lessons](04-batch-a-lessons.md) | A | F3–F6 | Controls step 7 (accepted) | 03 | F3 done 2026-11-12 (CG1, CG2; chapter skeleton); F4–F6 next |
+| [04 Batch A: CG1–CG2 lessons](04-batch-a-lessons.md) | A | F3–F6 | Controls step 7 (accepted) | 03 | reviewed and closed after the F6 gate (handler 29) |
 | [05 Batch B: CG3–CG4 lessons](05-batch-b-lessons.md) | B | F3–F6 | Controls step 7 (accepted) | 04 | F3 done 2026-11-12 (CG3, CG4); F4–F6 next |
 
 ## Slovenian terms (F0 decision)

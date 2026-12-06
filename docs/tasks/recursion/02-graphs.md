@@ -1,6 +1,6 @@
 # 02 State model and graphs (F2a, gated on Controls step 5)
 
-Status: written and checked by the worker, awaiting handler review and smoke. Both graphs (`RecursionCobwebGraph`, `GrowthGraph`) with their state models, scenes and locale blocks exist and are unit-tested; neither has a route (F2b onward). Evidence: `docs/reviews/feature-streams/families-prep/notes/f2a-rec-02.md`. Not done: browser smoke, route, lessons. Owed at F2b (as for the earlier F2a graphs): the cobweb and growth Preset (`defaultPreset`, a reopened Preset paused, the RG1 Reset/Preset/restore test); the model's parse/serialize round trip stays tested here.
+Status: reviewed and closed. The cobweb and growth graphs landed in `254b51926` after engineering, mathematics and accessibility review. The [repair record](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/families-prep/notes/f2a-rec-02.md#review-repairs-round-f) covers playback, captions, Reset and their tests. The [F2b browser smoke](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/families-prep/notes/f2b-recursion-waves-smoke.md) verified Reset and Preset round trips on both routes. F2a measured redraws in jsdom. [Task 05](05-batch-b-lessons.md) owns browser playback timing.
 
 Gate: Controls step 5 `accepted` in [controls.md](../feature-streams/controls.md). Step 5 supplies the stepper and playback. Before dispatch, recheck this file against them.
 

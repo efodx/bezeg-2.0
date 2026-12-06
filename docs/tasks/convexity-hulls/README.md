@@ -64,7 +64,7 @@ Planned 2026-11-05 (geometry handler 52). Kernel [11](https://github.com/efodx/b
 
 | # | Task | Kind | Depends on | Status |
 | --- | --- | --- | --- | --- |
-| 24 | [Curve pair subdivision model](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/convexity-hulls/24-curve-pair-model.md) | F1 | 11 | accepted 2026-11-05 |
+| 24 | [Curve pair subdivision model](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/convexity-hulls/24-curve-pair-model.md) | F1 | 11 | accepted 2026-11-05 after [mathematical review](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/reviews/feature-streams/geometry/handler-handoff-53.md) |
 | 25 | [Pair-of-curves graph](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/convexity-hulls/25-curve-pair-graph.md) | F2a | 24 | accepted 2026-11-05 |
 | 26 | [Readout, Presets and the depth 4 measurement](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/convexity-hulls/26-curve-pair-readout.md) | F2a | 25 | accepted 2026-11-05 |
 | 27 | [Batch 3 registration](https://github.com/efodx/bezeg-2.0/blob/2be4aad25d8aa992340ba0fa36b301333d282266/docs/tasks/convexity-hulls/27-batch3-registration.md): `bezier-hulls` | F2b | 26 | accepted 2026-11-05, poster pending |
