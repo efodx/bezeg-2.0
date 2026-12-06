@@ -38,7 +38,7 @@ Check `gh run list --workflow browser-smoke.yml --event schedule --limit 1` at s
 
 ### Review routing
 
-Engineering review for large feature diffs covers callers, lifecycle, state recovery and non-vacuous assertions. Add UI/accessibility review for changed controls or visuals. Add math review for changed formulas, numerical claims, constructions, evaluation or drawing. For moved or reworded unchanged math, check fidelity and run the notation test. New families use [one-shot prose](specs/new-lesson-families.md#one-shot-lesson-text--owner-decision-2026-10-31). Confirm local repairs in the handler and reroute independent review for broader behavior, math or interface changes.
+Use parallel subagent reviewers for large multi-file feature or geometry diffs. Engineering review covers callers, lifecycle, state recovery and non-vacuous assertions. Add UI/accessibility review for changed controls or visuals. Add math review for changed formulas, numerical claims, constructions, evaluation or drawing. For moved or reworded unchanged math, check fidelity and run the notation test. New families use [one-shot prose](specs/new-lesson-families.md#one-shot-lesson-text--owner-decision-2026-10-31). Confirm local repairs in the handler and reroute independent review for broader behavior, math or interface changes.
 
 ## Improve the workflow
 

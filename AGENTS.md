@@ -1,6 +1,6 @@
 # Working on Bezeg
 
-Find your spec in the [docs index](docs/README.md).
+Find your spec in the [docs index](docs/README.md). Search first and read only the sections needed for your change.
 
 - Apply the [product, engineering and release guardrails](docs/guardrails.md). Start with `just --list` and choose [checks](docs/commands.md) for the affected behavior.
 - At Codex task start and bounded work boundaries, check the [handler context budget](docs/agent-workflow.md#handler-context-budget-codex). Prepare an authorized fresh-chat handoff at 150k and collect worker notes at 190k. Claude follows its [budget hook](docs/agent-workflow.md#handler-context-budget-claude).
