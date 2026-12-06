@@ -114,6 +114,9 @@ A named saved configuration of a demonstration that can be reopened or exchanged
 A view of a demonstration that gives the graph more space for classroom projection.
 _Avoid_: Fullscreen (unless referring to the browser's fullscreen feature)
 
+**Learning level**:
+The learner's chosen context for browsing Bezeg and following recommended learning paths. It stays active until the learner switches levels, including while they review a prerequisite from another level.
+
 **Learning path**:
 A progression through chapter sections and their Guided examples, with each example connecting back to its chapter explanation.
 
