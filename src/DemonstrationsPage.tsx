@@ -1,7 +1,8 @@
 import React, {useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {Link, useLocation, useNavigate} from 'react-router-dom';
+import {getLevelDemonstrationCatalog} from './learning/learningLevelGuidance';
 import {getDemonstrationCatalog} from './demonstrations';
-import type {FamilyId} from './demonstrations';
+import type {Demonstration, FamilyId} from './demonstrations';
 import {DemonstrationCollection} from './DemonstrationCollection';
 import {createDemonstrationReturnContext, readDemonstrationReturnContext} from './demonstrationNavigation';
 import {SiteContext} from './graphs/context/react/SiteContext';
@@ -27,10 +28,19 @@ export function DemonstrationsPage() {
     const location = useLocation();
     const navigate = useNavigate();
     useEffect(() => {setFullScreen(false);}, [setFullScreen]);
-    const {demonstrations, families} = getDemonstrationCatalog();
+    const {demonstrations, families} = getLevelDemonstrationCatalog(level);
     const guidance = level ? learningLevelGuidance[level] : undefined;
     const startingDemonstration = guidance && demonstrations.find(demonstration => demonstration.id === guidance.demonstration);
     const filters = useMemo(() => readFilters(location.search, families), [families, location.search]);
+    useEffect(() => {
+        const params = new URLSearchParams(location.search);
+        const candidate = params.get('topic');
+        if (!candidate || families.some(family => family.id === candidate)
+            || !getDemonstrationCatalog().families.some(family => family.id === candidate)) return;
+        params.delete('topic');
+        const search = params.toString();
+        navigate({pathname: location.pathname, search: search ? `?${search}` : '', hash: location.hash}, {replace: true, state: location.state});
+    }, [families, location.hash, location.pathname, location.search, location.state, navigate]);
     const [queryDraft, setQueryDraft] = useState(filters.query);
     const queryLocationKey = useRef(location.key);
     const pendingQuery = useRef<{signature: string; value: string} | null>(null);
@@ -75,13 +85,13 @@ export function DemonstrationsPage() {
         navigate({pathname: location.pathname, search: search ? `?${search}` : '', hash: location.hash}, {replace});
     };
 
-    const navigationState = (demonstration: ReturnType<typeof getDemonstrationCatalog>['demonstrations'][number], lesson: boolean) => {
+    const navigationState = (demonstration: Demonstration, lesson: boolean) => {
         const target = `demonstration-card-${demonstration.id}-${lesson ? 'lesson' : 'graph'}`;
         const context = createDemonstrationReturnContext(location, `demonstration-card-${demonstration.id}`, window.scrollY, target);
         return context ? {demonstrationReturn: context} : undefined;
     };
 
-    const prepareReturn = (demonstration: ReturnType<typeof getDemonstrationCatalog>['demonstrations'][number], lesson: boolean) => {
+    const prepareReturn = (demonstration: Demonstration, lesson: boolean) => {
         const target = `demonstration-card-${demonstration.id}-${lesson ? 'lesson' : 'graph'}`;
         const context = createDemonstrationReturnContext(location, `demonstration-card-${demonstration.id}`, window.scrollY, target);
         if (!context) return;
@@ -119,6 +129,6 @@ export function DemonstrationsPage() {
             </div>}
         </header>
         <DemonstrationCollection topic={filters.topic} query={queryDraft} onTopicChange={topicChange}
-            onQueryChange={queryChange} onClearQuery={clearQuery} onSelect={prepareReturn} getNavigationState={navigationState}/>
+            onQueryChange={queryChange} onClearQuery={clearQuery} onSelect={prepareReturn} getNavigationState={navigationState} level={level}/>
     </main>;
 }

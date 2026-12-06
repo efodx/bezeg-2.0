@@ -4,6 +4,8 @@ import {MemoryRouter, Route, Routes, useLocation} from 'react-router-dom';
 import {beforeEach, expect, test, vi} from 'vitest';
 import {setLanguage} from '../localization';
 import {getDemonstrationCatalog} from '../demonstrations';
+import {setLearningLevel} from './levelPreference';
+import {learningLevelBrowseChapterIds} from './learningLevelGuidance';
 import {LearningPage, chapterCount, learningStrands} from './LearningPage';
 import {FamilyChapterPage} from './FamilyChapterPage';
 import {ChapterPage} from './ChapterPage';
@@ -78,6 +80,28 @@ test('the Learn count line is derived from content with Slovenian chapter plural
     act(() => setLanguage('en'));
     const english = render(<MemoryRouter><LearningPage/></MemoryRouter>);
     expect(english.container.querySelector('.learning-counts')).toHaveTextContent(`${learningChapters.length} chapters · ${sectionTotal} sections · ${exampleTotal} guided examples`);
+});
+
+test('All topics and chapter anchors stay within the active level browse collection', () => {
+    setLearningLevel('secondary');
+    const expectedIds = learningLevelBrowseChapterIds.secondary;
+    const {container, unmount} = render(<MemoryRouter initialEntries={['/bezeg-2.0/learn?topics=all']}><LearningPage/></MemoryRouter>);
+    const rows = [...container.querySelectorAll<HTMLElement>('.learning-family')];
+    expect(rows.map(row => row.id).sort()).toEqual([...expectedIds].sort());
+    expect(rows).toHaveLength(expectedIds.length);
+    expect(rows.map(row => row.id)).not.toContain('foundations');
+    expect(rows.map(row => row.id)).not.toContain('complex-maps');
+    expect(container.querySelector('.learning-counts')).toHaveTextContent(`${expectedIds.length} poglavij`);
+    expect(within(container.querySelector('#functions-and-calculus')!).getByRole('link', {name: 'Preberi poglavje'}))
+        .toHaveAttribute('href', '/bezeg-2.0/learn/functions-and-calculus');
+    unmount();
+
+    const excludedAnchor = render(<MemoryRouter initialEntries={['/bezeg-2.0/learn#complex-maps']}><LearningPage/></MemoryRouter>);
+    const scopedRows = [...excludedAnchor.container.querySelectorAll<HTMLElement>('.learning-family')];
+    expect(scopedRows.map(row => row.id)).toHaveLength(expectedIds.length);
+    expect(scopedRows.map(row => row.id)).not.toContain('complex-maps');
+    expect(excludedAnchor.container.querySelector('.learning-counts')).toHaveTextContent(`${expectedIds.length} poglavij`);
+    setLearningLevel('university');
 });
 
 test('chapter reading navigates between topics and translates without a graph mount', async () => {

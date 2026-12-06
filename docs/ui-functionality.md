@@ -4,7 +4,7 @@ Open a graph from the Demonstrations catalog or from a chapter example. The cata
 
 ## Navigation and workspace
 
-Home, Learn and Demonstrations start with the learner’s saved level. The first visit to any of those pages opens the level chooser. The shared wordmark opens Home for the active level. Direct chapter, section, Demonstration and Guided example links open their content immediately. Use **All topics** for the shared library and the return link after a refresher to resume the learning path. [Learning level navigation](specs/learning-level-navigation.md)
+Home, Learn and Demonstrations use the learner’s saved level. The first visit to any of those pages opens the level chooser. **All topics** shows the chapters for that level, and the Home carousel, Demonstrations catalog and graph switch picker show its Demonstrations. The shared wordmark opens Home for the active level. Direct chapter, section, Demonstration and Guided example links open their content immediately. Use the return link after a refresher to resume the learning path. [Learning level navigation](specs/learning-level-navigation.md)
 
 Desktop graphs use board cards and, for declared graphs, parameter pucks. **Orodja** holds controls and editors, **Odčitki** computed values and **Legenda** marks. The phone presenter uses a bottom sheet or landscape side panel. Use a typed point row as the keyboard counterpart to dragging. [Controls catalogue](controls.md)
 

@@ -2,7 +2,7 @@ import React, {useEffect, useRef} from 'react';
 import {Link, useLocation} from 'react-router-dom';
 import {useLanguage, useT} from '../localization';
 import {levelNames, useLearningLevel} from './levelPreference';
-import {allTopicsPath, learningLevelChapterIds, learningLevelGuidance} from './learningLevelGuidance';
+import {allTopicsPath, learningLevelBrowseChapterIds, learningLevelChapterIds, learningLevelGuidance} from './learningLevelGuidance';
 import {maturaCurriculum, maturaRefresher} from './maturaCurriculum';
 import {MATURA_RETURN_SEARCH} from './maturaReturn';
 import {demonstrationPreviewAssets} from '../demonstrationPreviewAssets';
@@ -104,7 +104,9 @@ export function LearningPage() {
         else window.scrollTo(0, 0);
     }, [location.hash, maturaPath]);
 
-    const visibleChapterIds = level && !allTopics ? learningLevelChapterIds[level] : undefined;
+    const visibleChapterIds = level
+        ? allTopics ? learningLevelBrowseChapterIds[level] : learningLevelChapterIds[level]
+        : undefined;
     const visibleChapters = visibleChapterIds ? learningChapters.filter(chapter => visibleChapterIds.includes(chapter.id)) : learningChapters;
     const visibleStrands = learningStrands.map(strand => ({...strand, chapters: strand.chapters.filter(id => visibleChapters.some(chapter => chapter.id === id))}))
         .filter(strand => strand.chapters.length > 0);
@@ -156,7 +158,7 @@ export function LearningPage() {
                     : language === 'sl'
                         ? 'Preberi razdelek, odpri vodeni primer ob grafu in se vrni k branju. Vrstni red je le predlog; vsako poglavje lahko odpreš samostojno.'
                         : 'Read a section, open its guided example on the graph, then return to reading. The order is only a suggestion; any chapter opens on its own.'}</p>
-                <p className="learning-counts">{chapterCount(learningChapters.length, language)} · {sectionCount(totals.sections, language)} · {exampleCount(totals.examples, language)}</p>
+                <p className="learning-counts">{chapterCount(visibleChapters.length, language)} · {sectionCount(totals.sections, language)} · {exampleCount(totals.examples, language)}</p>
                 {level && <div className="learning-start-actions">
                     {level === 'secondary' && !allTopics && <Link className="learning-open" to={learningLevelGuidance.secondary.path}>{learningLevelGuidance.secondary.title[language]}<span aria-hidden="true"> →</span></Link>}
                     <Link className="learning-open" to={allTopics ? '/bezeg-2.0/learn' : allTopicsPath}>

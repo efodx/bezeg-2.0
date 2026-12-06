@@ -1,7 +1,8 @@
 import React from 'react';
 import {Link} from 'react-router-dom';
-import {getDemonstrationCatalog} from './demonstrations';
 import type {Demonstration, FamilyId} from './demonstrations';
+import {getLevelDemonstrationCatalog} from './learning/learningLevelGuidance';
+import type {LearningLevel} from './learning/levelPreference';
 import {demonstrationPreviewAssets} from './demonstrationPreviewAssets';
 import {demonstrationMotionAssets} from './demonstrationMotionAssets';
 import {DemonstrationPreview} from './DemonstrationPreview';
@@ -23,6 +24,7 @@ export type DemonstrationCollectionProps = {
     getNavigationState?: (demonstration: Demonstration, lesson: boolean) => unknown;
     searchInputRef?: React.Ref<HTMLInputElement>;
     className?: string;
+    level?: LearningLevel | null;
 };
 
 function investigation(demonstration: Demonstration, t: ReturnType<typeof useT>) {
@@ -41,9 +43,9 @@ function investigation(demonstration: Demonstration, t: ReturnType<typeof useT>)
 }
 
 export function DemonstrationCollection({topic, query, onTopicChange, onQueryChange, currentDemonstrationId,
-    onSelect, onClearQuery, mode = 'catalogue', navigationState, getNavigationState, searchInputRef, className = ''}: DemonstrationCollectionProps) {
+    onSelect, onClearQuery, mode = 'catalogue', navigationState, getNavigationState, searchInputRef, className = '', level = null}: DemonstrationCollectionProps) {
     const t = useT();
-    const {demonstrations, families} = getDemonstrationCatalog();
+    const {demonstrations, families} = getLevelDemonstrationCatalog(level);
     // Teaching order: family by family. The flat registry lists feature-registered rows (src/graphs/graphLoaders.ts) after the legacy ones.
     const ordered = families.flatMap(family => family.demonstrations);
     const filtered = searchEntries(ordered.filter(entry => !topic || entry.family === topic), query, entry => {

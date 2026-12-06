@@ -1,6 +1,7 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {Link} from 'react-router-dom';
-import {getDemonstrationCatalog} from './demonstrations';
+import {getLevelDemonstrationCatalog} from './learning/learningLevelGuidance';
+import {useLearningLevel} from './learning/levelPreference';
 import type {DemonstrationId} from './demonstrations';
 import {demonstrationPreviewAssets} from './demonstrationPreviewAssets';
 import {demonstrationMotionAssets} from './demonstrationMotionAssets';
@@ -10,7 +11,7 @@ import {getVisitDemonstrationIds} from './homeDemonstrationPool';
 import {useT} from './localization';
 import './HomeDemonstrationsCarousel.css';
 
-type Catalog = ReturnType<typeof getDemonstrationCatalog>;
+type Catalog = ReturnType<typeof getLevelDemonstrationCatalog>;
 type OpeningEntry = {demonstration: Catalog['demonstrations'][number]; family: Catalog['families'][number]};
 
 function getOpeningEntries(ids: readonly DemonstrationId[], demonstrations: Catalog['demonstrations'], families: Catalog['families']): OpeningEntry[] {
@@ -22,8 +23,9 @@ function getOpeningEntries(ids: readonly DemonstrationId[], demonstrations: Cata
 }
 
 export function HomeDemonstrationsCarousel() {
-    const {demonstrations, families} = getDemonstrationCatalog();
-    const entries = getOpeningEntries(getVisitDemonstrationIds(), demonstrations, families);
+    const level = useLearningLevel();
+    const {demonstrations, families} = getLevelDemonstrationCatalog(level);
+    const entries = getOpeningEntries(getVisitDemonstrationIds(level), demonstrations, families);
     return <DemonstrationsOpeningCarousel entries={entries}/>;
 }
 

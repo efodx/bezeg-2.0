@@ -117,7 +117,7 @@ test('shared chapter, section, Demonstration and Guided example links work befor
     await expect(page.getByRole('heading', {name: chooserTitle})).toBeVisible();
 });
 
-test('All topics and a path refresher preserve the level and the example returns to its section', async ({page}) => {
+test('a Matura refresher preserves the level and its example returns to the exact section', async ({page}) => {
     await inEnglish(page);
     await page.goto(home);
     await page.getByRole('button', {name: /Secondary school/i}).click();
@@ -137,19 +137,96 @@ test('All topics and a path refresher preserve the level and the example returns
     await page.getByRole('link', {name: /Back to Matura revision/i}).click();
     await expect(page).toHaveURL(`${learn}?path=matura#functions`);
     expect(await savedLevel(page)).toBe('secondary');
+});
+
+test('Home, All topics and the full catalog follow the selected learning level', async ({page}) => {
+    await inEnglish(page);
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    await page.goto(home);
+    await page.getByRole('button', {name: /Secondary school/i}).click();
+
+    const carousel = page.getByRole('region', {name: 'A selection of demonstrations'});
+    const choices = carousel.getByRole('group').getByRole('button');
+    await expect(choices).toHaveCount(6);
+    const homeRoutes = [];
+    for (const choice of await choices.all()) {
+        await choice.click();
+        homeRoutes.push(await carousel.getByRole('link', {name: /^Open demonstration:/i}).getAttribute('href'));
+    }
+    expect(new Set(homeRoutes).size).toBe(6);
+    expect(homeRoutes).not.toContain(`${home}/bernstein`);
+    expect(homeRoutes).not.toContain(`${home}/complex-multiplication`);
 
     await page.locator('.app-header').getByRole('link', {name: 'Learning', exact: true}).click();
     await expect(page.getByText(/^Starting topics for Secondary school/i)).toBeVisible();
     await page.getByRole('link', {name: 'All topics', exact: true}).click();
     await expect(page).toHaveURL(`${learn}?topics=all`);
-    await expect(page.locator('#bezier-patches .learning-read')).toBeVisible();
+    await expect(page.locator('#school-function-graphs .learning-read')).toBeVisible();
+    for (const id of ['foundations', 'complex-maps', 'bezier-patches']) {
+        await expect(page.locator(`#${id} .learning-read`)).toHaveCount(0);
+    }
     await page.locator('.app-header').getByRole('link', {name: 'Demonstrations'}).click();
     await expect(page).toHaveURL(catalog);
     const topics = page.getByRole('navigation', {name: 'Topic'});
-    await topics.getByRole('button', {name: /PH curves/}).click();
-    await expect(page).toHaveURL(/\?topic=/);
-    await topics.getByRole('button', {name: /^All topics \d+$/}).click();
+    const cards = page.locator('.demonstrations-catalog-card');
+    await expect(page.locator('#demonstration-card-function-transformation')).toBeVisible();
+    const secondaryCount = await cards.count();
+    expect(secondaryCount).toBeGreaterThanOrEqual(6);
+    const catalogRoutes = await cards.locator('.demonstrations-catalog-graph').evaluateAll(links => links.map(link => link.getAttribute('href')));
+    expect(catalogRoutes).toEqual(expect.arrayContaining(homeRoutes));
+    const allTopics = topics.getByRole('button', {name: /^All topics \d+$/});
+    await expect(allTopics).toHaveText(new RegExp(`^All topics\\s*${secondaryCount}$`));
+    await expect(topics.getByRole('button', {name: /PH curves/})).toHaveCount(0);
+    await expect(page.locator('#demonstration-card-bernstein, #demonstration-card-complex-multiplication')).toHaveCount(0);
+
+    const search = page.getByRole('searchbox');
+    for (const phrase of ['Bernstein polynomials', 'Complex multiplication']) {
+        await search.fill(phrase);
+        await expect(page.getByText('No matches', {exact: true})).toBeVisible();
+        await page.locator('.demonstration-search-row').getByRole('button', {name: 'Clear search'}).click();
+    }
+    await topics.getByRole('button', {name: /^Functions and calculus \d+$/}).click();
+    await expect(page).toHaveURL(/\?topic=%2Fbezeg-2\.0%2Ffunctions/);
+    await allTopics.click();
     await expect(page).toHaveURL(catalog);
-    await expect(page.locator('#demonstration-card-decasteljau')).toBeVisible();
+    await expect(cards).toHaveCount(secondaryCount);
+
+    await page.goto(`${catalog}?topic=%2Fbezeg-2.0%2Fph&q=trigonometric&keep=yes#collection`);
+    await expect(page).toHaveURL(`${catalog}?q=trigonometric&keep=yes#collection`);
+    await expect(search).toHaveValue('trigonometric');
+    await expect(allTopics).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#demonstration-card-trigonometric-functions')).toBeVisible();
+
+    await settings(page).click();
+    await page.getByRole('button', {name: /Learning level.*Secondary school/i}).click();
+    await page.getByRole('dialog').getByRole('button', {name: /University/i}).click();
+    await expect(page).toHaveURL(new RegExp(`${home}/?$`));
+    expect(await savedLevel(page)).toBe('university');
+    await page.getByRole('link', {name: 'All learning content'}).click();
+    await expect(page.locator('#complex-maps .learning-read')).toBeVisible();
+    await page.locator('.app-header').getByRole('link', {name: 'Demonstrations'}).click();
+    await expect(page.locator('#demonstration-card-bernstein')).toBeVisible();
+    await expect(page.locator('#demonstration-card-complex-multiplication')).toBeVisible();
+    expect(await cards.count()).toBeGreaterThan(secondaryCount);
+});
+
+test('a secondary learner can open an excluded graph directly and browse the scoped switcher', async ({page}) => {
+    await inEnglish(page);
+    await useLearningLevel(page, 'secondary');
+    const directGraph = `${home}/complex-multiplication`;
+    await page.goto(directGraph);
+    await expect(page.locator('#jgbox')).toBeVisible();
+    const trigger = page.getByRole('button', {name: 'Switch demonstration'});
+    await trigger.click();
+    const picker = page.getByRole('dialog', {name: 'Switch demonstration'});
+    await expect(picker.getByRole('searchbox')).toBeFocused();
+    await expect(picker.locator('#demonstration-card-function-transformation')).toBeVisible();
+    await expect(picker.locator('#demonstration-card-bernstein, #demonstration-card-complex-multiplication')).toHaveCount(0);
+    await picker.getByRole('button', {name: 'Close'}).click();
+    await expect(trigger).toBeFocused();
+    await expect(page).toHaveURL(directGraph);
+
+    await page.goto(`${learn}/foundations#reading-bernstein`);
+    await expect(page.locator('#reading-bernstein')).toBeInViewport();
     expect(await savedLevel(page)).toBe('secondary');
 });

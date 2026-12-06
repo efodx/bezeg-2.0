@@ -5,6 +5,8 @@ import {HomeDemonstrationsCarousel} from './HomeDemonstrationsCarousel';
 import {getDemonstrationCatalog} from './demonstrations';
 import {resetVisitDemonstrationIds} from './homeDemonstrationPool';
 import {setLanguage} from './localization';
+import {setLearningLevel} from './learning/levelPreference';
+import {getLevelDemonstrationCatalog} from './learning/learningLevelGuidance';
 
 const ids = ['voronoi', 'epicycles', 'linear-map', 'decasteljau', 'fortune', 'curve-comb'] as const;
 const titleOf = (id: string) => getDemonstrationCatalog().demonstrations.find(entry => entry.id === id)!.catalogTitle;
@@ -13,7 +15,10 @@ beforeEach(() => {
     setLanguage('sl');
     resetVisitDemonstrationIds(ids);
 });
-afterEach(() => resetVisitDemonstrationIds());
+afterEach(() => {
+    resetVisitDemonstrationIds();
+    setLearningLevel('university');
+});
 
 function mount() {
     return render(<MemoryRouter><HomeDemonstrationsCarousel/></MemoryRouter>);
@@ -55,4 +60,16 @@ test('remounting keeps the same six in the same order', () => {
     mount();
     expect(labels()).toEqual(before);
     expect(before).toHaveLength(6);
+});
+
+test('secondary home choices are drawn from the level catalog and exclude advanced examples', () => {
+    setLearningLevel('secondary');
+    resetVisitDemonstrationIds();
+    mount();
+    const allowed = new Set(getLevelDemonstrationCatalog('secondary').demonstrations.map(entry => entry.id));
+    const choices = within(choiceGroup()).getAllByRole('button');
+    expect(choices).toHaveLength(6);
+    for (const choice of choices) expect([...allowed].some(id => choice.getAttribute('aria-label')?.includes(titleOf(id)))).toBe(true);
+    expect(choices.map(choice => choice.getAttribute('aria-label')?.toLowerCase().includes(titleOf('bernstein').toLowerCase()))).not.toContain(true);
+    expect(choices.map(choice => choice.getAttribute('aria-label')?.toLowerCase().includes(titleOf('complex-multiplication').toLowerCase()))).not.toContain(true);
 });

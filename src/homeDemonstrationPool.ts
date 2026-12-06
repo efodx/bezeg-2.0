@@ -1,5 +1,8 @@
 import {getDemonstrationCatalog} from './demonstrations';
 import type {DemonstrationId} from './demonstrations';
+import {getLevelDemonstrationCatalog} from './learning/learningLevelGuidance';
+import type {LearningLevel} from './learning/levelPreference';
+import {demonstrationPreviewAssets} from './demonstrationPreviewAssets';
 
 /** Demonstrations the homepage carousel may show; every id needs a preview asset. */
 export const homeDemonstrationPool: readonly DemonstrationId[] = [
@@ -47,15 +50,34 @@ export function drawHomeDemonstrationIds(
     return drawn;
 }
 
-let visitDraw: DemonstrationId[] | undefined;
+let visitDraws: Partial<Record<LearningLevel | 'all', DemonstrationId[]>> = {};
+let visitOverride: DemonstrationId[] | undefined;
 
 /** The visit's six ids: drawn on first use per page load, then remembered across remounts. */
-export function getVisitDemonstrationIds(): readonly DemonstrationId[] {
-    visitDraw ??= drawHomeDemonstrationIds();
-    return visitDraw;
+export function getVisitDemonstrationIds(level: LearningLevel | null = null): readonly DemonstrationId[] {
+    const key = level ?? 'all';
+    visitDraws[key] ??= (() => {
+        if (level === null && visitOverride) return [...visitOverride];
+        const catalog = getLevelDemonstrationCatalog(level);
+        const eligible = catalog.demonstrations
+            .filter(entry => Boolean(demonstrationPreviewAssets[entry.id]))
+            .map(entry => entry.id);
+        const eligibleSet = new Set(eligible);
+        const scopedPool = homeDemonstrationPool.filter(id => eligibleSet.has(id));
+        const preferred = visitOverride
+            ? visitOverride.filter(id => eligibleSet.has(id))
+            : drawHomeDemonstrationIds(Math.random, scopedPool);
+        const preferredInScope = preferred.filter(id => eligibleSet.has(id));
+        if (preferredInScope.length >= homeDemonstrationCount) return preferredInScope.slice(0, homeDemonstrationCount);
+        const supplement = eligible.filter(id => !preferredInScope.includes(id));
+        return [...preferredInScope, ...drawHomeDemonstrationIds(Math.random, supplement,
+            homeDemonstrationCount - preferredInScope.length)].slice(0, homeDemonstrationCount);
+    })();
+    return visitDraws[key]!;
 }
 
 /** Test-only: forget the visit's draw, or pin it to the given ids. */
 export function resetVisitDemonstrationIds(ids?: readonly DemonstrationId[]) {
-    visitDraw = ids ? [...ids] : undefined;
+    visitOverride = ids ? [...ids] : undefined;
+    visitDraws = {};
 }

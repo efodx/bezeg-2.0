@@ -3,6 +3,8 @@ import {createPortal} from 'react-dom';
 import {Demonstration, FamilyId} from './demonstrations';
 import {DemonstrationCollection} from './DemonstrationCollection';
 import {useT} from './localization';
+import {useLearningLevel} from './learning/levelPreference';
+import {getLevelDemonstrationCatalog} from './learning/learningLevelGuidance';
 import './DemonstrationPicker.css';
 
 /** The native modal owns focus containment and makes the entire document beneath it inert. */
@@ -12,10 +14,12 @@ export function DemonstrationPicker({current, onClose, onSelect}: {
     onSelect: (entry: Demonstration, lesson: boolean) => void;
 }) {
     const t = useT();
+    const level = useLearningLevel();
     const dialog = useRef<HTMLDialogElement>(null);
     const search = useRef<HTMLInputElement>(null);
     const [topic, setTopic] = useState<FamilyId | null>(current.family);
     const [query, setQuery] = useState('');
+    const activeTopic = topic && getLevelDemonstrationCatalog(level).families.some(family => family.id === topic) ? topic : null;
     const containFocus = (event: React.KeyboardEvent<HTMLDialogElement>) => {
         // Search inputs can consume Escape to clear text before the native dialog cancels.
         if (event.key === 'Escape') {event.preventDefault(); onClose(); return;}
@@ -50,7 +54,7 @@ export function DemonstrationPicker({current, onClose, onSelect}: {
                 <p id="demonstration-picker-current">{t('library_current', {value0: current.catalogTitle})}</p></div>
             <button type="button" onClick={onClose}>{t('library_close')}</button>
         </header>
-        <DemonstrationCollection mode="picker" topic={topic} query={query} onTopicChange={setTopic} onQueryChange={setQuery}
-            currentDemonstrationId={current.id} onSelect={onSelect} searchInputRef={search}/>
+        <DemonstrationCollection mode="picker" topic={activeTopic} query={query} onTopicChange={setTopic} onQueryChange={setQuery}
+            currentDemonstrationId={current.id} onSelect={onSelect} searchInputRef={search} level={level}/>
     </dialog>, document.body);
 }
